@@ -9,6 +9,18 @@ namespace OFFalloutEditor
         public int Id;
         public string Sound = "";
         public string Text = "";
+
+        // Source text kept so an unchanged file saves byte for byte, with its comments and line wrapping.
+        internal string Leading;
+        internal string Raw;
+        internal int RawId;
+        internal string RawSound;
+        internal string RawText;
+
+        internal bool IsUnchanged
+        {
+            get { return Raw != null && Id == RawId && Sound == RawSound && Text == RawText; }
+        }
     }
 
     /// <summary>One Fallout dialogue .MSG file: numbered text lines {id}{sound}{text}.</summary>
@@ -18,43 +30,72 @@ namespace OFFalloutEditor
 
         public string Name = "NEWDIAL.MSG";
         public readonly List<DialogueEntry> Entries = new List<DialogueEntry>();
+        private string trailing;
 
         public static DialogueDocument CreateNew(string name)
         {
             return new DialogueDocument { Name = NormalizeName(name) };
         }
 
+        /// <summary>Reads {id}{sound}{text} entries. Comment lines (#) and other text outside entries are kept for saving.</summary>
         public static DialogueDocument Read(string name, byte[] data)
         {
             var doc = new DialogueDocument { Name = NormalizeName(name) };
-            string text = Encoding.GetEncoding(28591).GetString(data ?? new byte[0]).Replace("\r\n", "\n").Replace('\r', '\n');
-            foreach (string rawLine in text.Split('\n'))
+            string s = Encoding.GetEncoding(28591).GetString(data ?? new byte[0]);
+            int pos = 0, leadStart = 0;
+            while (pos < s.Length)
             {
-                string line = rawLine.Trim();
-                if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
-                int closeId = line.StartsWith("{", StringComparison.Ordinal) ? line.IndexOf('}') : -1;
-                int id;
-                if (closeId > 1 && int.TryParse(line.Substring(1, closeId - 1).Trim(), out id))
+                bool lineStart = pos == 0 || s[pos - 1] == '\n';
+                if (lineStart && s[pos] == '#')
                 {
-                    int openSound = line.IndexOf('{', closeId + 1);
-                    int closeSound = openSound >= 0 ? line.IndexOf('}', openSound + 1) : -1;
-                    string sound = closeSound > openSound ? line.Substring(openSound + 1, closeSound - openSound - 1) : "";
-                    int openText = closeSound >= 0 ? line.IndexOf('{', closeSound + 1) : -1;
-                    int closeText = line.LastIndexOf('}');
-                    // The closing brace can sit on a later line (multi-line message).
-                    string body = openText < 0 ? "" : closeText > openText ? line.Substring(openText + 1, closeText - openText - 1) : line.Substring(openText + 1);
-                    doc.Entries.Add(new DialogueEntry { Id = id, Sound = sound, Text = body });
+                    int eol = s.IndexOf('\n', pos);
+                    pos = eol < 0 ? s.Length : eol + 1;
                     continue;
                 }
-                // A line without an ID continues the previous message.
-                if (doc.Entries.Count > 0)
-                {
-                    string part = line.EndsWith("}", StringComparison.Ordinal) ? line.Substring(0, line.Length - 1).TrimEnd() : line;
-                    DialogueEntry last = doc.Entries[doc.Entries.Count - 1];
-                    last.Text = last.Text.Length == 0 ? part : last.Text + " " + part;
-                }
+                if (s[pos] != '{') { pos++; continue; }
+                DialogueEntry entry;
+                int end;
+                if (!TryParseEntry(s, pos, out entry, out end)) { pos++; continue; }
+                entry.Leading = s.Substring(leadStart, pos - leadStart);
+                entry.Raw = s.Substring(pos, end - pos);
+                doc.Entries.Add(entry);
+                pos = end;
+                leadStart = end;
             }
+            doc.trailing = s.Substring(leadStart);
             return doc;
+        }
+
+        private static bool TryParseEntry(string s, int start, out DialogueEntry entry, out int end)
+        {
+            entry = null;
+            end = start;
+            int closeId = s.IndexOf('}', start + 1);
+            int id;
+            if (closeId < 0 || !int.TryParse(s.Substring(start + 1, closeId - start - 1).Trim(), out id)) return false;
+            int openSound = s.IndexOf('{', closeId + 1);
+            int closeSound = openSound >= 0 ? s.IndexOf('}', openSound + 1) : -1;
+            int openText = closeSound >= 0 ? s.IndexOf('{', closeSound + 1) : -1;
+            if (openText < 0) return false;
+            int closeText = s.IndexOf('}', openText + 1);
+            if (closeText < 0) closeText = s.Length;
+            string sound = s.Substring(openSound + 1, closeSound - openSound - 1);
+            string body = JoinLines(s.Substring(openText + 1, closeText - openText - 1));
+            entry = new DialogueEntry { Id = id, Sound = sound, Text = body, RawId = id, RawSound = sound, RawText = body };
+            end = Math.Min(s.Length, closeText + 1);
+            return true;
+        }
+
+        /// <summary>A message can be wrapped over several lines; the game joins them.</summary>
+        private static string JoinLines(string text)
+        {
+            var parts = new List<string>();
+            foreach (string line in text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+            {
+                string part = line.Trim();
+                if (part.Length > 0) parts.Add(part);
+            }
+            return string.Join(" ", parts.ToArray());
         }
 
         public byte[] WriteBytes()
@@ -62,10 +103,19 @@ namespace OFFalloutEditor
             var sb = new StringBuilder();
             foreach (DialogueEntry entry in Entries)
             {
+                if (entry.Leading != null) sb.Append(entry.Leading);
+                else if (sb.Length > 0 && sb[sb.Length - 1] != '\n') sb.Append("\r\n");
+                if (entry.IsUnchanged)
+                {
+                    sb.Append(entry.Raw);
+                    continue;
+                }
                 string body = OneLine(entry.Text);
                 string sound = OneLine(entry.Sound);
-                sb.Append('{').Append(entry.Id).Append("}{").Append(sound).Append("}{").Append(body).Append("}\r\n");
+                sb.Append('{').Append(entry.Id).Append("}{").Append(sound).Append("}{").Append(body).Append('}');
             }
+            if (trailing != null) sb.Append(trailing);
+            else if (sb.Length > 0) sb.Append("\r\n");
             return Encoding.GetEncoding(28591).GetBytes(sb.ToString());
         }
 

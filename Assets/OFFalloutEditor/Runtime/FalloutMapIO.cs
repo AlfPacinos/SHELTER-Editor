@@ -65,7 +65,8 @@ namespace OFFalloutEditor
                     {
                         // Old mappers wrote the final partial extent without padding. Detect that
                         // case only at the point where the object counts would start.
-                        if (slot >= expected && e == extents - 1 && LooksLikeObjectCount(r))
+                        // Only the last list can be followed by the object section.
+                        if (listIndex == 4 && slot >= expected && e == extents - 1 && LooksLikeObjectCount(r))
                         {
                             legacyShort = true;
                             break;
@@ -122,6 +123,9 @@ namespace OFFalloutEditor
             int total = r.PeekInt32(0), c0 = r.PeekInt32(4), c1 = r.PeekInt32(8), c2 = r.PeekInt32(12);
             if (total < 0 || total > 200000) return false;
             if (c0 < 0 || c1 < 0 || c2 < 0 || c0 + c1 + c2 != total) return false;
+            // Four zero words are also what zero-filled padding records look like. Accept an
+            // empty object section only when it is the end of the file.
+            if (total == 0 && r.Remaining != 16) return false;
             return true;
         }
 
@@ -420,14 +424,14 @@ namespace OFFalloutEditor
 
     public sealed class BigEndianWriter
     {
-        private readonly List<byte> data = new List<byte>();
+        private readonly MemoryStream data = new MemoryStream();
 
         public void Int32(int value)
         {
-            data.Add((byte)(value >> 24));
-            data.Add((byte)(value >> 16));
-            data.Add((byte)(value >> 8));
-            data.Add((byte)value);
+            data.WriteByte((byte)(value >> 24));
+            data.WriteByte((byte)(value >> 16));
+            data.WriteByte((byte)(value >> 8));
+            data.WriteByte((byte)value);
         }
 
         public void UInt32(uint value)
@@ -437,7 +441,7 @@ namespace OFFalloutEditor
 
         public void Bytes(byte[] bytes)
         {
-            data.AddRange(bytes);
+            data.Write(bytes, 0, bytes.Length);
         }
 
         public byte[] ToArray()

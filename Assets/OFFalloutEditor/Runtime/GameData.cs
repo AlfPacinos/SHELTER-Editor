@@ -360,7 +360,7 @@ namespace OFFalloutEditor
 
         // All file sources in engine priority order. Loose folders and DAT archives share one list,
         // so a later mod in mods_order.txt wins even when one mod is a folder and the other a .dat.
-        private interface IFileSource { byte[] Read(string relativePath); }
+        private interface IFileSource { byte[] Read(string relativePath); bool Has(string relativePath); }
         private sealed class LooseSource : IFileSource
         {
             public readonly string Dir;
@@ -369,6 +369,10 @@ namespace OFFalloutEditor
             {
                 string candidate = System.IO.Path.Combine(Dir, relativePath.Replace('/', System.IO.Path.DirectorySeparatorChar));
                 return File.Exists(candidate) ? File.ReadAllBytes(candidate) : null;
+            }
+            public bool Has(string relativePath)
+            {
+                return File.Exists(System.IO.Path.Combine(Dir, relativePath.Replace('/', System.IO.Path.DirectorySeparatorChar)));
             }
         }
         private sealed class ArchiveSource : IFileSource
@@ -379,6 +383,7 @@ namespace OFFalloutEditor
             {
                 return Archive.Contains(relativePath) ? Archive.Read(relativePath) : null;
             }
+            public bool Has(string relativePath) { return Archive.Contains(relativePath); }
         }
 
         private readonly List<IFileSource> sources = new List<IFileSource>();
@@ -471,6 +476,18 @@ namespace OFFalloutEditor
         }
 
         public bool HasArchives { get { return archives.Count > 0; } }
+
+        /// <summary>True when any source has the file. Does not read or unpack it.</summary>
+        public bool FileExists(string relativePath)
+        {
+            string rel = (relativePath ?? "").Replace('\\', '/').TrimStart('/');
+            if (rel.Length == 0) return false;
+            foreach (var source in sources)
+            {
+                if (source.Has(rel)) return true;
+            }
+            return false;
+        }
 
         public byte[] ReadFile(string relativePath)
         {
@@ -879,10 +896,12 @@ namespace OFFalloutEditor
             p.LightDistance = ReadI32(raw, 0x0C);
             p.LightIntensity = ReadI32(raw, 0x10);
             p.Flags = ReadI32(raw, 0x14);
-            p.Sid = ReadI32(raw, 0x1C);
             p.TypeName = typeName;
             p.FileName = fileName;
             int type = PidUtil.TypeOf(p.Pid);
+            // Tile and Misc PRO records have no script field (Misc files are only 0x1C bytes long).
+            bool hasScript = type != (int)ObjectType.Tile && type != (int)ObjectType.Misc && raw.Length >= 0x20;
+            p.Sid = hasScript ? ReadI32(raw, 0x1C) : -1;
 
             if (type == (int)ObjectType.Item)
             {

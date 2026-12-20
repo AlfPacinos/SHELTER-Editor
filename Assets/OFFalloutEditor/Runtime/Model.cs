@@ -180,6 +180,22 @@ namespace OFFalloutEditor
         {
             get { return (ObjectType)PidUtil.TypeOf(Pid); }
         }
+
+        /// <summary>Deep copy with the same IDs and script links.</summary>
+        public MapObject Clone()
+        {
+            var copy = new MapObject
+            {
+                Id = Id, Tile = Tile, X = X, Y = Y, Sx = Sx, Sy = Sy, Frame = Frame, Rotation = Rotation,
+                Fid = Fid, Flags = Flags, Elevation = Elevation, Pid = Pid, Cid = Cid,
+                LightDistance = LightDistance, LightIntensity = LightIntensity, Outline = Outline,
+                Sid = Sid, ScriptIndex = ScriptIndex, InventoryCapacity = InventoryCapacity, InventoryPointer = InventoryPointer,
+                Data = Data == null ? new int[0] : (int[])Data.Clone()
+            };
+            foreach (InventoryEntry entry in Inventory)
+                copy.Inventory.Add(new InventoryEntry { Quantity = entry.Quantity, Item = entry.Item == null ? null : entry.Item.Clone() });
+            return copy;
+        }
     }
 
     public sealed class InventoryEntry
@@ -210,6 +226,11 @@ namespace OFFalloutEditor
         public int Field48;
         public int HowMuch;
         public int Field50;
+
+        public MapScriptRecord Clone()
+        {
+            return (MapScriptRecord)MemberwiseClone();
+        }
     }
 
     public sealed class EdgeBlock
@@ -219,6 +240,8 @@ namespace OFFalloutEditor
         public int Top = MapConstants.DefaultTopEdge;
         public int Right = MapConstants.DefaultRightEdge;
         public int Bottom = MapConstants.DefaultBottomEdge;
+        /// <summary>Version 2 .edg data (angled edges and flags, 5 words) of the first block of a level; null for version 1.</summary>
+        public int[] Version2Data;
     }
 
     /// <summary>Complete editable representation of one Fallout MAP file.</summary>
@@ -296,8 +319,33 @@ namespace OFFalloutEditor
             Flags &= ~MapConstants.ElevationAbsentBit(elevation);
         }
 
+        /// <summary>Deep copy of the whole map (used by undo).</summary>
+        public FalloutMap Clone()
+        {
+            var copy = new FalloutMap
+            {
+                Version = Version, Name = Name, EnteringTile = EnteringTile, EnteringElevation = EnteringElevation,
+                EnteringRotation = EnteringRotation, ScriptIndex = ScriptIndex, Flags = Flags, Darkness = Darkness,
+                MapIndex = MapIndex, LastVisitTime = LastVisitTime, Reserved = (int[])Reserved.Clone(),
+                IgnoredTrailingBytes = IgnoredTrailingBytes
+            };
+            copy.GlobalVars.AddRange(GlobalVars);
+            copy.LocalVars.AddRange(LocalVars);
+            for (int e = 0; e < MapConstants.ElevationCount; e++)
+            {
+                copy.Tiles[e] = Tiles[e] == null ? null : (uint[])Tiles[e].Clone();
+                foreach (MapObject obj in Objects[e]) copy.Objects[e].Add(obj.Clone());
+            }
+            for (int i = 0; i < Scripts.Length; i++)
+            {
+                foreach (MapScriptRecord rec in Scripts[i]) copy.Scripts[i].Add(rec.Clone());
+            }
+            return copy;
+        }
+
         public void RemoveElevation(int elevation)
         {
+            foreach (MapObject obj in Objects[elevation]) DetachScriptsRecursive(obj);
             Tiles[elevation] = null;
             Objects[elevation].Clear();
             Flags |= MapConstants.ElevationAbsentBit(elevation);
@@ -329,13 +377,14 @@ namespace OFFalloutEditor
             }
         }
 
-        public int AllocateObjectId()
+        public int AllocateObjectId(HashSet<int> alsoUsed = null)
         {
             var used = new HashSet<int>();
             foreach (var list in Objects)
             {
                 foreach (var obj in list) CollectIds(obj, used);
             }
+            if (alsoUsed != null) used.UnionWith(alsoUsed);
             int start = used.Count == 0 ? 1 : (used.Max() % (MapConstants.PlayerObjectId - 1)) + 1;
             for (int i = 0; i < MapConstants.PlayerObjectId - 1; i++)
             {
@@ -444,19 +493,49 @@ namespace OFFalloutEditor
             obj.ScriptIndex = -1;
         }
 
-        /// <summary>Removes a top-level object and its script record. Nested inventory is removed with it.</summary>
-        public void RemoveObject(MapObject obj)
+        /// <summary>Detaches the scripts of an object and of every item in its inventory.</summary>
+        public void DetachScriptsRecursive(MapObject obj)
+        {
+            if (obj == null) return;
+            foreach (MapObject node in Walk(obj).ToList()) DetachObjectScript(node);
+        }
+
+        /// <summary>
+        /// Removes a top-level object. Its scripts and the scripts in its inventory are removed too,
+        /// unless keepScripts is true (the object moves into an inventory and keeps its scripts).
+        /// </summary>
+        public void RemoveObject(MapObject obj, bool keepScripts = false)
         {
             if (obj == null) return;
             for (int e = 0; e < Objects.Length; e++)
             {
                 if (Objects[e].Remove(obj))
                 {
-                    DetachObjectScript(obj);
+                    if (!keepScripts) DetachScriptsRecursive(obj);
                     obj.Elevation = e;
                     return;
                 }
             }
+        }
+
+        /// <summary>Copies an object with new object IDs and its own copies of the script records.</summary>
+        public MapObject DuplicateObject(MapObject source)
+        {
+            if (source == null) return null;
+            MapObject copy = source.Clone();
+            var newIds = new HashSet<int>();
+            foreach (MapObject node in Walk(copy).ToList())
+            {
+                node.Id = AllocateObjectId(newIds);
+                newIds.Add(node.Id);
+                if (node.Sid == -1) continue;
+                MapScriptRecord original = FindScriptBySid(node.Sid);
+                int list = PidUtil.ScriptTypeOfSid(node.Sid);
+                node.Sid = -1;
+                if (original == null || original.Index < 0) { node.ScriptIndex = -1; continue; }
+                AttachObjectScript(node, original.Index, list);
+            }
+            return copy;
         }
     }
 

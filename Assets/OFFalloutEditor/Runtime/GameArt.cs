@@ -27,7 +27,7 @@ namespace OFFalloutEditor
         private readonly Dictionary<int, string> tilePathCache = new Dictionary<int, string>();
         private readonly Dictionary<int, string> objectPathCache = new Dictionary<int, string>();
         private readonly Dictionary<string, FrmFrame> frameCache = new Dictionary<string, FrmFrame>(StringComparer.OrdinalIgnoreCase);
-        private readonly List<string> frameCacheOrder = new List<string>();
+        private readonly Queue<string> frameCacheOrder = new Queue<string>();
         private const int FrameCacheLimit = 100000;
 
         public bool Ready { get; private set; }
@@ -43,6 +43,28 @@ namespace OFFalloutEditor
         }
 
         public void Dispose() { }
+
+        /// <summary>Reads the tile and object art a map uses, so the first draw is fast.</summary>
+        public void Preload(FalloutMap map)
+        {
+            if (!Ready || map == null) return;
+            for (int elevation = 0; elevation < MapConstants.ElevationCount; elevation++)
+            {
+                uint[] tiles = map.Tiles[elevation];
+                if (tiles == null) continue;
+                foreach (uint value in tiles)
+                {
+                    int floorId = (int)(value & 0x0FFF);
+                    if (floorId != 0 && floorId != MapConstants.NoTile) GetTileFrame(floorId);
+                    int roofId = (int)((value >> 16) & 0x0FFF);
+                    if (roofId != 0 && roofId != MapConstants.NoTile) GetTileFrame(roofId);
+                }
+                foreach (MapObject obj in map.Objects[elevation])
+                {
+                    if (obj != null) GetObjectFrame(obj.Fid, obj.Rotation, obj.Frame);
+                }
+            }
+        }
 
         public string ResolveTileArt(int tileId)
         {
@@ -112,7 +134,7 @@ namespace OFFalloutEditor
                 fileName = null;
                 foreach (string candidate in candidates)
                 {
-                    if (vfs.ReadFile("art/" + folder + "/" + candidate.ToLowerInvariant()) != null)
+                    if (vfs.FileExists("art/" + folder + "/" + candidate.ToLowerInvariant()))
                     {
                         fileName = candidate;
                         break;
@@ -242,13 +264,12 @@ namespace OFFalloutEditor
                 int removeCount = Math.Max(1, frameCache.Count / 4);
                 for (int i = 0; i < removeCount && frameCacheOrder.Count > 0; i++)
                 {
-                    string oldKey = frameCacheOrder[0];
-                    frameCacheOrder.RemoveAt(0);
+                    string oldKey = frameCacheOrder.Dequeue();
                     frameCache.Remove(oldKey);
                 }
             }
             frameCache[key] = frame;
-            frameCacheOrder.Add(key);
+            frameCacheOrder.Enqueue(key);
         }
 
         private void LoadPalette()

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace OFFalloutEditor
 {
     /// <summary>Batch-mode checks. Run with -executeMethod OFFalloutEditor.FalloutMapSelfTest.Run.</summary>
-    public static class FalloutMapSelfTest
+    public static partial class FalloutMapSelfTest
     {
         private static readonly List<string> Lines = new List<string>();
         private static int failures;
@@ -17,6 +17,7 @@ namespace OFFalloutEditor
         {
             Lines.Clear();
             failures = 0;
+            sourceSame = sourceDifferent = 0;
             string reportPath = Path.Combine(Path.GetTempPath(), "official_fallout_selftest.txt");
             try
             {
@@ -31,6 +32,7 @@ namespace OFFalloutEditor
                 TestPlayModeEditor();
                 TestUserManual();
                 TestCanvasControls();
+                TestFixes();
                 TestGameData(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestFallout1Data(Environment.GetEnvironmentVariable("OF_FALLOUT1_GAME") ?? "C:/Program Files (x86)/Steam/steamapps/common/Fallout");
             }
@@ -39,6 +41,8 @@ namespace OFFalloutEditor
                 failures++;
                 Lines.Add("FATAL: " + ex);
             }
+            if (sourceSame + sourceDifferent > 0)
+                Check(true, "Rewritten real maps keep all data of the original files (" + (sourceSame + sourceDifferent) + " maps, " + sourceSame + " also byte-identical)");
             Lines.Add("SELF TEST RESULT: " + (failures == 0 ? "ALL PASSED" : failures + " FAILURE(S)"));
             File.WriteAllText(reportPath, string.Join("\n", Lines.ToArray()));
             UnityEngine.Debug.Log("Old Fallout Map Editor self test:\n" + string.Join("\n", Lines.ToArray()));
@@ -352,7 +356,7 @@ namespace OFFalloutEditor
             {
                 "Open the editor", "Load the game folder", "Mods and load order", "Editor choices", "Map tab", "Build tab", "Objects tab",
                 "Storage containers", "Inventory sorter", "Variables tab", "Check tab", "Dialogue tab", "Generate map tab",
-                "Test in Game", "Play mode editor", "User manual update rule"
+                "Test in Game", "Play mode editor", "User manual update rule", "Undo", "Redo", "Unsaved changes", "Restore game files"
             };
             string[] missing = required.Where(r => text.IndexOf(r, StringComparison.OrdinalIgnoreCase) < 0).ToArray();
             Check(missing.Length == 0, "User manual documents every current editor feature" + (missing.Length == 0 ? "" : " (missing: " + string.Join(", ", missing) + ")"));
@@ -366,8 +370,8 @@ namespace OFFalloutEditor
             var bootstrap = t.GetMethod("Bootstrap", flags);
             bool hasAutoStart = bootstrap != null && bootstrap.GetCustomAttributes(typeof(RuntimeInitializeOnLoadMethodAttribute), false).Length > 0;
             Check(hasAutoStart, "Play mode editor starts by itself when Play is pressed");
-            bool usesEditorApi = t.Assembly.GetReferencedAssemblies().Any(a => a.Name == "UnityEditor");
-            Check(!usesEditorApi, "The runtime assembly does not use UnityEditor APIs and runs in Play mode");
+            string[] editorUsers = RuntimeFilesUsingUnityEditor();
+            Check(editorUsers.Length == 0, "The runtime sources do not use UnityEditor APIs and run in Play mode" + (editorUsers.Length == 0 ? "" : " (found in: " + string.Join(", ", editorUsers) + ")"));
             var instanceFlags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             Check(t.GetMethod("OnGUI", instanceFlags) != null && t.GetMethod("DrawToolbar", instanceFlags) != null && t.GetMethod("DrawCanvasArea", instanceFlags) != null && t.GetMethod("DrawSideTabs", instanceFlags) != null, "Play mode editor has the toolbar, side tabs and map canvas UI");
         }
@@ -466,6 +470,7 @@ namespace OFFalloutEditor
                     Lines.Add("INFO FO1 proto " + t + ": " + (sample == null ? "(none)" : sample.DisplayLabel + ", fid=0x" + ((uint)sample.Fid).ToString("X8") + ", subtype=" + sample.Subtype));
                 }
                 Check(db.LoadedFileCount > 200, "Fallout 1 prototype database loads from DAT1 archives");
+                CheckMiscProtosHaveNoScript(db, "FO1 ");
                 Check(db.MissingFileCount == 0, "All Fallout 1 prototype files listed in the prototype lists are found (missing: " + db.MissingFileCount + ")");
                 Check(db.ScriptNames.Length > 100, "Fallout 1 scripts.lst loads from the DAT1 archives");
                 Check(db.TileNames.Length > 100, "Fallout 1 tiles.lst loads from the DAT1 archives");
@@ -495,6 +500,7 @@ namespace OFFalloutEditor
                         int objCount = m.AllTopLevelObjects().Count();
                         byte[] written = FalloutMapIO.WriteBytes(m, db.SubtypeOf);
                         var again = FalloutMapIO.ReadBytes(written, db.SubtypeOf);
+                        ReportSourceMatch("FO1 " + name, source, written, db);
                         if (again.Version != 19 || again.Name != m.Name || again.EnteringTile != m.EnteringTile || again.AllTopLevelObjects().Count() != objCount)
                         { failed++; Lines.Add("FAIL FO1 map " + name + ": changed after read and write"); continue; }
                         if (!written.SequenceEqual(FalloutMapIO.WriteBytes(again, db.SubtypeOf)))
@@ -540,10 +546,12 @@ namespace OFFalloutEditor
                 Lines.Add("INFO mods loaded: " + vfs.ModNames.Count + (vfs.ModNames.Count > 0 ? " (" + vfs.ModSummary + ")" : ""));
                 if (hasModsOrder) Check(vfs.ModNames.Count > 0, "Mods from mods/mods_order.txt are loaded (" + vfs.ModNames.Count + ")");
                 string engine = GameTestRunner.FindEngine(vfs.GameRoot);
-                Check(engine != null && GameTestRunner.IsFallout2Engine(engine), "Fallout 2 engine is found for Test in Game (" + engine + ")");
+                if (engine != null && GameTestRunner.IsFallout2Engine(engine)) Check(true, "Fallout 2 engine is found for Test in Game (" + engine + ")");
+                else Lines.Add("SKIP no Fallout 2 engine in " + vfs.GameRoot + " (found: " + (engine ?? "none") + "); Test in Game is not available there");
                 var db = ProtoDatabase.Load(vfs);
                 Lines.Add("INFO prototypes loaded: " + db.LoadedFileCount + ", missing: " + db.MissingFileCount + ", scripts: " + db.ScriptNames.Length + ", tiles: " + db.TileNames.Length + ", archives: " + vfs.ArchiveSummary);
                 Check(db.LoadedFileCount > 500, "Prototype database loads from the game archives");
+                CheckMiscProtosHaveNoScript(db, "");
                 Check(db.MissingFileCount == 0, "All prototype files listed in the loaded prototype lists are found");
                 Check(db.ScriptNames.Length > 500, "scripts.lst loads from the game archives");
                 Check(db.TileNames.Length > 100, "tiles.lst loads from the game archives");
@@ -587,6 +595,7 @@ namespace OFFalloutEditor
                     {
                         var m = FalloutMapIO.ReadBytes(source, db.SubtypeOf);
                         byte[] written = FalloutMapIO.WriteBytes(m, db.SubtypeOf);
+                        ReportSourceMatch(name, source, written, db);
                         var again = FalloutMapIO.ReadBytes(written, db.SubtypeOf);
                         if (m.AllTopLevelObjects().Count() != again.AllTopLevelObjects().Count()) { failed++; Lines.Add("FAIL extra map " + name + ": object count changed"); }
                         else tested++;
@@ -710,6 +719,7 @@ namespace OFFalloutEditor
                             again.AllTopLevelObjects().Count() == objCount && again.Tiles[0] != null == (map.Tiles[0] != null);
                 for (int i = 0; i < 5; i++) same &= again.Scripts[i].Count == map.Scripts[i].Count;
                 bool stable = written.SequenceEqual(FalloutMapIO.WriteBytes(again, db.SubtypeOf));
+                ReportSourceMatch(name, source, written, db);
                 var issues = MapValidator.Validate(map, CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch, db, MapEdgeFile.CreateDefault(map));
                 int errors = issues.Count(i => i.Severity == IssueSeverity.Error);
                 int warnings = issues.Count(i => i.Severity == IssueSeverity.Warning);

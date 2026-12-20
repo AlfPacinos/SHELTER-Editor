@@ -12,6 +12,8 @@ namespace OFFalloutEditor
     /// </summary>
     public static class MapEdgeFile
     {
+        private const int V2Words = 5;
+
         public static List<EdgeBlock> CreateDefault(FalloutMap map)
         {
             var blocks = new List<EdgeBlock>();
@@ -51,14 +53,16 @@ namespace OFFalloutEditor
                 int level = ReadI32(data, pos);
                 pos += 4;
                 if (level < 0 || level >= MapConstants.ElevationCount) throw new InvalidDataException("Invalid EDG level " + level + ".");
-                if (version == 2 && !firstSeen[level])
-                {
-                    if (pos + 24 > data.Length) throw new InvalidDataException("EDG version 2 block is cut short.");
-                    pos += 20; // angled edge data + flags
-                }
-                firstSeen[level] = true;
                 var block = new EdgeBlock();
                 block.Elevation = level;
+                if (version == 2 && !firstSeen[level])
+                {
+                    if (pos + 36 > data.Length) throw new InvalidDataException("EDG version 2 block is cut short.");
+                    block.Version2Data = new int[V2Words];
+                    for (int i = 0; i < V2Words; i++) block.Version2Data[i] = ReadI32(data, pos + i * 4);
+                    pos += V2Words * 4; // angled edge data + flags
+                }
+                firstSeen[level] = true;
                 block.Left = ReadI32(data, pos);
                 block.Top = ReadI32(data, pos + 4);
                 block.Right = ReadI32(data, pos + 8);
@@ -75,12 +79,21 @@ namespace OFFalloutEditor
             if (map == null) throw new ArgumentNullException(nameof(map));
             var list = blocks == null ? CreateDefault(map) : blocks.Where(b => map.HasElevation(b.Elevation)).OrderBy(b => b.Elevation).ToList();
             if (list.Count == 0) list = CreateDefault(map);
+            // Keep version 2 (angled edges) when the loaded file had it.
+            bool version2 = list.Any(b => b.Version2Data != null);
             var w = new BigEndianWriter();
             w.Bytes(Encoding.ASCII.GetBytes("EDGE"));
-            w.Int32(1);
+            w.Int32(version2 ? 2 : 1);
+            bool[] firstSeen = new bool[MapConstants.ElevationCount];
             foreach (var b in list)
             {
                 w.Int32(b.Elevation);
+                if (version2 && !firstSeen[b.Elevation])
+                {
+                    for (int i = 0; i < V2Words; i++)
+                        w.Int32(b.Version2Data != null && i < b.Version2Data.Length ? b.Version2Data[i] : 0);
+                }
+                firstSeen[b.Elevation] = true;
                 w.Int32(b.Left);
                 w.Int32(b.Top);
                 w.Int32(b.Right);

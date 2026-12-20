@@ -93,8 +93,13 @@ namespace OFFalloutEditor
                 if (sub == 0 && data.Length >= 2) data[1] = proto.OpenFlags;
                 else if (sub == 1)
                 {
-                    if (version == 19 && data.Length >= 2) data[1] = proto.DestBuiltTile;
-                    else if (data.Length >= 3)
+                    if (version == 19 && data.Length >= 3)
+                    {
+                        // Fallout 1 order: destination map, then destination built tile.
+                        data[1] = proto.DestMap == 0 ? -1 : proto.DestMap;
+                        data[2] = proto.DestBuiltTile;
+                    }
+                    else if (version != 19 && data.Length >= 3)
                     {
                         data[1] = proto.DestBuiltTile;
                         data[2] = proto.DestMap == 0 ? -1 : proto.DestMap;

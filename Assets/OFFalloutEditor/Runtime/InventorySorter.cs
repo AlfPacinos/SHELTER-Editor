@@ -101,8 +101,7 @@ namespace OFFalloutEditor
             else
             {
                 entry.Quantity -= quantity;
-                item = CloneItem(entry.Item);
-                item.Id = map.AllocateObjectId();
+                item = map.DuplicateObject(entry.Item);
             }
             item.Elevation = Math.Max(0, Math.Min(2, to.Elevation));
             if (IsStorage(to, protos)) item.Flags &= ~EquipFlags;
@@ -136,7 +135,7 @@ namespace OFFalloutEditor
             int count = 0;
             foreach (MapObject obj in loose)
             {
-                map.RemoveObject(obj);
+                map.RemoveObject(obj, keepScripts: true);
                 obj.Tile = -1;
                 obj.Elevation = Math.Max(0, Math.Min(2, elevation));
                 obj.Flags &= ~EquipFlags;
@@ -146,38 +145,6 @@ namespace OFFalloutEditor
             if (storage.InventoryCapacity < storage.Inventory.Count) storage.InventoryCapacity = storage.Inventory.Count;
             Sort(storage, protos);
             return count;
-        }
-
-        public static MapObject CloneItem(MapObject item)
-        {
-            if (item == null) return null;
-            var copy = new MapObject
-            {
-                Id = item.Id,
-                Tile = item.Tile,
-                X = item.X,
-                Y = item.Y,
-                Sx = item.Sx,
-                Sy = item.Sy,
-                Frame = item.Frame,
-                Rotation = item.Rotation,
-                Fid = item.Fid,
-                Flags = item.Flags,
-                Elevation = item.Elevation,
-                Pid = item.Pid,
-                Cid = item.Cid,
-                LightDistance = item.LightDistance,
-                LightIntensity = item.LightIntensity,
-                Outline = item.Outline,
-                Sid = item.Sid,
-                ScriptIndex = item.ScriptIndex,
-                InventoryCapacity = item.InventoryCapacity,
-                InventoryPointer = item.InventoryPointer,
-                Data = item.Data == null ? new int[0] : (int[])item.Data.Clone()
-            };
-            foreach (InventoryEntry entry in item.Inventory)
-                copy.Inventory.Add(new InventoryEntry { Quantity = entry.Quantity, Item = CloneItem(entry.Item) });
-            return copy;
         }
 
         private static bool CanMerge(MapObject a, MapObject b, ProtoDatabase protos)

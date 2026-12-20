@@ -32,6 +32,8 @@ namespace OFFalloutEditor
         private string currentPath;
         private bool dirty;
         private bool canvasDirty = true;
+        private readonly MapHistory history = new MapHistory();
+        private bool pendingCommit;
 
         private FalloutGame newMapGame = FalloutGame.Fallout2;
         private CompatibilityOptions compat = CompatibilityOptions.HiResPatch;
@@ -136,7 +138,7 @@ namespace OFFalloutEditor
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
-            if (UnityEngine.Object.FindFirstObjectByType<FalloutMapPlayEditor>() != null) return;
+            if (UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>() != null) return;
             var go = new GameObject("Old Fallout Map Editor (Play Mode)");
             DontDestroyOnLoad(go);
             go.AddComponent<FalloutMapPlayEditor>();
@@ -170,10 +172,94 @@ namespace OFFalloutEditor
             }
             CreateMap(newMapGame);
             if (!string.IsNullOrEmpty(gameFolder) && Directory.Exists(gameFolder)) TryLoadGameFolder(gameFolder, false);
+            RecoverUnsavedMap();
         }
 
         private void Update()
         {
+            CommitPendingEdit();
+        }
+
+        private static string RecoveryDir
+        {
+            get { return Path.Combine(Application.persistentDataPath, "Recovery"); }
+        }
+
+        /// <summary>Brings back the map that was not saved when the editor last closed.</summary>
+        private void RecoverUnsavedMap()
+        {
+            if (!MapRecovery.Exists(RecoveryDir)) return;
+            FalloutMap recovered;
+            List<EdgeBlock> recoveredEdges;
+            string source, error;
+            if (MapRecovery.TryLoad(RecoveryDir, SubtypeResolver, out recovered, out recoveredEdges, out source, out error))
+            {
+                map = recovered;
+                edges = recoveredEdges;
+                currentPath = source;
+                activeElevation = map.HasElevation(0) ? 0 : map.PresentElevations().FirstOrDefault();
+                history.Reset(map);
+                dirty = true;
+                canvas.RequestFit();
+                if (canvas.Art != null) canvas.Art.Preload(map);
+                RefreshCanvas();
+                statusMessage = "Recovered the unsaved map " + map.Name + ". Save it to keep it.";
+            }
+            else
+            {
+                Debug.LogWarning("Old Fallout Map Editor: the unsaved map could not be recovered: " + error);
+            }
+            MapRecovery.Clear(RecoveryDir);
+        }
+
+        private void KeepUnsavedMap()
+        {
+            if (!dirty || map == null) return;
+            CommitPendingEdit();
+            string error;
+            if (MapRecovery.Save(RecoveryDir, map, edges, currentPath, SubtypeResolver, out error)) dirty = false;
+            else Debug.LogWarning("Old Fallout Map Editor: could not keep a copy of the unsaved map: " + error);
+        }
+
+        private void OnApplicationQuit()
+        {
+            KeepUnsavedMap();
+        }
+
+        private void CommitPendingEdit()
+        {
+            if (!pendingCommit) return;
+            pendingCommit = false;
+            history.Commit(map);
+        }
+
+        private void UndoEdit(bool redo)
+        {
+            CommitPendingEdit();
+            FalloutMap restored = redo ? history.Redo() : history.Undo();
+            if (restored == null)
+            {
+                statusMessage = redo ? "Nothing to redo." : "Nothing to undo.";
+                return;
+            }
+            int selectedId = selectedObject != null ? selectedObject.Id : -1;
+            map = restored;
+            selectedObject = selectedId >= 0 ? map.AllTopLevelObjects().FirstOrDefault(o => o.Id == selectedId) : null;
+            transferTarget = null;
+            if (!map.HasElevation(activeElevation) && map.PresentElevations().Length > 0) activeElevation = map.PresentElevations()[0];
+            MapEdgeFile.EnsureBlocks(edges, map);
+            dirty = true;
+            statusMessage = redo ? "Redo." : "Undo.";
+            RefreshCanvas();
+        }
+
+        /// <summary>Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes, when no text field has focus.</summary>
+        private void HandleUndoKeys()
+        {
+            Event e = Event.current;
+            if (e.type != EventType.KeyDown || !(e.control || e.command) || GUIUtility.keyboardControl != 0) return;
+            if (e.keyCode == KeyCode.Z) { UndoEdit(e.shift); e.Use(); }
+            else if (e.keyCode == KeyCode.Y) { UndoEdit(true); e.Use(); }
         }
 
         private void ApplyPendingState()
@@ -229,6 +315,7 @@ namespace OFFalloutEditor
 
         private void OnDestroy()
         {
+            KeepUnsavedMap();
             canvas.Dispose();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
             if (gameFs != null)
@@ -246,6 +333,7 @@ namespace OFFalloutEditor
         private void MarkDirty()
         {
             dirty = true;
+            pendingCommit = true;
             canvasDirty = true;
         }
 
@@ -268,6 +356,8 @@ namespace OFFalloutEditor
             tool = ToolMode.Select;
             edges = MapEdgeFile.CreateDefault(map);
             lastIssues = new List<ValidationIssue>();
+            pendingCommit = false;
+            history.Reset(map);
             canvas.RequestFit();
             RefreshCanvas();
             statusMessage = "New " + (game == FalloutGame.Fallout1 ? "Fallout 1" : "Fallout 2") + " map created. Set a name, then paint tiles or place objects.";
@@ -319,35 +409,6 @@ namespace OFFalloutEditor
             }
         }
 
-        private void PreloadMapArt(GameArt art, FalloutMap mapToLoad)
-        {
-            if (art == null || !art.Ready || mapToLoad == null) return;
-            for (int elevation = 0; elevation < 3; elevation++)
-            {
-                if (!mapToLoad.HasElevation(elevation)) continue;
-                uint[] tiles = mapToLoad.Tiles[elevation];
-                if (tiles != null)
-                {
-                    for (int i = 0; i < tiles.Length && i < MapConstants.SquareCount; i++)
-                    {
-                        uint value = tiles[i];
-                        int floorId = (int)(value & 0x0FFF);
-                        if (floorId != 0 && floorId != MapConstants.NoTile) art.GetTileFrame(floorId);
-                        int roofId = (int)((value >> 16) & 0x0FFF);
-                        if (roofId != 0 && roofId != 1 && roofId != MapConstants.NoTile) art.GetTileFrame(roofId);
-                    }
-                }
-                if (mapToLoad.Objects != null && elevation < mapToLoad.Objects.Length && mapToLoad.Objects[elevation] != null)
-                {
-                    foreach (MapObject obj in mapToLoad.Objects[elevation])
-                    {
-                        if (obj == null) continue;
-                        art.GetObjectFrame(obj.Fid, obj.Rotation, obj.Frame);
-                    }
-                }
-            }
-        }
-
         private void LoadMapData(byte[] data, string sourcePath)
         {
             if (data == null) throw new InvalidDataException("The map file is empty.");
@@ -371,11 +432,10 @@ namespace OFFalloutEditor
                 }
                 PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(sourcePath) ?? "");
             }
+            pendingCommit = false;
+            history.Reset(map);
             canvas.RequestFit();
-            if (canvas.Art != null && canvas.Art.Ready)
-            {
-                PreloadMapArt(canvas.Art, map);
-            }
+            if (canvas.Art != null) canvas.Art.Preload(map);
             RefreshCanvas();
             statusMessage = "Loaded " + map.Name + " (version " + map.Version + ", " + map.AllTopLevelObjects().Count() + " objects).";
             if (map.IsSavedState) statusMessage += " This is a saved-state file. Saving writes a clean map.";
@@ -384,18 +444,24 @@ namespace OFFalloutEditor
 
         private void TryLoadGameFolder(string folder, bool showResult)
         {
+            GameFileSystem vfs = null;
             try
             {
-                var vfs = GameFileSystem.Open(folder);
+                vfs = GameFileSystem.Open(folder);
                 var db = ProtoDatabase.Load(vfs);
                 if (db.LoadedFileCount == 0 && !vfs.HasArchives)
                     throw new InvalidDataException("No Fallout game data was found. Choose the game folder that contains master.dat and critter.dat (Fallout 1 or Fallout 2).");
                 if (gameFs != null) gameFs.Dispose();
                 if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
                 gameFs = vfs;
+                vfs = null;
                 protos = db;
-                canvas.Art = new GameArt(vfs);
-                gameFolder = vfs.GameRoot;
+                canvas.Art = new GameArt(gameFs);
+                if (map != null) canvas.Art.Preload(map);
+                // A prototype picked from the old game data may not exist in the new one.
+                selectedProto = null;
+                if (tool == ToolMode.Object) tool = ToolMode.Select;
+                gameFolder = gameFs.GameRoot;
                 PlayerPrefs.SetString(PrefGameFolder, gameFolder);
                 gameDataLoadFailed = false;
                 gameMapNames = gameFs.ListMapNames();
@@ -409,6 +475,7 @@ namespace OFFalloutEditor
             }
             catch (Exception ex)
             {
+                if (vfs != null) vfs.Dispose();
                 gameDataLoadFailed = true;
                 gameStatus = "Game data failed: " + ex.Message;
                 if (showResult) ShowMessage("Could not load game data", ex.Message);
@@ -852,6 +919,7 @@ namespace OFFalloutEditor
             EnsureStyles();
             if (modalTitle != null) { DrawMessageModal(); return; }
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
+            HandleUndoKeys();
             GUILayout.BeginVertical(GUILayout.ExpandHeight(true));
             DrawToolbar();
             DrawProfileBar();
@@ -891,6 +959,12 @@ namespace OFFalloutEditor
                     hasPendingShowGameMapPicker = true;
                 });
             }
+            GUILayout.Space(6);
+            GUI.enabled = history.CanUndo || pendingCommit;
+            if (GUILayout.Button("Undo", GUILayout.Width(50))) UndoEdit(false);
+            GUI.enabled = history.CanRedo;
+            if (GUILayout.Button("Redo", GUILayout.Width(50))) UndoEdit(true);
+            GUI.enabled = true;
             GUILayout.Space(6);
             if (GUILayout.Button("Save", GUILayout.Width(52))) SaveCurrent();
             if (GUILayout.Button("Save As...", GUILayout.Width(80))) SaveAs();
@@ -1059,9 +1133,10 @@ namespace OFFalloutEditor
 
             GUILayout.Space(6);
             Bold("View");
-            canvas.ShowHex = GUILayout.Toggle(canvas.ShowHex, " Show hex dots at close zoom");
-            canvas.ShowGrid = GUILayout.Toggle(canvas.ShowGrid, " Show tile grid");
-            canvasDirty = true;
+            bool newHex = GUILayout.Toggle(canvas.ShowHex, " Show hex dots at close zoom");
+            if (newHex != canvas.ShowHex) { canvas.ShowHex = newHex; canvasDirty = true; }
+            bool newGrid = GUILayout.Toggle(canvas.ShowGrid, " Show tile grid");
+            if (newGrid != canvas.ShowGrid) { canvas.ShowGrid = newGrid; canvasDirty = true; }
 
             if ((compat & CompatibilityOptions.HiResPatch) != 0)
             {
@@ -1127,11 +1202,11 @@ namespace OFFalloutEditor
                 GUILayout.EndHorizontal();
                 GUILayout.Space(4);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Fill floor")) FillLayer(false);
-                if (GUILayout.Button("Fill roof")) FillLayer(true);
+                if (GUILayout.Button("Fill floor")) ShowConfirm("Fill floor?", "Set every floor square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(false));
+                if (GUILayout.Button("Fill roof")) ShowConfirm("Fill roof?", "Set every roof square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(true));
                 GUILayout.EndHorizontal();
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Clear tiles")) ShowConfirm("Clear tiles?", "Reset all floor and roof squares on elevation " + activeElevation + " to empty?", ClearTilesNow);
+                if (GUILayout.Button("Clear tiles") && map.HasElevation(activeElevation)) ShowConfirm("Clear tiles?", "Reset all floor and roof squares on elevation " + activeElevation + " to empty?", ClearTilesNow);
                 if (GUILayout.Button("Clear objects")) ShowConfirm("Clear objects?", "Delete all " + map.Objects[activeElevation].Count + " object(s) on elevation " + activeElevation + "?", ClearObjectsNow);
                 GUILayout.EndHorizontal();
             }
@@ -1201,6 +1276,7 @@ namespace OFFalloutEditor
 
         private void ClearTilesNow()
         {
+            if (!map.HasElevation(activeElevation)) return;
             map.Tiles[activeElevation] = FalloutMap.CreateEmptyTileBlock();
             MarkDirty();
             statusMessage = "Tiles cleared on elevation " + activeElevation + ".";
@@ -1239,13 +1315,13 @@ namespace OFFalloutEditor
             if (TryParseHex(flagsHex, out parsed) && unchecked((int)parsed) != selectedObject.Flags)
             {
                 selectedObject.Flags = unchecked((int)parsed);
-                RefreshCanvas();
+                MarkDirty();
             }
             string fidHex = TextField("Art FID (hex)", "0x" + ((uint)selectedObject.Fid).ToString("X8"));
             if (TryParseHex(fidHex, out parsed) && unchecked((int)parsed) != selectedObject.Fid)
             {
                 selectedObject.Fid = unchecked((int)parsed);
-                RefreshCanvas();
+                MarkDirty();
             }
             int newLightDist = IntField("Light distance", selectedObject.LightDistance);
             if (newLightDist != selectedObject.LightDistance) { selectedObject.LightDistance = Mathf.Clamp(newLightDist, 0, 8); MarkDirty(); }
@@ -1320,7 +1396,11 @@ namespace OFFalloutEditor
                 GUILayout.EndHorizontal();
                 if (moved || removeIndex >= 0)
                 {
-                    if (removeIndex >= 0) selectedObject.Inventory.RemoveAt(removeIndex);
+                    if (removeIndex >= 0)
+                    {
+                        map.DetachScriptsRecursive(selectedObject.Inventory[removeIndex].Item);
+                        selectedObject.Inventory.RemoveAt(removeIndex);
+                    }
                     MarkDirty();
                     break;
                 }
@@ -1597,7 +1677,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button("Fit map")) canvas.RequestFit();
             if (GUILayout.Button("User manual")) OpenUserManual();
             GUILayout.EndHorizontal();
-            if (GameTestRunner.HasSavedConfig(gameFolder) && GUILayout.Button("Restore game ddraw.ini (undo test starting map)"))
+            if (GameTestRunner.HasSavedConfig(gameFolder) && GUILayout.Button("Restore game files (undo Test in Game)"))
                 RestoreGameConfig();
 
             string mapOut = !string.IsNullOrEmpty(currentPath) ? currentPath : MapNaming.BaseName(map.Name).ToLowerInvariant() + ".map";
@@ -1620,7 +1700,7 @@ namespace OFFalloutEditor
             string folder = PlayerPrefs.GetString(PrefGameFolder, gameFolder);
             if (string.IsNullOrEmpty(folder) || !GameTestRunner.HasSavedConfig(folder))
             {
-                ShowMessage("No saved game config", "No saved ddraw.ini backup was found. Test a map in the game first.");
+                ShowMessage("Nothing to restore", "Test in Game has not changed this game folder. Test a map in the game first.");
                 return;
             }
             string message;
@@ -1898,7 +1978,7 @@ namespace OFFalloutEditor
                 GameTestRunner.StartEngine(gameFolder, engine);
                 statusMessage = "Test map written to " + written + ". Started " + engine + ". Choose New Game in the game.";
                 string modsNote = gameFs != null && gameFs.ModNames.Count > 0 ? "The engine loads " + gameFs.ModNames.Count + " mod entries from mods\\mods_order.txt (" + gameFs.ModSummary + ").\n\n" : "";
-                ShowMessage("Map test started", "Wrote " + MapNaming.Normalize(map.Name) + " to the game folder and started " + engine + ".\n\n" + modsNote + "In the game main menu choose New Game. sfall StartingMap loads this map instead of the first map.\n\nA backup of ddraw.ini is kept. Use the Check tab Restore button when you finish testing.");
+                ShowMessage("Map test started", "Wrote " + MapNaming.Normalize(map.Name) + " to the game folder and started " + engine + ".\n\n" + modsNote + "In the game main menu choose New Game. sfall StartingMap loads this map instead of the first map.\n\nThe editor keeps backups of ddraw.ini and of any game map file it replaced. Use Restore game files in the Check tab when you finish testing.");
             }
             catch (Exception ex)
             {
@@ -1976,6 +2056,7 @@ namespace OFFalloutEditor
             {
                 if (e.type == EventType.MouseDown && inside)
                 {
+                    history.BreakGroup();
                     GUIUtility.keyboardControl = 0;
                     if (e.button == 0 && !e.alt)
                     {
