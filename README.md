@@ -1,0 +1,101 @@
+# Old Fallout Map Editor
+
+A Unity Editor plugin that edits original Fallout 1 and Fallout 2 `.MAP` files.
+
+See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with **Tools > Old Fallout Map Editor > User Manual** or the **User manual** button in the Check tab. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
+
+## Start
+
+1. Open this Unity project in Unity 6.
+2. Open the editor in one of two ways:
+   - In the menu, click **Tools > Old Fallout Map Editor**, or
+   - open a scene (for example `SampleScene`) and press **Play**. The **Old Fallout Map Editor (Play Mode)** panel opens in the **Game** view by itself.
+3. If the game folder is not found, click **Game Folder...** and select the folder that contains `master.dat` and `critter.dat`.
+   For example: `D:\Games\Fallout 2` or `C:\Program Files (x86)\Steam\steamapps\common\Fallout`.
+
+When game data is loaded, the editor reads prototypes, names, tile names, scripts, dialogue files and maps directly from the archives and loose files. It reads Fallout 1 DAT1 archives (`master.dat`, `critter.dat`) and Fallout 2 DAT2 archives. For Fallout 2, mods are read in the same priority order as the game: `master_patches`, `critter_patches`, `mods\mods_order.txt` (folders and `.dat` files in one order), `[ExtraPatches]` `PatchFileXX` in `ddraw.ini`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. You do not need to unpack the archives. With the supplied Fallout 2 folder, 14 mods load (RPU, EcCo and more). With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load.
+
+## Editor choices
+
+- **New map game:** Fallout 1 (MAP version 19) or Fallout 2 (MAP version 20).
+- **Sfall:** adds Sfall checks in the Check tab. Sfall uses the standard MAP format, so no extra file is written.
+- **Hi-Res Patch:** the editor edits and writes the `.edg` map edge file next to the `.MAP` file on save. The game needs this file for correct map edges with the high resolution patch.
+
+## Make a map
+
+1. Select the game format, Sfall and Hi-Res Patch choices.
+2. Click **New**, or open a map from the game data with **Open from Game**.
+3. Paint tiles in the **Build** tab, or place prototypes in the **Objects** tab.
+4. Set the entering point, variables, scripts, inventory and edge values as needed.
+5. Open the **Check** tab. Errors block saving.
+6. Click **Save As...** and write the map into the game's `data\maps` folder (or a copy of it).
+7. With Hi-Res Patch enabled, copy the `.edg` file together with the `.MAP` file.
+
+New objects get unique object IDs and a script record when their prototype has a script. The editor writes clean maps: it clears the saved-game flag and pads script extents as the original engine expects.
+
+To make the map reachable from the world map, add its index to `data\maps.txt` (Fallout 2) or `map.msg` (Fallout 1). The editor does not change those files.
+
+## Storage containers and item sorting
+
+- Open the **Objects** tab. The **Storage container asset** section lists the container prototypes from the game data (Item prototypes with subtype Container).
+- Click **Add storage container to map** to place the chosen container on the active elevation, near the entering point. Click **Pick for placing** to place it by hand with the Place object tool. The Type filter also has **Storage containers**.
+- Select a container on the map to see its storage inventory in the Objects tab. Pick an item in the palette to add it to the container.
+- **Sort inventory** orders items by kind (weapons, ammo, armor, drugs, misc items, keys, containers) and by name. It merges equal ammo and misc item stacks of the same type and data.
+- **Collect loose items** (storage containers only) moves all loose item objects on the same elevation into the container, then sorts it. Other containers stay where they are.
+- For any selected critter or container with items, use **Storage target** to pick a storage container, then **Move** on a stack or **Move all to storage**. A partial stack move makes a new item object with a new object ID. Items moved into a storage container lose their equipped flags.
+
+A storage container is a normal Fallout container prototype with its own script and art. The game opens it as a normal lootable container.
+
+## Make a dialogue
+
+1. Open the **Dialogue** tab in the side panel.
+2. Click a dialogue name from the game data to edit it, or click **New dialogue**.
+3. Each line has a message ID, a sound ID (usually empty) and text. Scripts show a line by its message ID.
+4. Click **Save to game folder** to write `data\text\english\dialog\<NAME>.MSG`. The game reads this loose file before `master.dat`. **Save As...** writes the file to any folder.
+
+The file uses the original `{id}{sound}{text}` format with CRLF line ends. Comments in original files and the original line wrapping are not kept when the editor saves the file. Multi-line text is joined into one line.
+
+## Make a procedural map
+
+1. Open the **Generate map** tab.
+2. Set the map name (8.3 name such as `HILLTWN.MAP`), game format, seed, style, area size, elevation count, tile art IDs and object counts.
+3. Click **Generate map**. The new map replaces the current map in the editor. Use **Save As...** to keep it.
+
+Styles: **Town** (roads and roof rectangles), **Wasteland** (ground patches), **Cave** (noise blob with edge tiles). The same seed and parameters always make the same map. The entering point is in the middle of elevation 0. Without game data, the map has tiles only.
+
+## Test a map in the game
+
+1. Load the game folder and a valid map (the Check tab must show no errors).
+2. Click **Test in Game**. The editor writes the map to `<game>\data\maps\<NAME>.MAP` (and `.edg` with Hi-Res Patch), sets `StartingMap` in `[Misc]` of `<game>\ddraw.ini`, and starts the engine (`fallout2.exe` is preferred).
+3. In the game main menu, choose **New Game**. sfall loads the test map instead of the first map.
+
+Keep a copy of original maps before you test a map name that already exists in the game. The first test keeps the original `ddraw.ini` as `ddraw.ini.ofeditor.bak`. To put the original file back, click **Restore game ddraw.ini** in the Check tab, or use **Tools > Old Fallout Map Editor > Restore Game Config**. This test needs sfall (a `ddraw.ini` file with `[Misc]`) and a Fallout 2 map (version 20). It does not work with the Fallout 1 engine; the editor shows a message instead of starting the game.
+
+## Validation and tests
+
+The **Check** tab validates the map before saving. It checks the header, map name, entering point, tile blocks, objects, prototype data, inventory, scripts, Sfall choices and Hi-Res Patch edges.
+
+Batch-mode self test:
+
+```
+Unity.exe -batchmode -nographics -projectPath "<project folder>" ^
+  -executeMethod OFFalloutEditor.FalloutMapSelfTest.Run ^
+  -logFile "%TEMP%\of_unity_test.log" -quit
+```
+
+The test writes `%TEMP%\official_fallout_selftest.txt`. For Fallout 2 it uses `D:\Games\Fallout 2` by default, or the folder in the `OF_FALLOUT_GAME` environment variable. For Fallout 1 it uses `C:\Program Files (x86)\Steam\steamapps\common\Fallout` by default, or the folder in the `OF_FALLOUT1_GAME` environment variable.
+
+The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`), and the Unity Editor window and self test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The self test checks that the Play mode editor is a `MonoBehaviour` that starts automatically on **Play** and that its runtime assembly does not use `UnityEditor` APIs.
+
+## Current test status
+
+- Editor C# code compiles against the installed Unity 6000.6.12f1 editor libraries.
+- The self test passes in Unity batch mode with the supplied Fallout 2 game folder. It covers Fallout 1/2 new-map round trips, scripts, inventory, `.edg` files, validation, the prototype database, six clean Fallout 2 maps and 12 more sample maps from the game archives.
+- The self test covers the dialogue format and one real Fallout 2 dialogue file (802 names listed), the Town/Wasteland/Cave generator (validation, save round trip, same seed gives same map), and the `StartingMap` change and restore on a test copy of `ddraw.ini`. The self test does not start the game engine.
+- The self test loads the mods from `D:\Games\Fallout 2\mods\mods_order.txt` (14 mod entries) and checks mod priority (later mods override earlier mods), mod dialogue files, prototypes from the modded lists with 0 missing files, a map from the RPU archive (`ABBASEM.MAP`), and real maps now read from the modded archives. A separate test with a temporary game folder checks the full load order with loose folders and small test archives: `master_patches`, `mods_order.txt` with mixed folder and `.dat` entries, `PatchFileXX`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. It also finds the Fallout 2 engine (`fallout2.exe`) for **Test in Game**.
+- The self test covers the map canvas math with a test texture: fit centering, texture row orientation, marker positions for objects and the entrance, elevation filtering, screen-to-hex and screen-to-square clicks, zoom anchor and pan delta.
+- The self test covers the inventory sorter and storage containers with test prototypes: sorting and stack merge, partial stack move with a new object ID, move all, equip flag clear, collecting loose items, validation, and map write/read round trip. The storage section in the editor window was not viewed, and collecting items was not tried in the game engine.
+- The self test also passes with the Fallout 1 game folder. Fallout 1 DAT1 archives load 2684 prototypes, 960 scripts, 1621 tile names, 621 dialogue names, 77 storage container prototypes and 72 map names with 0 missing prototypes. It reads a real Fallout 1 dialogue file (`ABEL.MSG`), and all 72 Fallout 1 maps (version 19) parse, rewrite byte-stable and validate with no errors. Generated Fallout 1 Town/Wasteland/Cave maps validate with no errors. It finds `falloutw.exe` and confirms that it is not used for **Test in Game**.
+- **Test in Game** works with Fallout 2 only. Fallout 1 was tested for game data loading, map reading, writing and validation, not in the Fallout 1 engine.
+- The Play mode editor compiles in the runtime assembly (`OFFalloutEditor.Runtime`) and the self test checks its auto-start method, GUI methods and that the runtime assembly does not reference `UnityEditor`. The Play mode panel was not viewed in the Game view; check by pressing **Play** in the scene.
+- The new dialogue, generator and Test in Game screens were not viewed in the editor window. The game engine was not started to load a test map.

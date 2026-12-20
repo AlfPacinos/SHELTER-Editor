@@ -1,0 +1,305 @@
+# Old Fallout Map Editor — User Manual
+
+This manual is for the Unity Editor plugin **Old Fallout Map Editor**. The plugin makes and edits original Fallout 1 and Fallout 2 `.MAP` files. It also makes dialogue files, makes procedural maps and starts the game on a test map.
+
+The manual changes with the editor. Section 17 tells how the manual stays up to date.
+
+## 1. Open the editor
+
+1. Open this Unity project in Unity 6.
+2. In the Unity menu, click **Tools > Old Fallout Map Editor**.
+3. A new map opens. If a Fallout 2 folder is found in a common place (for example `D:\Games\Fallout 2`), the editor loads the game data at the same time.
+
+The window has a toolbar at the top, a side panel on the left and the map canvas on the right.
+
+You can also use the editor inside Play mode. See section 18.
+
+## 2. Load the game folder
+
+The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives.
+
+1. Click **Game Folder...** in the toolbar.
+2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`).
+3. The status line shows how many prototypes, scripts and tile names were loaded.
+
+The editor reads loose files in `data\...` and the game archives: Fallout 1 DAT1 archives and Fallout 2 DAT2 archives. You do not need to unpack them. The status line shows the archives that were opened.
+
+For a Fallout 1 folder (for example `C:\Program Files (x86)\Steam\steamapps\common\Fallout`), the editor reads `master.dat` and `critter.dat` (DAT1) and the loose files in `data`. Fallout 1 has no `mods_order.txt`, `ddraw.ini` or `fallout2.cfg`, so no mods are loaded.
+
+For a Fallout 2 folder, the editor also reads mods: mod archives and folders from `mods\mods_order.txt`, `PatchFileXX` entries in the `[ExtraPatches]` section of `ddraw.ini`, `patchXXX.dat` files, `sfall.dat`, `critter.dat`, the `f2_res_dat` file from `fallout2.cfg`, and `master.dat`. The status line and the "Game data loaded" message show the loaded mods.
+
+Without a game folder you can still open and edit loose `.MAP` files, paint tiles and make dialogue files. You cannot place real prototypes, use container prototypes or run the game.
+
+### Mods and load order
+
+The editor uses the same file order as the game (from `ddraw.ini`):
+
+1. `master_patches` and `critter_patches` folders from `fallout2.cfg` (usually `data`)
+2. mods and folders in `mods\mods_order.txt`, from bottom to top: a later line overrides an earlier line
+3. `PatchFileXX` in `ddraw.ini` `[ExtraPatches]`: a larger number overrides a smaller number
+4. `patchXXX.dat`: a larger number overrides a smaller number
+5. `sfall.dat`
+6. `critter.dat`
+7. `f2_res_patches` from `f2_res.ini`
+8. `f2_res_dat` from `fallout2.cfg` (for example `mods\f2_res.dat`)
+9. `master.dat`
+
+A file in a higher step wins over the same file in a lower step. Lines in `mods_order.txt` that start with `;` or `#` are skipped. Names that do not exist are skipped. Mod `.dat` files are DAT archives. Mod folders are read as loose files. Folders and `.dat` files in `mods_order.txt` share one order: a later mod wins even when one mod is a folder and the other is a `.dat` file.
+
+With the supplied Fallout 2 folder, the editor loads 14 mods (RPU, EcCo and the other mods in `mods\mods_order.txt`). Prototypes, tile names, scripts, dialogue files, maps and prototype lists come from the modded game data.
+
+When you open a map from the game data, the editor uses the first match in this order: a clean `.MAP` from the load order above (folders and archives together, so a loose `.MAP` in `data\maps` wins over archive maps), then a loose `.SAV` in `data\maps` (a saved copy).
+
+## 3. Editor choices
+
+Below the main toolbar are three choices:
+
+- **New map game:** Fallout 1 (MAP version 19) or Fallout 2 (MAP version 20). This sets the format of new maps and procedural maps.
+- **Sfall:** adds Sfall checks to the validation. Sfall uses the standard MAP format. No extra map file is made.
+- **Hi-Res Patch:** the editor edits and writes a `.edg` file next to the `.MAP` file. The high resolution patch needs this file for correct map edges. Four hex values are stored for each elevation.
+
+The choices change the validation and the files the editor writes.
+
+## 4. Window layout and controls
+
+Toolbar buttons:
+
+- **New** — make a new empty map in the selected game format.
+- **Open Map...** — open a `.MAP` or `.SAV` file from disk. Gzip `.SAV` files are unpacked when read.
+- **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to open it. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
+- **Save** — write the current map. Errors block saving.
+- **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose.
+- **Game Folder...** — choose the Fallout game folder.
+- **Test in Game** — write the map to the game folder and start the engine on it. See section 12.
+- On the right, the toolbar shows the file name, or "Unsaved changes".
+
+Side tabs: **Map**, **Build**, **Objects**, **Variables**, **Check**, and on a second row **Dialogue** and **Generate map**.
+
+Canvas controls:
+
+- Left click — use the active tool. A left click on the canvas also takes keyboard focus away from text fields, so the Delete key works after you edit a field.
+- Right or middle drag, or Alt + left drag — move the view.
+- Mouse wheel — zoom in when you scroll up and zoom out when you scroll down. The point under the mouse pointer stays under the pointer.
+- **Zoom -**, **Zoom +**, **Fit** on the map bar — change the zoom. **Fit** shows the whole map, centered in the canvas.
+- Paint floor or roof: click or drag. A fast drag paints all squares between the last and the new mouse position, so the line has no gaps.
+- Delete key — delete the selected object when the mouse is over the map.
+- The green entrance marker and the object markers show only on their own elevation.
+- The bottom-left text shows the last action. The top-left text shows a hint for the active tool.
+
+Tools (Build tab): **Select**, **Paint floor**, **Paint roof**, **Place object**, **Delete object**, **Set entrance**.
+
+## 5. Map tab
+
+- **Map name (8.3)** — map file name. Use 1 to 8 characters (A-Z, 0-9, `_`, `-`, `$`, `~`) plus `.MAP`.
+- **Game format** — Fallout 1 (version 19) or Fallout 2 (version 20). Changing it converts ladder data words; check the map afterwards.
+- **Entering tile**, **Entering elevation**, **Entering rotation** — the player start point. The green marker on the canvas shows it.
+- **Map script index** — 1-based `scripts.lst` line of the map script. 0 means no map script.
+- **Map index (maps.txt)** — map index in the game map list.
+- **Darkness** — map darkness value.
+- **Elevations** — **Elevation 0/1/2 present** toggles. Each present elevation holds 10000 floor/roof squares and up to 40000 object hexes. Removing an elevation with objects asks first and deletes those objects.
+- **View** — **Show hex dots at close zoom** and **Show tile grid**.
+- **Hi-Res Patch map edges (.edg)** — the four edge hex values (West, North, East, South) for each elevation, and **Reset edges to full map**. This section is shown when Hi-Res Patch is on.
+
+The saved-game flag of a loaded file is cleared when the map is saved.
+
+## 6. Build tab
+
+- **Active elevation** — the elevation that all paint tools, object placement and object lists use.
+- **Floor** and **Roof** brushes: **Tile art ID (0-4095)**, **Tile flags (0-15)**, **Keep existing flags**, quick buttons **ID - 1**, **ID + 1** and **No tile (1)**. Tile art ID 1 means no tile.
+- Click or drag on the canvas to paint the floor or roof.
+- **Fill floor**, **Fill roof** — fill the whole active elevation with the brush.
+- **Clear tiles** — reset floor and roof squares on the active elevation.
+- **Clear objects** — delete all objects on the active elevation.
+- **Tile palette** — search tile names from `art\tiles\tiles.lst` and click a name to use it as the floor brush.
+
+Tile names come from the game data. The canvas draws generated isometric shapes, not original FRM art.
+
+## 7. Objects tab
+
+### Place an object
+
+1. Use **Search** and **Type** (**All objects**, **Items**, **Critters**, **Scenery**, **Walls**, **Misc**, **Storage containers**) to find a prototype.
+2. Click a prototype. The editor switches to the **Place object** tool.
+3. Click a hex on the canvas. The object is placed on the active elevation.
+
+New objects get unique object IDs below 18000. If the prototype has a script, the editor adds a script record for the object.
+
+### Selected object inspector
+
+When you select an object on the canvas with **Select** (or a storage container from the list), the top of the Objects tab shows:
+
+- **Selected: name**, **Object ID / PID**
+- **Tile**, **Rotation**, **Frame**
+- **Flags (hex)**, **Art FID (hex)**
+- **Light distance**, **Light intensity**
+- **Type data** — the data words for the object type (for example door open flags, stairs destination, critter HP and AI packet, ammo count)
+- **Script** — **scripts.lst line**, **Apply script**, **Remove script**, and the script SID
+- **Inventory** — see below
+- **Delete selected object**
+
+### Storage containers
+
+A storage container is a Fallout container prototype (an Item prototype with subtype Container). It holds items in its inventory. The game opens it as a normal lootable container.
+
+1. In the **Storage container asset** section, pick a prototype in **Storage prototype**. Fallout 2 has 115 container prototypes; **Footlocker** is the default.
+2. Click **Add storage container to map**. The container goes on the active elevation near the entering point and becomes selected. A new storage container gets an inventory capacity of at least 10.
+3. To place it by hand instead, click **Pick for placing** and click the canvas.
+4. **Storage containers on elevation N** lists the containers on the active elevation. Click one to select it.
+
+Select a container to see its **Storage inventory**. Pick an item prototype in the palette to add it to the container.
+
+### Inventory sorter
+
+The inventory list works for critters and storage containers:
+
+- **Sort inventory** — order the items by kind (weapons, ammo, armor, drugs, misc items, keys, containers), then by name. Equal ammo and misc item stacks (same PID, flags and data, not equipped) merge into one stack.
+- **Collect loose items** (storage containers only) — move all loose item objects on the same elevation into the container, then sort the inventory. Other containers stay where they are.
+- **Storage target** — choose another storage container as the move target.
+- **Move** on a stack — move that stack to the target. A partial stack move makes a new item object with a new object ID.
+- **Move all to storage** — move every stack to the target.
+- Items moved into a storage container lose their equipped flags.
+- **Remove** deletes a stack from the object.
+
+## 8. Variables tab
+
+- **Global map variables** — the map variables in the MAP header. **Add global var** and **Remove last** change the list.
+- **Local map variables** — local variables for map scripts. **Add local var** and **Remove last** change the list.
+- **Reserved header words (44)** — reserved header values from the file.
+- **Script lists** — counts for System, Spatial, Timed, Item and Critter script records. The editor keeps loaded script records and adds new object scripts when needed.
+
+## 9. Check tab
+
+- **Validate now** — run the checks again.
+- **Fit map** — fit the map on the canvas.
+- **User manual** — open this manual.
+- **Restore game ddraw.ini (undo test starting map)** — shown when a `ddraw.ini` backup exists from **Test in Game**.
+- **Output files** — the files the editor will write: `.MAP`, `.edg` (Hi-Res Patch only), and a note for Sfall.
+- The list shows each issue as Error, Warning or Info. Errors block saving. Warnings report unusual data, for example duplicate object IDs, missing Hi-Res edges, a saved-game flag, or a No Save object.
+
+The checks cover the header, map name, entering point, tile blocks, objects, prototype data, inventory, scripts, Sfall choices and Hi-Res Patch edges.
+
+## 10. Dialogue tab
+
+The Dialogue tab edits Fallout dialogue files (`.MSG`).
+
+1. Click a dialogue name from the game data to open it, or click **New dialogue**. **Find dialogue** filters the list. **Reload** reads the file again from the game data.
+2. **File name (8.3 .MSG)** — 1 to 8 characters (A-Z, 0-9, `_`, `-`) plus `.MSG`.
+3. Each line has **Message ID**, **Sound** and text. Scripts show a line by its message ID. A warning appears for duplicate IDs, empty text or a bad file name.
+4. **Add line** adds a line with the next free ID (steps of 100). **Remove line** deletes a line.
+5. **Save to game folder** writes `<game>\data\text\english\dialog\<NAME>.MSG`. The game reads this loose file before `master.dat`.
+6. **Save As...** writes the file to any folder.
+
+The file uses the `{id}{sound}{text}` format with CRLF line ends. Comment lines that start with `#` and the original line wrapping are not kept when the editor saves a file. Multi-line text is joined into one line.
+
+## 11. Generate map tab
+
+The generator makes a new map from parameters. The new map replaces the current map in the editor. Use **Save As...** to keep it.
+
+- **Map name (8.3)** — file name of the new map.
+- **Game format** — Fallout 1 or Fallout 2.
+- **Seed** and **New seed** — the random seed. The same seed and parameters always make the same map.
+- **Style** — **Town** (roads and roof rectangles), **Wasteland** (ground patches) or **Cave** (a noise blob with edge tiles).
+- **Area size (%)** — part of the map that gets tiles (20 to 96).
+- **Elevations** — number of present elevations (1 to 3). Higher elevations are left empty.
+- **Ground floor tile**, **Detail floor tile**, **Building roof tile** — tile art IDs (0-4095). The tab shows the name of the ground tile when the game folder is loaded. Detail tiles make roads and cave edges (Town/Cave) or ground patches (Wasteland).
+- **Buildings (Town style)**, **Scenery objects**, **Critters**, **Items on ground** — object counts.
+
+Click **Generate map**. The entering point is in the middle of elevation 0. Without game data the map gets tiles only. Generated object scripts are not attached, so generated maps stay valid for any script list.
+
+## 12. Test in Game
+
+**Test in Game** runs the current map in the game engine.
+
+1. Load the game folder and open or make a map. The Check tab must show no errors.
+2. Click **Test in Game**. The editor:
+   - writes the map to `<game>\data\maps\<NAME>.MAP`,
+   - writes `<NAME>.edg` there too when Hi-Res Patch is on,
+   - sets `StartingMap=<NAME>.MAP` in the `[Misc]` section of `<game>\ddraw.ini`,
+   - starts the engine. `fallout2.exe` is preferred, then `fallout2-ce.exe`, `fallout2HR.exe`.
+3. In the game main menu, choose **New Game**. Sfall loads the test map instead of the first map.
+
+**Test in Game** starts the same engine as the "Launch Fallout 2" shortcut in the supplied folder (`fallout2.exe`). This engine uses sfall from `ddraw.dll`, and sfall loads the mods in `mods\mods_order.txt` and the settings in `ddraw.ini`. Loose files in `data\maps` have higher priority than mod files, so the test map loads together with the mods. The dialog shows the mods that the editor loaded. The editor needs the game folder to be loaded for this mod list; it does not change `mods_order.txt` or `ddraw.ini` mod settings.
+
+The first test keeps the original `ddraw.ini` as `ddraw.ini.ofeditor.bak`. Later tests keep that same first backup.
+
+To put the original file back, click **Restore game ddraw.ini** in the Check tab, or click **Tools > Old Fallout Map Editor > Restore Game Config**. The backup file is deleted after the restore.
+
+Notes:
+
+- **Test in Game** works with Fallout 2 and sfall only. It needs sfall (a `ddraw.ini` with a `[Misc]` section).
+- With a Fallout 1 folder, the editor finds `falloutw.exe` but does not start it. It shows a message that Fallout 1 has no sfall `StartingMap` setting. Fallout 1 game data, map editing, saving and validation work in the other tabs.
+- A Fallout 2 engine needs a Fallout 2 map (version 20).
+- **Test in Game** overwrites a map file with the same name. Keep a copy of original maps before you test a map name that already exists in the game.
+- Close the game before you run **Test in Game** again on a changed map.
+
+## 13. Save and put the map in the game
+
+1. Open the **Check** tab and fix all errors.
+2. Click **Save As...** and write the map into the game's `data\maps` folder, or into a copy.
+3. With Hi-Res Patch on, keep the `.edg` file next to the `.MAP` file.
+4. To reach the map from the world map, add its index to `data\maps.txt` (Fallout 2) or `map.msg` (Fallout 1). The editor does not change those files.
+5. Prototypes, art and scripts used by the map must exist in the game data.
+
+The editor writes clean maps: it clears the saved-game flag, pads script extents as the original engine expects, and drops extra bytes after the object section.
+
+## 14. Menu commands
+
+- **Tools > Old Fallout Map Editor** — open the editor window.
+- **Tools > Old Fallout Map Editor > Restore Game Config** — put the original `ddraw.ini` back after a map test.
+- **Tools > Old Fallout Map Editor > User Manual** — open this manual.
+
+## 15. Limits and notes
+
+- Tested game data: Fallout 2 (GOG with RPU, EcCo and the other mods) and Fallout 1 (Steam, with the High Resolution Patch). The game data loader reads Fallout 1 DAT1 archives (big-endian directory at the start, LZSS blocks) and Fallout 2 DAT2 archives, plus loose files. With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load with 0 missing prototype files. All 72 Fallout 1 maps open, write back byte for byte, and validate with no errors.
+- **Test in Game** is not available for Fallout 1. Fallout 1 maps use MAP version 19. The self test does not start the Fallout 1 or Fallout 2 engine.
+- Generated map objects have no scripts attached.
+- The editor does not change `maps.txt`, `map.msg`, world map data or prototype files.
+- The canvas draws generated isometric shapes for objects. It does not draw original FRM art. At **Fit** the whole 100 x 100 tile map and all 200 x 200 hexes are centered in the canvas; clicks, hovers and markers use the same screen positions as the drawing.
+- Dialogue files are rewritten in a clean form on save. Comments and original line breaks are not kept.
+- **Test in Game** changes the game's `StartingMap` setting and writes a map into the game folder. Use **Restore Game Config** to undo the setting.
+- Mods that use sfall folder or DAT entries in `mods\mods_order.txt`, `[ExtraPatches]` `PatchFileXX`, `patchXXX.dat`, `f2_res_dat` and loose `data` files are read by the editor and loaded by the engine. Mods that need a different engine executable are not handled: **Test in Game** always picks `fallout2.exe` first. Modded maps in the supplied folder (for example `ABBASEM.MAP`, `DENBUS1.MAP`, `NCR1.MAP`) open, validate and write back with the modded game data. Some modded maps have objects with object id 0 and a negative map index; the editor reports these as warnings, not errors, because the game accepts them.
+
+## 16. Self test (for developers)
+
+The batch-mode self test checks map format round trips, scripts, inventory, storage containers, dialogue files, procedural maps, `.edg` files, validation, the game data loader with mods from `mods\mods_order.txt` (Fallout 2), the Fallout 1 DAT1 loader with real Fallout 1 maps and data, the `StartingMap` config change and this manual.
+
+```
+Unity.exe -batchmode -nographics -projectPath "<project folder>" ^
+  -executeMethod OFFalloutEditor.FalloutMapSelfTest.Run ^
+  -logFile "%TEMP%\of_unity_test.log" -quit
+```
+
+The test writes `%TEMP%\official_fallout_selftest.txt`. For Fallout 2 it uses `D:\Games\Fallout 2` by default, or the folder in the `OF_FALLOUT_GAME` environment variable. For Fallout 1 it uses `C:\Program Files (x86)\Steam\steamapps\common\Fallout` by default, or the folder in the `OF_FALLOUT1_GAME` environment variable. If a folder is not found, the test skips it. The test does not start the game engine.
+
+## 17. User manual update rule
+
+Every new feature or changed editor behavior must update this manual in the same change:
+
+1. Add or change the section for the feature in this file (`USER_MANUAL.md`). Use the same names as the buttons, fields and tabs in the editor window.
+2. If the feature adds a new screen, tab or main action, add its name to the `required` list in `FalloutMapSelfTest.TestUserManual` (file `Assets\OFFalloutEditor\Editor\FalloutMapSelfTest.cs`). The self test then fails when the manual does not mention it.
+3. Update `README.md` when the change affects the summary, the self test coverage or the test status.
+4. Run the batch self test. It must end with `SELF TEST RESULT: ALL PASSED`.
+
+The project file `AGENTS.md` repeats this rule for anyone who changes the project.
+
+## 18. Play mode editor
+
+You can use the map editor in Play mode, without the **Tools** menu:
+
+1. Open the project in Unity 6.
+2. Open any scene (for example `SampleScene`) and press **Play**.
+3. The **Old Fallout Map Editor (Play Mode)** panel opens in the **Game** view. You do not need to add a script to a scene object.
+
+The Play mode editor starts by itself after the scene loads. It keeps running when you change scenes. To close it, stop Play mode (press **Play** again).
+
+The Play mode editor has the same toolbar, side tabs (**Map**, **Build**, **Objects**, **Variables**, **Check**, **Dialogue**, **Generate map**) and canvas controls as the Unity Editor window. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key.
+
+The Play mode editor uses its own file picker instead of the Unity file dialog:
+
+- **Open Map...**, **Save As...**, **Save to game folder** and **Game Folder...** open a file picker panel. Click a folder to enter it, click **Up** to go back, type a path and click **Go**, then click **Open**, **Save** or **Use this folder**.
+- Messages and questions open in a centered panel with **OK** and **Cancel**.
+- The last game folder, game format and Sfall / Hi-Res Patch choices are saved with `PlayerPrefs`.
+- On start, the Play mode editor tries the same common game folders as the Unity Editor window (for example `D:\Games\Fallout 2`). If no folder is found, click **Game Folder...**.
+- **Test in Game** works the same way as in the Unity Editor window. It needs Fallout 2 with sfall.
+
+The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`). The Unity Editor window and the batch self test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The Unity Editor assembly references the runtime assembly, so both use the same map, game data, validation, inventory, dialogue and generator code.
