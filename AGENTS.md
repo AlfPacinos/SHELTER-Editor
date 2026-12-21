@@ -1,6 +1,6 @@
 # Project rules for coding agents
 
-This Unity project is the Old Fallout Map Editor (Fallout 1 and Fallout 2 map editor plugin).
+This Unity project is S.H.E.L.T.E.R. (Scripted Hex Editor for Laying out Terrain, Encounters and Rooms; Fallout 1 and Fallout 2 map editor plugin).
 
 ## Keep the user manual up to date
 
@@ -10,6 +10,7 @@ Every time you add a new feature, or change an editor behavior, a button, a fiel
 2. If the change adds a new screen, tab or main action, add its name to the `required` list in `FalloutMapSelfTest.TestUserManual` in `Assets/OFFalloutEditor/Editor/FalloutMapSelfTest.cs`. The self test then fails when the manual does not mention the feature.
 3. Update `README.md` if the summary, self test coverage or test status changes.
 4. Run the batch self test (see `USER_MANUAL.md`, section 16). It must end with `SELF TEST RESULT: ALL PASSED`.
+5. Update the in-tool help (`Assets/OFFalloutEditor/Help/HowToUse.md`) and the tooltips (`Assets/OFFalloutEditor/Runtime/UiTips.cs`) for any button, tool or screen you add or change. The self test checks that every tool, tab and map bar switch has a tooltip and every screen has a help page.
 
 ## Write simple English
 
@@ -19,7 +20,7 @@ Write user-facing text, the manual and replies in brief, simple English. Use sho
 
 - Editor sources: `Assets/OFFalloutEditor/Editor/` (asmdef `OFFalloutEditor.Editor`): the Unity Editor window and self test.
 - Runtime sources: `Assets/OFFalloutEditor/Runtime/` (asmdef `OFFalloutEditor.Runtime`): shared map/game data code and the Play mode editor (`FalloutMapPlayEditor`). Keep runtime files free of `UnityEditor` APIs.
-- Menu: `Tools > Old Fallout Map Editor`. Play mode: press **Play** in any scene; the Play mode editor starts automatically in the Game view.
+- Menu: `Tools > S.H.E.L.T.E.R.`. Play mode: press **Play** in any scene; the Play mode editor starts automatically in the Game view.
 - Do not run Unity batch mode on the open project while the user's Unity editor has it open. Use a temporary project copy for batch tests.
 - Fallout 2 game folder for tests: `D:\Games\Fallout 2` (or `OF_FALLOUT_GAME`).
 - Fallout 1 game folder for tests: `C:\Program Files (x86)\Steam\steamapps\common\Fallout` (or `OF_FALLOUT1_GAME`). It uses DAT1 archives (`master.dat`, `critter.dat`).

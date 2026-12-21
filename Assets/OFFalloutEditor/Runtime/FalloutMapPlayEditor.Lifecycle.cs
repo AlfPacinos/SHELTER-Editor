@@ -13,7 +13,7 @@ namespace OFFalloutEditor
         private static void Bootstrap()
         {
             if (UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>() != null) return;
-            var go = new GameObject("Old Fallout Map Editor (Play Mode)");
+            var go = new GameObject("S.H.E.L.T.E.R. (Play Mode)");
             DontDestroyOnLoad(go);
             go.AddComponent<FalloutMapPlayEditor>();
         }
@@ -84,7 +84,7 @@ namespace OFFalloutEditor
             }
             else
             {
-                Debug.LogWarning("Old Fallout Map Editor: the unsaved map could not be recovered: " + error);
+                Debug.LogWarning("S.H.E.L.T.E.R.: the unsaved map could not be recovered: " + error);
             }
             MapRecovery.Clear(RecoveryDir);
         }
@@ -95,7 +95,7 @@ namespace OFFalloutEditor
             CommitPendingEdit();
             string error;
             if (MapRecovery.Save(RecoveryDir, map, edges, currentPath, SubtypeResolver, out error)) dirty = false;
-            else Debug.LogWarning("Old Fallout Map Editor: could not keep a copy of the unsaved map: " + error);
+            else Debug.LogWarning("S.H.E.L.T.E.R.: could not keep a copy of the unsaved map: " + error);
         }
 
         private void OnApplicationQuit()

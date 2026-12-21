@@ -191,7 +191,7 @@ namespace OFFalloutEditor
             map.EnsureElevation(elevation);
             HashSet<int> region = Around(open, Margin);
             var regionHexes = new HashSet<int>(region.SelectMany(HexesOfSquare));
-            map.Objects[elevation].RemoveAll(o => regionHexes.Contains(o.Tile) && Removable(db, o));
+            foreach (MapObject gone in map.Objects[elevation].Where(o => regionHexes.Contains(o.Tile) && Removable(db, o)).ToList()) map.RemoveObject(gone);
 
             var chosen = new Dictionary<int, SquareSample>();
             int pieces = 0;

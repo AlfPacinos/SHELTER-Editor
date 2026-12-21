@@ -128,7 +128,7 @@ namespace OFFalloutEditor
             }
             catch (Exception ex)
             {
-                UnityEngine.Debug.LogWarning("Old Fallout Map Editor: could not open " + path + ": " + ex.Message);
+                UnityEngine.Debug.LogWarning("S.H.E.L.T.E.R.: could not open " + path + ": " + ex.Message);
             }
         }
 

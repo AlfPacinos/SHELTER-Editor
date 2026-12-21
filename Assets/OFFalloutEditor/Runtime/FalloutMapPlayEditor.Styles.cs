@@ -23,6 +23,8 @@ namespace OFFalloutEditor
             overlaySmallStyle.normal.textColor = new Color(0.90f, 0.92f, 0.95f);
         }
 
+        private static GUIContent Tip(string label, string key = null) { return UiTips.Tip(label, key); }
+
         private void Bold(string text) { GUILayout.Label(text, boldStyle); }
         private void Mini(string text) { GUILayout.Label(text, miniStyle); }
         private void Wrap(string text) { GUILayout.Label(text, wrapStyle); }
@@ -47,7 +49,7 @@ namespace OFFalloutEditor
         private static string TextField(string label, string value)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, GUILayout.Width(fieldLabelWidth));
+            GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
             value = GUILayout.TextField(value ?? "", GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
             return value;
@@ -56,7 +58,7 @@ namespace OFFalloutEditor
         private static int IntField(string label, int value)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, GUILayout.Width(fieldLabelWidth));
+            GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
             string text = GUILayout.TextField(value.ToString(CultureInfo.InvariantCulture), GUILayout.MinWidth(50), GUILayout.ExpandWidth(true));
             int parsed;
             if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed)) value = parsed;
@@ -67,7 +69,7 @@ namespace OFFalloutEditor
         private static int IntSlider(string label, int value, int min, int max)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, GUILayout.Width(fieldLabelWidth));
+            GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
             value = Mathf.RoundToInt(GUILayout.HorizontalSlider(value, min, max, GUILayout.ExpandWidth(true)));
             GUILayout.Label(value.ToString(CultureInfo.InvariantCulture), GUILayout.Width(44));
             GUILayout.EndHorizontal();
@@ -79,7 +81,7 @@ namespace OFFalloutEditor
             if (options == null || options.Length == 0) return index;
             index = Mathf.Clamp(index, 0, options.Length - 1);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, GUILayout.Width(fieldLabelWidth));
+            GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
             if (GUILayout.Button(options[index], GUILayout.ExpandWidth(true)))
                 openChoiceKey = openChoiceKey == key ? null : key;
             GUILayout.EndHorizontal();

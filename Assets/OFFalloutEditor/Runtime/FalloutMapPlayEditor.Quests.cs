@@ -32,28 +32,28 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("< Back")) questEditorOpen = false;
+            if (GUILayout.Button(Tip("< Back"))) questEditorOpen = false;
             Divider();
-            if (GUILayout.Button("New quest")) NewQuest();
+            if (GUILayout.Button(Tip("New quest"))) NewQuest();
             GUI.enabled = selQuest >= 0 && selQuest < questBook.Quests.Count;
-            if (GUILayout.Button("Delete quest")) { questBook.Quests.RemoveAt(selQuest); selQuest = -1; questsDirty = true; }
+            if (GUILayout.Button(Tip("Delete quest"))) { questBook.Quests.RemoveAt(selQuest); selQuest = -1; questsDirty = true; }
             GUI.enabled = true;
             Divider();
-            if (GUILayout.Button("Save to game folder")) SaveQuests();
-            if (GUILayout.Button("Reload")) { questBook = QuestBook.Load(gameFs); gameNames = GameNames.Load(gameFs); addedGlobals.Clear(); selQuest = -1; questsDirty = false; }
+            if (GUILayout.Button(Tip("Save to game folder"))) SaveQuests();
+            if (GUILayout.Button(Tip("Reload"))) { questBook = QuestBook.Load(gameFs); gameNames = GameNames.Load(gameFs); addedGlobals.Clear(); selQuest = -1; questsDirty = false; }
             GUILayout.FlexibleSpace();
             GUILayout.Label(questBook.Quests.Count + " quests", accentStyle);
             if (questsDirty) GUILayout.Label("unsaved", miniStyle);
             GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
 
             float top = TopBarHeight - 24f, listW = Mathf.Clamp(Screen.width * 0.38f, 300f, 520f);
             GUILayout.BeginArea(new Rect(0, top, listW, Screen.height - top));
             DrawQuestList();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(listW + 4f, top, Screen.width - listW - 4f, Screen.height - top));
             DrawQuestEdit();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
         }
 
         private void DrawQuestList()

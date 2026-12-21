@@ -154,7 +154,7 @@ namespace OFFalloutEditor
         public string Write()
         {
             var sb = new StringBuilder();
-            sb.Append(";\r\n; City datafile for the world map, written by Old Fallout Map Editor.\r\n");
+            sb.Append(";\r\n; City datafile for the world map, written by S.H.E.L.T.E.R..\r\n");
             sb.Append("; Scripts refer to areas by number: keep the order.\r\n;\r\n\r\n");
             for (int i = 0; i < Locations.Count; i++)
             {

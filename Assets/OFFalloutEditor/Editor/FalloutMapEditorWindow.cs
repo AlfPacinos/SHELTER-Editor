@@ -96,7 +96,7 @@ namespace OFFalloutEditor
         private Vector2 dialogueListScroll;
         private Vector2 dialogueScroll;
 
-        [MenuItem("Tools/Old Fallout Map Editor")]
+        [MenuItem("Tools/S.H.E.L.T.E.R.")]
         private void AddStorageContainer(ProtoInfo proto)
         {
             if (map == null || proto == null) return;

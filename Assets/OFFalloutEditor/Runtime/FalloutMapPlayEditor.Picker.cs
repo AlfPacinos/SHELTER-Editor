@@ -44,13 +44,13 @@ namespace OFFalloutEditor
             Bold(pickerTitle);
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Up", GUILayout.Width(46)))
+            if (GUILayout.Button(Tip("Up"), GUILayout.Width(46)))
             {
                 string parent = Path.GetDirectoryName(pickerDir.TrimEnd('\\', '/'));
                 if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent)) { pickerDir = parent; pickerError = ""; }
             }
             pickerDir = GUILayout.TextField(pickerDir, GUILayout.ExpandWidth(true));
-            if (GUILayout.Button("Go", GUILayout.Width(46)))
+            if (GUILayout.Button(Tip("Go"), GUILayout.Width(46)))
             {
                 if (Directory.Exists(pickerDir)) pickerError = "";
                 else pickerError = "Folder not found: " + pickerDir;
@@ -89,7 +89,7 @@ namespace OFFalloutEditor
                             pickerError = "";
                             pickerScroll = Vector2.zero;
                             GUILayout.EndScrollView();
-                            GUILayout.EndArea();
+                            KeepTip(); GUILayout.EndArea();
                             return;
                         }
                     }
@@ -112,7 +112,7 @@ namespace OFFalloutEditor
                                 PickerMode mode = pickerMode;
                                 Action<string> accept = pickerAccept;
                                 GUILayout.EndScrollView();
-                                GUILayout.EndArea();
+                                KeepTip(); GUILayout.EndArea();
                                 pendingClosePicker = true;
                                 if (accept != null) accept(f);
                                 return;
@@ -131,11 +131,11 @@ namespace OFFalloutEditor
             }
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Cancel", GUILayout.Width(90))) { pendingClosePicker = true; pickerAccept = null; GUILayout.EndHorizontal(); GUILayout.EndArea(); return; }
+            if (GUILayout.Button(Tip("Cancel"), GUILayout.Width(90))) { pendingClosePicker = true; pickerAccept = null; GUILayout.EndHorizontal(); KeepTip(); GUILayout.EndArea(); return; }
             GUILayout.FlexibleSpace();
             if (pickerMode == PickerMode.GameFolder)
             {
-                if (GUILayout.Button("Use this folder", GUILayout.Width(150)))
+                if (GUILayout.Button(Tip("Use this folder"), GUILayout.Width(150)))
                 {
                     if (!Directory.Exists(pickerDir)) { pickerError = "Folder not found."; }
                     else
@@ -143,7 +143,7 @@ namespace OFFalloutEditor
                         Action<string> accept = pickerAccept;
                         string dir = pickerDir;
                         GUILayout.EndHorizontal();
-                        GUILayout.EndArea();
+                        KeepTip(); GUILayout.EndArea();
                         pendingClosePicker = true;
                         if (accept != null) accept(dir);
                         return;
@@ -160,7 +160,7 @@ namespace OFFalloutEditor
                         string path = Path.Combine(pickerDir, pickerFile);
                         Action<string> accept = pickerAccept;
                         GUILayout.EndHorizontal();
-                        GUILayout.EndArea();
+                        KeepTip(); GUILayout.EndArea();
                         pendingClosePicker = true;
                         if (accept != null) accept(path);
                         return;
@@ -168,7 +168,7 @@ namespace OFFalloutEditor
                 }
             }
             GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
         }
 
         private void DrawMessageModal()
@@ -187,24 +187,24 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
-            if (modalHasCancel && GUILayout.Button("Cancel", GUILayout.Width(100)))
+            if (modalHasCancel && GUILayout.Button(Tip("Cancel"), GUILayout.Width(100)))
             {
                 pendingCloseModal = true;
                 GUILayout.EndHorizontal();
-                GUILayout.EndArea();
+                KeepTip(); GUILayout.EndArea();
                 return;
             }
-            if (GUILayout.Button("OK", GUILayout.Width(100)))
+            if (GUILayout.Button(Tip("OK"), GUILayout.Width(100)))
             {
                 Action yes = modalYes;
                 pendingCloseModal = true;
                 GUILayout.EndHorizontal();
-                GUILayout.EndArea();
+                KeepTip(); GUILayout.EndArea();
                 if (yes != null) yes();
                 return;
             }
             GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
         }
 
         // ---------- Main OnGUI ----------

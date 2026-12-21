@@ -126,18 +126,23 @@ namespace OFFalloutEditor
             int houses = 0, doors = 0;
             if (style != null)
             {
+                var nearStreet = new HashSet<int>();
+                foreach (int t in streetHexes) for (int dy = -3; dy <= 3; dy++) for (int dx = -3; dx <= 3; dx++) nearStreet.Add(BuildingGeometry.Tile(BuildingGeometry.Hx(t) + dx, BuildingGeometry.Hy(t) + dy));
                 HexBox(s0x + 2, s1x - 2, s0y + 2, s1y - 2, out int hx0, out int hx1, out int hy0, out int hy1);
                 int want = 3 + p.Size * 3 + p.Density / 15;
                 for (int tries = 0; tries < want * 80 && houses < want; tries++)
                 {
                     int w = random.Next(BuildingTemplate.MinSize + 2, BuildingTemplate.MinSize + 10), h = random.Next(BuildingTemplate.MinSize + 2, BuildingTemplate.MinSize + 8);
                     int x0 = random.Next(hx0, Math.Max(hx0 + 1, hx1 - w)), y0 = random.Next(hy0, Math.Max(hy0 + 1, hy1 - h));
+                    // The house may grow to fit its style: reserve the size it will really have.
+                    style.Snap(x0, y0, x0 + w - 1, y0 + h - 1, out int sx, out int sy, out int sw, out int sh);
+                    if (sx + sw + 2 > hx1 || sy + sh + 2 > hy1) continue;
                     var box = new List<int>();
-                    for (int y = y0 - 2; y <= y0 + h + 2; y++) for (int x = x0 - 2; x <= x0 + w + 2; x++) box.Add(BuildingGeometry.Tile(x, y));
+                    for (int y = sy - 2; y <= sy + sh + 2; y++) for (int x = sx - 2; x <= sx + sw + 2; x++) box.Add(BuildingGeometry.Tile(x, y));
                     if (box.Any(used.Contains)) continue;
-                    // Only lots beside a street (within 6 hexes) get a house.
-                    if (streetHexes.Count > 0 && !box.Any(t => HexLattice.Disc(t, 3).Any(streetHexes.Contains))) continue;
-                    BuildingEdit edit = style.Stamp(map, 0, kit.Db, x0, y0, x0 + w - 1, y0 + h - 1);
+                    // Only lots beside a street get a house.
+                    if (nearStreet.Count > 0 && !box.Any(nearStreet.Contains)) continue;
+                    BuildingEdit edit = style.Stamp(map, 0, kit.Db, sx, sy, sx + sw - 1, sy + sh - 1);
                     if (!edit.Done) continue;
                     foreach (int t in box) used.Add(t);
                     houses++;

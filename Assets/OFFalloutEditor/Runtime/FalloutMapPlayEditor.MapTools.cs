@@ -204,7 +204,7 @@ namespace OFFalloutEditor
             if (tool == ToolMode.Erase || tool == ToolMode.Road || tool == ToolMode.Cave) brushSize = IntSlider("Brush size (squares)", brushSize, 1, 5);
             if (tool == ToolMode.Road)
             {
-                if (tileBlend == null) { if (GUILayout.Button("Learn road edges from the game maps (a few seconds)")) EnsureTileBlend(); }
+                if (tileBlend == null) { if (GUILayout.Button(Tip("Learn road edges from the game maps (a few seconds)"))) EnsureTileBlend(); }
                 else
                 {
                     int at = Pick("roadfamily", Math.Max(0, roadFamilies.IndexOf(roadFamily)), roadFamilies.ToArray(), 0);

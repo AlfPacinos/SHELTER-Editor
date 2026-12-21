@@ -39,8 +39,8 @@ namespace OFFalloutEditor
             {
                 byte[] data;
                 try { data = vfs.ReadMapForEdit(name); } catch (Exception) { continue; }
-                if (data == null || data.Length < 0x34) continue;
-                int index = (data[0x30] << 24) | (data[0x31] << 16) | (data[0x32] << 8) | data[0x33];
+                if (data == null || data.Length < 0x38) continue;
+                int index = (data[0x34] << 24) | (data[0x35] << 16) | (data[0x36] << 8) | data[0x37];
                 if (index >= 0 && !lookup.files.ContainsKey(index)) lookup.files[index] = name.ToUpperInvariant();
             }
             return lookup;

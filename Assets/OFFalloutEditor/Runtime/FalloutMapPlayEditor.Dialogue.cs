@@ -13,8 +13,8 @@ namespace OFFalloutEditor
         {
             Bold("NPC dialogue");
             Box("Design a conversation with an NPC: what the NPC says, the player's replies, what each reply needs (skills, stats, items, perks, variables, quests) and what it does. Test it with a test character, then export the script to the game.");
-            if (GUILayout.Button("Open dialogue designer", accentStyleButton, GUILayout.Height(30))) OpenDesigner();
-            if (GUILayout.Button("Open quest editor", GUILayout.Height(26))) OpenQuestEditor();
+            if (GUILayout.Button(Tip("Open dialogue designer"), accentStyleButton, GUILayout.Height(30))) OpenDesigner();
+            if (GUILayout.Button(Tip("Open quest editor"), GUILayout.Height(26))) OpenQuestEditor();
             GUILayout.Space(10);
             Bold("Text lines (.MSG files)");
             Mini("The raw numbered text lines of a message file, as the game stores them.");
@@ -40,8 +40,8 @@ namespace OFFalloutEditor
                 if (open != null) OpenDialogue(open);
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("New dialogue")) NewDialogue();
-            if (dialogueDoc != null && GUILayout.Button("Reload") && gameFs != null) OpenDialogue(dialogueDoc.Name);
+            if (GUILayout.Button(Tip("New dialogue"))) NewDialogue();
+            if (dialogueDoc != null && GUILayout.Button(Tip("Reload")) && gameFs != null) OpenDialogue(dialogueDoc.Name);
             GUILayout.EndHorizontal();
             if (dialogueDoc == null)
             {
@@ -70,20 +70,20 @@ namespace OFFalloutEditor
                 entry.Sound = TextField("Sound", entry.Sound);
                 GUILayout.Label("Text");
                 entry.Text = GUILayout.TextArea(entry.Text ?? "", GUILayout.MinHeight(48));
-                if (GUILayout.Button("Remove line", GUILayout.Width(90))) removeIndex = i;
+                if (GUILayout.Button(Tip("Remove line"), GUILayout.Width(90))) removeIndex = i;
                 GUILayout.EndVertical();
                 if (removeIndex >= 0) { dialogueDoc.Entries.RemoveAt(removeIndex); break; }
             }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("Add line"))
+            if (GUILayout.Button(Tip("Add line")))
             {
                 int nextId = 100;
                 foreach (DialogueEntry entry in dialogueDoc.Entries) if (entry.Id >= nextId) nextId = entry.Id + 100;
                 dialogueDoc.Entries.Add(new DialogueEntry { Id = nextId, Sound = "", Text = "" });
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Save to game folder")) SaveDialogueToGame();
-            if (GUILayout.Button("Save As...")) SaveDialogueAs();
+            if (GUILayout.Button(Tip("Save to game folder"))) SaveDialogueToGame();
+            if (GUILayout.Button(Tip("Save As..."))) SaveDialogueAs();
             GUILayout.EndHorizontal();
             if (!string.IsNullOrEmpty(dialogueStatus)) Wrap(dialogueStatus);
         }
@@ -121,9 +121,13 @@ namespace OFFalloutEditor
             if (!DialogueDocument.IsValidName(dialogueDoc.Name, out error)) { dialogueStatus = error; return false; }
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder)) { dialogueStatus = "Load the game folder first."; return false; }
             string dir = Path.Combine(gameFolder, "data", "text", "english", "dialog");
-            Directory.CreateDirectory(dir);
             dialogueDoc.Name = DialogueDocument.NormalizeName(dialogueDoc.Name);
-            File.WriteAllBytes(Path.Combine(dir, dialogueDoc.Name), dialogueDoc.WriteBytes());
+            try
+            {
+                Directory.CreateDirectory(dir);
+                File.WriteAllBytes(Path.Combine(dir, dialogueDoc.Name), dialogueDoc.WriteBytes());
+            }
+            catch (Exception ex) { ShowMessage("Could not save the dialogue", ex.Message); dialogueStatus = "Not saved: " + ex.Message; return false; }
             RememberDialogueName(dialogueDoc.Name);
             dialogueStatus = "Saved " + dialogueDoc.Name + " to " + dir + ". The game reads this loose file before master.dat.";
             return true;
@@ -140,7 +144,8 @@ namespace OFFalloutEditor
                 string error;
                 if (!DialogueDocument.IsValidName(fileName, out error)) { ShowMessage("Invalid dialogue file name", error); return; }
                 dialogueDoc.Name = DialogueDocument.NormalizeName(fileName);
-                File.WriteAllBytes(path, dialogueDoc.WriteBytes());
+                try { File.WriteAllBytes(path, dialogueDoc.WriteBytes()); }
+                catch (Exception ex) { ShowMessage("Could not save the dialogue", ex.Message); return; }
                 string dir = Path.GetDirectoryName(path) ?? "";
                 PlayerPrefs.SetString(PrefLastDir, dir);
                 string dialogDir = !string.IsNullOrEmpty(gameFolder) ? Path.Combine(gameFolder, "data", "text", "english", "dialog") : null;

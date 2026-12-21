@@ -39,32 +39,32 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("< Back to map")) designerOpen = false;
+            if (GUILayout.Button(Tip("< Back to map"))) designerOpen = false;
             Divider();
-            if (GUILayout.Button("New")) { graph = DialogueGraph.CreateNew("NEWNPC"); graphPath = ""; graphDirty = false; selNode = selReply = -1; sim = null; }
-            if (GUILayout.Button("Open...")) StartPicker(PickerMode.OpenFile, "Open dialogue (.json)", DesignerDir(), "", LoadGraph);
-            if (GUILayout.Button("Save")) SaveGraph(graphPath);
-            if (GUILayout.Button("Save As...")) SaveGraph(null);
+            if (GUILayout.Button(Tip("New"))) { graph = DialogueGraph.CreateNew("NEWNPC"); graphPath = ""; graphDirty = false; selNode = selReply = -1; sim = null; }
+            if (GUILayout.Button(Tip("Open..."))) StartPicker(PickerMode.OpenFile, "Open dialogue (.json)", DesignerDir(), "", LoadGraph);
+            if (GUILayout.Button(Tip("Save"))) SaveGraph(graphPath);
+            if (GUILayout.Button(Tip("Save As..."))) SaveGraph(null);
             Divider();
-            if (GUILayout.Button("Add node")) AddNodeAt(new Vector2(graphArea.width * 0.4f, graphArea.height * 0.3f));
+            if (GUILayout.Button(Tip("Add node"))) AddNodeAt(new Vector2(graphArea.width * 0.4f, graphArea.height * 0.3f));
             GUI.enabled = graph.Find(selNode) != null;
-            if (GUILayout.Button("Delete node")) { graph.RemoveNode(selNode); selNode = selReply = -1; graphDirty = true; }
+            if (GUILayout.Button(Tip("Delete node"))) { graph.RemoveNode(selNode); selNode = selReply = -1; graphDirty = true; }
             GUI.enabled = true;
             Divider();
             if (GUILayout.Button(sim == null ? "Test / Simulate" : "Stop test", sim == null ? GUI.skin.button : accentStyleButton)) ToggleSim();
-            if (GUILayout.Button("Export to game")) ExportGraph();
+            if (GUILayout.Button(Tip("Export to game"))) ExportGraph();
             GUILayout.FlexibleSpace();
             GUILayout.Label(graph.ScriptName.ToUpperInvariant() + " - " + graph.NpcName, accentStyle);
             if (graphDirty) GUILayout.Label("unsaved", miniStyle);
             GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
 
             float top = TopBarHeight - 24f, inspectorW = Mathf.Clamp(Screen.width * 0.32f, 320f, 460f);
             graphArea = new Rect(0, top, Screen.width - inspectorW - 4f, Screen.height - top);
             DrawGraph(graphArea);
             GUILayout.BeginArea(new Rect(Screen.width - inspectorW, top, inspectorW, Screen.height - top));
             if (sim != null) DrawSimPanel(); else DrawInspector();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
         }
 
         private string DesignerDir()

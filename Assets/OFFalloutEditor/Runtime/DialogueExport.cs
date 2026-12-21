@@ -83,8 +83,9 @@ namespace OFFalloutEditor
         public static string WriteSsl(DialogueGraph g)
         {
             var sb = new StringBuilder();
-            sb.Append("/*\r\n   ").Append(g.ScriptName).Append(" - dialogue for ").Append(g.NpcName).Append("\r\n   Written by Old Fallout Map Editor. Messages are in ").Append(g.ScriptName.ToUpperInvariant()).Append(".MSG.\r\n*/\r\n\r\n");
-            sb.Append("#define NAME (").Append(g.ScriptIndex).Append(")   // line in scripts.lst\r\n\r\n");
+            sb.Append("/*\r\n   ").Append(g.ScriptName).Append(" - dialogue for ").Append(g.NpcName).Append("\r\n   Written by S.H.E.L.T.E.R.. Messages are in ").Append(g.ScriptName.ToUpperInvariant()).Append(".MSG.\r\n*/\r\n\r\n");
+            // The game numbers scripts.lst lines from 1 (as scripts.h does); ScriptIndex counts from 0.
+            sb.Append("#define NAME (").Append(g.ScriptIndex + 1).Append(")   // line in scripts.lst\r\n\r\n");
             sb.Append("variable item_obj;\r\nvariable item_count;\r\nvariable fight_after;\r\n\r\n");
             sb.Append("procedure start;\r\nprocedure talk_p_proc;\r\nprocedure NodeEnd;\r\n");
             foreach (DialogueNode n in g.Nodes)

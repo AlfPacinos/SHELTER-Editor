@@ -55,17 +55,17 @@ namespace OFFalloutEditor
                 GUILayout.Label("Rule " + (i + 1) + ": open at", GUILayout.Width(110));
                 int pick = Pick("start" + i, NodeIndex(s.Node) - 1, graph.Nodes.Select(n => n.Title).ToArray(), 160);
                 if (pick >= 0 && pick < graph.Nodes.Count && graph.Nodes[pick].Id != s.Node) { s.Node = graph.Nodes[pick].Id; graphDirty = true; }
-                if (GUILayout.Button("x", GUILayout.Width(24))) { graph.Starts.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { graph.Starts.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
                 GUILayout.EndHorizontal();
                 DrawConditions(s.Conditions, "start" + i);
                 GUILayout.EndVertical();
             }
-            if (graph.Nodes.Count > 0 && GUILayout.Button("Add start rule")) { graph.Starts.Add(new DialogueStart { Node = graph.Nodes[0].Id }); graphDirty = true; }
+            if (graph.Nodes.Count > 0 && GUILayout.Button(Tip("Add start rule"))) { graph.Starts.Add(new DialogueStart { Node = graph.Nodes[0].Id }); graphDirty = true; }
 
             GUILayout.Space(8);
             Bold("Export");
             compilerPath = TextField("sslc.exe (optional)", compilerPath);
-            if (GUILayout.Button("Find sslc.exe..."))
+            if (GUILayout.Button(Tip("Find sslc.exe...")))
             {
                 pickerExt = ".EXE";
                 StartPicker(PickerMode.OpenFile, "Find sfall's script compiler (sslc.exe)", DefaultMapDir(), "", p => { compilerPath = p; PlayerPrefs.SetString(PrefCompiler, p); });
@@ -86,7 +86,7 @@ namespace OFFalloutEditor
             string text = GUILayout.TextArea(n.NpcText ?? "", GUILayout.MinHeight(54));
             if (text != n.NpcText) { n.NpcText = text; graphDirty = true; }
             bool isStart = graph.Starts.Any(s => s.Node == n.Id);
-            if (!isStart && GUILayout.Button("Open the dialogue here (add start rule)")) { graph.Starts.Add(new DialogueStart { Node = n.Id }); graphDirty = true; }
+            if (!isStart && GUILayout.Button(Tip("Open the dialogue here (add start rule)"))) { graph.Starts.Add(new DialogueStart { Node = n.Id }); graphDirty = true; }
             GUILayout.Space(4);
             Bold("When the NPC says it");
             DrawActions(n.OnEnter, "enter" + n.Id);
@@ -99,7 +99,7 @@ namespace OFFalloutEditor
                 bool on = i == selReply;
                 if (GUILayout.Button((i + 1) + ". " + (string.IsNullOrEmpty(r.Text) ? "(empty)" : r.Text), on ? accentStyleButton : GUI.skin.button)) selReply = on ? -1 : i;
             }
-            if (n.Replies.Count < 19 && GUILayout.Button("Add reply")) { n.Replies.Add(new DialogueReply { Text = "..." }); selReply = n.Replies.Count - 1; graphDirty = true; }
+            if (n.Replies.Count < 19 && GUILayout.Button(Tip("Add reply"))) { n.Replies.Add(new DialogueReply { Text = "..." }); selReply = n.Replies.Count - 1; graphDirty = true; }
             if (selReply >= 0 && selReply < n.Replies.Count) DrawReplyEditor(n, n.Replies[selReply]);
         }
 
@@ -139,9 +139,9 @@ namespace OFFalloutEditor
             }
             GUILayout.BeginHorizontal();
             int i = selReply;
-            if (GUILayout.Button("Up") && i > 0) { n.Replies.RemoveAt(i); n.Replies.Insert(i - 1, r); selReply--; graphDirty = true; }
-            if (GUILayout.Button("Down") && i < n.Replies.Count - 1) { n.Replies.RemoveAt(i); n.Replies.Insert(i + 1, r); selReply++; graphDirty = true; }
-            if (GUILayout.Button("Delete reply")) { n.Replies.RemoveAt(i); selReply = -1; graphDirty = true; }
+            if (GUILayout.Button(Tip("Up")) && i > 0) { n.Replies.RemoveAt(i); n.Replies.Insert(i - 1, r); selReply--; graphDirty = true; }
+            if (GUILayout.Button(Tip("Down")) && i < n.Replies.Count - 1) { n.Replies.RemoveAt(i); n.Replies.Insert(i + 1, r); selReply++; graphDirty = true; }
+            if (GUILayout.Button(Tip("Delete reply"))) { n.Replies.RemoveAt(i); selReply = -1; graphDirty = true; }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
         }

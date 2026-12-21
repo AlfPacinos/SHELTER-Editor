@@ -266,7 +266,7 @@ namespace OFFalloutEditor
         {
             HandleUndoKeys();
             EnsureStyles();
-            var title = "Old Fallout Map Editor";
+            var title = "S.H.E.L.T.E.R.";
             if (titleContent == null || titleContent.text != title) titleContent = new GUIContent(title);
 
             DrawMainToolbar();

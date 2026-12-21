@@ -1,15 +1,68 @@
-# Old Fallout Map Editor
+# S.H.E.L.T.E.R.
 
-A Unity Editor plugin that edits original Fallout 1 and Fallout 2 `.MAP` files.
+**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms** — a map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, builds new maps from pieces of the original ones, and saves `.MAP` files the original engine (and sfall / Fallout 2 CE) loads.
 
-See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with **Tools > Old Fallout Map Editor > User Manual** or the **User manual** button in the Check tab. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
+> Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
+
+## Features
+
+**Game data**
+- Reads Fallout 1 and Fallout 2 DAT archives, loose files, sfall mods (`mods_order.txt`) and patch files, in the game's own load order.
+- Opens any map from the game data or from disk (`.MAP` and `.SAV`), with a picture preview before opening.
+- Switches to the right game install by itself when a map sits inside another install or mod.
+- Draws the original tile, object, critter and interface art (FRM files and palettes).
+
+**Map editing**
+- Paint floor and roof tiles; Fill, Fill selection and Erase; a tile palette with names.
+- Sprite strip with the real sprites of walls, scenery, items, critters, floors, roofs and buildings; place and rotate objects.
+- Select and edit any object: hex, direction, frame, flags, light, art, type data, script.
+- Containers and critter inventories: add, count, sort, move and collect items, with weight, value and space.
+- Three elevations, map script, global and local variables, entrance point, darkness, map index.
+- Undo and redo (40 steps), unsaved-change recovery, and Hide / Show switches for walls, roofs, objects, critters, hex grid, scroll blockers, wall blockers, exit grids and lights.
+
+**Learned from the game's own maps**
+- **Draw building / Draw wall**: whole houses in the game's styles, stretched to any size, with corners, floor, roof and blocking hexes.
+- **Add door / Add window**: doors with frames and whole windows copied from real houses of the same style.
+- **Road brush**: paths whose edges blend into the ground with the game's own edge tiles.
+- **Draw street**: streets with curbs and lane marks, like New Reno; crossings join by themselves.
+- **Draw ruin**: ruined building pieces from the city encounter maps.
+- **Draw cave**: a cave brush that copies the original caves (CAVE6, CAVE7, Vault 13 entrance, the Abbey and more), with cliffs, boulders and blockers.
+- **Wall blockers**: invisible blocking hexes added under wide walls automatically.
+
+**Playable maps**
+- Set the player start, place exit grids (to maps or the world map), blockers and scroll blockers.
+- Double click an exit grid to open the map it leads to.
+- Hi-Res Patch edge files (`.edg`) and sfall options.
+- **Check** tab: validation of every part of the map; errors block saving, so the game never gets a broken map.
+- **Test in Game**: writes the map into the game and starts Fallout 2 on it with sfall; one click undoes it.
+
+**Generate map**
+- Builds a ready-to-play **Desert encounter**, **Town** (streets with houses whose doors face the street) or **Ruined city** from pieces of the game's maps, with start point, exit grids and scroll blockers.
+
+**Story tools**
+- **Dialogue designer**: NPC conversations as a node graph, with conditions (skills, SPECIAL, items, perks, traits, karma, variables, quests), results, skill rolls and Intelligence-based replies.
+- **Test / Simulate**: play a dialogue with a test character and see why hidden replies are hidden.
+- **Export to game**: writes the script source (`.ssl`) and text (`.MSG`), and compiles with sfall's `sslc` when set.
+- **Quest editor**: the Pip-Boy quest list (`quests.txt`, `quests.msg`, global variables).
+- **World map editor**: Fallout 2 locations and entrances (`city.txt`) drawn on the world map; drag to move them.
+- **Text lines**: edit `.MSG` message files line by line.
+
+**Help**
+- In-tool **Help (F1)** manual with an index, search and a page for every tool; F1 opens the page about what you are doing.
+- Tooltips on every button, tool, tab, switch and field.
+- Full [user manual](USER_MANUAL.md).
+
+**Tests**
+- A batch self test (about 290 checks) reads, writes and re-reads every map of the game, learns buildings, streets, ruins and caves, and renders them to images; a GUI test clicks the Play mode editor with real mouse events.
+
+See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with **Tools > S.H.E.L.T.E.R. > User Manual** or the **User manual** button in the Check tab. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
 
 ## Start
 
 1. Open this Unity project in Unity 6.
 2. Open the editor in one of two ways:
-   - In the menu, click **Tools > Old Fallout Map Editor**, or
-   - open a scene (for example `SampleScene`) and press **Play**. The **Old Fallout Map Editor (Play Mode)** panel opens in the **Game** view by itself.
+   - In the menu, click **Tools > S.H.E.L.T.E.R.**, or
+   - open a scene (for example `SampleScene`) and press **Play**. The **S.H.E.L.T.E.R. (Play Mode)** panel opens in the **Game** view by itself.
 3. If the game folder is not found, click **Game Folder...** and select the folder that contains `master.dat` and `critter.dat`.
    For example: `D:\Games\Fallout 2` or `C:\Program Files (x86)\Steam\steamapps\common\Fallout`.
 
@@ -69,7 +122,7 @@ Styles: **Town** (roads and roof rectangles), **Wasteland** (ground patches), **
 2. Click **Test in Game**. The editor writes the map to `<game>\data\maps\<NAME>.MAP` (and `.edg` with Hi-Res Patch), sets `StartingMap` in `[Misc]` of `<game>\ddraw.ini`, and starts the engine (`fallout2.exe` is preferred).
 3. In the game main menu, choose **New Game**. sfall loads the test map instead of the first map.
 
-The first test keeps the original `ddraw.ini` as `ddraw.ini.ofeditor.bak`, and keeps a backup of any game map or `.edg` file it replaces. To undo the test, click **Restore game files (undo Test in Game)** in the Check tab, or use **Tools > Old Fallout Map Editor > Restore Game Config**. This puts back the original `StartingMap` line (later `ddraw.ini` changes stay), puts back replaced map files and deletes added ones. This test needs sfall (a `ddraw.ini` file with `[Misc]`) and a Fallout 2 map (version 20). It does not work with the Fallout 1 engine; the editor shows a message instead of starting the game.
+The first test keeps the original `ddraw.ini` as `ddraw.ini.ofeditor.bak`, and keeps a backup of any game map or `.edg` file it replaces. To undo the test, click **Restore game files (undo Test in Game)** in the Check tab, or use **Tools > S.H.E.L.T.E.R. > Restore Game Config**. This puts back the original `StartingMap` line (later `ddraw.ini` changes stay), puts back replaced map files and deletes added ones. This test needs sfall (a `ddraw.ini` file with `[Misc]`) and a Fallout 2 map (version 20). It does not work with the Fallout 1 engine; the editor shows a message instead of starting the game.
 
 ## Validation and tests
 

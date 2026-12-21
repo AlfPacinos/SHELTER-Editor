@@ -18,7 +18,7 @@ namespace OFFalloutEditor
             if (!map.HasElevation(activeElevation))
                 Box("Elevation " + activeElevation + " is not present. Paint or place an object to add it, or enable it in the Map tab.");
 
-            int toolIndex = GUILayout.SelectionGrid((int)tool, ToolNames, 2);
+            int toolIndex = GUILayout.SelectionGrid((int)tool, UiTips.Tips(ToolNames, "Tool:"), 2);
             if (toolIndex != (int)tool) { tool = (ToolMode)toolIndex; canvasDirty = true; }
             Wrap(ToolHint());
             DrawMapToolsSection();
@@ -29,22 +29,22 @@ namespace OFFalloutEditor
                 Bold((tool == ToolMode.Floor ? "Floor" : "Roof") + " brush");
                 brushArtId = Mathf.Clamp(IntField("Tile art ID (0-4095)", brushArtId), 0, 4095);
                 brushFlags = Mathf.Clamp(IntField("Tile flags (0-15)", brushFlags), 0, 15);
-                keepTileFlags = GUILayout.Toggle(keepTileFlags, "Keep existing flags");
+                keepTileFlags = GUILayout.Toggle(keepTileFlags, Tip("Keep existing flags"));
                 string tileName = protos == null ? null : protos.TileName(brushArtId);
                 Mini("tiles.lst: " + (tileName ?? "unknown (load game folder for names)") + ". ID 1 means no tile.");
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("ID - 1")) brushArtId = Mathf.Max(0, brushArtId - 1);
-                if (GUILayout.Button("ID + 1")) brushArtId = Mathf.Min(4095, brushArtId + 1);
-                if (GUILayout.Button("No tile (1)")) brushArtId = MapConstants.NoTile;
+                if (GUILayout.Button(Tip("ID - 1"))) brushArtId = Mathf.Max(0, brushArtId - 1);
+                if (GUILayout.Button(Tip("ID + 1"))) brushArtId = Mathf.Min(4095, brushArtId + 1);
+                if (GUILayout.Button(Tip("No tile (1)"))) brushArtId = MapConstants.NoTile;
                 GUILayout.EndHorizontal();
                 GUILayout.Space(4);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Fill floor")) ShowConfirm("Fill floor?", "Set every floor square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(false));
-                if (GUILayout.Button("Fill roof")) ShowConfirm("Fill roof?", "Set every roof square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(true));
+                if (GUILayout.Button(Tip("Fill floor"))) ShowConfirm("Fill floor?", "Set every floor square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(false));
+                if (GUILayout.Button(Tip("Fill roof"))) ShowConfirm("Fill roof?", "Set every roof square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(true));
                 GUILayout.EndHorizontal();
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Clear tiles") && map.HasElevation(activeElevation)) ShowConfirm("Clear tiles?", "Reset all floor and roof squares on elevation " + activeElevation + " to empty?", ClearTilesNow);
-                if (GUILayout.Button("Clear objects")) ShowConfirm("Clear objects?", "Delete all " + map.Objects[activeElevation].Count + " object(s) on elevation " + activeElevation + "?", ClearObjectsNow);
+                if (GUILayout.Button(Tip("Clear tiles")) && map.HasElevation(activeElevation)) ShowConfirm("Clear tiles?", "Reset all floor and roof squares on elevation " + activeElevation + " to empty?", ClearTilesNow);
+                if (GUILayout.Button(Tip("Clear objects"))) ShowConfirm("Clear objects?", "Delete all " + map.Objects[activeElevation].Count + " object(s) on elevation " + activeElevation + "?", ClearObjectsNow);
                 GUILayout.EndHorizontal();
             }
             else if (tool == ToolMode.Object)

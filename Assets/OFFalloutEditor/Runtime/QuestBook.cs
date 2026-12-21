@@ -97,7 +97,7 @@ namespace OFFalloutEditor
         public string WriteList()
         {
             var sb = new StringBuilder();
-            sb.Append("#\r\n# quests.txt (written by Old Fallout Map Editor)\r\n#\r\n#   location, description, gvar_index, display_threshold, completed_threshold\r\n#\r\n\r\n");
+            sb.Append("#\r\n# quests.txt (written by S.H.E.L.T.E.R.)\r\n#\r\n#   location, description, gvar_index, display_threshold, completed_threshold\r\n#\r\n\r\n");
             foreach (Quest q in Quests)
             {
                 if (!string.IsNullOrWhiteSpace(q.Comment)) sb.Append("# ").Append(q.Comment.Trim()).Append("\r\n");

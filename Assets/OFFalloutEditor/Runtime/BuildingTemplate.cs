@@ -95,8 +95,9 @@ namespace OFFalloutEditor
             if (((y0 - Y0) & 1) != 0) y0--;
             x0 = Math.Max(0, Math.Min(x0, MapConstants.HexWidth - w));
             y0 = Math.Max(0, Math.Min(y0, MapConstants.HexHeight - h));
-            if (((x0 - X0) & 1) != 0) x0++;
-            if (((y0 - Y0) & 1) != 0) y0++;
+            // Fix the parity again without leaving the map: step back when stepping on would.
+            if (((x0 - X0) & 1) != 0) x0 += x0 + w < MapConstants.HexWidth ? 1 : -1;
+            if (((y0 - Y0) & 1) != 0) y0 += y0 + h < MapConstants.HexHeight ? 1 : -1;
         }
 
         /// <summary>The nearest size to n that is t plus a whole number of pattern steps, and at least MinSize.</summary>

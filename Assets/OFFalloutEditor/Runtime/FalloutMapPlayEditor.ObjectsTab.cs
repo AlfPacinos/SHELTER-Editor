@@ -34,8 +34,8 @@ namespace OFFalloutEditor
                 storageProtoIndex = Choice("storageproto", "Storage prototype", storageProtoIndex, containerLabels);
                 ProtoInfo chosenContainer = containerProtos[Mathf.Clamp(storageProtoIndex, 0, containerProtos.Count - 1)];
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Add storage container to map")) AddStorageContainer(chosenContainer);
-                if (GUILayout.Button("Pick for placing", GUILayout.Width(120))) { selectedProto = chosenContainer; tool = ToolMode.Object; }
+                if (GUILayout.Button(Tip("Add storage container to map"))) AddStorageContainer(chosenContainer);
+                if (GUILayout.Button(Tip("Pick for placing"), GUILayout.Width(120))) { selectedProto = chosenContainer; tool = ToolMode.Object; }
                 GUILayout.EndHorizontal();
                 var storages = map.Objects[activeElevation].Where(o => InventorySorter.IsStorage(o, protos)).ToList();
                 if (storages.Count > 0)
@@ -97,7 +97,7 @@ namespace OFFalloutEditor
             {
                 Box("Selected for placement: " + selectedProto.DisplayLabel + "\nFID 0x" + ((uint)selectedProto.Fid).ToString("X8") + ", size " + ProtosSizeText(selectedProto));
                 Mini("Placement tool: " + (tool == ToolMode.Object ? "Place object" : ToolNames[(int)tool]));
-                if (GUILayout.Button("Use Place object tool")) tool = ToolMode.Object;
+                if (GUILayout.Button(Tip("Use Place object tool"))) tool = ToolMode.Object;
             }
         }
 

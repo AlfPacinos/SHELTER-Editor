@@ -54,10 +54,10 @@ namespace OFFalloutEditor
             Bold("Location " + selLocation.ToString("00"));
             string name = TextField("Name", l.Name);
             int x = IntField("World X", l.X), y = IntField("World Y", l.Y);
-            bool on = GUILayout.Toggle(l.StartOn, " Known at the start of the game");
+            bool on = GUILayout.Toggle(l.StartOn, Tip(" Known at the start of the game"));
             GUILayout.BeginHorizontal();
             GUILayout.Label("Circle size", GUILayout.Width(fieldLabelWidth));
-            int size = GUILayout.Toolbar(System.Array.IndexOf(WorldLocations.Sizes, l.Size), WorldLocations.Sizes);
+            int size = GUILayout.Toolbar(System.Array.IndexOf(WorldLocations.Sizes, l.Size), UiTips.Tips(WorldLocations.Sizes, "Size:"));
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label("Locked", GUILayout.Width(fieldLabelWidth));
@@ -74,7 +74,7 @@ namespace OFFalloutEditor
             }
             Mini("Town map art -1: the location has no town map; travel goes straight to entrance 0.");
             if (selLocation < worldLocations.OriginalCount) Mini("Scripts find locations by number, so game locations cannot be removed. Untick \"Known\" to hide one.");
-            else if (GUILayout.Button("Remove this location")) { worldLocations.Locations.RemoveAt(selLocation); selLocation = -1; worldDirty = true; fieldLabelWidth = oldLabel; return; }
+            else if (GUILayout.Button(Tip("Remove this location"))) { worldLocations.Locations.RemoveAt(selLocation); selLocation = -1; worldDirty = true; fieldLabelWidth = oldLabel; return; }
 
             GUILayout.Space(8);
             Bold("Entrances");
@@ -85,13 +85,13 @@ namespace OFFalloutEditor
                 GUILayout.BeginVertical(boxStyle);
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("Entrance " + n, boldStyle, GUILayout.Width(80));
-                bool eOn = GUILayout.Toggle(e.On, " On");
+                bool eOn = GUILayout.Toggle(e.On, Tip(" On"));
                 GUILayout.FlexibleSpace();
                 WorldMapEntry target = worldLocations.MapByName(e.Map);
                 GUI.enabled = target != null && target.File != null;
-                if (GUILayout.Button("Open map", GUILayout.Width(80))) { string file = target.File; worldMapOpen = false; ConfirmDiscardThen(() => { OpenFromGame(file); if (map != null && e.Tile >= 0) JumpTo(e.Tile, Mathf.Max(0, e.Elevation)); }); }
+                if (GUILayout.Button(Tip("Open map"), GUILayout.Width(80))) { string file = target.File; worldMapOpen = false; ConfirmDiscardThen(() => { OpenFromGame(file); if (map != null && e.Tile >= 0) JumpTo(e.Tile, Mathf.Max(0, e.Elevation)); }); }
                 GUI.enabled = true;
-                if (GUILayout.Button("x", GUILayout.Width(24)) && l.Entrances.Count > 1) { l.Entrances.RemoveAt(n); worldDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24)) && l.Entrances.Count > 1) { l.Entrances.RemoveAt(n); worldDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
                 GUILayout.EndHorizontal();
                 int mapIndex = Mathf.Max(0, worldLocations.Maps.FindIndex(m => m == target));
                 int picked = Pick("wm" + selLocation + "e" + n, mapIndex, worldMapNames, 0);
@@ -108,7 +108,7 @@ namespace OFFalloutEditor
                 GUILayout.EndVertical();
             }
             GUI.enabled = l.Entrances.Count < 10;
-            if (GUILayout.Button("Add entrance")) { l.Entrances.Add(new WorldEntrance { Map = l.Entrances.Count > 0 ? l.Entrances[0].Map : "" }); worldDirty = true; }
+            if (GUILayout.Button(Tip("Add entrance"))) { l.Entrances.Add(new WorldEntrance { Map = l.Entrances.Count > 0 ? l.Entrances[0].Map : "" }); worldDirty = true; }
             GUI.enabled = true;
             fieldLabelWidth = oldLabel;
         }

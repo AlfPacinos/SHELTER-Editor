@@ -1,13 +1,13 @@
-# Old Fallout Map Editor — User Manual
+# S.H.E.L.T.E.R. — User Manual
 
-This manual is for the Unity Editor plugin **Old Fallout Map Editor**. The plugin makes and edits original Fallout 1 and Fallout 2 `.MAP` files. It also makes dialogue files, makes procedural maps and starts the game on a test map.
+This manual is for the Unity Editor plugin **S.H.E.L.T.E.R.**. The plugin makes and edits original Fallout 1 and Fallout 2 `.MAP` files. It also makes dialogue files, makes procedural maps and starts the game on a test map.
 
 The manual changes with the editor. Section 17 tells how the manual stays up to date.
 
 ## 1. Open the editor
 
 1. Open this Unity project in Unity 6.
-2. In the Unity menu, click **Tools > Old Fallout Map Editor**.
+2. In the Unity menu, click **Tools > S.H.E.L.T.E.R.**.
 3. A new map opens. If a Fallout 2 folder is found in a common place (for example `D:\Games\Fallout 2`), the editor loads the game data at the same time.
 
 The window has a toolbar at the top, a side panel on the left and the map canvas on the right.
@@ -303,7 +303,7 @@ Backups:
 - The list of files the tests changed is in `<game>\ofeditor_test_files.txt`.
 - With Hi-Res Patch off, an old `.edg` file from an earlier test is removed, so it does not change the new map.
 
-To undo the test, click **Restore game files (undo Test in Game)** in the Check tab, or click **Tools > Old Fallout Map Editor > Restore Game Config**. The editor:
+To undo the test, click **Restore game files (undo Test in Game)** in the Check tab, or click **Tools > S.H.E.L.T.E.R. > Restore Game Config**. The editor:
 
 - puts the original `StartingMap` line back in `ddraw.ini`. Other changes you made to `ddraw.ini` after the test stay.
 - puts back the map and `.edg` files that the test replaced, and deletes the ones that only the test added.
@@ -331,9 +331,9 @@ The editor writes clean maps: it clears the saved-game flag, pads script extents
 
 ## 14. Menu commands
 
-- **Tools > Old Fallout Map Editor** — open the editor window.
-- **Tools > Old Fallout Map Editor > Restore Game Config** — undo **Test in Game**: put back the original `StartingMap` line and the game map files the test replaced.
-- **Tools > Old Fallout Map Editor > User Manual** — open this manual.
+- **Tools > S.H.E.L.T.E.R.** — open the editor window.
+- **Tools > S.H.E.L.T.E.R. > Restore Game Config** — undo **Test in Game**: put back the original `StartingMap` line and the game map files the test replaced.
+- **Tools > S.H.E.L.T.E.R. > User Manual** — open this manual.
 
 ## 15. Limits and notes
 
@@ -374,6 +374,7 @@ Every new feature or changed editor behavior must update this manual in the same
 2. If the feature adds a new screen, tab or main action, add its name to the `required` list in `FalloutMapSelfTest.TestUserManual` (file `Assets\OFFalloutEditor\Editor\FalloutMapSelfTest.cs`). The self test then fails when the manual does not mention it.
 3. Update `README.md` when the change affects the summary, the self test coverage or the test status.
 4. Run the batch self test. It must end with `SELF TEST RESULT: ALL PASSED`.
+5. Update the in-tool help (`Assets\OFFalloutEditor\Help\HowToUse.md`) and the tooltips (`Assets\OFFalloutEditor\Runtime\UiTips.cs`) for any button, tool or screen you add or change.
 
 The project file `AGENTS.md` repeats this rule for anyone who changes the project.
 
@@ -383,7 +384,7 @@ You can use the map editor in Play mode, without the **Tools** menu:
 
 1. Open the project in Unity 6.
 2. Open any scene (for example `SampleScene`) and press **Play**.
-3. The **Old Fallout Map Editor (Play Mode)** panel opens in the **Game** view. You do not need to add a script to a scene object.
+3. The **S.H.E.L.T.E.R. (Play Mode)** panel opens in the **Game** view. You do not need to add a script to a scene object.
 
 The Play mode editor starts by itself after the scene loads. It keeps running when you change scenes. To close it, stop Play mode (press **Play** again).
 
@@ -396,6 +397,14 @@ The Play mode editor uses its own file picker instead of the Unity file dialog:
 - The last game folder, game format and Sfall / Hi-Res Patch choices are saved with `PlayerPrefs`.
 - On start, the Play mode editor tries the same common game folders as the Unity Editor window (for example `D:\Games\Fallout 2`). If no folder is found, click **Game Folder...**.
 - **Test in Game** works the same way as in the Unity Editor window. It needs Fallout 2 with sfall.
+
+### Help and tooltips
+
+- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 9 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Generate a map, Reference). The index stays on the left; click a page to read it.
+- **Search** finds pages by words. **< Previous** and **Next >** go through the pages in order. **< Back to the map** closes the help.
+- Press **F1** anywhere in the Play mode editor to open the page about what you are doing (the active tool, the tab, the dialogue designer, the quest editor or the world map). Press F1 again to close it.
+- Hover a button, switch, tab, tool or field label to see a tooltip that says what it does.
+- The help text is in `Assets\OFFalloutEditor\Help\HowToUse.md`; tooltips are in `Assets\OFFalloutEditor\Runtime\UiTips.cs`.
 
 ### Sprite strip
 

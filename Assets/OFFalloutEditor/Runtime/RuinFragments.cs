@@ -64,6 +64,9 @@ namespace OFFalloutEditor
                 f.Hx0 = group.Min(o => BuildingGeometry.Hx(o.Tile)) - 3; f.Hx1 = group.Max(o => BuildingGeometry.Hx(o.Tile)) + 3;
                 f.Hy0 = group.Min(o => BuildingGeometry.Hy(o.Tile)) - 3; f.Hy1 = group.Max(o => BuildingGeometry.Hy(o.Tile)) + 3;
                 f.Hx0 -= f.Hx0 & 1; f.Hy0 -= f.Hy0 & 1;
+                // Walls near the map edge: keep the box on the map.
+                f.Hx0 = Math.Max(0, f.Hx0); f.Hy0 = Math.Max(0, f.Hy0);
+                f.Hx1 = Math.Min(MapConstants.HexWidth - 1, f.Hx1); f.Hy1 = Math.Min(MapConstants.HexHeight - 1, f.Hy1);
                 Func<int, bool> inside = t => BuildingGeometry.Hx(t) >= f.Hx0 && BuildingGeometry.Hx(t) <= f.Hx1 && BuildingGeometry.Hy(t) >= f.Hy0 && BuildingGeometry.Hy(t) <= f.Hy1;
                 var groupSet = new HashSet<MapObject>(group);
                 foreach (MapObject o in map.Objects[e])

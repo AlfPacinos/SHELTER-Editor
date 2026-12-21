@@ -46,7 +46,7 @@ namespace OFFalloutEditor
             if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirty(); }
 
             int absent = map.Flags & MapConstants.ElevationAbsentMask;
-            if (GUILayout.Button("Fit map to view")) canvas.RequestFit();
+            if (GUILayout.Button(Tip("Fit map to view"))) canvas.RequestFit();
             Mini("Header flags: 0x" + ((uint)(map.Flags & ~MapConstants.FlagSaved)).ToString("X2") + " (absent elevations: " + absent + "). Saved bit is cleared on save.");
 
             GUILayout.Space(6);
@@ -77,9 +77,9 @@ namespace OFFalloutEditor
 
             GUILayout.Space(6);
             Bold("View");
-            bool newHex = GUILayout.Toggle(canvas.ShowHex, " Show hex dots at close zoom");
+            bool newHex = GUILayout.Toggle(canvas.ShowHex, Tip(" Show hex dots at close zoom"));
             if (newHex != canvas.ShowHex) { canvas.ShowHex = newHex; canvasDirty = true; }
-            bool newGrid = GUILayout.Toggle(canvas.ShowGrid, " Show tile grid");
+            bool newGrid = GUILayout.Toggle(canvas.ShowGrid, Tip(" Show tile grid"));
             if (newGrid != canvas.ShowGrid) { canvas.ShowGrid = newGrid; canvasDirty = true; }
             if (canvas.ShowGrid)
             {
@@ -116,7 +116,7 @@ namespace OFFalloutEditor
                     int bottom = IntField("South (bottom)", b.Bottom);
                     if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom) { b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom; MarkDirty(); }
                 }
-                if (GUILayout.Button("Reset edges to full map")) { edges = MapEdgeFile.CreateDefault(map); MarkDirty(); }
+                if (GUILayout.Button(Tip("Reset edges to full map"))) { edges = MapEdgeFile.CreateDefault(map); MarkDirty(); }
             }
             else if ((compat & CompatibilityOptions.Sfall) != 0)
             {
@@ -139,7 +139,7 @@ namespace OFFalloutEditor
 
         private bool ViewCheck(bool value, string label, bool redraw)
         {
-            bool now = GUILayout.Toggle(value, label);
+            bool now = GUILayout.Toggle(value, Tip(label));
             if (now != value && redraw) canvasDirty = true;
             return now;
         }

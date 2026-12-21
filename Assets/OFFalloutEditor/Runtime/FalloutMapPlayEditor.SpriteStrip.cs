@@ -39,7 +39,7 @@ namespace OFFalloutEditor
             bool twoLines = Screen.width - Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f)) < headerWidth;
             GUILayout.BeginVertical(panelStyle, GUILayout.Height(StripHeight + (twoLines ? 26f : 0f)));
             GUILayout.BeginHorizontal(GUILayout.Height(24));
-            int cat = GUILayout.SelectionGrid((int)stripCategory, StripCategoryNames, StripCategoryNames.Length, tabStyle, GUILayout.Width(StripCategoryNames.Length * 66f));
+            int cat = GUILayout.SelectionGrid((int)stripCategory, UiTips.Tips(StripCategoryNames, "Strip:"), StripCategoryNames.Length, tabStyle, GUILayout.Width(StripCategoryNames.Length * 66f));
             if (cat != (int)stripCategory) { stripCategory = (StripCategory)cat; stripPage = 0; }
             if (twoLines) { GUILayout.FlexibleSpace(); GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(GUILayout.Height(24)); }
             GUILayout.Space(6);
@@ -47,9 +47,9 @@ namespace OFFalloutEditor
             string search = GUILayout.TextField(stripSearch ?? "", GUILayout.MinWidth(60), GUILayout.MaxWidth(130));
             if (search != stripSearch) { stripSearch = search; stripPage = 0; }
             GUILayout.Space(6);
-            if (GUILayout.Button("Rotate (R): " + placeRotation, GUILayout.Width(100))) RotatePlacement();
-            autoWallBlockers = GUILayout.Toggle(autoWallBlockers, "Wall blockers", GUILayout.Width(100));
-            if (GUILayout.Button(stripRows == 1 ? "2 rows" : "1 row", GUILayout.Width(60))) { stripRows = stripRows == 1 ? 2 : 1; PlayerPrefs.SetInt(PrefStripRows, stripRows); stripPage = 0; }
+            if (GUILayout.Button(Tip("Rotate (R): " + placeRotation, "Rotate (R)"), GUILayout.Width(100))) RotatePlacement();
+            autoWallBlockers = GUILayout.Toggle(autoWallBlockers, Tip("Wall blockers"), GUILayout.Width(100));
+            if (GUILayout.Button(Tip(stripRows == 1 ? "2 rows" : "1 row"), GUILayout.Width(60))) { stripRows = stripRows == 1 ? 2 : 1; PlayerPrefs.SetInt(PrefStripRows, stripRows); stripPage = 0; }
             GUILayout.FlexibleSpace();
             GUILayout.Label(stripHoverLabel, miniStyle, GUILayout.Height(20));
             GUILayout.EndHorizontal();

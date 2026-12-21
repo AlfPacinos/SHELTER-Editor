@@ -21,8 +21,8 @@ namespace OFFalloutEditor
             }
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Add global var")) { map.GlobalVars.Add(0); MarkDirty(); }
-            if (GUILayout.Button("Remove last") && map.GlobalVars.Count > 0) { map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1); MarkDirty(); }
+            if (GUILayout.Button(Tip("Add global var"))) { map.GlobalVars.Add(0); MarkDirty(); }
+            if (GUILayout.Button(Tip("Remove last")) && map.GlobalVars.Count > 0) { map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1); MarkDirty(); }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
@@ -36,8 +36,8 @@ namespace OFFalloutEditor
             }
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Add local var")) { map.LocalVars.Add(0); MarkDirty(); }
-            if (GUILayout.Button("Remove last") && map.LocalVars.Count > 0) { map.LocalVars.RemoveAt(map.LocalVars.Count - 1); MarkDirty(); }
+            if (GUILayout.Button(Tip("Add local var"))) { map.LocalVars.Add(0); MarkDirty(); }
+            if (GUILayout.Button(Tip("Remove last")) && map.LocalVars.Count > 0) { map.LocalVars.RemoveAt(map.LocalVars.Count - 1); MarkDirty(); }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
@@ -65,11 +65,11 @@ namespace OFFalloutEditor
             RefreshValidation();
             Bold("Check and export");
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Validate now")) RefreshValidation();
-            if (GUILayout.Button("Fit map")) canvas.RequestFit();
-            if (GUILayout.Button("User manual")) OpenUserManual();
+            if (GUILayout.Button(Tip("Validate now"))) RefreshValidation();
+            if (GUILayout.Button(Tip("Fit map"))) canvas.RequestFit();
+            if (GUILayout.Button(Tip("User manual"))) OpenUserManual();
             GUILayout.EndHorizontal();
-            if (GameTestRunner.HasSavedConfig(gameFolder) && GUILayout.Button("Restore game files (undo Test in Game)"))
+            if (GameTestRunner.HasSavedConfig(gameFolder) && GUILayout.Button(Tip("Restore game files (undo Test in Game)")))
                 RestoreGameConfig();
 
             string mapOut = !string.IsNullOrEmpty(currentPath) ? currentPath : MapNaming.BaseName(map.Name).ToLowerInvariant() + ".map";

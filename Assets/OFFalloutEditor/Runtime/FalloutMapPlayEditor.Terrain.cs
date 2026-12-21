@@ -58,7 +58,7 @@ namespace OFFalloutEditor
         {
             if (tool == ToolMode.Street)
             {
-                if (tileBlend == null) { if (GUILayout.Button("Learn streets from the game maps (a few seconds)")) EnsureTileBlend(); return; }
+                if (tileBlend == null) { if (GUILayout.Button(Tip("Learn streets from the game maps (a few seconds)"))) EnsureTileBlend(); return; }
                 List<string> kinds = tileBlend.Streets.Kinds();
                 if (kinds.Count == 0) { Mini("No streets were found in the game maps."); return; }
                 int at = Pick("streetkind", Math.Max(0, kinds.IndexOf(streetKind)), kinds.Select(k => tileBlend.Streets.Label(k)).ToArray(), 0);
@@ -66,10 +66,10 @@ namespace OFFalloutEditor
             }
             else if (tool == ToolMode.Cave)
             {
-                if (caveBrushData == null) { if (GUILayout.Button("Learn caves from the game maps (a few seconds)")) EnsureCaveBrush(); return; }
+                if (caveBrushData == null) { if (GUILayout.Button(Tip("Learn caves from the game maps (a few seconds)"))) EnsureCaveBrush(); return; }
                 if (caveBrushData.Styles.Count == 0) { Mini("No caves were found in the game maps."); return; }
                 caveStyleIndex = Pick("cavestyle", Mathf.Clamp(caveStyleIndex, 0, caveBrushData.Styles.Count - 1), caveBrushData.Styles.Select(k => k.Label).ToArray(), 0);
-                if (GUILayout.Button("Start a new cave")) { caveOpen.Remove(activeElevation); statusMessage = "The next drag starts a new cave."; }
+                if (GUILayout.Button(Tip("Start a new cave"))) { caveOpen.Remove(activeElevation); statusMessage = "The next drag starts a new cave."; }
             }
             else if (tool == ToolMode.Ruin) DrawRuinSettings();
         }

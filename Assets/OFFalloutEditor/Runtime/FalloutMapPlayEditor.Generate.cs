@@ -23,20 +23,20 @@ namespace OFFalloutEditor
             if (!MapNaming.IsValidMapName(pieceParams.Name, out string nameError)) Box(nameError);
             GUILayout.BeginHorizontal();
             pieceParams.Seed = IntField("Seed", pieceParams.Seed);
-            if (GUILayout.Button("New seed", GUILayout.Width(76))) pieceParams.Seed = new System.Random().Next(1, 999999);
+            if (GUILayout.Button(Tip("New seed"), GUILayout.Width(76))) pieceParams.Seed = new System.Random().Next(1, 999999);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label("Kind", GUILayout.Width(fieldLabelWidth));
-            pieceParams.Kind = (PieceMapKind)GUILayout.Toolbar((int)pieceParams.Kind, PieceKindNames);
+            pieceParams.Kind = (PieceMapKind)GUILayout.Toolbar((int)pieceParams.Kind, UiTips.Tips(PieceKindNames, "Kind:"));
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label("Size", GUILayout.Width(fieldLabelWidth));
-            pieceParams.Size = GUILayout.Toolbar(pieceParams.Size, PieceSizeNames);
+            pieceParams.Size = GUILayout.Toolbar(pieceParams.Size, UiTips.Tips(PieceSizeNames, "Gen:"));
             GUILayout.EndHorizontal();
             pieceParams.Density = IntSlider(pieceParams.Kind == PieceMapKind.Town ? "Houses and scenery (%)" : pieceParams.Kind == PieceMapKind.RuinedCity ? "Ruins and scenery (%)" : "Rocks, plants and ruins (%)", pieceParams.Density, 0, 100);
             if (pieceParams.Kind == PieceMapKind.Town)
             {
-                if (buildingStyles == null) { if (GUILayout.Button("Read house styles from the game maps")) { stylesRequested = true; EnsureBuildingStyles(); } }
+                if (buildingStyles == null) { if (GUILayout.Button(Tip("Read house styles from the game maps"))) { stylesRequested = true; EnsureBuildingStyles(); } }
                 else if (buildingStyles.Count > 0)
                 {
                     string[] labels = buildingStyles.Select(b => b.Label).ToArray();
@@ -47,7 +47,7 @@ namespace OFFalloutEditor
             }
             if (pieceKit == null) Mini("The first map takes a few seconds: the generator reads the game's maps once.");
             GUILayout.Space(6);
-            if (GUILayout.Button("Generate map", accentStyleButton, GUILayout.Height(30))) GeneratePieceMap();
+            if (GUILayout.Button(Tip("Generate map"), accentStyleButton, GUILayout.Height(30))) GeneratePieceMap();
         }
 
         private void GeneratePieceMap()

@@ -42,7 +42,7 @@ namespace OFFalloutEditor
                 int kind = Pick(k + "kind", (int)c.Kind, CondNames, 130);
                 if (kind != (int)c.Kind) { c.Kind = (CondKind)kind; c.Ref = 0; c.Value = DefaultValue(c.Kind); graphDirty = true; }
                 GUILayout.Label(DialogueRules.Describe(c, gameNames, protos, questBook), miniWrap);
-                if (GUILayout.Button("x", GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
                 GUILayout.EndHorizontal();
                 if (c.Kind == CondKind.Gender)
                 {
@@ -73,7 +73,7 @@ namespace OFFalloutEditor
                 }
                 GUILayout.EndVertical();
             }
-            if (GUILayout.Button("Add condition")) { list.Add(new DialogueCondition { Kind = CondKind.Skill, Ref = 14, Value = 50 }); graphDirty = true; }
+            if (GUILayout.Button(Tip("Add condition"))) { list.Add(new DialogueCondition { Kind = CondKind.Skill, Ref = 14, Value = 50 }); graphDirty = true; }
         }
 
         private static int DefaultValue(CondKind k) { return k == CondKind.Skill ? 50 : k == CondKind.Stat ? 5 : k == CondKind.Item || k == CondKind.Level || k == CondKind.Perk || k == CondKind.Trait ? 1 : 0; }
@@ -89,7 +89,7 @@ namespace OFFalloutEditor
                 int kind = Pick(k + "kind", (int)a.Kind, ActionNames, 130);
                 if (kind != (int)a.Kind) { a.Kind = (ActionKind)kind; a.Ref = 0; a.Value = 1; graphDirty = true; }
                 GUILayout.Label(DialogueRules.Describe(a, gameNames, protos, questBook), miniWrap);
-                if (GUILayout.Button("x", GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
                 GUILayout.EndHorizontal();
                 CondKind refKind = a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? CondKind.Item
                     : a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal ? CondKind.GlobalVar
@@ -111,7 +111,7 @@ namespace OFFalloutEditor
                 }
                 GUILayout.EndVertical();
             }
-            if (GUILayout.Button("Add result")) { list.Add(new DialogueAction { Kind = ActionKind.GiveXp, Value = 100 }); graphDirty = true; }
+            if (GUILayout.Button(Tip("Add result"))) { list.Add(new DialogueAction { Kind = ActionKind.GiveXp, Value = 100 }); graphDirty = true; }
         }
 
         private static int IntBox(int value)

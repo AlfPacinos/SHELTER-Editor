@@ -70,7 +70,7 @@ namespace OFFalloutEditor
                 if (sn != null) Mini("Script: " + sn + ".int");
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Apply script"))
+            if (GUILayout.Button(Tip("Apply script")))
             {
                 int idx;
                 if (!int.TryParse(scriptIndexInput.Trim(), out idx) || idx < -1)
@@ -81,7 +81,7 @@ namespace OFFalloutEditor
                     statusMessage = idx < 0 ? "Script removed from object " + selectedObject.Id + "." : "Script line " + idx + " assigned to object " + selectedObject.Id + ".";
                 }
             }
-            if (GUILayout.Button("Remove script")) { SetObjectScript(selectedObject, -1); scriptIndexInput = "-1"; }
+            if (GUILayout.Button(Tip("Remove script"))) { SetObjectScript(selectedObject, -1); scriptIndexInput = "-1"; }
             GUILayout.EndHorizontal();
             Mini("Script SID: " + (selectedObject.Sid == -1 ? "none" : "0x" + ((uint)selectedObject.Sid).ToString("X8")));
 
@@ -106,13 +106,13 @@ namespace OFFalloutEditor
                 bool moved = false;
                 if (transferTarget != null && holder)
                 {
-                    if (GUILayout.Button("Move", GUILayout.Width(48)))
+                    if (GUILayout.Button(Tip("Move"), GUILayout.Width(48)))
                     {
                         moved = InventorySorter.MoveItem(map, protos, selectedObject, transferTarget, i, entry.Quantity);
                         if (moved) statusMessage = "Moved " + entry.Quantity + " x " + ObjectName(entry.Item) + " to " + ObjectName(transferTarget) + " (id " + transferTarget.Id + ").";
                     }
                 }
-                if (GUILayout.Button("Remove", GUILayout.Width(60))) removeIndex = i;
+                if (GUILayout.Button(Tip("Remove"), GUILayout.Width(60))) removeIndex = i;
                 GUILayout.EndHorizontal();
                 if (moved || removeIndex >= 0)
                 {
@@ -129,13 +129,13 @@ namespace OFFalloutEditor
             if (holder)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Sort inventory"))
+                if (GUILayout.Button(Tip("Sort inventory")))
                 {
                     int merged = InventorySorter.Sort(selectedObject, protos);
                     MarkDirty();
                     statusMessage = "Sorted " + selectedObject.Inventory.Count + " stack(s) on object " + selectedObject.Id + (merged > 0 ? ", merged " + merged + " stack(s)." : ".");
                 }
-                if (isStorage && GUILayout.Button("Collect loose items"))
+                if (isStorage && GUILayout.Button(Tip("Collect loose items")))
                 {
                     int collected = InventorySorter.CollectLooseItems(map, protos, selectedObject);
                     MarkDirty();
@@ -156,7 +156,7 @@ namespace OFFalloutEditor
                     int targetIndex = Mathf.Max(0, storageTargets.IndexOf(transferTarget));
                     int newIndex = Choice("storagetarget", "Storage target", targetIndex, targetNames);
                     if (newIndex >= 0 && newIndex < storageTargets.Count) transferTarget = storageTargets[newIndex];
-                    if (GUILayout.Button("Move all to storage"))
+                    if (GUILayout.Button(Tip("Move all to storage")))
                     {
                         int moved = InventorySorter.MoveAll(map, protos, selectedObject, transferTarget);
                         if (moved > 0)
@@ -184,7 +184,7 @@ namespace OFFalloutEditor
                 Wrap("Pick an item in the palette below to add it to this object.");
             }
 
-            if (GUILayout.Button("Delete selected object")) DeleteSelectedObject();
+            if (GUILayout.Button(Tip("Delete selected object"))) DeleteSelectedObject();
         }
 
         private static bool TryParseHex(string text, out uint value)

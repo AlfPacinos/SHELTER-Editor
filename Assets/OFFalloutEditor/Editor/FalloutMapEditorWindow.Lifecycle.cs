@@ -13,12 +13,12 @@ namespace OFFalloutEditor
         public static void OpenWindow()
         {
             var window = GetWindow<FalloutMapEditorWindow>();
-            window.titleContent = new GUIContent("Old Fallout Map Editor");
+            window.titleContent = new GUIContent("S.H.E.L.T.E.R.");
             window.minSize = new Vector2(1040, 660);
             window.Show();
         }
 
-        [MenuItem("Tools/Old Fallout Map Editor/User Manual")]
+        [MenuItem("Tools/S.H.E.L.T.E.R./User Manual")]
         private static void OpenUserManual()
         {
             string projectRoot = Path.GetDirectoryName(Application.dataPath);
@@ -31,7 +31,7 @@ namespace OFFalloutEditor
             EditorUtility.OpenWithDefaultApp(path);
         }
 
-        [MenuItem("Tools/Old Fallout Map Editor/Restore Game Config")]
+        [MenuItem("Tools/S.H.E.L.T.E.R./Restore Game Config")]
         private static void RestoreGameConfig()
         {
             string folder = EditorPrefs.GetString(PrefGameFolder, "");
@@ -103,7 +103,7 @@ namespace OFFalloutEditor
             }
             else
             {
-                Debug.LogWarning("Old Fallout Map Editor: the unsaved map could not be recovered: " + error);
+                Debug.LogWarning("S.H.E.L.T.E.R.: the unsaved map could not be recovered: " + error);
             }
             MapRecovery.Clear(RecoveryDir);
         }
@@ -125,7 +125,7 @@ namespace OFFalloutEditor
             {
                 string error;
                 if (!MapRecovery.Save(RecoveryDir, map, edges, currentPath, SubtypeResolver, out error))
-                    Debug.LogWarning("Old Fallout Map Editor: could not keep a copy of the unsaved map: " + error);
+                    Debug.LogWarning("S.H.E.L.T.E.R.: could not keep a copy of the unsaved map: " + error);
             }
             canvas.Dispose();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }

@@ -20,6 +20,17 @@ namespace OFFalloutEditor
         private float worldZoom = 0.5f;
         private Vector2 worldPan, worldDragOffset;
 
+        /// <summary>Forgets the world map of the last game folder.</summary>
+        private void ResetWorldMap()
+        {
+            worldLocations = null;
+            worldMapNames = null;
+            selLocation = -1;
+            worldDirty = false;
+            worldMapOpen = false;
+            if (worldMapTexture != null) { Destroy(worldMapTexture); worldMapTexture = null; }
+        }
+
         private void OpenWorldMapEditor()
         {
             if (gameFs == null) { ShowMessage("World map editor", "Load the game folder first: the world map lives in the game data."); return; }
@@ -71,24 +82,24 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("< Back")) worldMapOpen = false;
+            if (GUILayout.Button(Tip("< Back"))) worldMapOpen = false;
             Divider();
-            if (GUILayout.Button("New location")) NewLocation();
+            if (GUILayout.Button(Tip("New location"))) NewLocation();
             Divider();
-            if (GUILayout.Button("Save to game folder")) SaveWorldLocations();
-            if (GUILayout.Button("Reload")) { worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; }
+            if (GUILayout.Button(Tip("Save to game folder"))) SaveWorldLocations();
+            if (GUILayout.Button(Tip("Reload"))) { worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; }
             GUILayout.FlexibleSpace();
             GUILayout.Label(worldLocations.Locations.Count + " locations", accentStyle);
             if (worldDirty) GUILayout.Label("unsaved", miniStyle);
             GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
 
             float top = TopBarHeight - 24f, sideW = Mathf.Clamp(Screen.width * 0.34f, 320f, 480f);
             Rect view = new Rect(0, top, Screen.width - sideW - 4f, Screen.height - top);
             DrawWorldView(view);
             GUILayout.BeginArea(new Rect(Screen.width - sideW, top, sideW, Screen.height - top));
             DrawLocationPanel();
-            GUILayout.EndArea();
+            KeepTip(); GUILayout.EndArea();
         }
 
         private Vector2 WorldToScreen(Rect view, float x, float y) { return new Vector2(view.x + worldPan.x + x * worldZoom, view.y + worldPan.y + y * worldZoom); }

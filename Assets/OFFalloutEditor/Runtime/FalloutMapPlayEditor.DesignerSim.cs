@@ -34,13 +34,13 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             Bold("Test / Simulate");
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Restart")) RestartSim();
+            if (GUILayout.Button(Tip("Restart"))) RestartSim();
             GUILayout.EndHorizontal();
             int rolls = Pick("rolls", (int)sim.Rolls, RollNames, 0);
             sim.Rolls = (RollMode)rolls;
-            showHiddenReplies = GUILayout.Toggle(showHiddenReplies, " Show hidden replies and why");
+            showHiddenReplies = GUILayout.Toggle(showHiddenReplies, Tip(" Show hidden replies and why"));
 
-            showTestCharacter = GUILayout.Toggle(showTestCharacter, " Test character (changes apply on Restart)");
+            showTestCharacter = GUILayout.Toggle(showTestCharacter, Tip(" Test character (changes apply on Restart)"));
             if (showTestCharacter) DrawTestCharacter();
 
             GUILayout.Space(8);

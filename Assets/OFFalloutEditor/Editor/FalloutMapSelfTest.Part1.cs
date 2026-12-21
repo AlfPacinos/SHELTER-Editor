@@ -33,6 +33,7 @@ namespace OFFalloutEditor
                 TestSpritesAndWalls();
                 TestGameRootOfMap();
                 TestRoadBrush(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
+                TestHelpAndTips();
                 TestShapes(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestDialogueDesigner(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestBuildings(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
@@ -48,8 +49,8 @@ namespace OFFalloutEditor
                 Check(true, "Rewritten real maps keep all data of the original files (" + (sourceSame + sourceDifferent) + " maps, " + sourceSame + " also byte-identical)");
             Lines.Add("SELF TEST RESULT: " + (failures == 0 ? "ALL PASSED" : failures + " FAILURE(S)"));
             File.WriteAllText(reportPath, string.Join("\n", Lines.ToArray()));
-            UnityEngine.Debug.Log("Old Fallout Map Editor self test:\n" + string.Join("\n", Lines.ToArray()));
-            if (failures > 0) throw new Exception("Old Fallout Map Editor self test failed: " + failures + " failure(s). See " + reportPath);
+            UnityEngine.Debug.Log("S.H.E.L.T.E.R. self test:\n" + string.Join("\n", Lines.ToArray()));
+            if (failures > 0) throw new Exception("S.H.E.L.T.E.R. self test failed: " + failures + " failure(s). See " + reportPath);
         }
 
         private static void Check(bool condition, string name)

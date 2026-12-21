@@ -71,9 +71,9 @@ namespace OFFalloutEditor
 
         private void DrawRuinSettings()
         {
-            if (ruins == null) { if (GUILayout.Button("Learn ruins from the city maps (a few seconds)")) EnsureRuins(); return; }
+            if (ruins == null) { if (GUILayout.Button(Tip("Learn ruins from the city maps (a few seconds)"))) EnsureRuins(); return; }
             if (ruins.Fragments.Count == 0) { Mini("No ruins were found in the game's city maps."); return; }
-            ruinRandom = GUILayout.Toggle(ruinRandom, " Random piece after each click");
+            ruinRandom = GUILayout.Toggle(ruinRandom, Tip(" Random piece after each click"));
             Mini(ruins.Fragments.Count + " ruin pieces from the city maps. Click one, then click the map.");
             float cell = 150f;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((sidePanelWidth - 50f) / (cell + 6f)));
