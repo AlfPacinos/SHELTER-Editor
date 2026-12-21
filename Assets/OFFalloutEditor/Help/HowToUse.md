@@ -167,7 +167,7 @@ The house stretches to your box. It grows in steps of two hexes and cannot be sm
 
 ## Add doors and windows {doors}
 - **Add door**: click a straight part of a house wall. A door with its frame is copied from a real house of the same style.
-- **Add window**: click a straight part of a wall. A whole window is copied.
+- **Add window**: click a straight part of a wall. A whole window is copied. It never adds a door, and it never covers a door; click further from a door if the editor says it is too close.
 - The status line tells you when a style has no door or window for that side.
 
 ## Wall blockers {blockers}
