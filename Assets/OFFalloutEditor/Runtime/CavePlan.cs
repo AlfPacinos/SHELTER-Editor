@@ -4,12 +4,12 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// A top-view plan of a cave: 50 x 50 cells, each 2 x 2 floor squares of the map.
+    /// A top-view plan of a cave: 100 x 100 cells, one per floor square of the map.
     /// Cells are rock, walkable floor, or exit (walkable floor with exit grids to the world map).
     /// </summary>
     public sealed class CavePlan
     {
-        public const int Size = 50;
+        public const int Size = 100;
         public const byte Rock = 0, Floor = 1, Exit = 2;
         public readonly byte[] Cells = new byte[Size * Size];
 

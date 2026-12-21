@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OFFalloutEditor
+{
+    /// <summary>Cave mouths on the Exit cells, blocking hexes around the floor, and the player start.</summary>
+    public static partial class CaveGenerator
+    {
+        /// <summary>Each group of Exit cells gets a cave mouth that opens the same way, or plain exit grids when none does.</summary>
+        private static int AddMouths(FalloutMap map, int elevation, ProtoDatabase db, CavePlan plan, IList<CaveMouth> mouths, Random random, HashSet<int> open, out int grids)
+        {
+            grids = 0;
+            int stamped = 0;
+            db.TryGet(MapConstants.ExitGridFirstPid, out ProtoInfo gridProto);
+            foreach (List<int> group in ExitGroups(plan))
+            {
+                double ex = group.Average(s => s % 100), ey = group.Average(s => s / 100);
+                var floor = group.SelectMany(s => new[] { s - 1, s + 1, s - 100, s + 100 }).Where(n => n >= 0 && n < 10000 && plan.Cells[n] == CavePlan.Floor).ToList();
+                int dir = floor.Count == 0 ? 0 : CaveMouth.DirOf(floor.Average(s => s % 100) - ex, floor.Average(s => s / 100) - ey);
+                var fits = (mouths ?? new List<CaveMouth>()).Where(m => m.Dir == dir).ToList();
+                if (fits.Count > 0)
+                {
+                    CaveMouth mouth = fits[random.Next(fits.Count)];
+                    int cx = (int)Math.Round(ex), cy = (int)Math.Round(ey);
+                    foreach (var sq in mouth.Squares)
+                    {
+                        int tx = cx + sq.dx, ty = cy + sq.dy;
+                        if (tx < 0 || ty < 0 || tx >= 100 || ty >= 100) continue;
+                        int target = ty * 100 + tx;
+                        var hexes = new HashSet<int>(CaveBrush.HexesOfSquare(target));
+                        foreach (MapObject gone in map.Objects[elevation].Where(o => hexes.Contains(o.Tile) && (CaveBrush.Removable(db, o) || PidUtil.IsExitGrid(o.Pid))).ToList()) map.RemoveObject(gone);
+                        map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)sq.floor;
+                        if (sq.open) open.Add(target); else open.Remove(target);
+                        foreach (MapObject o in sq.objects)
+                        {
+                            Place(map, elevation, o, o.Tile, tx, ty);
+                            if (PidUtil.IsExitGrid(o.Pid)) grids++;
+                        }
+                    }
+                    stamped++;
+                }
+                else if (gridProto != null)
+                    foreach (int t in group.SelectMany(CaveBrush.HexesOfSquare))
+                    {
+                        MapObject o = MapObjectFactory.CreateFromProto(map, gridProto, t, elevation, 0, false);
+                        if (o.Data.Length >= 5) { o.Data[1] = -2; o.Data[2] = 0; o.Data[3] = 0; o.Data[4] = 0; }
+                        map.Objects[elevation].Add(o);
+                        grids++;
+                    }
+            }
+            return stamped;
+        }
+
+        /// <summary>Groups of Exit cells that touch (4 neighbours).</summary>
+        private static IEnumerable<List<int>> ExitGroups(CavePlan plan)
+        {
+            var seen = new HashSet<int>();
+            for (int i = 0; i < plan.Cells.Length; i++)
+            {
+                if (plan.Cells[i] != CavePlan.Exit || !seen.Add(i)) continue;
+                var group = new List<int>();
+                var queue = new Queue<int>();
+                queue.Enqueue(i);
+                while (queue.Count > 0)
+                {
+                    int s = queue.Dequeue();
+                    group.Add(s);
+                    foreach (int n in new[] { s % 100 > 0 ? s - 1 : -1, s % 100 < 99 ? s + 1 : -1, s - 100, s + 100 })
+                        if (n >= 0 && n < plan.Cells.Length && plan.Cells[n] == CavePlan.Exit && seen.Add(n)) queue.Enqueue(n);
+                }
+                yield return group;
+            }
+        }
+
+        /// <summary>Rock hexes beside walkable ones always block, so nobody walks into the rock.</summary>
+        private static void AddBlockers(FalloutMap map, int elevation, ProtoDatabase db, HashSet<int> open)
+        {
+            ProtoInfo blocker = WallBlockers.FindBlockerProto(db);
+            if (blocker == null) return;
+            var taken = new HashSet<int>(map.Objects[elevation].Where(o => o.Tile >= 0 && (o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid))).Select(o => o.Tile));
+            foreach (int s in open.ToList())
+                foreach (int t in CaveBrush.HexesOfSquare(s))
+                    foreach (int n in HexLattice.Ring1(t))
+                        if (n >= 0 && n < MapConstants.HexCount && !open.Contains(CaveBrush.SquareOf(n)) && taken.Add(n))
+                            map.Objects[elevation].Add(MapObjectFactory.CreateFromProto(map, blocker, n, elevation, 0, false));
+        }
+
+        /// <summary>A free walkable hex close to an exit, but not on or beside an exit grid.</summary>
+        private static int FindStart(FalloutMap map, int elevation, ProtoDatabase db, HashSet<int> open)
+        {
+            var busy = new HashSet<int>(map.Objects[elevation].Where(o => o.Tile >= 0 && (o.ObjectType == ObjectType.Wall || o.ObjectType == ObjectType.Scenery || BuildingTemplate.IsBlocker(db, o.Pid) || PidUtil.IsExitGrid(o.Pid))).Select(o => o.Tile));
+            var exits = map.Objects[elevation].Where(o => o.Tile >= 0 && PidUtil.IsExitGrid(o.Pid)).Select(o => o.Tile).ToList();
+            var exitSquares = new HashSet<int>(exits.Select(CaveBrush.SquareOf));
+            var nearExit = new HashSet<int>(exits.SelectMany(HexLattice.Ring1));
+            Func<int, int> distance = s => exitSquares.Count == 0 ? 0 : exitSquares.Min(e => Math.Max(Math.Abs(e % 100 - s % 100), Math.Abs(e / 100 - s / 100)));
+            foreach (int s in open.Where(s => !exitSquares.Contains(s)).OrderBy(s => distance(s) < 2 ? 99 : distance(s)))
+                foreach (int t in CaveBrush.HexesOfSquare(s))
+                    if (!busy.Contains(t) && !nearExit.Contains(t)) return t;
+            return -1;
+        }
+    }
+}

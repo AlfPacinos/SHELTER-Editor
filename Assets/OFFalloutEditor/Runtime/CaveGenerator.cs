@@ -5,212 +5,183 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// Builds a cave from a CavePlan with the squares of one original cave style. The plan is read in cells of 2 x 2
-    /// squares. Each cell copies an original cell whose surroundings (5 x 5 cells) look most like the plan there, and
-    /// cells go on along the same original cave where they can, so cliffs stay whole. Outside the cave is darkness.
+    /// Builds a cave from a CavePlan (one cell per floor square) with the squares of one original cave style. Each square
+    /// copies an original square whose surroundings (7 x 7 squares) look most like the plan there, and squares go on along
+    /// the same original cave where they can, so cliffs stay whole. The whole elevation becomes rock; only the planned
+    /// floor is open. Exits get a real cave mouth when one opens the same way.
     /// </summary>
-    public static class CaveGenerator
+    public static partial class CaveGenerator
     {
         internal sealed class Cell
         {
-            public int Source, Ox, Oy, Mask, Open;
+            public int Source, Square, Sample, Key;
+            public ulong Mask;
         }
 
-        /// <summary>The cells of one cave style, ready for Generate.</summary>
+        /// <summary>The squares of one cave style, ready for Generate.</summary>
         public sealed class Kit
         {
             public CaveBrush.Style Style;
             internal readonly List<Cell> OpenCells = new List<Cell>(), RockCells = new List<Cell>();
-            internal readonly Dictionary<(int, int, int), Cell> At = new Dictionary<(int, int, int), Cell>();
+            internal readonly Dictionary<int, List<Cell>> ByKey = new Dictionary<int, List<Cell>>();
+            internal readonly Dictionary<(int, int), Cell> At = new Dictionary<(int, int), Cell>();
+            internal int[] RockTiles = new int[0];
             public int OpenCellCount { get { return OpenCells.Count; } }
             public int RockCellCount { get { return RockCells.Count; } }
         }
 
-        private const int Center = 1 << 12;
-        private static readonly int Ring1, Ring2;
+        private const int R = 3;
+        private static readonly ulong Center = Bit(0, 0), Ring1, Ring2, Ring3;
+        private static ulong Bit(int dx, int dy) { return 1UL << ((dy + R) * 7 + dx + R); }
 
         static CaveGenerator()
         {
-            for (int dy = -2; dy <= 2; dy++)
-                for (int dx = -2; dx <= 2; dx++)
+            for (int dy = -R; dy <= R; dy++)
+                for (int dx = -R; dx <= R; dx++)
                 {
-                    int bit = 1 << ((dy + 2) * 5 + dx + 2), r = Math.Max(Math.Abs(dx), Math.Abs(dy));
-                    if (r == 1) Ring1 |= bit;
-                    if (r == 2) Ring2 |= bit;
+                    int r = Math.Max(Math.Abs(dx), Math.Abs(dy));
+                    if (r == 1) Ring1 |= Bit(dx, dy);
+                    if (r == 2) Ring2 |= Bit(dx, dy);
+                    if (r == 3) Ring3 |= Bit(dx, dy);
                 }
+        }
+
+        /// <summary>The 3 x 3 pattern of a mask: the squares that must match before anything else.</summary>
+        private static int Key3(ulong mask)
+        {
+            int k = 0, i = 0;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++, i++)
+                    if ((mask & Bit(dx, dy)) != 0) k |= 1 << i;
+            return k;
         }
 
         public static Kit Prepare(CaveBrush.Style style)
         {
             var kit = new Kit { Style = style };
-            foreach (var source in style.Samples.GroupBy(s => s.Source))
+            kit.RockTiles = style.Samples.Where(s => s.Key == 511).Select(s => s.Floor).Distinct().ToArray();
+            foreach (var source in style.Samples.Select((s, i) => (s, i)).GroupBy(p => p.s.Source))
             {
-                var open = new HashSet<int>(source.Where(s => (s.Key & 256) == 0).Select(s => s.Square));
-                var sampled = new HashSet<int>(source.Select(s => s.Square));
-                Func<int, int, int> openCount = (x, y) => (open.Contains(y * 100 + x) ? 1 : 0) + (open.Contains(y * 100 + x + 1) ? 1 : 0)
-                    + (open.Contains((y + 1) * 100 + x) ? 1 : 0) + (open.Contains((y + 1) * 100 + x + 1) ? 1 : 0);
-                var origins = new HashSet<(int, int)>();
-                foreach (int sq in sampled)
-                    for (int j = 0; j <= 1; j++)
-                        for (int i = 0; i <= 1; i++) origins.Add((sq % 100 - i, sq / 100 - j));
-                foreach (var (ox, oy) in origins)
+                var open = new HashSet<int>(source.Where(p => (p.s.Key & 256) == 0).Select(p => p.s.Square));
+                foreach (var (s, i) in source)
                 {
-                    if (ox < 0 || oy < 0 || ox > 98 || oy > 98) continue;
-                    var cell = new Cell { Source = source.Key, Ox = ox, Oy = oy, Open = openCount(ox, oy) };
-                    for (int dy = -2; dy <= 2; dy++)
-                        for (int dx = -2; dx <= 2; dx++)
-                            if (openCount(ox + 2 * dx, oy + 2 * dy) >= 2) cell.Mask |= 1 << ((dy + 2) * 5 + dx + 2);
-                    kit.At[(cell.Source, ox, oy)] = cell;
+                    var cell = new Cell { Source = s.Source, Square = s.Square, Sample = i };
+                    int x = s.Square % 100, y = s.Square / 100;
+                    for (int dy = -R; dy <= R; dy++)
+                        for (int dx = -R; dx <= R; dx++)
+                            if (x + dx >= 0 && x + dx < 100 && open.Contains((y + dy) * 100 + x + dx)) cell.Mask |= Bit(dx, dy);
+                    cell.Key = Key3(cell.Mask);
+                    kit.At[(cell.Source, cell.Square)] = cell;
                     ((cell.Mask & Center) != 0 ? kit.OpenCells : kit.RockCells).Add(cell);
+                    if (!kit.ByKey.TryGetValue(cell.Key, out var list)) kit.ByKey[cell.Key] = list = new List<Cell>();
+                    list.Add(cell);
                 }
             }
             return kit;
         }
 
-        private static int Bits(int v) { int c = 0; while (v != 0) { c++; v &= v - 1; } return c; }
-
-        /// <summary>Rebuilds the planned area of an elevation as a cave. Returns a short report; start gets the player start hex.</summary>
-        public static string Generate(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, int seed, out int start)
+        private static int Bits(ulong v)
         {
-            start = -1;
+            v -= (v >> 1) & 0x5555555555555555UL;
+            v = (v & 0x3333333333333333UL) + ((v >> 2) & 0x3333333333333333UL);
+            return (int)((((v + (v >> 4)) & 0x0F0F0F0F0F0F0F0FUL) * 0x0101010101010101UL) >> 56);
+        }
+
+        /// <summary>Rebuilds the elevation as a cave. Returns a short report; start gets the player start hex.</summary>
+        public static string Generate(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, int seed, IList<CaveMouth> mouths, out int start)
+        {
             map.EnsureElevation(elevation);
             var random = new Random(seed);
-            int Mask(int cx, int cy)
+            ulong Mask(int x, int y)
             {
-                int m = 0;
-                for (int dy = -2; dy <= 2; dy++)
-                    for (int dx = -2; dx <= 2; dx++)
-                        if (plan.IsOpen(cx + dx, cy + dy)) m |= 1 << ((dy + 2) * 5 + dx + 2);
+                ulong m = 0;
+                for (int dy = -R; dy <= R; dy++)
+                    for (int dx = -R; dx <= R; dx++)
+                        if (plan.IsOpen(x + dx, y + dy)) m |= Bit(dx, dy);
                 return m;
             }
-            // The area that changes: every cell within 2 of the planned cave.
-            var region = new List<(int, int)>();
-            for (int cy = 0; cy < CavePlan.Size; cy++)
-                for (int cx = 0; cx < CavePlan.Size; cx++)
-                    if (Mask(cx, cy) != 0) region.Add((cx, cy));
-            var squares = new HashSet<int>(region.SelectMany(c => SquaresOf(c.Item1, c.Item2)));
-            var hexes = new HashSet<int>(squares.SelectMany(CaveBrush.HexesOfSquare));
-            foreach (MapObject gone in map.Objects[elevation].Where(o => hexes.Contains(o.Tile) && (CaveBrush.Removable(db, o) || PidUtil.IsExitGrid(o.Pid))).ToList()) map.RemoveObject(gone);
+            // The whole elevation is redone: walls, rocks, blockers and exit grids go; critters, items and scripted objects stay.
+            foreach (MapObject gone in map.Objects[elevation].Where(o => o.Tile >= 0 && (CaveBrush.Removable(db, o) || PidUtil.IsExitGrid(o.Pid))).ToList()) map.RemoveObject(gone);
 
-            var chosen = new Dictionary<(int, int), Cell>();
+            var chosen = new Dictionary<int, Cell>();
             var openSquares = new HashSet<int>();
-            int walls = 0, followed = 0;
-            int[] rockTiles = kit.Style.Samples.Where(s => s.Key == 511).Select(s => s.Floor).Distinct().ToArray();
-            foreach (var (cx, cy) in region)
-            {
-                int mask = Mask(cx, cy);
-                List<Cell> pool = (mask & Center) != 0 ? kit.OpenCells : kit.RockCells;
-                // Original cells the neighbours already placed would go on with.
-                var natural = new List<Cell>();
-                foreach (var (dx, dy) in new[] { (-1, 0), (-1, -1), (0, -1), (1, -1) })
-                    if (chosen.TryGetValue((cx + dx, cy + dy), out Cell n) && kit.At.TryGetValue((n.Source, n.Ox - 2 * dx, n.Oy - 2 * dy), out Cell go)) natural.Add(go);
-                Cell best = null;
-                double bestScore = double.MaxValue;
-                foreach (Cell c in pool)
+            int walls = 0, followed = 0, region = 0;
+            for (int y = 0; y < 100; y++)
+                for (int x = 0; x < 100; x++)
                 {
-                    int diff = c.Mask ^ mask;
-                    double score = 3 * Bits(diff & Ring1) + Bits(diff & Ring2) + Math.Abs(((mask & Center) != 0 ? 4 : 0) - c.Open) * 0.5
-                        - 9 * natural.Count(n => n == c) + random.NextDouble() * 0.5;
-                    if (score < bestScore) { bestScore = score; best = c; }
+                    int target = y * 100 + x;
+                    ulong mask = Mask(x, y);
+                    if (mask == 0) { FillRock(map, elevation, kit, target, random); continue; }
+                    region++;
+                    Cell best = Choose(kit, mask, x, y, chosen, random, out bool natural);
+                    if (best == null) { FillRock(map, elevation, kit, target, random); continue; }
+                    if (natural) followed++;
+                    chosen[target] = best;
+                    walls += CopySquare(map, elevation, db, kit.Style.Samples[best.Sample], target, openSquares);
                 }
-                if (best == null) continue;
-                chosen[(cx, cy)] = best;
-                if (natural.Contains(best)) followed++;
-                walls += Copy(map, elevation, db, kit.Style, best, cx, cy, openSquares, rockTiles, random);
-            }
-            AddBlockers(map, elevation, db, hexes, openSquares);
-            int grids = AddExits(map, elevation, db, plan);
-            start = FindStart(map, elevation, db, plan, openSquares);
+            int mouthCount = AddMouths(map, elevation, db, plan, mouths, random, openSquares, out int grids);
+            AddBlockers(map, elevation, db, openSquares);
+            start = FindStart(map, elevation, db, openSquares);
             if (start >= 0) { map.EnteringTile = start; map.EnteringElevation = elevation; }
-            return "Generated a cave in the style of " + kit.Style.Label + ": " + openSquares.Count + " walkable squares, " + walls + " cave wall pieces, " + grids + " exit grids; " + (region.Count == 0 ? 0 : followed * 100 / region.Count) + "% of cells go on along the original cave.";
+            return "Generated a cave in the style of " + kit.Style.Label + ": " + openSquares.Count + " walkable squares, " + walls + " cave wall pieces, "
+                + mouthCount + " cave mouth(s), " + grids + " exit grids; " + (region == 0 ? 0 : followed * 100 / region) + "% of squares go on along the original cave.";
         }
 
-        private static IEnumerable<int> SquaresOf(int cx, int cy)
+        /// <summary>An original square for this one: the best match of the 7 x 7 surroundings, going on along the original cave of the neighbours when it can.</summary>
+        private static Cell Choose(Kit kit, ulong mask, int x, int y, Dictionary<int, Cell> chosen, Random random, out bool natural)
         {
-            for (int j = 0; j <= 1; j++)
-                for (int i = 0; i <= 1; i++) yield return (2 * cy + j) * 100 + 2 * cx + i;
+            var go = new List<Cell>();
+            foreach (var (dx, dy) in new[] { (-1, 0), (-1, -1), (0, -1), (1, -1) })
+            {
+                if (x + dx < 0 || x + dx >= 100 || y + dy < 0) continue;
+                if (chosen.TryGetValue((y + dy) * 100 + x + dx, out Cell n) && kit.At.TryGetValue((n.Source, n.Square - dy * 100 - dx), out Cell c)) go.Add(c);
+            }
+            bool open = (mask & Center) != 0;
+            IEnumerable<Cell> pool = kit.ByKey.TryGetValue(Key3(mask), out var keyed) && keyed.Count >= 6 ? keyed : (open ? kit.OpenCells : kit.RockCells);
+            Cell best = null;
+            double bestScore = double.MaxValue;
+            foreach (Cell c in pool.Concat(go))
+            {
+                if (((c.Mask & Center) != 0) != open) continue;
+                ulong diff = c.Mask ^ mask;
+                double score = 4 * Bits(diff & Ring1) + 2 * Bits(diff & Ring2) + Bits(diff & Ring3) - 7 * go.Count(n => n == c) + random.NextDouble() * 0.5;
+                if (score < bestScore) { bestScore = score; best = c; }
+            }
+            natural = best != null && go.Contains(best);
+            return best;
         }
 
-        /// <summary>Copies one original cell (4 squares: floor and objects) onto plan cell cx, cy. Squares the original has no sample for stay dark.</summary>
-        private static int Copy(FalloutMap map, int elevation, ProtoDatabase db, CaveBrush.Style style, Cell cell, int cx, int cy, HashSet<int> openSquares, int[] rockTiles, Random random)
+        private static void FillRock(FalloutMap map, int elevation, Kit kit, int square, Random random)
         {
-            int walls = 0;
-            for (int j = 0; j <= 1; j++)
-                for (int i = 0; i <= 1; i++)
-                {
-                    int tx = 2 * cx + i, ty = 2 * cy + j, target = ty * 100 + tx;
-                    map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)MapConstants.NoTile;
-                    // Deep rock the original has no sample for gets the style's plain rock top, so there are no holes.
-                    if (!style.At.TryGetValue((cell.Source, (cell.Oy + j) * 100 + cell.Ox + i), out int idx))
-                    {
-                        if (rockTiles.Length > 0) map.SetTileArtId(elevation, target, false, rockTiles[random.Next(rockTiles.Length)], 0, true);
-                        continue;
-                    }
-                    CaveBrush.SquareSample pick = style.Samples[idx];
-                    map.SetTileArtId(elevation, target, false, pick.Floor, 0, true);
-                    if ((pick.Key & 256) == 0) openSquares.Add(target);
-                    int bx = pick.Square % 100, by = pick.Square / 100;
-                    foreach (MapObject o in pick.Objects)
-                    {
-                        MapObject copy = o.Clone();
-                        copy.Tile = (2 * ty + o.Tile / 200 - 2 * by) * 200 + 2 * tx + o.Tile % 200 - 2 * bx;
-                        copy.Elevation = elevation;
-                        copy.Id = map.AllocateObjectId();
-                        copy.Sid = -1;
-                        copy.ScriptIndex = -1;
-                        map.Objects[elevation].Add(copy);
-                        if (copy.ObjectType == ObjectType.Wall && !BuildingTemplate.IsBlocker(db, copy.Pid)) walls++;
-                    }
-                }
+            int tile = kit.RockTiles.Length > 0 ? kit.RockTiles[random.Next(kit.RockTiles.Length)] : MapConstants.NoTile;
+            map.Tiles[elevation][square] = ((uint)MapConstants.NoTile << 16) | (uint)tile;
+        }
+
+        /// <summary>Copies one original square (floor and objects) onto a square of the map.</summary>
+        private static int CopySquare(FalloutMap map, int elevation, ProtoDatabase db, CaveBrush.SquareSample pick, int target, HashSet<int> openSquares)
+        {
+            map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)pick.Floor;
+            if ((pick.Key & 256) == 0) openSquares.Add(target);
+            int bx = pick.Square % 100, by = pick.Square / 100, tx = target % 100, ty = target / 100, walls = 0;
+            foreach (MapObject o in pick.Objects)
+            {
+                MapObject copy = Place(map, elevation, o, (o.Tile / 200 - 2 * by) * 200 + o.Tile % 200 - 2 * bx, tx, ty);
+                if (copy.ObjectType == ObjectType.Wall && !BuildingTemplate.IsBlocker(db, copy.Pid)) walls++;
+            }
             return walls;
         }
 
-        /// <summary>Rock hexes beside walkable ones always block, so nobody walks into the rock.</summary>
-        private static void AddBlockers(FalloutMap map, int elevation, ProtoDatabase db, HashSet<int> hexes, HashSet<int> open)
+        /// <summary>Adds a copy of an object at a place on a square: rel is row * 200 + column inside the square.</summary>
+        internal static MapObject Place(FalloutMap map, int elevation, MapObject o, int rel, int tx, int ty)
         {
-            ProtoInfo blocker = WallBlockers.FindBlockerProto(db);
-            if (blocker == null) return;
-            var taken = new HashSet<int>(map.Objects[elevation].Where(o => o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid)).Select(o => o.Tile));
-            foreach (int t in hexes.Where(t => !open.Contains(CaveBrush.SquareOf(t)) && !taken.Contains(t) && HexLattice.Ring1(t).Any(n => open.Contains(CaveBrush.SquareOf(n)))))
-                map.Objects[elevation].Add(MapObjectFactory.CreateFromProto(map, blocker, t, elevation, 0, false));
-        }
-
-        /// <summary>Exit grids to the world map on every hex of the Exit cells.</summary>
-        private static int AddExits(FalloutMap map, int elevation, ProtoDatabase db, CavePlan plan)
-        {
-            if (!db.TryGet(MapConstants.ExitGridFirstPid, out ProtoInfo grid)) return 0;
-            int placed = 0;
-            for (int cy = 0; cy < CavePlan.Size; cy++)
-                for (int cx = 0; cx < CavePlan.Size; cx++)
-                {
-                    if (plan.Get(cx, cy) != CavePlan.Exit) continue;
-                    foreach (int t in SquaresOf(cx, cy).SelectMany(CaveBrush.HexesOfSquare))
-                    {
-                        MapObject o = MapObjectFactory.CreateFromProto(map, grid, t, elevation, 0, false);
-                        if (o.Data.Length >= 5) { o.Data[1] = -2; o.Data[2] = 0; o.Data[3] = 0; o.Data[4] = 0; }
-                        map.Objects[elevation].Add(o);
-                        placed++;
-                    }
-                }
-            return placed;
-        }
-
-        /// <summary>A free walkable hex on a floor cell next to an exit, else any free walkable hex.</summary>
-        private static int FindStart(FalloutMap map, int elevation, ProtoDatabase db, CavePlan plan, HashSet<int> open)
-        {
-            var busy = new HashSet<int>(map.Objects[elevation].Where(o => o.Tile >= 0 && (o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid) || PidUtil.IsExitGrid(o.Pid) || o.ObjectType == ObjectType.Scenery)).Select(o => o.Tile));
-            var exits = new HashSet<int>(map.Objects[elevation].Where(o => o.Tile >= 0 && PidUtil.IsExitGrid(o.Pid)).Select(o => o.Tile));
-            // Not on an exit grid, and not right beside one, so the player does not leave at once.
-            Func<int, bool> free = t => open.Contains(CaveBrush.SquareOf(t)) && !busy.Contains(t) && HexLattice.Ring1(t).All(n => !exits.Contains(n));
-            for (int cy = 0; cy < CavePlan.Size; cy++)
-                for (int cx = 0; cx < CavePlan.Size; cx++)
-                {
-                    if (plan.Get(cx, cy) != CavePlan.Floor) continue;
-                    if (plan.Get(cx - 1, cy) != CavePlan.Exit && plan.Get(cx + 1, cy) != CavePlan.Exit && plan.Get(cx, cy - 1) != CavePlan.Exit && plan.Get(cx, cy + 1) != CavePlan.Exit) continue;
-                    foreach (int t in SquaresOf(cx, cy).SelectMany(CaveBrush.HexesOfSquare)) if (free(t)) return t;
-                }
-            foreach (int s in open) foreach (int t in CaveBrush.HexesOfSquare(s)) if (!busy.Contains(t)) return t;
-            return -1;
+            MapObject copy = o.Clone();
+            copy.Tile = (2 * ty + rel / 200) * 200 + 2 * tx + rel % 200;
+            copy.Elevation = elevation;
+            copy.Id = map.AllocateObjectId();
+            copy.Sid = -1;
+            copy.ScriptIndex = -1;
+            map.Objects[elevation].Add(copy);
+            return copy;
         }
     }
 }

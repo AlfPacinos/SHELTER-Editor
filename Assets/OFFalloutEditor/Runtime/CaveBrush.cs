@@ -32,6 +32,8 @@ namespace OFFalloutEditor
         }
 
         public readonly List<Style> Styles = new List<Style>();
+        /// <summary>Cave mouths around the exit grids of the Vault 13 entrance, the Broken Hills mine and the Umbra cave.</summary>
+        public readonly List<CaveMouth> Mouths = new List<CaveMouth>();
         public int MapsRead;
         public static readonly List<string> LastReport = new List<string>();
         private static readonly string[] Favourites = { "CAVE6", "CAVE7", "V13ENT", "ABBASEM", "GSTCAV1", "REDDTUN" };
@@ -45,7 +47,7 @@ namespace OFFalloutEditor
         public readonly HashSet<int> RockTiles = new HashSet<int>();
         private int sources;
         private const int Margin = 3;
-        private static readonly string[] CaveMaps = { "CAVE", "ABB", "V13ENT", "ARCAVES", "GSTCAV", "KLARATCV", "KLATOXCV", "REDDTUN", "REDMTUN", "GECKTUNL" };
+        private static readonly string[] CaveMaps = { "CAVE", "ABB", "V13ENT", "ARCAVES", "GSTCAV", "KLARATCV", "KLATOXCV", "REDDTUN", "REDMTUN", "GECKTUNL", "BROKEN2", "TRIBE02", "DESRT13" };
         private static readonly int[] Dx = { -1, 0, 1, -1, 1, -1, 0, 1 }, Dy = { -1, -1, -1, 0, 0, 1, 1, 1 };
 
         /// <summary>The floor square a hex stands on.</summary>
@@ -88,7 +90,7 @@ namespace OFFalloutEditor
         private static readonly string[] RockArt = { "rock", "rok", "stal", "boul", "rubl", "stone", "pebl", "cav" };
 
         /// <summary>Cliff pieces, blockers and loose rocks: what a cave square is made of (no barrels, beams or black fillers).</summary>
-        private static bool Copyable(ProtoDatabase db, GameArt art, MapObject o)
+        internal static bool Copyable(ProtoDatabase db, GameArt art, MapObject o)
         {
             if (o.Tile < 0 || PidUtil.IsExitGrid(o.Pid) || o.Pid == 0x0500000C) return false;
             if (o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid)) return true;
@@ -118,26 +120,45 @@ namespace OFFalloutEditor
             var hosts = new HashSet<int>();
             int total = 0;
             foreach (var (_, map) in maps)
+            for (int e = 0; e < 3; e++)
             {
-                int e = map.EnteringElevation;
                 if (!map.HasElevation(e)) continue;
                 for (int s = 0; s < 10000; s++) { int t = (int)(map.Tiles[e][s] & 0x0FFF); if (t > 1) { count[t] = count.TryGetValue(t, out int c) ? c + 1 : 1; total++; } }
                 foreach (MapObject o in map.Objects[e].Where(o => o.Tile >= 0 && (o.ObjectType == ObjectType.Critter || o.ObjectType == ObjectType.Item)))
                     hosts.Add((int)(map.Tiles[e][SquareOf(o.Tile)] & 0x0FFF));
             }
             foreach (var kv in count) if (!hosts.Contains(kv.Key) && kv.Value * 50 >= total) brush.RockTiles.Add(kv.Key);
+            // Every elevation: many caves are below a town or a desert (the Broken Hills mine, the Umbra cave).
             foreach (var (name, map) in maps)
-                if (brush.LearnMap(map, name, db, art, byFamily)) brush.MapsRead++;
+            {
+                bool any = false;
+                for (int e = 0; e < 3; e++)
+                    if (map.HasElevation(e) && brush.LearnMap(map, e == map.EnteringElevation ? name : name + " e" + e, e, db, art, byFamily)) any = true;
+                if (any) brush.MapsRead++;
+            }
             // Maps that are mostly desert with a cave mouth are not cave styles. The caves people know come first.
             brush.Styles.AddRange(byFamily.Values.Where(s => s.Samples.Count >= 150 && s.Outdoor * 3 < s.Samples.Count(x => (x.Key & 256) == 0))
                 .OrderBy(s => Array.IndexOf(Favourites, s.Maps.FirstOrDefault()) is int f && f >= 0 ? f : 99).ThenByDescending(s => s.Samples.Count));
+            brush.Mouths.AddRange(CaveMouth.Learn(maps, db, art, brush.RockTiles));
             return brush;
         }
 
-        private bool LearnMap(FalloutMap map, string mapName, ProtoDatabase db, GameArt art, Dictionary<string, Style> byFamily)
+        private bool LearnMap(FalloutMap map, string mapName, int e, ProtoDatabase db, GameArt art, Dictionary<string, Style> byFamily)
         {
-            int e = map.EnteringElevation;
-            if (!map.HasElevation(e) || map.EnteringTile < 0 || map.EnteringTile >= MapConstants.HexCount) return false;
+            if (!map.HasElevation(e)) return false;
+            // Other elevations count only when they are mostly cave floor (not a town or a vault on top).
+            if (e != map.EnteringElevation)
+            {
+                int used = 0, cave = 0;
+                for (int s = 0; s < 10000; s++)
+                {
+                    int t = (int)(map.Tiles[e][s] & 0x0FFF);
+                    if (t <= 1 || t >= db.TileNames.Length) continue;
+                    used++;
+                    if ((db.TileNames[t] ?? "").StartsWith("cav", StringComparison.OrdinalIgnoreCase)) cave++;
+                }
+                if (used == 0 || cave * 2 < used) return false;
+            }
             uint[] tiles = map.Tiles[e];
             // Walkable floor: every floor square that is not a rock top.
             var open = new HashSet<int>(Enumerable.Range(0, 10000).Where(s => (tiles[s] & 0x0FFF) > 1 && !RockTiles.Contains((int)(tiles[s] & 0x0FFF))));
