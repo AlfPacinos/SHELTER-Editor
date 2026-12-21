@@ -23,7 +23,7 @@ namespace OFFalloutEditor
                 pixels = new Color32[texW * texH];
                 sceneBuffer = new uint[texW * texH];
             }
-            if (fitPending && map != null) ComputeBounds(map);
+            if (fitPending && map != null) ComputeBounds(map, elevation);
             EnsureViewport(texW, texH);
             if (fitPending)
             {

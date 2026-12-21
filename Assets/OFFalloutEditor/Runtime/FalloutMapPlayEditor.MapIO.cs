@@ -102,6 +102,9 @@ namespace OFFalloutEditor
                 gameFs = vfs;
                 vfs = null;
                 protos = db;
+                thumbs.Clear();
+                blockerProtoSearched = false;
+                stripCacheKey = null;
                 canvas.Art = new GameArt(gameFs);
                 if (map != null) canvas.Art.Preload(map);
                 // A prototype picked from the old game data may not exist in the new one.

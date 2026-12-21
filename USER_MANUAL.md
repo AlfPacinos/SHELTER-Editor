@@ -334,4 +334,22 @@ The Play mode editor uses its own file picker instead of the Unity file dialog:
 - On start, the Play mode editor tries the same common game folders as the Unity Editor window (for example `D:\Games\Fallout 2`). If no folder is found, click **Game Folder...**.
 - **Test in Game** works the same way as in the Unity Editor window. It needs Fallout 2 with sfall.
 
+### Sprite strip
+
+The Play mode editor has a **sprite strip** under the map. It shows the real game sprites, so you can pick what to place by how it looks.
+
+- Click a category: **Walls**, **Scenery**, **Items**, **Critters**, **Floors** or **Roofs**. Type in **Find** to filter by name or PID.
+- Click **<** and **>**, or turn the mouse wheel over the strip, to see more sprites. The label on the right shows the page and how many sprites match. Hover a sprite to see its name.
+- Click a wall, scenery, item or critter sprite: the editor switches to **Place object**. A see-through copy of the sprite follows the mouse on the map. Click a hex to place it.
+- Click a floor or roof sprite: it becomes the paint brush, and the editor switches to **Paint floor** or **Paint roof**.
+- Press **R**, or click **Rotate (R)**, to turn the object before you place it (directions 0 to 5). R does nothing while you type in a text field.
+
+**Wall blockers.** In the original maps each wall object stands on one hex. When a wall sprite is wider than one hex, the other hexes under it are blocked with invisible **Blocking Hex** scenery objects. With **Wall blockers** on (the default), the editor does this for you: when you place a wall, it adds a Blocking Hex on each other hex under the bottom of the sprite that is not blocked yet. Orange hex outlines show these hexes before you click.
+
+- The blocker prototype is the game's **Blocking Hex** that also stops shots (Fallout 2: **Blocking Hex (NoLight)**). In Fallout 1 it is **Secret Blocking Hex**.
+- Doorways, door frames, archways, entrances, gates and pipes get no blockers, so you can still walk through or under them.
+- Narrow wall pieces (most walls) cover only their own hex, so they add no blockers.
+- Blockers are normal map objects. Delete them with **Delete object**, or press **Undo**: one Undo removes the wall and its blockers. Deleting a wall does not delete its blockers.
+- Turn **Wall blockers** off to place walls the way they are, with no extra objects.
+
 The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`). The Unity Editor window and the batch self test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The Unity Editor assembly references the runtime assembly, so both use the same map, game data, validation, inventory, dialogue and generator code.

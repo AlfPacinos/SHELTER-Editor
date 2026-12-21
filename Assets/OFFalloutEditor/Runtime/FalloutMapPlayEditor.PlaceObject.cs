@@ -73,12 +73,14 @@ namespace OFFalloutEditor
             }
             try
             {
-                MapObject obj = MapObjectFactory.CreateFromProto(map, selectedProto, tile, activeElevation, 0, true);
+                MapObject obj = MapObjectFactory.CreateFromProto(map, selectedProto, tile, activeElevation, placeRotation, true);
                 map.Objects[activeElevation].Add(obj);
+                int blockers = AddWallBlockers(obj);
                 selectedObject = obj;
                 scriptIndexInput = obj.ScriptIndex.ToString();
                 MarkDirty();
-                statusMessage = "Placed " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ".";
+                statusMessage = "Placed " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ", rotation " + placeRotation + "."
+                    + (blockers > 0 ? " Added " + blockers + " blocking hex(es)." : blockers < 0 ? " No blocking hex prototype in this game." : "");
             }
             catch (Exception ex)
             {

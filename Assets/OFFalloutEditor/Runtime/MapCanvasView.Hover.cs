@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -29,6 +30,46 @@ namespace OFFalloutEditor
             if (!HexToGui(rect, tile, out c, out half)) return;
             EnsureHoverTexture();
             GUI.DrawTexture(new Rect(c.x - half.x, c.y - half.y, half.x * 2f, half.y * 2f), hoverTexture, ScaleMode.StretchToFill, true);
+        }
+
+        /// <summary>GUI position of a world point, based on the last Redraw.</summary>
+        public Vector2 WorldToGui(Rect rect, float worldX, float worldY)
+        {
+            float sx = rect.width / Mathf.Max(1, texW), sy = rect.height / Mathf.Max(1, texH);
+            return new Vector2(rect.x + (viewCenterX + (worldX - WorldCenterX) * Zoom) * sx,
+                               rect.y + (viewCenterY + (worldY - WorldCenterY) * Zoom) * sy);
+        }
+
+        /// <summary>Draws a see-through sprite where an object would stand on a hex. Call in Repaint.</summary>
+        public void DrawGhost(Rect rect, int tile, FrmFrame frame, Texture2D sprite, Color tint)
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            if (texture == null || frame == null || sprite == null || tile < 0 || tile >= MapConstants.HexCount || IsDummyRect(rect)) return;
+            MapScenePainter.HexCenter(tile, out float cx, out float cy);
+            float left = cx + frame.ArtOffsetX + frame.OffsetX - frame.Width * 0.5f;
+            float top = cy + frame.ArtOffsetY + frame.OffsetY - frame.Height + 1f;
+            Vector2 a = WorldToGui(rect, left, top), b = WorldToGui(rect, left + frame.Width, top + frame.Height);
+            GUI.BeginClip(rect);
+            Color old = GUI.color;
+            GUI.color = tint;
+            GUI.DrawTexture(new Rect(a.x - rect.x, a.y - rect.y, b.x - a.x, b.y - a.y), sprite, ScaleMode.StretchToFill, true);
+            GUI.color = old;
+            GUI.EndClip();
+        }
+
+        /// <summary>Draws hex outlines in a color, for example the blocking hexes a wall will add.</summary>
+        public void DrawHexMarks(Rect rect, IEnumerable<int> tiles, Color tint)
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint || tiles == null) return;
+            EnsureHoverTexture();
+            Color old = GUI.color;
+            GUI.color = tint;
+            foreach (int tile in tiles)
+            {
+                if (!HexToGui(rect, tile, out Vector2 c, out Vector2 half)) continue;
+                GUI.DrawTexture(new Rect(c.x - half.x, c.y - half.y, half.x * 2f, half.y * 2f), hoverTexture, ScaleMode.StretchToFill, true);
+            }
+            GUI.color = old;
         }
 
         private void EnsureHoverTexture()

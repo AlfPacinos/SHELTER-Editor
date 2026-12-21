@@ -43,7 +43,8 @@ namespace OFFalloutEditor
             }
             GUILayout.EndHorizontal();
 
-            Rect canvasRect = GUILayoutUtility.GetRect(600f, 400f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            Rect canvasRect = GUILayoutUtility.GetRect(200f, 120f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)); // small minimum keeps the sprite strip on screen
+            DrawSpriteStrip();
             // The Layout pass gives a dummy rect: no hover, input or redraw there, or the hover flips every frame.
             if (Event.current.type == EventType.Layout) { GUILayout.EndVertical(); return; }
             lastCanvasRect = canvasRect;
@@ -141,6 +142,7 @@ namespace OFFalloutEditor
             }
             if (canvas.Texture != null) GUI.DrawTexture(canvasRect, canvas.Texture, ScaleMode.StretchToFill, false);
             canvas.DrawHoverOverlay(canvasRect, hoverTile);
+            DrawPlacementGhost(canvasRect);
 
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
             DrawRect(new Rect(canvasRect.x, canvasRect.yMax - 1, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));

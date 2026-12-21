@@ -16,6 +16,7 @@ namespace OFFalloutEditor
             if (modalTitle != null) { DrawMessageModal(); return; }
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
             HandleUndoKeys();
+            HandleStripKeys();
             GUILayout.BeginVertical(GUILayout.ExpandHeight(true));
             DrawToolbar();
             DrawProfileBar();

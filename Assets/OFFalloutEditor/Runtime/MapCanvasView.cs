@@ -53,66 +53,54 @@ namespace OFFalloutEditor
             float contentW = Mathf.Max(1f, boundsMaxX - boundsMinX + 100f);
             float contentH = Mathf.Max(1f, boundsMaxY - boundsMinY + 100f);
             Zoom = Mathf.Clamp(Mathf.Min((w - 28f) / contentW, (h - 28f) / contentH), 0.01f, 3f);
-            Pan = Vector2.zero;
+            // Center the content, not the middle of the 200 x 200 world.
+            float midX = (boundsMinX + boundsMaxX) * 0.5f, midY = (boundsMinY + boundsMaxY) * 0.5f;
+            Pan = new Vector2(-(midX - WorldCenterX) * Zoom, -(midY - WorldCenterY) * Zoom);
             fitPending = false;
             dirty = true;
         }
 
-        public void ComputeBounds(FalloutMap map)
+        public void ComputeBounds(FalloutMap map, int elevation = -1)
         {
             if (map == null) return;
             bool has = false;
             float minX = 0, maxX = 0, minY = 0, maxY = 0;
+            void Add(float x, float y)
+            {
+                if (!has) { minX = maxX = x; minY = maxY = y; has = true; return; }
+                minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x); minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
+            }
             for (int e = 0; e < 3; e++)
             {
-                if (!map.HasElevation(e)) continue;
+                // Fit shows the elevation on screen; the others would only make the map look small.
+                if (!map.HasElevation(e) || (elevation >= 0 && e != elevation)) continue;
                 uint[] tiles = map.Tiles[e];
-                if (tiles != null)
+                for (int i = 0; tiles != null && i < tiles.Length && i < MapConstants.SquareCount; i++)
                 {
-                    for (int i = 0; i < tiles.Length && i < MapConstants.SquareCount; i++)
-                    {
-                        uint v = tiles[i];
-                        int floorId = (int)(v & 0x0FFF);
-                        int roofId = (int)((v >> 16) & 0x0FFF);
-                        if (floorId != 0 && floorId != MapConstants.NoTile)
-                        {
-                            MapScenePainter.SquareTopLeft(i, out float x, out float y);
-                            if (!has) { minX = maxX = x; minY = maxY = y; has = true; }
-                            else { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
-                        }
-                        if (roofId != 0 && roofId != 1 && roofId != MapConstants.NoTile)
-                        {
-                            MapScenePainter.SquareTopLeft(i, out float x, out float y);
-                            float ry = y - 96f;
-                            if (!has) { minX = maxX = x; minY = maxY = ry; has = true; }
-                            else { if (x < minX) minX = x; if (x > maxX) maxX = x; if (ry < minY) minY = ry; if (ry > maxY) maxY = ry; }
-                        }
-                    }
+                    int floorId = (int)(tiles[i] & 0x0FFF), roofId = (int)((tiles[i] >> 16) & 0x0FFF);
+                    bool floor = floorId != 0 && floorId != MapConstants.NoTile, roof = roofId != 0 && roofId != 1 && roofId != MapConstants.NoTile;
+                    if (!floor && !roof) continue;
+                    MapScenePainter.SquareTopLeft(i, out float x, out float y);
+                    // Squares are drawn 80 x 36 from their top-left corner; roofs 96 pixels higher.
+                    if (floor) { Add(x, y); Add(x + 80f, y + 36f); }
+                    if (roof) { Add(x, y - 96f); Add(x + 80f, y - 60f); }
                 }
-                if (map.Objects != null && e < map.Objects.Length && map.Objects[e] != null)
+                foreach (MapObject obj in map.Objects[e])
                 {
-                    foreach (MapObject obj in map.Objects[e])
-                    {
-                        if (obj == null || obj.Tile < 0 || obj.Tile >= MapConstants.HexCount) continue;
-                        MapScenePainter.HexCenter(obj.Tile, out float cx, out float cy);
-                        if (!has) { minX = maxX = cx; minY = maxY = cy; has = true; }
-                        else { if (cx < minX) minX = cx; if (cx > maxX) maxX = cx; if (cy < minY) minY = cy; if (cy > maxY) maxY = cy; }
-                    }
+                    if (obj == null || obj.Tile < 0 || obj.Tile >= MapConstants.HexCount) continue;
+                    // Hidden objects and Misc markers (scroll blockers, exit grids) are not part of the picture.
+                    if ((obj.Flags & 0x01) != 0 || obj.ObjectType == ObjectType.Misc) continue;
+                    MapScenePainter.HexCenter(obj.Tile, out float cx, out float cy);
+                    Add(cx, cy);
                 }
             }
-            if (map.EnteringTile >= 0 && map.EnteringTile < MapConstants.HexCount)
+            if (map.EnteringTile >= 0 && map.EnteringTile < MapConstants.HexCount && (elevation < 0 || map.EnteringElevation == elevation || !has))
             {
                 MapScenePainter.HexCenter(map.EnteringTile, out float ex, out float ey);
-                if (!has) { minX = maxX = ex; minY = maxY = ey; has = true; }
-                else { if (ex < minX) minX = ex; if (ex > maxX) maxX = ex; if (ey < minY) minY = ey; if (ey > maxY) maxY = ey; }
+                Add(ex, ey);
             }
-            if (has)
-            {
-                boundsMinX = minX;
-                boundsMaxX = maxX;
-                boundsMinY = minY;
-                boundsMaxY = maxY;
-            }
+            if (!has) return;
+            boundsMinX = minX; boundsMaxX = maxX; boundsMinY = minY; boundsMaxY = maxY;
         }
 
         private static bool IsDummyRect(Rect rect)
@@ -167,26 +155,9 @@ namespace OFFalloutEditor
         public bool ScreenToHex(Rect rect, Vector2 guiPoint, out int tile, out int hx, out int hy)
         {
             Vector2 world = GuiToWorld(rect, guiPoint);
-            int bestTile = -1;
-            float bestDistance = float.MaxValue;
-            int bestHx = -1, bestHy = -1;
-            for (int candidateHy = 0; candidateHy < MapConstants.HexHeight; candidateHy++)
-            {
-                for (int candidateHx = 0; candidateHx < MapConstants.HexWidth; candidateHx++)
-                {
-                    MapScenePainter.HexCenter(candidateHy * MapConstants.HexWidth + (MapConstants.HexWidth - 1 - candidateHx), out float cx, out float cy);
-                    float dx = world.x - cx;
-                    float dy = world.y - cy;
-                    float distance = dx * dx + dy * dy;
-                    if (distance < bestDistance)
-                    {
-                        bestDistance = distance;
-                        bestHx = candidateHx;
-                        bestHy = candidateHy;
-                        bestTile = candidateHy * MapConstants.HexWidth + (MapConstants.HexWidth - 1 - candidateHx);
-                    }
-                }
-            }
+            int bestTile = HexMath.WorldToHex(world.x, world.y, out float bestDistance);
+            int bestHy = bestTile < 0 ? -1 : bestTile / MapConstants.HexWidth;
+            int bestHx = bestTile < 0 ? -1 : MapConstants.HexWidth - 1 - bestTile % MapConstants.HexWidth;
             float threshold = Mathf.Max(50f, 28f / Mathf.Max(0.01f, Zoom));
             if (bestDistance > threshold * threshold) { tile = -1; hx = -1; hy = -1; return false; }
             tile = bestTile;

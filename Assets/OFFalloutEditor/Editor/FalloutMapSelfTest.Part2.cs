@@ -34,10 +34,11 @@ namespace OFFalloutEditor
             canvas.RequestFit();
             canvas.Redraw(rect, map, 0, -1, null, true);
             Check(canvas.Texture != null && canvas.Texture.width == 800 && canvas.Texture.height == 600, "Canvas makes a texture that matches the canvas rect");
-            Check(canvas.Zoom >= 2.99f && Mathf.Abs(canvas.Pan.x) < 0.001f && Mathf.Abs(canvas.Pan.y) < 0.001f, "Fit shows the whole map centered (" + (canvas.Zoom * 100f).ToString("0") + "%)");
+            Check(canvas.Zoom >= 2.99f, "Fit zooms in on a small map (" + (canvas.Zoom * 100f).ToString("0") + "%)");
             int fitTile; int fitHx, fitHy;
             canvas.ScreenToHex(rect, new Vector2(rect.x + 400f, rect.y + 300f), out fitTile, out fitHx, out fitHy);
-            Check(fitTile == 19498, "The map center at fit is hex (100, 100)");
+            Check(fitTile == 20100 || fitTile == 20099, "Fit centers the view on the map content (center hex " + fitTile + ")");
+            TestFitOnContent();
 
             canvas.Zoom = 1f;
             canvas.Pan = Vector2.zero;

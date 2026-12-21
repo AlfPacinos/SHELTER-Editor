@@ -191,6 +191,7 @@ namespace OFFalloutEditor
         {
             KeepUnsavedMap();
             canvas.Dispose();
+            thumbs.Clear();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
             if (gameFs != null)
             {

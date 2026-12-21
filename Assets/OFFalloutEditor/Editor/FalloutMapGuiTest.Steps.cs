@@ -191,6 +191,19 @@ namespace OFFalloutEditor
                         Check(!hit || (shown && back == tile && Vector2.Distance(center, point) < half.x * 2f + 2f),
                             "Play mode hover outline sits on the hex under an off-center mouse point (tile " + tile + ")");
                     }
+                    Next(20, 1);
+                    break;
+                }
+                case 20:
+                    PlaceWallFromStrip();
+                    Next(21, 4);
+                    break;
+                case 21:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null) Check(((SpriteThumbnails)Get(play, "thumbs")).Count > 0, "The sprite strip under the map draws real sprites (" + ((SpriteThumbnails)Get(play, "thumbs")).Count + " loaded)");
+                    ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "07_sprite_strip.png"));
+                    Log("SHOT 07_sprite_strip.png");
                     Log("INFO leaving Play mode with unsaved changes");
                     Next(12, 6);
                     EditorApplication.ExitPlaymode();
@@ -207,6 +220,48 @@ namespace OFFalloutEditor
                 default:
                     Finish();
                     break;
+            }
+        }
+
+        /// <summary>Picks a wide wall in the sprite strip, rotates, places it and checks the blocking hexes.</summary>
+        private static void PlaceWallFromStrip()
+        {
+            var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+            if (play == null) return;
+            var canvas = (MapCanvasView)Get(play, "canvas");
+            var map = (FalloutMap)Get(play, "map");
+            SetEnum(play, "stripCategory", "Walls");
+            Call(play, "RefreshStripList");
+            var walls = (System.Collections.Generic.List<ProtoInfo>)Get(play, "stripProtos");
+            Check(walls.Count > 0, "The sprite strip lists wall sprites (" + walls.Count + ")");
+            int pick = walls.FindIndex(p => { var f = canvas.Art.GetObjectFrame(p.Fid, 0, 0); return f != null && WallBlockers.WantsBlockers(p) && WallBlockers.CoveredHexes(f, 20100).Count >= 2; });
+            Check(pick >= 0, "A wide wall sprite is in the strip");
+            if (pick < 0) return;
+            Call(play, "PickStripEntry", pick);
+            ProtoInfo chosen = (ProtoInfo)Get(play, "selectedProto");
+            Check(chosen != null && chosen.Pid == walls[pick].Pid && Get(play, "tool").ToString() == "Object", "Clicking a strip sprite picks it for placing (" + walls[pick].Name + ")");
+            int rotation = (int)Get(play, "placeRotation");
+            Call(play, "RotatePlacement");
+            Check((int)Get(play, "placeRotation") == (rotation + 1) % 6, "Rotate turns the object to place");
+            Set(play, "placeRotation", 0);
+            int tile = Enumerable.Range(0, MapConstants.HexCount).Select(i => (i * 7919) % MapConstants.HexCount)
+                .First(t => t % MapConstants.HexWidth > 20 && t % MapConstants.HexWidth < 180 && t / MapConstants.HexWidth > 20 && t / MapConstants.HexWidth < 180
+                    && WallBlockers.CoveredHexes(canvas.Art.GetObjectFrame(chosen.Fid, 0, 0), t).All(h => map.FindObjectByTile(0, h) == null));
+            int before = map.Objects[0].Count;
+            Set(play, "activeElevation", 0);
+            Call(play, "PlaceObjectAt", tile);
+            var placed = map.Objects[0].Skip(before).ToList();
+            int expected = WallBlockers.CoveredHexes(canvas.Art.GetObjectFrame(chosen.Fid, 0, 0), tile).Count;
+            Check(placed.Count == expected && placed.Count(o => o.ObjectType == ObjectType.Wall) == 1 && placed.Where(o => o.ObjectType != ObjectType.Wall).All(o => o.ObjectType == ObjectType.Scenery),
+                "Placing a wide wall adds its blocking hexes (" + (placed.Count - 1) + " added): " + Get(play, "statusMessage"));
+            int door = walls.FindIndex(p => (p.Name ?? "").ToLowerInvariant().Contains("door"));
+            if (door >= 0)
+            {
+                Call(play, "PickStripEntry", door);
+                int doorTile = tile + 8 * MapConstants.HexWidth;
+                before = map.Objects[0].Count;
+                Call(play, "PlaceObjectAt", doorTile);
+                Check(map.Objects[0].Count == before + 1, "Placing a doorway adds no blocking hexes, so the way stays open (" + walls[door].Name + ")");
             }
         }
 

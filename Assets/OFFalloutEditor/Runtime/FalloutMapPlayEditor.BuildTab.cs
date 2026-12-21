@@ -93,7 +93,7 @@ namespace OFFalloutEditor
             {
                 case ToolMode.Floor: return "Click or drag to paint the floor with the current tile art ID.";
                 case ToolMode.Roof: return "Click or drag to paint the roof with the current tile art ID.";
-                case ToolMode.Object: return "Click a hex to place the chosen object on the active elevation.";
+                case ToolMode.Object: return "Click a hex to place the chosen object. R rotates it. Pick sprites in the strip under the map.";
                 case ToolMode.Delete: return "Click an object marker to delete that object and its script record.";
                 case ToolMode.Entrance: return "Click a hex to make it the entering tile and elevation.";
                 default: return "Click an object marker to select it. Middle or right mouse drag pans. Mouse wheel zooms.";

@@ -30,6 +30,7 @@ namespace OFFalloutEditor
                 TestUserManual();
                 TestCanvasControls();
                 TestFixes();
+                TestSpritesAndWalls();
                 TestGameData(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestFallout1Data(Environment.GetEnvironmentVariable("OF_FALLOUT1_GAME") ?? "C:/Program Files (x86)/Steam/steamapps/common/Fallout");
             }

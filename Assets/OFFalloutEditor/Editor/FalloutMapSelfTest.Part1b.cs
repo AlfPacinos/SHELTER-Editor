@@ -68,7 +68,7 @@ namespace OFFalloutEditor
             {
                 "Open the editor", "Load the game folder", "Mods and load order", "Editor choices", "Map tab", "Build tab", "Objects tab",
                 "Storage containers", "Inventory sorter", "Variables tab", "Check tab", "Dialogue tab", "Generate map tab",
-                "Test in Game", "Play mode editor", "User manual update rule", "Undo", "Redo", "Unsaved changes", "Restore game files"
+                "Test in Game", "Play mode editor", "User manual update rule", "Undo", "Redo", "Unsaved changes", "Restore game files", "Sprite strip", "Wall blockers", "Rotate (R)"
             };
             string[] missing = required.Where(r => text.IndexOf(r, StringComparison.OrdinalIgnoreCase) < 0).ToArray();
             Check(missing.Length == 0, "User manual documents every current editor feature" + (missing.Length == 0 ? "" : " (missing: " + string.Join(", ", missing) + ")"));
