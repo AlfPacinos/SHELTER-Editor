@@ -9,7 +9,7 @@ namespace OFFalloutEditor
 {
     /// <summary>
     /// Play mode map editor. It starts by itself when you press Play in any scene, so the editor works
-    /// in the Game view without opening a Unity Editor window.
+    /// in the Game view. The tool runs only in Play mode.
     /// </summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {

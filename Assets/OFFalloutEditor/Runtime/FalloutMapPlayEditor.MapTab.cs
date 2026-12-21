@@ -11,7 +11,7 @@ namespace OFFalloutEditor
     {
         private void DrawMapTab()
         {
-            Bold("Map header");
+            Section("Map header");
             string newName = TextField("Map name (8.3)", map.Name);
             if (newName != map.Name) { map.Name = newName; MarkDirty(); }
             string nameError;
@@ -50,7 +50,7 @@ namespace OFFalloutEditor
             Mini("Header flags: 0x" + ((uint)(map.Flags & ~MapConstants.FlagSaved)).ToString("X2") + " (absent elevations: " + absent + "). Saved bit is cleared on save.");
 
             GUILayout.Space(6);
-            Bold("Elevations");
+            Section("Elevations");
             for (int e = 0; e < MapConstants.ElevationCount; e++)
             {
                 bool present = map.HasElevation(e);
@@ -77,7 +77,7 @@ namespace OFFalloutEditor
             Box("Each present elevation stores 10000 floor/roof squares (100 x 100) and up to 40000 object hexes.");
 
             GUILayout.Space(6);
-            Bold("View");
+            Section("View");
             bool newHex = GUILayout.Toggle(canvas.ShowHex, Tip(" Show hex dots at close zoom"));
             if (newHex != canvas.ShowHex) { canvas.ShowHex = newHex; canvasDirty = true; }
             bool newGrid = GUILayout.Toggle(canvas.ShowGrid, Tip(" Show tile grid"));
@@ -105,7 +105,7 @@ namespace OFFalloutEditor
             if ((compat & CompatibilityOptions.HiResPatch) != 0)
             {
                 GUILayout.Space(6);
-                Bold("Hi-Res Patch map edges (.edg)");
+                Section("Hi-Res Patch map edges (.edg)");
                 Box("The high resolution patch uses these four hex positions per elevation for scrolling and edge clipping. Saving writes them to a .edg file next to the map.");
                 MapEdgeFile.EnsureBlocks(edges, map);
                 foreach (EdgeBlock b in edges)

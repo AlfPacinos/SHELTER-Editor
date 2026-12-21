@@ -9,8 +9,8 @@ using UnityEngine;
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// GUI smoke test in the real Unity editor (not batch mode). It sends mouse and key events to the
-    /// editor window, reloads scripts, enters Play mode and saves screenshots.
+    /// GUI smoke test in the real Unity editor (not batch mode). It enters Play mode, drives the
+    /// Play mode editor with mouse events and saves screenshots.
     /// Run: Unity.exe -projectPath "<project>" -executeMethod OFFalloutEditor.FalloutMapGuiTest.Run
     /// Report and screenshots: %TEMP%\of_gui_test\
     /// </summary>
@@ -55,10 +55,6 @@ namespace OFFalloutEditor
             waitUntil = EditorApplication.timeSinceStartup + delaySeconds;
         }
 
-        private static FalloutMapEditorWindow Window
-        {
-            get { return Resources.FindObjectsOfTypeAll<FalloutMapEditorWindow>().FirstOrDefault(); }
-        }
 
         private static object Get(object o, string field) { return o.GetType().GetField(field, Any).GetValue(o); }
         private static void Set(object o, string field, object value) { o.GetType().GetField(field, Any).SetValue(o, value); }
@@ -130,12 +126,6 @@ namespace OFFalloutEditor
 
         private static void Finish()
         {
-            FalloutMapEditorWindow w = Window;
-            if (w != null)
-            {
-                Set(w, "dirty", false);
-                w.Close();
-            }
             MapRecovery.Clear(Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? "", "Library", "OFFalloutEditor"));
             string lines = SessionState.GetString(LinesKey, "");
             int fails = lines.Split('\n').Count(l => l.StartsWith("FAIL", StringComparison.Ordinal));

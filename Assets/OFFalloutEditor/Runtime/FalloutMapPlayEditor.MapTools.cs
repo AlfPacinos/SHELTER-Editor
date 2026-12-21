@@ -198,7 +198,6 @@ namespace OFFalloutEditor
         {
             if (!IsSquareTool && !IsHexTool && tool != ToolMode.Ruin) return;
             GUILayout.Space(6);
-            Bold(ToolNames[(int)tool]);
             if (tool == ToolMode.Fill || tool == ToolMode.FillRect || tool == ToolMode.Erase)
                 toolOnRoof = Pick("toolroof", toolOnRoof ? 1 : 0, new[] { "Floor", "Roof" }, 0) == 1;
             if (tool == ToolMode.Erase || tool == ToolMode.Road || tool == ToolMode.Cave) brushSize = IntSlider("Brush size (squares)", brushSize, 1, 5);

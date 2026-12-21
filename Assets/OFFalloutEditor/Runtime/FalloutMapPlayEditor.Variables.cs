@@ -11,7 +11,7 @@ namespace OFFalloutEditor
     {
         private void DrawVariablesTab()
         {
-            Bold("Global map variables");
+            Section("Global map variables");
             Box("These are the map_var values in the MAP header. Fallout 2 also loads initial values from the matching .GAM file when it loads a clean map.");
             varsScroll = GUILayout.BeginScrollView(varsScroll, GUILayout.Height(Mathf.Clamp(map.GlobalVars.Count * 22f + 8f, 28f, 190f)));
             for (int i = 0; i < map.GlobalVars.Count; i++)
@@ -26,7 +26,7 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
-            Bold("Local map variables");
+            Section("Local map variables");
             Box("Local variables back script local vars. Clean maps usually store zero-filled arrays. The engine clears script local var counts when the saved-map flag is clear.");
             localVarsScroll = GUILayout.BeginScrollView(localVarsScroll, GUILayout.Height(Mathf.Clamp(map.LocalVars.Count * 22f + 8f, 28f, 190f)));
             for (int i = 0; i < map.LocalVars.Count; i++)
@@ -52,7 +52,7 @@ namespace OFFalloutEditor
             }
 
             GUILayout.Space(6);
-            Bold("Script lists");
+            Section("Script lists");
             for (int i = 0; i < 5; i++)
                 Mini(((ScriptType)i) + ": " + map.Scripts[i].Count + " record(s)");
             Wrap("Script lists are preserved from loaded maps. New object scripts are added when you place a prototype or set one by hand.");
@@ -64,7 +64,7 @@ namespace OFFalloutEditor
         {
             // Checking a big map is slow, so it runs once per drawn frame, not on every mouse or key event.
             if (Event.current.type == EventType.Layout) RefreshValidation();
-            Bold("Check and export");
+            Section("Check and export");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Validate now"))) RefreshValidation();
             if (GUILayout.Button(Tip("Fit map"))) canvas.RequestFit();

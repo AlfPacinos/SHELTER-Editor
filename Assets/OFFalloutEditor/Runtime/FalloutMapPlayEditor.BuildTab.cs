@@ -12,14 +12,19 @@ namespace OFFalloutEditor
         private void DrawBuildTab()
         {
             if (map == null) return;
-            Bold("Build tools");
+            Section("Build tools");
             int newElev = Choice("activeelev", "Active elevation", activeElevation, MapConstants.ElevationNames);
             if (newElev != activeElevation) { activeElevation = newElev; selectedObject = selectedObject != null && selectedObject.Elevation == activeElevation ? selectedObject : null; RefreshCanvas(); }
             if (!map.HasElevation(activeElevation))
                 Box("Elevation " + activeElevation + " is not present. Paint or place an object to add it, or enable it in the Map tab.");
 
-            int toolIndex = GUILayout.SelectionGrid((int)tool, UiTips.Tips(ToolNames, "Tool:"), 2);
-            if (toolIndex != (int)tool) { tool = (ToolMode)toolIndex; canvasDirty = true; }
+            GUILayout.Space(4);
+            foreach (var group in ToolGroups) DrawToolGroup(group.Item1, group.Item2);
+
+            // The active tool: what it does and its settings, in one panel.
+            GUILayout.Space(6);
+            GUILayout.BeginVertical(panelStyle);
+            GUILayout.Label(ToolNames[(int)tool], accentStyle);
             Wrap(ToolHint());
             DrawMapToolsSection();
 
@@ -66,9 +71,17 @@ namespace OFFalloutEditor
                 GUILayout.Space(6);
                 Box("Click a hex to set the entering tile and elevation. The green marker shows the current start point.");
             }
+            GUILayout.EndVertical();
 
+            if (UsesTileBrush) DrawTilePalette();
+        }
+
+        private bool UsesTileBrush { get { return tool == ToolMode.Floor || tool == ToolMode.Roof || tool == ToolMode.Fill || tool == ToolMode.FillRect; } }
+
+        private void DrawTilePalette()
+        {
             GUILayout.Space(6);
-            Bold("Tile palette");
+            Section("Tile palette");
             if (protos == null || protos.TileNames.Length == 0)
             {
                 Box("Load the Fallout game folder to see tile names from art/tiles/tiles.lst.");

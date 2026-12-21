@@ -1,18 +1,16 @@
 # S.H.E.L.T.E.R. — User Manual
 
-This manual is for the Unity Editor plugin **S.H.E.L.T.E.R.**. The plugin makes and edits original Fallout 1 and Fallout 2 `.MAP` files. It also makes dialogue files, makes procedural maps and starts the game on a test map.
+This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
 The manual changes with the editor. Section 17 tells how the manual stays up to date.
 
 ## 1. Open the editor
 
 1. Open this Unity project in Unity 6.
-2. In the Unity menu, click **Tools > S.H.E.L.T.E.R.**.
-3. A new map opens. If a Fallout 2 folder is found in a common place (for example `D:\Games\Fallout 2`), the editor loads the game data at the same time.
+2. Open any scene (for example `SampleScene`) and press **Play**. The editor only runs in Play mode; there is no Unity Editor window or menu.
+3. The editor fills the Game view and a new map opens. If a Fallout 2 folder is found in a common place (for example `D:\Games\Fallout 2`), the editor loads the game data at the same time.
 
-The window has a toolbar at the top, a side panel on the left and the map canvas on the right.
-
-You can also use the editor inside Play mode. See section 18.
+The editor has a toolbar at the top, a side panel on the left and the map canvas on the right. Section 18 has more about how it runs in Play mode.
 
 ## 2. Load the game folder
 
@@ -60,7 +58,7 @@ Below the main toolbar are three choices:
 
 The choices change the validation and the files the editor writes.
 
-## 4. Window layout and controls
+## 4. Screen layout and controls
 
 Toolbar buttons:
 
@@ -76,9 +74,7 @@ Toolbar buttons:
 
 ### Unsaved changes
 
-- If you close the editor window with unsaved changes, Unity asks you to save them.
-- When Unity reloads scripts (for example after a code change or when you press Play), the editor window keeps a copy of the unsaved map in `Library\OFFalloutEditor` and opens it again after the reload. The status line says "Recovered the unsaved map".
-- The Play mode editor keeps a copy of an unsaved map when Play mode stops or the program closes, and opens it again on the next start.
+- The editor keeps a copy of an unsaved map when Play mode stops or the program closes, and opens it again on the next start.
 - Changes to object **Flags (hex)** and **Art FID (hex)** also count as unsaved changes.
 
 Side tabs: **Map**, **Build**, **Objects**, **Variables**, **Check**, and on a second row **Dialogue**.
@@ -97,7 +93,7 @@ Canvas controls:
 - The hex under the mouse pointer is marked with the game's own hex cursor (the yellow hexagon from `art\intrface\msef000.frm`) when the game folder is loaded, and with a white outline otherwise. It is drawn on top of the map, so it follows the mouse without drawing the map again. A click acts on the marked hex.
 - The bottom-left text shows the last action. The top-left text shows a hint for the active tool.
 
-Tools (Build tab): **Select**, **Paint floor**, **Paint roof**, **Place object**, **Delete object**, **Set entrance**.
+Tools (Build tab), in groups: **Basics** (**Select**, **Place object**, **Delete object**, **Set entrance**), **Ground** (**Paint floor**, **Paint roof**, **Fill**, **Fill selection**, **Erase**, **Road brush**), **Buildings** (**Draw building**, **Draw wall**, **Add door**, **Add window**), **Streets, ruins and caves** (**Draw street**, **Draw ruin**, **Draw cave**) and **Make it playable** (**Exit grids**, **Wall blocker**).
 
 ## 5. Map tab
 
@@ -116,14 +112,15 @@ The saved-game flag of a loaded file is cleared when the map is saved.
 ## 6. Build tab
 
 - **Active elevation** — the elevation that all paint tools, object placement and object lists use.
+- The tools are in five groups (see section 4). Under them, one panel shows the active tool: what it does and its settings.
 - **Floor** and **Roof** brushes: **Tile art ID (0-4095)**, **Tile flags (0-15)**, **Keep existing flags**, quick buttons **ID - 1**, **ID + 1** and **No tile (1)**. Tile art ID 1 means no tile.
 - Click or drag on the canvas to paint the floor or roof.
 - **Fill floor**, **Fill roof** — fill the whole active elevation with the brush. The editor asks first. Use **Undo** to take a fill back.
 - **Clear tiles** — reset floor and roof squares on the active elevation. It does nothing on an elevation that is not present.
 - **Clear objects** — delete all objects on the active elevation.
-- **Tile palette** — search tile names from `art\tiles\tiles.lst` and click a name to use it as the floor brush.
+- **Tile palette** — shown with the tools that use a tile (Paint floor, Paint roof, Fill, Fill selection). Search tile names from `art\tiles\tiles.lst` and click a name to use it as the floor brush.
 
-Tile names come from the game data. When the game folder is loaded, the canvas draws the original tile and object art (FRM files) in both the editor window and the Play mode editor. Without game data it draws generated isometric shapes.
+Tile names come from the game data. When the game folder is loaded, the canvas draws the original tile and object art (FRM files) in the editor. Without game data it draws generated isometric shapes.
 
 ## 7. Objects tab
 
@@ -292,7 +289,7 @@ Backups:
 - The list of files the tests changed is in `<game>\ofeditor_test_files.txt`.
 - With Hi-Res Patch off, an old `.edg` file from an earlier test is removed, so it does not change the new map.
 
-To undo the test, click **Restore game files (undo Test in Game)** in the Check tab, or click **Tools > S.H.E.L.T.E.R. > Restore Game Config**. The editor:
+To undo the test, click **Restore game files (undo Test in Game)** in the Check tab. The editor:
 
 - puts the original `StartingMap` line back in `ddraw.ini`. Other changes you made to `ddraw.ini` after the test stay.
 - puts back the map and `.edg` files that the test replaced, and deletes the ones that only the test added. A file you changed after the test (for example saved over it) is left alone, with its backup, and the message names it.
@@ -320,9 +317,7 @@ The editor writes clean maps: it clears the saved-game flag, pads script extents
 
 ## 14. Menu commands
 
-- **Tools > S.H.E.L.T.E.R.** — open the editor window.
-- **Tools > S.H.E.L.T.E.R. > Restore Game Config** — undo **Test in Game**: put back the original `StartingMap` line and the game map files the test replaced.
-- **Tools > S.H.E.L.T.E.R. > User Manual** — open this manual.
+There are no Unity menu commands. Everything is in the editor in Play mode: **Restore game files** and **User manual** are in the Check tab, and **Help (F1)** in the top bar.
 
 ## 15. Limits and notes
 
@@ -353,12 +348,12 @@ The GUI test runs in the normal Unity editor (not batch mode), with the Fallout 
 Unity.exe -projectPath "<project folder>" -executeMethod OFFalloutEditor.FalloutMapGuiTest.Run -logFile "%TEMP%\of_unity_gui.log"
 ```
 
-It opens the editor window, opens `ARTEMPLE.MAP` from the game, paints a square with a mouse click, uses **Ctrl+Z** and **Ctrl+Y**, deletes an object with the **Delete object** tool and undoes it, reloads scripts with unsaved changes, enters Play mode, paints and undoes in the Play mode editor, and leaves Play mode. Unity closes by itself at the end. The report and screenshots of the editor window are in `%TEMP%\of_gui_test\`. Screenshots show only the Unity window, not other apps. The test does not save maps and does not start the game.
+It enters Play mode, opens `ARTEMPLE.MAP` from the game in the Play mode editor, paints and undoes, draws a building with a door, clicks map bar switches with real mouse events, and leaves Play mode. Unity closes by itself at the end. The report and screenshots are in `%TEMP%\of_gui_test\`. Screenshots show only the Unity window, not other apps. The test does not save maps and does not start the game.
 ## 17. User manual update rule
 
 Every new feature or changed editor behavior must update this manual in the same change:
 
-1. Add or change the section for the feature in this file (`USER_MANUAL.md`). Use the same names as the buttons, fields and tabs in the editor window.
+1. Add or change the section for the feature in this file (`USER_MANUAL.md`). Use the same names as the buttons, fields and tabs in the editor.
 2. If the feature adds a new screen, tab or main action, add its name to the `required` list in `FalloutMapSelfTest.TestUserManual` (file `Assets\OFFalloutEditor\Editor\FalloutMapSelfTest.cs`). The self test then fails when the manual does not mention it.
 3. Update `README.md` when the change affects the summary, the self test coverage or the test status.
 4. Run the batch self test. It must end with `SELF TEST RESULT: ALL PASSED`.
@@ -376,15 +371,15 @@ You can use the map editor in Play mode, without the **Tools** menu:
 
 The Play mode editor starts by itself after the scene loads. It keeps running when you change scenes. To close it, stop Play mode (press **Play** again).
 
-The Play mode editor has the same toolbar and canvas controls as the Unity Editor window, in a dark theme. Its side tabs are **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**, shown in two rows; the selected tab is amber. The line under the toolbar shows the game for new maps, the **Sfall** and **Hi-Res Patch** switches and a short game data summary; click the summary to see the full list of archives and mods. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key. Drag the edge between the side panel and the map to make the panel wider or narrower; the width is remembered. Fields in the side panel fit the panel width.
+The Play mode editor has a dark theme. Its side tabs are **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**, shown in two rows; the selected tab is amber. The line under the toolbar shows the game for new maps, the **Sfall** and **Hi-Res Patch** switches and a short game data summary; click the summary to see the full list of archives and mods. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key. Drag the edge between the side panel and the map to make the panel wider or narrower; the width is remembered. Fields in the side panel fit the panel width.
 
 The Play mode editor uses its own file picker instead of the Unity file dialog:
 
 - **Open Map...**, **Save As...**, **Save to game folder** and **Game Folder...** open a file picker panel. Click a folder to enter it, click **Up** to go back, type a path and click **Go**, then click **Open**, **Save** or **Use this folder**.
 - Messages and questions open in a centered panel with **OK** and **Cancel**.
 - The last game folder, game format and Sfall / Hi-Res Patch choices are saved with `PlayerPrefs`.
-- On start, the Play mode editor tries the same common game folders as the Unity Editor window (for example `D:\Games\Fallout 2`). If no folder is found, click **Game Folder...**.
-- **Test in Game** works the same way as in the Unity Editor window. It needs Fallout 2 with sfall.
+- On start, the Play mode editor tries common game folders (for example `D:\Games\Fallout 2`). If no folder is found, click **Game Folder...**.
+- **Test in Game** needs Fallout 2 with sfall (see section 12).
 
 ### Help and tooltips
 
@@ -448,4 +443,4 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 
 **Show:** switches on the map bar (also in the **Map** tab of the Play mode editor, as **Show walls**, **Show hex grid** and so on) show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, in the grid colour and **Grid opacity**), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
 
-The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`). The Unity Editor window and the batch self test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The Unity Editor assembly references the runtime assembly, so both use the same map, game data, validation, inventory, dialogue and generator code.
+The editor code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`); it runs only in Play mode and does not use `UnityEditor`. The batch self test and the GUI test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`), which references the runtime assembly.

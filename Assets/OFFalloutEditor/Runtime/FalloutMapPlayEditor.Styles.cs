@@ -26,6 +26,15 @@ namespace OFFalloutEditor
         private static GUIContent Tip(string label, string key = null) { return UiTips.Tip(label, key); }
 
         private void Bold(string text) { GUILayout.Label(text, boldStyle); }
+        /// <summary>Start of a section in a side tab: space above, the title in the accent colour and a thin line under it.</summary>
+        private void Section(string text)
+        {
+            GUILayout.Space(10);
+            GUILayout.Label(text, accentStyle ?? boldStyle);
+            Rect line = GUILayoutUtility.GetRect(1f, 1f, GUILayout.ExpandWidth(true));
+            if (Event.current.type == EventType.Repaint) DrawRect(line, new Color(0.87f, 0.62f, 0.2f, 0.35f));
+            GUILayout.Space(4);
+        }
         private void Mini(string text) { GUILayout.Label(text, miniStyle); }
         private void Wrap(string text) { GUILayout.Label(text, wrapStyle); }
         private void Box(string text)

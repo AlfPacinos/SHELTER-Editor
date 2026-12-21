@@ -18,7 +18,7 @@ namespace OFFalloutEditor
             }
             if (!map.AllTopLevelObjects().Contains(selectedObject)) { selectedObject = null; return; }
 
-            Bold("Selected: " + ObjectName(selectedObject));
+            Section("Selected: " + ObjectName(selectedObject));
             Mini("Object ID / PID: " + selectedObject.Id + " / 0x" + ((uint)selectedObject.Pid).ToString("X8"));
             int newTile = IntField("Tile", selectedObject.Tile);
             if (newTile != selectedObject.Tile) { selectedObject.Tile = Mathf.Clamp(newTile, 0, MapConstants.HexCount - 1); MarkDirty(); }
@@ -46,7 +46,7 @@ namespace OFFalloutEditor
             if (newLightInt != selectedObject.LightIntensity) { selectedObject.LightIntensity = newLightInt; MarkDirty(); }
 
             GUILayout.Space(6);
-            Bold("Type data");
+            Section("Type data");
             if (selectedObject.Data != null)
             {
                 int? subtype = protos == null ? (int?)null : protos.SubtypeOf(selectedObject.Pid);
@@ -62,7 +62,7 @@ namespace OFFalloutEditor
             }
 
             GUILayout.Space(6);
-            Bold("Script");
+            Section("Script");
             scriptIndexInput = TextField("scripts.lst line (-1 = none)", scriptIndexInput);
             if (selectedObject.ScriptIndex >= 0 && protos != null)
             {
@@ -88,7 +88,7 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             bool holder = InventorySorter.CanHold(selectedObject, protos);
             bool isStorage = InventorySorter.IsStorage(selectedObject, protos);
-            Bold((isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id);
+            Section((isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id);
             if (holder) Mini(InventoryTotals(selectedObject));
             List<MapObject> storageTargets = map.AllTopLevelObjects()
                 .Where(o => o != selectedObject && InventorySorter.IsStorage(o, protos))

@@ -13,14 +13,14 @@ namespace OFFalloutEditor
         {
             DrawSelectedObjectInspector();
             GUILayout.Space(6);
-            Bold("Object palette");
+            Section("Object palette");
             if (protos == null)
             {
                 Box("Load the Fallout game folder to list real prototypes and their names.");
                 return;
             }
             GUILayout.Space(4);
-            Bold("Storage container asset");
+            Section("Storage container asset");
             Box("A storage container is a Fallout container prototype (Item, subtype Container). It holds items in its inventory. Add one here, or use Pick for placing and click the map.");
             List<ProtoInfo> containerProtos = InventorySorter.ContainerProtos(protos);
             if (containerProtos.Count == 0)

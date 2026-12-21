@@ -285,7 +285,7 @@ The game's own places cannot be removed (scripts find them by number); untick **
 
 ## The tabs {tabs}
 - **Map**: name, game, start point, map script, elevations, view switches, Hi-Res edges.
-- **Build**: the tools, the active elevation, the floor and roof brush.
+- **Build**: the active elevation, then the tools in five groups (Basics, Ground, Buildings, Streets ruins and caves, Make it playable), then a panel for the active tool and its settings.
 - **Objects**: find and place objects, the selected object, containers and inventories.
 - **Variables**: the map's variables and script lists.
 - **Check**: problems in the map, and undoing **Test in Game**.

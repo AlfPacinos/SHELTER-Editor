@@ -11,12 +11,12 @@ namespace OFFalloutEditor
     {
         private void DrawDialogueTab()
         {
-            Bold("NPC dialogue");
+            Section("NPC dialogue");
             Box("Design a conversation with an NPC: what the NPC says, the player's replies, what each reply needs (skills, stats, items, perks, variables, quests) and what it does. Test it with a test character, then export the script to the game.");
             if (GUILayout.Button(Tip("Open dialogue designer"), accentStyleButton, GUILayout.Height(30))) OpenDesigner();
             if (GUILayout.Button(Tip("Open quest editor"), GUILayout.Height(26))) OpenQuestEditor();
             GUILayout.Space(10);
-            Bold("Text lines (.MSG files)");
+            Section("Text lines (.MSG files)");
             Mini("The raw numbered text lines of a message file, as the game stores them.");
             if (gameFs == null)
             {

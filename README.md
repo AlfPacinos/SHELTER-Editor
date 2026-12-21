@@ -2,13 +2,14 @@
 
 **Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
 
+Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
+
 > Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
 
 ## Features
 
-### Two ways to work
-- **Play mode editor**: press **Play** in any scene and the full editor opens in the Game view, with a dark theme made for map work.
-- **Unity Editor window**: **Tools > S.H.E.L.T.E.R.** opens a docked editor window with the same map tools.
+### Runs in Play mode
+- Press **Play** in any scene and the full editor fills the Game view, with a dark theme made for map work. There is no Unity Editor window or menu: everything happens in Play mode.
 
 ### Game data
 - Reads Fallout 1 (DAT1) and Fallout 2 (DAT2) archives directly; nothing needs to be unpacked.
@@ -107,19 +108,17 @@
 
 ### Tests
 - A batch self test (about 260 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, and renders them to images.
-- A GUI test drives the Play mode editor and the editor window with real mouse events.
+- A GUI test drives the editor in Play mode with real mouse events.
 
 ### Not ready yet
 - A map generator (desert encounters, towns and ruined cities) is in progress on the `feature/map-generator` branch.
 
-See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with **Tools > S.H.E.L.T.E.R. > User Manual** or the **User manual** button in the Check tab. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
+See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with the **User manual** button in the Check tab, or read the in-tool **Help (F1)**. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
 
 ## Start
 
 1. Open this Unity project in Unity 6.
-2. Open the editor in one of two ways:
-   - In the menu, click **Tools > S.H.E.L.T.E.R.**, or
-   - open a scene (for example `SampleScene`) and press **Play**. The **S.H.E.L.T.E.R. (Play Mode)** panel opens in the **Game** view by itself.
+2. Open a scene (for example `SampleScene`) and press **Play**. The editor opens in the **Game** view by itself.
 3. If the game folder is not found, click **Game Folder...** and select the folder that contains `master.dat` and `critter.dat`.
    For example: `D:\Games\Fallout 2` or `C:\Program Files (x86)\Steam\steamapps\common\Fallout`.
 
@@ -171,7 +170,7 @@ The file uses the original `{id}{sound}{text}` format with CRLF line ends. Comme
 2. Click **Test in Game**. The editor writes the map to `<game>\data\maps\<NAME>.MAP` (and `.edg` with Hi-Res Patch), sets `StartingMap` in `[Misc]` of `<game>\ddraw.ini`, and starts the engine (`fallout2.exe` is preferred).
 3. In the game main menu, choose **New Game**. sfall loads the test map instead of the first map.
 
-The first test keeps the original `ddraw.ini` as `ddraw.ini.ofeditor.bak`, and keeps a backup of any game map or `.edg` file it replaces. To undo the test, click **Restore game files (undo Test in Game)** in the Check tab, or use **Tools > S.H.E.L.T.E.R. > Restore Game Config**. This puts back the original `StartingMap` line (later `ddraw.ini` changes stay), puts back replaced map files and deletes added ones. This test needs sfall (a `ddraw.ini` file with `[Misc]`) and a Fallout 2 map (version 20). It does not work with the Fallout 1 engine; the editor shows a message instead of starting the game.
+The first test keeps the original `ddraw.ini` as `ddraw.ini.ofeditor.bak`, and keeps a backup of any game map or `.edg` file it replaces. To undo the test, click **Restore game files (undo Test in Game)** in the Check tab. This puts back the original `StartingMap` line (later `ddraw.ini` changes stay), puts back replaced map files and deletes added ones. This test needs sfall (a `ddraw.ini` file with `[Misc]`) and a Fallout 2 map (version 20). It does not work with the Fallout 1 engine; the editor shows a message instead of starting the game.
 
 ## Validation and tests
 
@@ -187,12 +186,12 @@ Unity.exe -batchmode -nographics -projectPath "<project folder>" ^
 
 The test writes `%TEMP%\official_fallout_selftest.txt`. For Fallout 2 it uses `D:\Games\Fallout 2` by default, or the folder in the `OF_FALLOUT_GAME` environment variable. For Fallout 1 it uses `C:\Program Files (x86)\Steam\steamapps\common\Fallout` by default, or the folder in the `OF_FALLOUT1_GAME` environment variable.
 
-The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`), and the Unity Editor window and self test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The self test checks that the Play mode editor is a `MonoBehaviour` that starts automatically on **Play** and that its runtime assembly does not use `UnityEditor` APIs.
+The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`), and the self test and GUI test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The self test checks that the Play mode editor is a `MonoBehaviour` that starts automatically on **Play** and that its runtime assembly does not use `UnityEditor` APIs.
 
 ## Current test status
 
 - Editor C# code compiles against the installed Unity 6000.6.12f1 editor libraries.
-- Undo and redo (toolbar buttons, Ctrl+Z, Ctrl+Y) work in the editor window and the Play mode editor. The editor window keeps an unsaved map across script reloads, and asks to save when you close it with unsaved changes.
+- Undo and redo (toolbar buttons, Ctrl+Z, Ctrl+Y) work in the editor. It keeps a copy of an unsaved map when Play mode stops and opens it again next time.
 - The self test checks undo and redo, script cleanup when objects, inventory items or elevations are removed, split stacks with their own script record, scripts kept by collected items, Fallout 1 stairs data order, misc prototypes without scripts (exit grids), `.edg` version 2 files, dialogue comments, zero-filled script padding, and Test in Game backups and restore on a temporary game folder (replaced maps come back, added maps are deleted, later `ddraw.ini` changes and non-English text stay).
 - The Play mode editor has a sprite strip under the map with real game sprites (walls, scenery, items, critters, floor and roof tiles), a see-through placement preview, rotation with R, and automatic Blocking Hex objects under wide wall sprites (not under doorways, archways, entrances or pipes). The self test checks the hex lookup, the blocker rules and the thumbnails; the GUI test picks and places a wall and a doorway from the strip in Play mode.
 - The Play mode editor draws houses copied from the game's own maps: each style is a real standalone house that is stretched to the dragged size (corners as in the original, walls lengthened with plain wall that stands side by side in the original), with its floor and roof. Add door copies a door with its doorframe, and Add window copies whole windows. The Play mode editor has a dark theme, all six tabs as tabs, a short game data line, and house pictures in the strip. The self test finds the house styles (7 in Fallout 2, under 3 seconds), checks that a house drawn at its own size gives back the original walls, stretches each one, adds doors and windows, and renders the results to PNG files.
@@ -203,8 +202,8 @@ The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEdi
 - The self test covers the dialogue format and one real Fallout 2 dialogue file (802 names listed), and the `StartingMap` change and restore on a test copy of `ddraw.ini`. The self test does not start the game engine.
 - The self test loads the mods from `D:\Games\Fallout 2\mods\mods_order.txt` (14 mod entries) and checks mod priority (later mods override earlier mods), mod dialogue files, prototypes from the modded lists with 0 missing files, a map from the RPU archive (`ABBASEM.MAP`), and real maps now read from the modded archives. A separate test with a temporary game folder checks the full load order with loose folders and small test archives: `master_patches`, `mods_order.txt` with mixed folder and `.dat` entries, `PatchFileXX`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. It also finds the Fallout 2 engine (`fallout2.exe`) for **Test in Game**.
 - The self test covers the map canvas math with a test texture: fit centering, texture row orientation, marker positions for objects and the entrance, elevation filtering, screen-to-hex and screen-to-square clicks, zoom anchor and pan delta.
-- The self test covers the inventory sorter and storage containers with test prototypes: sorting and stack merge, partial stack move with a new object ID, move all, equip flag clear, collecting loose items, validation, and map write/read round trip. The storage section in the editor window was not viewed, and collecting items was not tried in the game engine.
+- The self test covers the inventory sorter and storage containers with test prototypes: sorting and stack merge, partial stack move with a new object ID, move all, equip flag clear, collecting loose items, validation, and map write/read round trip. Collecting items was not tried in the game engine.
 - The self test also passes with the Fallout 1 game folder. Fallout 1 DAT1 archives load 2684 prototypes, 960 scripts, 1621 tile names, 621 dialogue names, 77 storage container prototypes and 72 map names with 0 missing prototypes. It reads a real Fallout 1 dialogue file (`ABEL.MSG`), and all 72 Fallout 1 maps (version 19) parse, rewrite with all their data, are byte-stable after the first rewrite, and validate with no errors. It finds `falloutw.exe` and confirms that it is not used for **Test in Game**.
 - **Test in Game** works with Fallout 2 only. Fallout 1 was tested for game data loading, map reading, writing and validation, not in the Fallout 1 engine.
-- A GUI test (`FalloutMapGuiTest`, see the manual, section 16) passes in the Unity 6000.6.12f1 editor with the Fallout 2 folder: the editor window loads the game data and draws game art, opens `ARTEMPLE.MAP`, paints with a mouse click, undoes and redoes with Ctrl+Z and Ctrl+Y, deletes an object and its script with the Delete object tool and undoes it, and brings back the unsaved map after a script reload. In Play mode the Play mode editor starts, loads the game data, opens the map, paints and undoes, and keeps a copy of the unsaved map when Play mode stops.
+- A GUI test (`FalloutMapGuiTest`, see the manual, section 16) passes in the Unity 6000.6.12f1 editor with the Fallout 2 folder: in Play mode the editor starts, loads the game data, opens the map, paints and undoes, and keeps a copy of the unsaved map when Play mode stops.
 - The GUI test sends events to the window; it does not press real keys. The Delete key, the Dialogue tab and Test in Game were not tried in the GUI test. The game engine was not started to load a test map.
