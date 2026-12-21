@@ -16,6 +16,15 @@ namespace OFFalloutEditor
         public Vector2 Pan;
         public bool ShowHex = true;
         public bool ShowGrid = true;
+        /// <summary>How strongly the tile grid is drawn, 0 (hidden) to 1.</summary>
+        public float GridOpacity = 0.35f;
+        public bool ShowRoofs = true;
+        public bool ShowWalls = true;
+        /// <summary>Items, scenery and other objects that are not walls or critters.</summary>
+        public bool ShowObjects = true;
+        public bool ShowCritters = true;
+        public bool ShowHexGrid;
+        public bool ShowScrollBlockers, ShowWallBlockers, ShowLights, ShowExitGrids;
 
         public GameArt Art;
 

@@ -13,9 +13,11 @@ namespace OFFalloutEditor
     /// </summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        private enum ToolMode { Select, Floor, Roof, Object, Delete, Entrance }
+        private enum ToolMode { Select, Floor, Roof, Object, Delete, Entrance, Building, WallLine, Door, Window, Fill, FillRect, Erase, Road, Blocker, ExitGrid, Street, Ruin, Cave }
         private enum SideTab { Map, Build, Objects, Variables, Check, Dialogue, Generate }
-        private enum PickerMode { None, GameFolder, OpenMap, SaveMap, SaveDialogue }
+        private enum PickerMode { None, GameFolder, OpenMap, SaveMap, SaveDialogue, OpenFile, SaveFile }
+        /// <summary>File type the OpenFile and SaveFile pickers list, such as ".JSON"; empty lists every file.</summary>
+        private string pickerExt = "";
 
         private const string PrefGameFolder = "OFFalloutEditor.Play.GameFolder";
         private const string PrefGame = "OFFalloutEditor.Play.Game";
@@ -23,7 +25,7 @@ namespace OFFalloutEditor
         private const string PrefLastDir = "OFFalloutEditor.Play.LastDirectory";
         private const int StorageFilter = -2;
 
-        private static readonly string[] ToolNames = { "Select", "Paint floor", "Paint roof", "Place object", "Delete object", "Set entrance" };
+        private static readonly string[] ToolNames = { "Select", "Paint floor", "Paint roof", "Place object", "Delete object", "Set entrance", "Draw building", "Draw wall", "Add door", "Add window", "Fill", "Fill selection", "Erase", "Road brush", "Wall blocker", "Exit grids", "Draw street", "Draw ruin", "Draw cave" };
         private static readonly string[] ProtoFilterNames = { "All objects", "Items", "Critters", "Scenery", "Walls", "Misc", "Storage containers" };
         private static readonly int[] ProtoFilterTypes = { -1, (int)ObjectType.Item, (int)ObjectType.Critter, (int)ObjectType.Scenery, (int)ObjectType.Wall, (int)ObjectType.Misc, StorageFilter };
         private static readonly string[] EquipNames = { "Not equipped", "Left hand", "Right hand", "Worn" };
@@ -43,6 +45,7 @@ namespace OFFalloutEditor
         private ProtoDatabase protos;
         private string gameFolder = "";
         private string gameStatus = "No game folder loaded.";
+        private bool showGameDetails;
         private bool gameDataLoadFailed;
 
         private readonly MapCanvasView canvas = new MapCanvasView();
@@ -79,6 +82,7 @@ namespace OFFalloutEditor
 
         private bool showGameMapPicker;
         private string gameMapSearch = "";
+        private string pickedGameMap = "";
         private Vector2 gameMapScroll;
         private bool pendingShowGameMapPicker;
         private bool hasPendingShowGameMapPicker;

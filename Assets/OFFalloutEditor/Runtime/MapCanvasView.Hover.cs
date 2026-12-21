@@ -28,8 +28,37 @@ namespace OFFalloutEditor
             if (Event.current == null || Event.current.type != EventType.Repaint) return;
             Vector2 c, half;
             if (!HexToGui(rect, tile, out c, out half)) return;
+            // The game's own hex cursor (art\intrface\msef000.frm), centred on the hex; a drawn outline without game art.
+            if (GameHexCursor(out FrmFrame frame, out Texture2D tex))
+            {
+                MapScenePainter.HexCenter(tile, out float wx, out float wy);
+                Vector2 a = WorldToGui(rect, wx - frame.Width * 0.5f, wy - frame.Height * 0.5f), b = WorldToGui(rect, wx + frame.Width * 0.5f, wy + frame.Height * 0.5f);
+                GUI.BeginClip(rect);
+                GUI.DrawTexture(new Rect(a.x - rect.x, a.y - rect.y, b.x - a.x, b.y - a.y), tex, ScaleMode.StretchToFill, true);
+                GUI.EndClip();
+                return;
+            }
             EnsureHoverTexture();
             GUI.DrawTexture(new Rect(c.x - half.x, c.y - half.y, half.x * 2f, half.y * 2f), hoverTexture, ScaleMode.StretchToFill, true);
+        }
+
+        private GameArt hexCursorArt;
+        private FrmFrame hexCursorFrame;
+        private Texture2D hexCursorTexture;
+
+        private bool GameHexCursor(out FrmFrame frame, out Texture2D tex)
+        {
+            if (Art != hexCursorArt)
+            {
+                if (hexCursorTexture != null) Object.DestroyImmediate(hexCursorTexture);
+                hexCursorArt = Art;
+                hexCursorFrame = Art?.GetFrame("art/intrface/msef000.frm", 0, 0);
+                hexCursorTexture = hexCursorFrame != null && Art.PaletteArgb != null ? SpriteThumbnails.FromFrame(hexCursorFrame, Art.PaletteArgb) : null;
+                if (hexCursorTexture != null) hexCursorTexture.filterMode = FilterMode.Point;
+            }
+            frame = hexCursorFrame;
+            tex = hexCursorTexture;
+            return frame != null && tex != null;
         }
 
         /// <summary>GUI position of a world point, based on the last Redraw.</summary>
@@ -100,6 +129,9 @@ namespace OFFalloutEditor
         {
             if (hoverTexture != null) Object.DestroyImmediate(hoverTexture);
             hoverTexture = null;
+            if (hexCursorTexture != null) Object.DestroyImmediate(hexCursorTexture);
+            hexCursorTexture = null;
+            hexCursorArt = null;
         }
     }
 }

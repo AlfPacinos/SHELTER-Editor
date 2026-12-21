@@ -25,6 +25,11 @@ namespace OFFalloutEditor
                 canvas.ZoomAt(r, new Vector2(r.x + r.width * 0.5f, r.y + r.height * 0.5f), canvas.Zoom * 1.25f);
             }
             if (GUILayout.Button("Fit", EditorStyles.toolbarButton, GUILayout.Width(38))) canvas.RequestFit();
+            GUILayout.Label("Hide:", EditorStyles.miniLabel, GUILayout.Width(32));
+            canvas.ShowWalls = HideToggle(canvas.ShowWalls, "Walls");
+            canvas.ShowRoofs = HideToggle(canvas.ShowRoofs, "Roofs");
+            canvas.ShowObjects = HideToggle(canvas.ShowObjects, "Objects");
+            canvas.ShowCritters = HideToggle(canvas.ShowCritters, "Critters");
             GUILayout.Label(string.Format("Zoom {0:0}%   Elevation {1}   Tool: {2}", canvas.Zoom * 100f, activeElevation, ToolNames[(int)tool]), EditorStyles.miniLabel);
             GUILayout.FlexibleSpace();
             if (map != null)
@@ -94,6 +99,7 @@ namespace OFFalloutEditor
                     {
                         panning = true;
                         panLastMouse = mouse;
+                        rightClickStart = e.button == 1 ? mouse : new Vector2(-9999f, -9999f);
                         e.Use();
                     }
                 }
@@ -115,6 +121,8 @@ namespace OFFalloutEditor
                 }
                 else if (e.type == EventType.MouseUp)
                 {
+                    // A right click without dragging switches to Select, and back to the last tool.
+                    if (e.button == 1 && panning && (mouse - rightClickStart).sqrMagnitude < 16f) ToggleSelectTool();
                     if (panning || painting)
                     {
                         panning = false;
@@ -275,5 +283,24 @@ namespace OFFalloutEditor
             lastPaintedSquare = target;
         }
 
+
+        private Vector2 rightClickStart = new Vector2(-9999f, -9999f);
+        private ToolMode toolBeforeSelect = ToolMode.Select;
+
+        /// <summary>Right click: Select, or back to the tool used before it.</summary>
+        private void ToggleSelectTool()
+        {
+            if (tool == ToolMode.Select) { if (toolBeforeSelect != ToolMode.Select) tool = toolBeforeSelect; }
+            else { toolBeforeSelect = tool; tool = ToolMode.Select; }
+            canvasDirty = true;
+        }
+
+        /// <summary>A "Hide" switch: pressed when the layer is hidden. Returns the new "show" value.</summary>
+        private bool HideToggle(bool show, string label)
+        {
+            bool hidden = GUILayout.Toggle(!show, label, EditorStyles.toolbarButton, GUILayout.Width(56));
+            if (hidden == show) canvasDirty = true;
+            return !hidden;
+        }
     }
 }

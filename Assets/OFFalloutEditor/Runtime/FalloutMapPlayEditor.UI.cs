@@ -9,31 +9,46 @@ namespace OFFalloutEditor
 {
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
+        /// <summary>Where the last mouse press arrived, for the GUI test.</summary>
+        private Vector2 lastMouseDown = new Vector2(-1f, -1f);
+        private int mouseDowns;
+
         private void OnGUI()
         {
+            if (Event.current.type == EventType.MouseDown) { lastMouseDown = Event.current.mousePosition; mouseDowns++; }
             if (Event.current.type == EventType.Layout) ApplyPendingState();
+            EnsureTheme();
+            GUI.skin = theme;
             EnsureStyles();
+            DrawBackground();
             if (modalTitle != null) { DrawMessageModal(); return; }
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
+            if (designerOpen) { DrawDesigner(); return; }
+            if (questEditorOpen) { DrawQuestEditor(); return; }
             HandleUndoKeys();
             HandleStripKeys();
-            GUILayout.BeginVertical(GUILayout.ExpandHeight(true));
+            // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
+            float topHeight = TopBarHeight + (showGameDetails ? 64f : 0f);
+            float sideWidth = Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f));
+            DrawSideSplitter(new Rect(sideWidth - 2f, topHeight, 6f, Screen.height - topHeight));
+            GUILayout.BeginArea(new Rect(0, 0, Screen.width, topHeight));
             DrawToolbar();
             DrawProfileBar();
-            float sideWidth = Mathf.Min(320f, Mathf.Max(240f, Screen.width * 0.35f));
-            GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
-            GUILayout.BeginVertical(GUILayout.Width(sideWidth), GUILayout.ExpandHeight(true));
+            GUILayout.EndArea();
+            GUILayout.BeginArea(new Rect(0, topHeight, sideWidth, Screen.height - topHeight));
             if (showGameMapPicker) DrawGameMapPicker();
             DrawSideTabs();
-            GUILayout.EndVertical();
+            GUILayout.EndArea();
+            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, Screen.width - sideWidth - 4f, Screen.height - topHeight));
             DrawCanvasArea();
-            GUILayout.EndHorizontal();
-            GUILayout.EndVertical();
+            GUILayout.EndArea();
         }
+
+        private const float TopBarHeight = 62f;
 
         private void DrawToolbar()
         {
-            GUILayout.BeginHorizontal();
+            GUILayout.BeginHorizontal(panelStyle);
             if (GUILayout.Button("New", GUILayout.Width(50))) ConfirmDiscardThen(() => CreateMap(newMapGame));
             if (GUILayout.Button("Open Map...", GUILayout.Width(90)))
                 ConfirmDiscardThen(() => StartPicker(PickerMode.OpenMap, "Open Fallout map", DefaultMapDir(), "", path => TryLoadMapFile(path)));
@@ -56,28 +71,30 @@ namespace OFFalloutEditor
                     hasPendingShowGameMapPicker = true;
                 });
             }
-            GUILayout.Space(6);
+            Divider();
+            if (GUILayout.Button("Save", GUILayout.Width(52))) SaveCurrent();
+            if (GUILayout.Button("Save As...", GUILayout.Width(80))) SaveAs();
+            Divider();
             GUI.enabled = history.CanUndo || pendingCommit;
             if (GUILayout.Button("Undo", GUILayout.Width(50))) UndoEdit(false);
             GUI.enabled = history.CanRedo;
             if (GUILayout.Button("Redo", GUILayout.Width(50))) UndoEdit(true);
             GUI.enabled = true;
-            GUILayout.Space(6);
-            if (GUILayout.Button("Save", GUILayout.Width(52))) SaveCurrent();
-            if (GUILayout.Button("Save As...", GUILayout.Width(80))) SaveAs();
-            GUILayout.Space(6);
-            if (GUILayout.Button("Game Folder...", GUILayout.Width(98)))
+            Divider();
+            if (GUILayout.Button("Game Folder...", GUILayout.Width(104)))
                 StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder => TryLoadGameFolder(folder, true));
             if (GUILayout.Button("Test in Game", GUILayout.Width(96))) RunMapInGame();
             GUILayout.FlexibleSpace();
-            GUILayout.Label(dirty ? "Unsaved changes" : (string.IsNullOrEmpty(currentPath) ? "Not saved to disk" : Path.GetFileName(currentPath)), miniStyle);
+            string mapName = map == null ? "No map" : map.Name;
+            GUILayout.Label(mapName, boldStyle);
+            GUILayout.Label(dirty ? "unsaved" : (string.IsNullOrEmpty(currentPath) ? "not on disk" : "saved"), dirty ? accentStyle : miniStyle);
             GUILayout.EndHorizontal();
         }
 
         private void DrawProfileBar()
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label("New map game:", GUILayout.Width(90));
+            GUILayout.Label("New maps for", miniStyle, GUILayout.Width(80));
             int newMapGameIndex = newMapGame == FalloutGame.Fallout2 ? 1 : 0;
             int chosen = EnumChoice<FalloutGame>("newmapgame", "", newMapGameIndex);
             if (chosen != newMapGameIndex)
@@ -98,10 +115,19 @@ namespace OFFalloutEditor
                 PlayerPrefs.SetInt(PrefCompat, (int)compat);
                 MapEdgeFile.EnsureBlocks(edges, map);
             }
-            GUILayout.Space(6);
-            GUILayout.Label(gameDataLoadFailed ? "Game data: FAILED" : (protos == null ? "Game data: not loaded" : gameStatus), miniStyle);
+            Divider();
+            // One short line; the full list of archives and mods opens on click.
+            string summary = gameDataLoadFailed ? "Game data failed to load" : protos == null ? "No game data loaded"
+                : "Game data: " + protos.LoadedFileCount + " prototypes" + (gameFs != null && gameFs.ModNames.Count > 0 ? ", " + gameFs.ModNames.Count + " mods" : "");
+            if (GUILayout.Button(summary + (showGameDetails ? "  (hide)" : "  (details)"), gameDataLoadFailed ? accentStyle : miniStyle)) showGameDetails = !showGameDetails;
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
+            if (showGameDetails)
+            {
+                GUILayout.BeginVertical(panelStyle);
+                GUILayout.Label(gameStatus, wrapStyle);
+                GUILayout.EndVertical();
+            }
         }
 
         private void DrawGameMapPicker()
@@ -119,34 +145,60 @@ namespace OFFalloutEditor
                 gameMapSearch = TextField("Search", gameMapSearch);
                 string search = (gameMapSearch ?? "").Trim().ToUpperInvariant();
                 var filtered = gameMapNames.Where(n => search.Length == 0 || n.ToUpperInvariant().Contains(search)).ToList();
-                Mini(filtered.Count + " map(s) found. Click one to open it.");
+                Mini(filtered.Count + " map(s) found. Click one to see it; click it again or press Open to open it.");
                 gameMapScroll = GUILayout.BeginScrollView(gameMapScroll, GUILayout.Height(190));
                 int shown = 0;
                 string open = null;
                 foreach (string name in filtered)
                 {
                     if (shown++ >= 150) break;
-                    if (GUILayout.Button(name)) { open = name; break; }
+                    if (GUILayout.Button(name, name == pickedGameMap ? accentStyleButton : GUI.skin.button))
+                    {
+                        if (name == pickedGameMap) { open = name; break; }
+                        pickedGameMap = name;
+                    }
                 }
                 GUILayout.EndScrollView();
-                if (open != null) OpenFromGame(open);
+                if (pickedGameMap.Length > 0 && filtered.Contains(pickedGameMap))
+                {
+                    float w = Mathf.Max(120f, sidePanelWidth - 46f);
+                    string picked = pickedGameMap;
+                    DrawMapPreview("game:" + picked, () => gameFs.ReadMapForEdit(picked), w, w * 0.62f);
+                    if (GUILayout.Button("Open " + picked, accentStyleButton)) open = picked;
+                }
+                if (open != null) { ClearMapPreview(); OpenFromGame(open); }
             }
             GUILayout.EndVertical();
         }
 
+        private const float MinSideWidth = 240f;
+        private const string PrefSideWidth = "OFFalloutEditor.Play.SideWidth";
+        private float sidePanelWidth = 330f;
+        private bool draggingSide;
+
+        /// <summary>The edge between the side panel and the map: drag it to make the panel wider or narrower.</summary>
+        private void DrawSideSplitter(Rect handle)
+        {
+            Event e = Event.current;
+            bool hot = draggingSide || handle.Contains(e.mousePosition);
+            if (e.type == EventType.Repaint) DrawRect(new Rect(handle.x + 2f, handle.y, 2f, handle.height), hot ? ThemeAccent : ThemeEdge);
+            if (e.type == EventType.MouseDown && e.button == 0 && handle.Contains(e.mousePosition)) { draggingSide = true; e.Use(); }
+            else if (draggingSide && e.type == EventType.MouseDrag) { sidePanelWidth = Mathf.Clamp(e.mousePosition.x, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f)); e.Use(); }
+            else if (draggingSide && (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp)) { draggingSide = false; PlayerPrefs.SetFloat(PrefSideWidth, sidePanelWidth); e.Use(); }
+        }
+
         private void DrawSideTabs()
         {
-            string[] mainTabs = { "Map", "Build", "Objects", "Variables", "Check" };
-            int mainIndex = tab <= SideTab.Check ? (int)tab : -1;
-            int chosen = GUILayout.Toolbar(mainIndex, mainTabs);
-            if (chosen >= 0 && chosen != mainIndex) tab = (SideTab)chosen;
-            GUILayout.BeginHorizontal();
-            bool dialogueOn = GUILayout.Toggle(tab == SideTab.Dialogue, "Dialogue");
-            bool generateOn = GUILayout.Toggle(tab == SideTab.Generate, "Generate map");
-            GUILayout.EndHorizontal();
-            if (dialogueOn && tab != SideTab.Dialogue) tab = SideTab.Dialogue;
-            if (generateOn && tab != SideTab.Generate) tab = SideTab.Generate;
-            sideScroll = GUILayout.BeginScrollView(sideScroll, GUILayout.ExpandHeight(true));
+            // All seven tabs, in two rows, in the same order as the SideTab list.
+            string[] tabs = { "Map", "Build", "Objects", "Variables", "Check", "Dialogue", "Generate" };
+            int chosen = GUILayout.SelectionGrid((int)tab, tabs, 4, tabStyle);
+            if (chosen != (int)tab) { tab = (SideTab)chosen; GUIUtility.keyboardControl = 0; }
+            GUILayout.Space(4);
+            // The content is as wide as the panel, so nothing is cut off at the right; drag the panel edge for more room.
+            float inner = Mathf.Max(120f, Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f)) - 34f);
+            fieldLabelWidth = Mathf.Clamp(inner * 0.45f, 100f, 175f);
+            sideScroll = GUILayout.BeginScrollView(sideScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(inner));
             switch (tab)
             {
                 case SideTab.Map: DrawMapTab(); break;
@@ -157,6 +209,7 @@ namespace OFFalloutEditor
                 case SideTab.Dialogue: DrawDialogueTab(); break;
                 case SideTab.Generate: DrawGenerateTab(); break;
             }
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
         }
 

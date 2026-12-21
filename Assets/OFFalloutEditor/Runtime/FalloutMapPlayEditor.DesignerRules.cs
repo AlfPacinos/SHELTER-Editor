@@ -1,0 +1,175 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using UnityEngine;
+
+namespace OFFalloutEditor
+{
+    /// <summary>Rows that edit dialogue conditions and results, with pickers for skills, items, perks, variables and quests.</summary>
+    public sealed partial class FalloutMapPlayEditor : MonoBehaviour
+    {
+        private static readonly string[] CondNames = { "Skill", "SPECIAL stat", "Level", "Gender", "Item carried", "Global variable", "Local variable", "Karma", "Perk", "Trait", "Quest stage" };
+        private static readonly string[] OpNames = { "at least", "at most", "is", "is not", "more than", "less than" };
+        private static readonly string[] ActionNames = { "Give item", "Take item", "Set global", "Add to global", "Set local", "Add to local", "Karma", "Give XP", "Set quest stage", "Open barter", "Start combat" };
+        private readonly Dictionary<string, string> ruleSearch = new Dictionary<string, string>();
+
+        /// <summary>A compact drop-down: a button showing the choice that opens a list under it. Width 0 fills the row.</summary>
+        private int Pick(string key, int index, string[] options, float width)
+        {
+            if (options == null || options.Length == 0) { GUILayout.Label("(none)", miniStyle); return index; }
+            index = Mathf.Clamp(index, 0, options.Length - 1);
+            bool clicked = width > 0 ? GUILayout.Button(options[index], GUILayout.Width(width)) : GUILayout.Button(options[index]);
+            if (clicked) openChoiceKey = openChoiceKey == key ? null : key;
+            if (openChoiceKey != key) return index;
+            GUILayout.BeginVertical(boxStyle);
+            choiceScroll = GUILayout.BeginScrollView(choiceScroll, GUILayout.Height(Mathf.Min(200f, options.Length * 24f + 6f)));
+            for (int i = 0; i < options.Length; i++)
+                if (GUILayout.Button((i == index ? "> " : "") + options[i])) { index = i; openChoiceKey = null; }
+            GUILayout.EndScrollView();
+            GUILayout.EndVertical();
+            return index;
+        }
+
+        private void DrawConditions(List<DialogueCondition> list, string key)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                DialogueCondition c = list[i];
+                string k = key + "c" + i;
+                GUILayout.BeginVertical(boxStyle);
+                GUILayout.BeginHorizontal();
+                int kind = Pick(k + "kind", (int)c.Kind, CondNames, 130);
+                if (kind != (int)c.Kind) { c.Kind = (CondKind)kind; c.Ref = 0; c.Value = DefaultValue(c.Kind); graphDirty = true; }
+                GUILayout.Label(DialogueRules.Describe(c, gameNames, protos, questBook), miniWrap);
+                if (GUILayout.Button("x", GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                GUILayout.EndHorizontal();
+                if (c.Kind == CondKind.Gender)
+                {
+                    int g = Pick(k + "g", c.Value == 1 ? 1 : 0, new[] { "Male", "Female" }, 0);
+                    if (g != c.Value || c.Op != CondOp.Equal) { c.Value = g; c.Op = CondOp.Equal; graphDirty = true; }
+                }
+                else if (c.Kind == CondKind.Perk || c.Kind == CondKind.Trait)
+                {
+                    int r = RefEditor(c.Kind, c.Ref, k);
+                    if (r != c.Ref) { c.Ref = r; graphDirty = true; }
+                    int has = Pick(k + "has", DialogueRules.Compare(1, c.Op, c.Value) ? 0 : 1, new[] { "Has it", "Does not have it" }, 0);
+                    if ((has == 0) != DialogueRules.Compare(1, c.Op, c.Value)) { c.Op = CondOp.Equal; c.Value = has == 0 ? 1 : 0; graphDirty = true; }
+                }
+                else
+                {
+                    if (c.Kind != CondKind.Level && c.Kind != CondKind.Karma)
+                    {
+                        int r = RefEditor(c.Kind, c.Ref, k);
+                        if (r != c.Ref) { c.Ref = r; graphDirty = true; }
+                    }
+                    GUILayout.BeginHorizontal();
+                    int op = Pick(k + "op", (int)c.Op, OpNames, 100);
+                    if (op != (int)c.Op) { c.Op = (CondOp)op; graphDirty = true; }
+                    int v = IntBox(c.Value);
+                    if (v != c.Value) { c.Value = v; graphDirty = true; }
+                    if (c.Kind == CondKind.Quest) QuestStageHint(c.Ref);
+                    GUILayout.EndHorizontal();
+                }
+                GUILayout.EndVertical();
+            }
+            if (GUILayout.Button("Add condition")) { list.Add(new DialogueCondition { Kind = CondKind.Skill, Ref = 14, Value = 50 }); graphDirty = true; }
+        }
+
+        private static int DefaultValue(CondKind k) { return k == CondKind.Skill ? 50 : k == CondKind.Stat ? 5 : k == CondKind.Item || k == CondKind.Level || k == CondKind.Perk || k == CondKind.Trait ? 1 : 0; }
+
+        private void DrawActions(List<DialogueAction> list, string key)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                DialogueAction a = list[i];
+                string k = key + "a" + i;
+                GUILayout.BeginVertical(boxStyle);
+                GUILayout.BeginHorizontal();
+                int kind = Pick(k + "kind", (int)a.Kind, ActionNames, 130);
+                if (kind != (int)a.Kind) { a.Kind = (ActionKind)kind; a.Ref = 0; a.Value = 1; graphDirty = true; }
+                GUILayout.Label(DialogueRules.Describe(a, gameNames, protos, questBook), miniWrap);
+                if (GUILayout.Button("x", GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                GUILayout.EndHorizontal();
+                CondKind refKind = a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? CondKind.Item
+                    : a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal ? CondKind.GlobalVar
+                    : a.Kind == ActionKind.SetLocal || a.Kind == ActionKind.AddLocal ? CondKind.LocalVar
+                    : a.Kind == ActionKind.SetQuest ? CondKind.Quest : CondKind.Level;
+                if (refKind != CondKind.Level)
+                {
+                    int r = RefEditor(refKind, a.Ref, k);
+                    if (r != a.Ref) { a.Ref = r; graphDirty = true; }
+                }
+                if (a.Kind != ActionKind.Barter && a.Kind != ActionKind.Combat)
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label(a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? "How many" : a.Kind == ActionKind.SetQuest ? "Stage" : "Value", GUILayout.Width(80));
+                    int v = IntBox(a.Value);
+                    if (v != a.Value) { a.Value = v; graphDirty = true; }
+                    if (a.Kind == ActionKind.SetQuest) QuestStageHint(a.Ref);
+                    GUILayout.EndHorizontal();
+                }
+                GUILayout.EndVertical();
+            }
+            if (GUILayout.Button("Add result")) { list.Add(new DialogueAction { Kind = ActionKind.GiveXp, Value = 100 }); graphDirty = true; }
+        }
+
+        private static int IntBox(int value)
+        {
+            string s = GUILayout.TextField(value.ToString(CultureInfo.InvariantCulture), GUILayout.Width(70));
+            return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : value;
+        }
+
+        private void QuestStageHint(int gvar)
+        {
+            Quest q = questBook != null ? questBook.ByGvar(gvar) : null;
+            if (q != null) GUILayout.Label("shown at " + q.Display + ", done at " + q.Completed, miniStyle);
+        }
+
+        /// <summary>Picks what a condition or result is about: a skill, stat, item, perk, trait, variable or quest.</summary>
+        private int RefEditor(CondKind kind, int value, string key)
+        {
+            switch (kind)
+            {
+                case CondKind.Skill: return Pick(key + "ref", value, GameNames.Skills, 0);
+                case CondKind.Stat: return Pick(key + "ref", value, GameNames.Special, 0);
+                case CondKind.LocalVar:
+                    GUILayout.BeginHorizontal(); GUILayout.Label("Local variable", GUILayout.Width(100)); value = IntBox(value); GUILayout.EndHorizontal();
+                    return value;
+                case CondKind.Perk: case CondKind.Trait:
+                {
+                    SortedDictionary<int, string> names = kind == CondKind.Perk ? gameNames?.Perks : gameNames?.Traits;
+                    if (names == null || names.Count == 0) { GUILayout.BeginHorizontal(); GUILayout.Label(kind + " number", GUILayout.Width(100)); value = IntBox(value); GUILayout.EndHorizontal(); return value; }
+                    int[] ids = names.Keys.ToArray();
+                    int at = Pick(key + "ref", Math.Max(0, Array.IndexOf(ids, value)), names.Values.ToArray(), 0);
+                    return ids[at];
+                }
+            }
+            // Items, globals and quests: a search box with matching entries under it.
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Find", GUILayout.Width(36));
+            ruleSearch.TryGetValue(key, out string search);
+            string typed = GUILayout.TextField(search ?? "");
+            ruleSearch[key] = typed;
+            GUILayout.EndHorizontal();
+            if (string.IsNullOrWhiteSpace(typed)) return value;
+            string s = typed.Trim().ToLowerInvariant();
+            if (kind == CondKind.Item && protos != null)
+            {
+                foreach (ProtoInfo p in protos.Catalog.Where(p => PidUtil.TypeOf(p.Pid) == (int)ObjectType.Item && (p.Name ?? "").ToLowerInvariant().Contains(s)).Take(8))
+                    if (GUILayout.Button(p.Name + "  [" + p.Pid + "]")) { ruleSearch[key] = ""; return p.Pid; }
+            }
+            else if (kind == CondKind.Quest && questBook != null)
+            {
+                foreach (Quest q in questBook.Quests.Where(q => (q.Description + " " + gameNames?.Global(q.Gvar)).ToLowerInvariant().Contains(s)).Take(8))
+                    if (GUILayout.Button(questBook.NameOf(q.Gvar, gameNames))) { ruleSearch[key] = ""; return q.Gvar; }
+            }
+            else if (gameNames != null)
+            {
+                foreach (int g in gameNames.FindGlobals(typed, 8))
+                    if (GUILayout.Button(g + "  " + gameNames.Global(g))) { ruleSearch[key] = ""; return g; }
+            }
+            return value;
+        }
+    }
+}

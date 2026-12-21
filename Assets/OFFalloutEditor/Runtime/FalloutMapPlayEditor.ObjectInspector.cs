@@ -89,6 +89,7 @@ namespace OFFalloutEditor
             bool holder = InventorySorter.CanHold(selectedObject, protos);
             bool isStorage = InventorySorter.IsStorage(selectedObject, protos);
             Bold((isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id);
+            if (holder) Mini(InventoryTotals(selectedObject));
             List<MapObject> storageTargets = map.AllTopLevelObjects()
                 .Where(o => o != selectedObject && InventorySorter.IsStorage(o, protos))
                 .OrderBy(o => o.Id).ToList();
@@ -98,7 +99,9 @@ namespace OFFalloutEditor
             {
                 var entry = selectedObject.Inventory[i];
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(entry.Quantity + " x " + ObjectName(entry.Item), miniStyle);
+                int qty = Mathf.Max(1, IntBox(entry.Quantity));
+                if (qty != entry.Quantity) { entry.Quantity = qty; MarkDirty(); }
+                GUILayout.Label(ObjectName(entry.Item) + "  " + WeightText(entry.Item.Pid, entry.Quantity), miniStyle);
                 GUILayout.FlexibleSpace();
                 bool moved = false;
                 if (transferTarget != null && holder)
@@ -122,6 +125,7 @@ namespace OFFalloutEditor
                     break;
                 }
             }
+            if (holder) DrawAddItemSearch();
             if (holder)
             {
                 GUILayout.BeginHorizontal();

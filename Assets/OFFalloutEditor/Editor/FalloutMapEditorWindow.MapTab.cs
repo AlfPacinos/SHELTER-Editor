@@ -81,6 +81,17 @@ namespace OFFalloutEditor
             if (newHex != canvas.ShowHex) { canvas.ShowHex = newHex; canvasDirty = true; }
             bool newGridSetting = GUILayout.Toggle(canvas.ShowGrid, " Show tile grid");
             if (newGridSetting != canvas.ShowGrid) { canvas.ShowGrid = newGridSetting; canvasDirty = true; }
+            if (canvas.ShowGrid)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Grid opacity", GUILayout.Width(90));
+                float opacity = GUILayout.HorizontalSlider(canvas.GridOpacity, 0.05f, 1f, GUILayout.ExpandWidth(true));
+                GUILayout.Label(Mathf.RoundToInt(opacity * 100f) + "%", GUILayout.Width(40));
+                GUILayout.EndHorizontal();
+                if (Mathf.Abs(opacity - canvas.GridOpacity) > 0.001f) { canvas.GridOpacity = opacity; canvasDirty = true; }
+            }
+            bool newRoofSetting = GUILayout.Toggle(canvas.ShowRoofs, " Show roofs");
+            if (newRoofSetting != canvas.ShowRoofs) { canvas.ShowRoofs = newRoofSetting; canvasDirty = true; }
 
             if ((compat & CompatibilityOptions.HiResPatch) != 0)
             {

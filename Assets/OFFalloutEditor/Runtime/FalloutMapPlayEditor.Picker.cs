@@ -58,7 +58,7 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             if (!string.IsNullOrEmpty(pickerError)) Wrap(pickerError);
             GUILayout.Space(4);
-            if (pickerMode == PickerMode.SaveMap || pickerMode == PickerMode.SaveDialogue)
+            if (pickerMode == PickerMode.SaveMap || pickerMode == PickerMode.SaveDialogue || pickerMode == PickerMode.SaveFile)
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("File name", GUILayout.Width(80));
@@ -99,13 +99,15 @@ namespace OFFalloutEditor
                     foreach (string f in files)
                     {
                         string ext = Path.GetExtension(f).ToUpperInvariant();
-                        bool show = pickerMode == PickerMode.OpenMap ? (ext == ".MAP" || ext == ".SAV") : pickerMode == PickerMode.SaveDialogue ? (ext == ".MSG") : (ext == ".MAP" || ext == ".EDG" || pickerFile.Length == 0);
+                        bool show = pickerMode == PickerMode.OpenFile || pickerMode == PickerMode.SaveFile ? (pickerExt.Length == 0 || ext == pickerExt) : pickerMode == PickerMode.OpenMap ? (ext == ".MAP" || ext == ".SAV") : pickerMode == PickerMode.SaveDialogue ? (ext == ".MSG") : (ext == ".MAP" || ext == ".EDG" || pickerFile.Length == 0);
                         if (!show) continue;
                         if (shown++ >= 250) break;
-                        if (GUILayout.Button(Path.GetFileName(f)))
+                        bool picked = Path.GetFileName(f) == pickerFile;
+                        if (GUILayout.Button(Path.GetFileName(f), picked && pickerMode == PickerMode.OpenMap ? accentStyleButton : GUI.skin.button))
                         {
                             pickerFile = Path.GetFileName(f);
-                            if (pickerMode == PickerMode.OpenMap)
+                            // Maps: the first click shows the preview, the second opens.
+                            if (pickerMode == PickerMode.OpenFile || (pickerMode == PickerMode.OpenMap && picked))
                             {
                                 PickerMode mode = pickerMode;
                                 Action<string> accept = pickerAccept;
@@ -121,6 +123,12 @@ namespace OFFalloutEditor
                 if (shown == 0) Mini("No folders or matching files here.");
             }
             GUILayout.EndScrollView();
+            if (pickerMode == PickerMode.OpenMap && !string.IsNullOrEmpty(pickerFile) && File.Exists(Path.Combine(pickerDir, pickerFile)))
+            {
+                string path = Path.Combine(pickerDir, pickerFile);
+                float ph = Mathf.Clamp(Screen.height * 0.3f, 140f, 320f);
+                DrawMapPreview("file:" + path, () => File.ReadAllBytes(path), ph * 1.6f, ph);
+            }
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Cancel", GUILayout.Width(90))) { pendingClosePicker = true; pickerAccept = null; GUILayout.EndHorizontal(); GUILayout.EndArea(); return; }
@@ -144,7 +152,7 @@ namespace OFFalloutEditor
             }
             else
             {
-                if (GUILayout.Button(pickerMode == PickerMode.OpenMap ? "Open" : "Save", GUILayout.Width(110)))
+                if (GUILayout.Button(pickerMode == PickerMode.OpenMap || pickerMode == PickerMode.OpenFile ? "Open" : "Save", GUILayout.Width(110)))
                 {
                     if (string.IsNullOrEmpty(pickerFile)) pickerError = "Type a file name or click a file in the list.";
                     else

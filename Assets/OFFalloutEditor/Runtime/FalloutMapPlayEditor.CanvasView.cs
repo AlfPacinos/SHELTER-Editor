@@ -42,6 +42,22 @@ namespace OFFalloutEditor
                 }
             }
             GUILayout.EndHorizontal();
+            // Second row: layers to hide and markers to show.
+            GUILayout.BeginHorizontal(GUILayout.Height(22));
+            GUILayout.Label("Hide:", miniStyle, GUILayout.Width(34));
+            canvas.ShowWalls = HideToggle(canvas.ShowWalls, "Walls");
+            canvas.ShowRoofs = HideToggle(canvas.ShowRoofs, "Roofs");
+            canvas.ShowObjects = HideToggle(canvas.ShowObjects, "Objects");
+            canvas.ShowCritters = HideToggle(canvas.ShowCritters, "Critters");
+            GUILayout.Space(10);
+            GUILayout.Label("Show:", miniStyle, GUILayout.Width(38));
+            canvas.ShowHexGrid = ShowToggle(canvas.ShowHexGrid, "Hex grid", true);
+            canvas.ShowScrollBlockers = ShowToggle(canvas.ShowScrollBlockers, "Scroll blockers", false);
+            canvas.ShowWallBlockers = ShowToggle(canvas.ShowWallBlockers, "Wall blockers", false);
+            canvas.ShowExitGrids = ShowToggle(canvas.ShowExitGrids, "Exit grids", false);
+            canvas.ShowLights = ShowToggle(canvas.ShowLights, "Lights", false);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
 
             Rect canvasRect = GUILayoutUtility.GetRect(200f, 120f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)); // small minimum keeps the sprite strip on screen
             DrawSpriteStrip();
@@ -76,7 +92,7 @@ namespace OFFalloutEditor
                 // The hover outline is a GUI overlay; the map texture does not change.
             }
 
-            if (inside || panning || painting)
+            if (inside || panning || painting || buildDragging)
             {
                 if (e.type == EventType.MouseDown && inside)
                 {
@@ -91,12 +107,14 @@ namespace OFFalloutEditor
                     {
                         panning = true;
                         panLastMouse = mouse;
+                        rightClickStart = e.button == 1 ? mouse : new Vector2(-9999f, -9999f);
                         e.Use();
                     }
                 }
                 else if (e.type == EventType.MouseDrag)
                 {
-                    if (panning)
+                    if (mapToolDragging) { MapToolDrag(canvasRect, mouse); e.Use(); }
+                    else if (panning)
                     {
                         Vector2 delta = mouse - panLastMouse;
                         panLastMouse = mouse;
@@ -109,9 +127,18 @@ namespace OFFalloutEditor
                         if (canvas.ScreenToSquare(canvasRect, mouse, out int sx, out int sy)) PaintDragTo(sx, sy);
                         e.Use();
                     }
+                    else if (buildDragging)
+                    {
+                        if (canvas.ScreenToHex(canvasRect, mouse, out int bt, out int bx, out int by)) UpdateBuildDrag(bt);
+                        e.Use();
+                    }
                 }
                 else if (e.type == EventType.MouseUp)
                 {
+                    if (mapToolDragging) { MapToolUp(); e.Use(); }
+                    // A right click without dragging switches to Select, and back to the last tool.
+                    if (e.button == 1 && panning && (mouse - rightClickStart).sqrMagnitude < 16f) ToggleSelectTool();
+                    if (buildDragging) { FinishBuildDrag(); e.Use(); }
                     if (panning || painting)
                     {
                         panning = false;
@@ -141,8 +168,12 @@ namespace OFFalloutEditor
                 canvasDirty = false;
             }
             if (canvas.Texture != null) GUI.DrawTexture(canvasRect, canvas.Texture, ScaleMode.StretchToFill, false);
+            canvas.DrawMarkers(canvasRect, map, activeElevation, protos);
             canvas.DrawHoverOverlay(canvasRect, hoverTile);
             DrawPlacementGhost(canvasRect);
+            DrawBuildPreview(canvasRect);
+            DrawMapToolPreview(canvasRect);
+            DrawRuinGhost(canvasRect);
 
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
             DrawRect(new Rect(canvasRect.x, canvasRect.yMax - 1, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
@@ -174,6 +205,7 @@ namespace OFFalloutEditor
         }
         private void HandleCanvasClick(Rect canvasRect, Vector2 mouse)
         {
+            if (HandleMapToolDown(canvasRect, mouse)) return;
             if (tool == ToolMode.Floor || tool == ToolMode.Roof)
             {
                 if (canvas.ScreenToSquare(canvasRect, mouse, out int sx, out int sy))
@@ -190,6 +222,17 @@ namespace OFFalloutEditor
             {
                 case ToolMode.Object:
                     PlaceObjectAt(tile);
+                    break;
+                case ToolMode.Building:
+                case ToolMode.WallLine:
+                    BeginBuildDrag(tile);
+                    break;
+                case ToolMode.Ruin:
+                    PlaceRuinAt(tile);
+                    break;
+                case ToolMode.Door:
+                case ToolMode.Window:
+                    ClickDoorOrWindow(tile);
                     break;
                 case ToolMode.Select:
                     {
@@ -264,5 +307,67 @@ namespace OFFalloutEditor
             lastPaintedSquare = target;
         }
 
+
+        private Vector2 rightClickStart = new Vector2(-9999f, -9999f);
+        private ToolMode toolBeforeSelect = ToolMode.Select;
+
+        /// <summary>Right click: Select, or back to the tool used before it.</summary>
+        private void ToggleSelectTool()
+        {
+            if (tool == ToolMode.Select) { if (toolBeforeSelect != ToolMode.Select) tool = toolBeforeSelect; }
+            else { toolBeforeSelect = tool; tool = ToolMode.Select; }
+            canvasDirty = true;
+        }
+
+        /// <summary>A "Show" switch: lit when the markers are shown. Hex grid changes need the map drawn again.</summary>
+        private bool ShowToggle(bool show, string label, bool redraw)
+        {
+            bool now = GUILayout.Toggle(show, label, tabStyle, GUILayout.Width(Mathf.Max(56f, label.Length * 6.2f + 12f)));
+            RememberBarRect(label);
+            if (now != show)
+            {
+                if (redraw) canvasDirty = true;
+                statusMessage = now ? MarkerReport(label) : label + " hidden.";
+            }
+            return now;
+        }
+
+        /// <summary>A "Hide" switch: lit when the layer is hidden. Returns the new "show" value.</summary>
+        /// <summary>Screen rects of the map bar switches, for the GUI test.</summary>
+        private readonly Dictionary<string, Rect> barRects = new Dictionary<string, Rect>();
+        private void RememberBarRect(string label)
+        {
+            if (Event.current.type == EventType.Repaint) barRects[label] = GUIUtility.GUIToScreenRect(GUILayoutUtility.GetLastRect());
+        }
+
+        /// <summary>What a Show switch now marks, so an empty map still answers the click.</summary>
+        private string MarkerReport(string label)
+        {
+            if (map == null || !map.HasElevation(activeElevation)) return label + " shown.";
+            var objects = map.Objects[activeElevation];
+            int count;
+            switch (label)
+            {
+                case "Scroll blockers": count = objects.Count(o => o.Pid == 0x0500000C); break;
+                case "Wall blockers": count = protos == null ? 0 : objects.Count(o => BuildingTemplate.IsBlocker(protos, o.Pid)); break;
+                case "Exit grids": count = objects.Count(o => PidUtil.IsExitGrid(o.Pid)); break;
+                case "Lights": count = objects.Count(o => o.LightDistance > 0); break;
+                default: return label + " shown" + (canvas.Zoom < 0.3f ? " (zoom in to see it)." : ".");
+            }
+            return count == 0 ? "No " + label.ToLowerInvariant() + " on elevation " + activeElevation + "." : label + " shown: " + count + " on elevation " + activeElevation + ".";
+        }
+
+        private bool HideToggle(bool show, string label)
+        {
+            bool hidden = GUILayout.Toggle(!show, label, tabStyle, GUILayout.Width(58));
+            RememberBarRect(label);
+            if (hidden == show)
+            {
+                canvasDirty = true;
+                statusMessage = label + (hidden ? " hidden on the map (the map file keeps them)." : " shown again.")
+                    + (hidden && label == "Walls" && canvas.ShowRoofs ? " Hide Roofs too to see inside buildings." : "");
+            }
+            return !hidden;
+        }
     }
 }

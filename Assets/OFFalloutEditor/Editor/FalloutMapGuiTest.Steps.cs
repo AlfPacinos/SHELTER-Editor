@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -204,6 +205,145 @@ namespace OFFalloutEditor
                     if (play != null) Check(((SpriteThumbnails)Get(play, "thumbs")).Count > 0, "The sprite strip under the map draws real sprites (" + ((SpriteThumbnails)Get(play, "thumbs")).Count + " loaded)");
                     ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "07_sprite_strip.png"));
                     Log("SHOT 07_sprite_strip.png");
+                    if (play != null)
+                    {
+                        Rect r = (Rect)Get(play, "lastCanvasRect");
+                        SessionState.SetString("OFGuiTest.CanvasRect", r.width + "x" + r.height);
+                        SetEnum(play, "tab", "Objects");
+                    }
+                    if (play != null) { SetEnum(play, "stripCategory", "Buildings"); Set(play, "stylesRequested", true); }
+                    Next(22, 3);
+                    break;
+                }
+                case 22:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null)
+                    {
+                        Rect r = (Rect)Get(play, "lastCanvasRect");
+                        string before = SessionState.GetString("OFGuiTest.CanvasRect", "");
+                        Check(before == r.width + "x" + r.height, "The map keeps its size when the side tab changes (" + before + " before, " + r.width + "x" + r.height + " on Objects)");
+                        SetEnum(play, "tab", "Build");
+                    }
+                    DrawBuildingInPlayMode();
+                    Next(23, 4);
+                    break;
+                }
+                case 23:
+                {
+                    ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "08_building.png"));
+                    Log("SHOT 08_building.png");
+                    Next(24, 4);
+                    break;
+                }
+                case 24:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null)
+                    {
+                        var map = (FalloutMap)Get(play, "map");
+                        int before = map.Objects[0].Count;
+                        Call(play, "UndoEdit", false);
+                        var after = (FalloutMap)Get(play, "map");
+                        Check(after.Objects[0].Count != before && after.Objects[0].Count > 0, "Undo takes back the door and keeps the building (" + before + " -> " + after.Objects[0].Count + " objects)");
+                    }
+                    // Open the dialogue designer with a sample dialogue and start a test talk.
+                    if (play != null)
+                    {
+                        Call(play, "OpenDesigner");
+                        var g = (DialogueGraph)Get(play, "graph");
+                        DialogueNode second = g.AddNode(330, 60);
+                        second.Title = "Speech check";
+                        second.NpcText = "Why should I trust you?";
+                        second.Replies.Add(new DialogueReply { Text = "Because I said so." });
+                        g.Nodes[0].Replies[0].Target = second.Id;
+                        g.Nodes[0].Replies[0].Check = CheckKind.SkillRoll;
+                        g.Nodes[0].Replies[0].CheckRef = 14;
+                        var hidden = new DialogueReply { Text = "Show the pass." };
+                        hidden.Conditions.Add(new DialogueCondition { Kind = CondKind.Item, Ref = 41, Value = 1 });
+                        g.Nodes[0].Replies.Add(hidden);
+                        Set(play, "selNode", g.Nodes[0].Id);
+                        Set(play, "selReply", 1);
+                    }
+                    Next(25, 4);
+                    break;
+                }
+                case 25:
+                {
+                    ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "09_dialogue_designer.png"));
+                    Log("SHOT 09_dialogue_designer.png");
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null)
+                    {
+                        Check((bool)Get(play, "designerOpen"), "The Dialogue tab opens the dialogue designer");
+                        Call(play, "ToggleSim");
+                        var sim = (DialogueSim)Get(play, "sim");
+                        Check(sim != null && sim.Current != null && sim.Options().Any(o => !o.Visible), "Test / Simulate starts the talk and hides the reply that needs an item");
+                    }
+                    Next(26, 4);
+                    break;
+                }
+                case 26:
+                {
+                    ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "10_dialogue_simulate.png"));
+                    Log("SHOT 10_dialogue_simulate.png");
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null)
+                    {
+                        Set(play, "designerOpen", false);
+                        Call(play, "OpenQuestEditor");
+                        Set(play, "selQuest", 0);
+                        Check((bool)Get(play, "questEditorOpen") && ((QuestBook)Get(play, "questBook")).Quests.Count > 0, "The quest editor opens with the game's quests (" + ((QuestBook)Get(play, "questBook")).Quests.Count + ")");
+                    }
+                    Next(27, 4);
+                    break;
+                }
+                case 27:
+                {
+                    ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "11_quest_editor.png"));
+                    Log("SHOT 11_quest_editor.png");
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null) Set(play, "questEditorOpen", false);
+                    ClickBarSwitch(play, "Walls");
+                    Next(28, 4);
+                    break;
+                }
+                case 28:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null)
+                    {
+                        // The first press measures where clicks land; undo what it hit and click the switch again.
+                        var rects = (Dictionary<string, Rect>)Get(play, "barRects");
+                        Vector2 seen = (Vector2)Get(play, "lastMouseDown");
+                        clickCorrection = rects["Walls"].center - seen;
+                        Log("INFO click correction " + clickCorrection);
+                        var canvasNow = (MapCanvasView)Get(play, "canvas");
+                        canvasNow.ShowWalls = true;
+                        ClickBarSwitch(play, "Walls");
+                        Next(281, 4);
+                    }
+                    break;
+                }
+                case 281:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null)
+                    {
+                        var canvas = (MapCanvasView)Get(play, "canvas");
+                        Log("INFO game saw " + Get(play, "mouseDowns") + " mouse press(es), last at " + Get(play, "lastMouseDown"));
+                        Check(!canvas.ShowWalls, "A real click on Hide: Walls hides the walls");
+                        ClickBarSwitch(play, "Walls");
+                    }
+                    ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "12_hide_walls.png"));
+                    Log("SHOT 12_hide_walls.png");
+                    Next(29, 4);
+                    break;
+                }
+                case 29:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null) Check(((MapCanvasView)Get(play, "canvas")).ShowWalls, "A second click shows the walls again");
                     Log("INFO leaving Play mode with unsaved changes");
                     Next(12, 6);
                     EditorApplication.ExitPlaymode();
@@ -221,6 +361,40 @@ namespace OFFalloutEditor
                     Finish();
                     break;
             }
+        }
+
+        /// <summary>Learns styles, draws a building by drag on a new map, and adds a door.</summary>
+        private static void DrawBuildingInPlayMode()
+        {
+            var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+            if (play == null) return;
+            var styles = (System.Collections.Generic.List<BuildingTemplate>)Get(play, "buildingStyles");
+            Check(styles != null && styles.Count >= 5, "The Buildings strip finds house styles in the game maps (" + (styles == null ? 0 : styles.Count) + ")");
+            if (styles == null || styles.Count == 0) return;
+            Call(play, "CreateMap", FalloutGame.Fallout2);
+            BuildingTemplate style = styles.FirstOrDefault(s => s.Family == "adb" && s.Doors.Any(d => d.Edge == 1)) ?? styles.FirstOrDefault(s => s.Doors.Any(d => d.Edge == 1)) ?? styles[0];
+            Call(play, "PickBuildingStyle", style);
+            Check(Get(play, "tool").ToString() == "Building", "Picking a style selects the Draw building tool");
+            Call(play, "BeginBuildDrag", BuildingGeometry.Tile(90, 92));
+            Call(play, "UpdateBuildDrag", BuildingGeometry.Tile(108, 106));
+            Call(play, "FinishBuildDrag");
+            var map = (FalloutMap)Get(play, "map");
+            int walls = map.Objects[0].Count(o => o.ObjectType == ObjectType.Wall);
+            int roofs = Enumerable.Range(0, MapConstants.SquareCount).Count(i => ((map.Tiles[0][i] >> 16) & 0xFFF) > 1);
+            Check(walls > 20 && roofs > 5, "Dragging draws a closed building with " + walls + " walls and " + roofs + " roof squares: " + Get(play, "statusMessage"));
+            ((MapHistory)Get(play, "history")).BreakGroup();
+            Call(play, "CommitPendingEdit");
+            ((MapHistory)Get(play, "history")).BreakGroup();
+            SetEnum(play, "tool", "Door");
+            int front = map.Objects[0].Where(o => o.ObjectType == ObjectType.Wall).Max(o => BuildingGeometry.Hy(o.Tile));
+            var protos = (ProtoDatabase)Get(play, "protos");
+            int doorsBefore = map.Objects[0].Count(o => BuildingTemplate.IsDoor(protos, o.Pid));
+            Call(play, "ClickDoorOrWindow", BuildingGeometry.Tile(99, front));
+            map = (FalloutMap)Get(play, "map");
+            Check(map.Objects[0].Count(o => BuildingTemplate.IsDoor(protos, o.Pid)) > doorsBefore, "Add door puts a door with its frame in the front wall: " + Get(play, "statusMessage"));
+            Call(play, "CommitPendingEdit");
+            ((MapCanvasView)Get(play, "canvas")).RequestFit();
+            Set(play, "canvasDirty", true);
         }
 
         /// <summary>Picks a wide wall in the sprite strip, rotates, places it and checks the blocking hexes.</summary>

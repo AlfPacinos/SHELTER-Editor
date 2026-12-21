@@ -25,6 +25,8 @@ namespace OFFalloutEditor
             compat = (CompatibilityOptions)PlayerPrefs.GetInt(PrefCompat, (int)CompatibilityOptions.HiResPatch);
             compat &= (CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch);
             gameFolder = PlayerPrefs.GetString(PrefGameFolder, "");
+            sidePanelWidth = PlayerPrefs.GetFloat(PrefSideWidth, 330f);
+            stripRows = Mathf.Clamp(PlayerPrefs.GetInt(PrefStripRows, 1), 1, 2);
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
             {
                 string[] guesses =
@@ -52,6 +54,7 @@ namespace OFFalloutEditor
         private void Update()
         {
             CommitPendingEdit();
+            EnsureBuildingStyles();
         }
 
         private static string RecoveryDir
@@ -192,6 +195,7 @@ namespace OFFalloutEditor
             KeepUnsavedMap();
             canvas.Dispose();
             thumbs.Clear();
+            DisposeTheme();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
             if (gameFs != null)
             {

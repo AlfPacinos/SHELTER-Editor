@@ -21,6 +21,7 @@ namespace OFFalloutEditor
             int toolIndex = GUILayout.SelectionGrid((int)tool, ToolNames, 2);
             if (toolIndex != (int)tool) { tool = (ToolMode)toolIndex; canvasDirty = true; }
             Wrap(ToolHint());
+            DrawMapToolsSection();
 
             if (tool == ToolMode.Floor || tool == ToolMode.Roof)
             {
@@ -52,6 +53,13 @@ namespace OFFalloutEditor
                 Bold("Object placement");
                 if (selectedProto == null) Box("Pick an object in the Objects tab, then click the map.");
                 else Box("Placing: " + selectedProto.DisplayLabel + "\nClick the map to place it on elevation " + activeElevation + ".");
+            }
+            else if (IsBuildingTool)
+            {
+                GUILayout.Space(6);
+                Bold("Buildings");
+                Box(selectedStyle == null ? "Pick a house style in the strip under the map (Buildings). Each style is a real house from the game's maps." : "Style: " + selectedStyle.Label + " (" + selectedStyle.Doors.Count + " doors, " + selectedStyle.Windows.Count + " windows to copy)");
+                Wrap("Draw building: drag a rectangle; the house is stretched to fit, with its corners, floor and roof. Draw wall: drag one wall at a time; when the walls close a box it becomes a whole house. Add door and Add window: click a straight part of a wall. Undo removes the last step.");
             }
             else if (tool == ToolMode.Entrance)
             {
@@ -96,6 +104,11 @@ namespace OFFalloutEditor
                 case ToolMode.Object: return "Click a hex to place the chosen object. R rotates it. Pick sprites in the strip under the map.";
                 case ToolMode.Delete: return "Click an object marker to delete that object and its script record.";
                 case ToolMode.Entrance: return "Click a hex to make it the entering tile and elevation.";
+                case ToolMode.Building: return "Drag from one corner to the other to draw a house in the chosen style. Pick styles in the strip (Buildings).";
+                case ToolMode.WallLine: return "Drag to draw one straight wall. Walls that meet join into corners; a closed building gets a floor and roof.";
+                case ToolMode.Door: return "Click a straight part of a building wall to open a doorway with a door.";
+                case ToolMode.Window: return "Click a straight part of a building wall to put a window in it.";
+                case ToolMode.Fill: case ToolMode.FillRect: case ToolMode.Erase: case ToolMode.Road: case ToolMode.Blocker: case ToolMode.ExitGrid: case ToolMode.Street: case ToolMode.Ruin: case ToolMode.Cave: return ToolHelp();
                 default: return "Click an object marker to select it. Middle or right mouse drag pans. Mouse wheel zooms.";
             }
         }

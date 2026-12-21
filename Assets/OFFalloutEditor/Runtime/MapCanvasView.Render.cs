@@ -42,7 +42,7 @@ namespace OFFalloutEditor
             viewCenterY = texH * 0.5f + Pan.y;
 
             int tileSprites, objectSprites;
-            MapScenePainter.Render(sceneBuffer, texW, texH, map, elevation, Art, Zoom, viewCenterX, viewCenterY, out tileSprites, out objectSprites);
+            MapScenePainter.Render(sceneBuffer, texW, texH, map, elevation, Art, Zoom, viewCenterX, viewCenterY, out tileSprites, out objectSprites, ShowRoofs, ShowWalls, ShowObjects, ShowCritters);
             LastSpriteCount = tileSprites + objectSprites;
 
             for (int y = 0; y < texH; y++)
@@ -79,7 +79,7 @@ namespace OFFalloutEditor
             // Optional tile grid.
             if (ShowGrid && Zoom >= 0.25f && hasElevation)
             {
-                Color32 grid = new Color32(63, 68, 78, 255);
+                Color32 grid = new Color32(150, 158, 172, (byte)Mathf.RoundToInt(Mathf.Clamp01(GridOpacity) * 255f));
                 for (int squareIndex = 0; squareIndex < MapConstants.SquareCount; squareIndex++)
                 {
                     MapScenePainter.SquareTopLeft(squareIndex, out float worldX, out float worldY);
@@ -98,6 +98,21 @@ namespace OFFalloutEditor
                     DrawLine(corners[1].x, corners[1].y, corners[2].x, corners[2].y, grid);
                     DrawLine(corners[2].x, corners[2].y, corners[3].x, corners[3].y, grid);
                     DrawLine(corners[3].x, corners[3].y, corners[0].x, corners[0].y, grid);
+                }
+            }
+
+            // Optional hex grid: the 32 x 16 hexes the game uses for movement and objects.
+            if (ShowHexGrid && Zoom >= 0.3f && hasElevation)
+            {
+                Color32 hexColor = new Color32(120, 190, 150, (byte)Mathf.RoundToInt(Mathf.Clamp01(GridOpacity) * 255f));
+                float[] vx = { 0f, 16f, 16f, 0f, -16f, -16f }, vy = { -8f, -4f, 4f, 8f, 4f, -4f };
+                for (int hex = 0; hex < MapConstants.HexCount; hex++)
+                {
+                    MapScenePainter.HexCenter(hex, out float hxw, out float hyw);
+                    float cx = viewCenterX + (hxw - WorldCenterX) * Zoom, cy = viewCenterY + (hyw - WorldCenterY) * Zoom;
+                    if (cx < -20f || cy < -12f || cx > texW + 20f || cy > texH + 12f) continue;
+                    for (int i = 0; i < 3; i++)
+                        DrawLine(cx + vx[i] * Zoom, cy + vy[i] * Zoom, cx + vx[i + 1] * Zoom, cy + vy[i + 1] * Zoom, hexColor);
                 }
             }
 
@@ -189,7 +204,10 @@ namespace OFFalloutEditor
         private void SetPixel(int x, int y, Color32 color)
         {
             if (x < 0 || y < 0 || x >= texW || y >= texH) return;
-            pixels[(texH - 1 - y) * texW + x] = color;
+            int i = (texH - 1 - y) * texW + x;
+            // See-through colours (the grid) are mixed with what is already drawn.
+            pixels[i] = color.a == 255 ? color : (Color32)Color.Lerp(pixels[i], color, color.a / 255f);
+            if (color.a != 255) pixels[i].a = 255;
         }
 
         public void Dispose()

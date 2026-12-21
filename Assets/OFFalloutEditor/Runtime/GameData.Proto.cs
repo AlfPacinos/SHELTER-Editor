@@ -31,6 +31,8 @@ namespace OFFalloutEditor
         public int AmmoCapacity;
         public int Quantity;
         public int Charges;
+        /// <summary>Items: weight in pounds, base price, volume; containers: how much volume they hold.</summary>
+        public int Weight, Cost, Size, Capacity;
         public int KeyCode;
         public int OpenFlags;
         public int DestBuiltTile;
@@ -208,6 +210,9 @@ namespace OFFalloutEditor
             {
                 p.Subtype = ReadI32(raw, 0x20);
                 p.SubtypeName = PidUtil.ItemSubtypeName(p.Subtype.Value);
+                // Common item data: size (volume), weight (pounds) and base price.
+                if (raw.Length >= 0x34) { p.Size = ReadI32(raw, 0x28); p.Weight = ReadI32(raw, 0x2C); p.Cost = ReadI32(raw, 0x30); }
+                if (p.Subtype.Value == 1 && raw.Length >= 0x3D) p.Capacity = ReadI32(raw, 0x39);
                 if (p.Subtype.Value == 3)
                 {
                     p.AmmoTypePid = ReadI32(raw, 0x39 + 14 * 4);

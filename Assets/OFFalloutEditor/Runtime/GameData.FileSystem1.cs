@@ -53,6 +53,33 @@ namespace OFFalloutEditor
 
         private GameFileSystem() { }
 
+        /// <summary>
+        /// The game folder a map file belongs to: the nearest folder above it that holds master.dat, or null.
+        /// A map from another install (a mod like FOC) needs that install's prototypes to load.
+        /// </summary>
+        public static string FindGameRootOf(string mapPath)
+        {
+            try
+            {
+                string dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(mapPath));
+                for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
+                {
+                    if (File.Exists(System.IO.Path.Combine(dir, "master.dat"))) return dir;
+                    dir = System.IO.Path.GetDirectoryName(dir);
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        /// <summary>True when both paths name the same folder.</summary>
+        public static bool SameFolder(string a, string b)
+        {
+            if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+            try { return string.Equals(System.IO.Path.GetFullPath(a).TrimEnd('\\', '/'), System.IO.Path.GetFullPath(b).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase); }
+            catch (Exception) { return false; }
+        }
+
         public static GameFileSystem Open(string folder)
         {
             if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))

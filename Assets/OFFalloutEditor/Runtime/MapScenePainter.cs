@@ -39,7 +39,7 @@ namespace OFFalloutEditor
             y = anchorY + 8f;
         }
 
-        public static void Render(uint[] buffer, int width, int height, FalloutMap map, int elevation, GameArt art, float zoom, float viewCenterX, float viewCenterY, out int tileSpriteCount, out int objectSpriteCount)
+        public static void Render(uint[] buffer, int width, int height, FalloutMap map, int elevation, GameArt art, float zoom, float viewCenterX, float viewCenterY, out int tileSpriteCount, out int objectSpriteCount, bool showRoofs = true, bool showWalls = true, bool showObjects = true, bool showCritters = true)
         {
             tileSpriteCount = 0;
             objectSpriteCount = 0;
@@ -76,32 +76,11 @@ namespace OFFalloutEditor
                 }
             }
 
-            // Roofs are drawn in their own pass, 96 pixels above the floor square.
-            for (int i = 0; i < tiles.Length && i < MapConstants.SquareCount; i++)
-            {
-                uint value = tiles[i];
-                int roofId = (int)((value >> 16) & 0x0FFF);
-                if (roofId == 0 || roofId == 1 || roofId == MapConstants.NoTile) continue;
-                if (((value >> 16) & 0x1000u) != 0) continue;
-
-                SquareTopLeft(i, out float worldX, out float worldY);
-                float roofY = worldY - 96f;
-                FrmFrame frame = hasArt ? art.GetTileFrame(roofId) : null;
-                if (frame != null)
-                {
-                    BlitFrame(buffer, width, height, frame, zoom, viewCenterX, viewCenterY, worldX, roofY, palette);
-                    tileSpriteCount++;
-                }
-                else
-                {
-                    DrawFallbackTile(buffer, width, height, zoom, viewCenterX, viewCenterY, worldX, roofY, roofId, true);
-                }
-            }
-
             // Collect visible objects and sort them by screen depth.
             var drawn = new List<DrawnObject>();
             foreach (MapObject obj in map.Objects[elevation])
             {
+                if (obj != null && (obj.ObjectType == ObjectType.Wall ? !showWalls : obj.ObjectType == ObjectType.Critter ? !showCritters : !showObjects)) continue;
                 if (obj == null) continue;
                 if ((obj.Flags & 0x01) != 0) continue;
                 if ((obj.Flags & 0x04) != 0) continue;
@@ -127,6 +106,29 @@ namespace OFFalloutEditor
                 else
                 {
                     DrawFallbackObject(buffer, width, height, zoom, viewCenterX, viewCenterY, item.CenterX, item.CenterY, obj);
+                }
+            }
+
+            // Roofs come last, 96 pixels above the floor square, over the objects as in the game.
+            if (!showRoofs) return;
+            for (int i = 0; i < tiles.Length && i < MapConstants.SquareCount; i++)
+            {
+                uint value = tiles[i];
+                int roofId = (int)((value >> 16) & 0x0FFF);
+                if (roofId == 0 || roofId == 1 || roofId == MapConstants.NoTile) continue;
+                if (((value >> 16) & 0x1000u) != 0) continue;
+
+                SquareTopLeft(i, out float worldX, out float worldY);
+                float roofY = worldY - 96f;
+                FrmFrame frame = hasArt ? art.GetTileFrame(roofId) : null;
+                if (frame != null)
+                {
+                    BlitFrame(buffer, width, height, frame, zoom, viewCenterX, viewCenterY, worldX, roofY, palette);
+                    tileSpriteCount++;
+                }
+                else
+                {
+                    DrawFallbackTile(buffer, width, height, zoom, viewCenterX, viewCenterY, worldX, roofY, roofId, true);
                 }
             }
         }

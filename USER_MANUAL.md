@@ -65,8 +65,8 @@ The choices change the validation and the files the editor writes.
 Toolbar buttons:
 
 - **New** — make a new empty map in the selected game format.
-- **Open Map...** — open a `.MAP` or `.SAV` file from disk. Gzip `.SAV` files are unpacked when read.
-- **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to open it. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
+- **Open Map...** — open a `.MAP` or `.SAV` file from disk. Gzip `.SAV` files are unpacked when read. When the file is inside another game install (for example a mod folder such as `FOC Demo\mods\foc\maps`), the editor first loads that install as the game folder, because the map needs that game's own prototypes.
+- **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to see a picture of the whole map with its elevations and object count; click it again, or press **Open**, to open it. **Open Map...** in Play mode shows the same picture when you click a .MAP file. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
 - **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 40 steps. **New**, **Open** and **Open from Game** start a new history. Undo works for map data; dialogue text and Hi-Res edge values are not part of it.
 - **Save** — write the current map. Errors block saving.
 - **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose.
@@ -87,12 +87,14 @@ Canvas controls:
 
 - Left click — use the active tool. A left click on the canvas also takes keyboard focus away from text fields, so the Delete key works after you edit a field.
 - Right or middle drag, or Alt + left drag — move the view.
+- Right click (without dragging) — switch to the **Select** tool, to pick an object already on the map. Right click again to go back to the tool you had before (for example **Place object** or **Draw building**).
 - Mouse wheel — zoom in when you scroll up and zoom out when you scroll down. The point under the mouse pointer stays under the pointer.
 - **Zoom -**, **Zoom +**, **Fit** on the map bar — change the zoom. **Fit** shows the whole map, centered in the canvas.
+- **Hide:** **Walls**, **Roofs**, **Objects**, **Critters** on the map bar — hide that layer on the canvas, for example to see inside buildings. A lit switch means the layer is hidden. **Objects** covers items, scenery and other objects. Hidden layers are only hidden in the editor; the map file keeps them.
 - Paint floor or roof: click or drag. A fast drag paints all squares between the last and the new mouse position, so the line has no gaps.
 - Delete key — delete the selected object when the mouse is over the map.
 - The green entrance marker and the object markers show only on their own elevation.
-- A white outline shows the hex under the mouse pointer. It is drawn on top of the map, so it follows the mouse without drawing the map again. A click acts on the hex that has the outline.
+- The hex under the mouse pointer is marked with the game's own hex cursor (the yellow hexagon from `art\intrface\msef000.frm`) when the game folder is loaded, and with a white outline otherwise. It is drawn on top of the map, so it follows the mouse without drawing the map again. A click acts on the marked hex.
 - The bottom-left text shows the last action. The top-left text shows a hint for the active tool.
 
 Tools (Build tab): **Select**, **Paint floor**, **Paint roof**, **Place object**, **Delete object**, **Set entrance**.
@@ -106,7 +108,7 @@ Tools (Build tab): **Select**, **Paint floor**, **Paint roof**, **Place object**
 - **Map index (maps.txt)** — map index in the game map list.
 - **Darkness** — map darkness value.
 - **Elevations** — **Elevation 0/1/2 present** toggles. Each present elevation holds 10000 floor/roof squares and up to 40000 object hexes. Removing an elevation with objects asks first and deletes those objects.
-- **View** — **Show hex dots at close zoom** and **Show tile grid**.
+- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Grid opacity** slider sets how strongly the grid lines show (5% to 100%).
 - **Hi-Res Patch map edges (.edg)** — the four edge hex values (West, North, East, South) for each elevation, and **Reset edges to full map**. This section is shown when Hi-Res Patch is on.
 
 The saved-game flag of a loaded file is cleared when the map is saved.
@@ -157,7 +159,13 @@ A storage container is a Fallout container prototype (an Item prototype with sub
 3. To place it by hand instead, click **Pick for placing** and click the canvas.
 4. **Storage containers on elevation N** lists the containers on the active elevation. Click one to select it.
 
-Select a container to see its **Storage inventory**. Pick an item prototype in the palette to add it to the container.
+Select a container (or a critter) to see what is inside it:
+
+- Each stack shows its count, its name and its weight (per item and for the stack). Type a new count in the box to change how many there are.
+- The line under the title shows the total weight and value, and for containers the volume used against how much the container holds (for example **volume 40 of 500**). Over the limit, the game may not show every item.
+- **Add item**: type part of an item name, set how many in the box beside it, and click an item in the list (each shows its weight, value and kind). You can also pick an item prototype in the palette below.
+
+In Fallout 2, loot is exactly this: what each container and critter carries. The game data has no separate loot tables.
 
 ### Inventory sorter
 
@@ -193,7 +201,48 @@ The checks cover the header, map name, entering point, tile blocks, objects, pro
 
 ## 10. Dialogue tab
 
-The Dialogue tab edits Fallout dialogue files (`.MSG`).
+The Dialogue tab is about conversations with NPCs. In the Play mode editor it starts with two buttons: **Open dialogue designer** and **Open quest editor**. Below them, **Text lines (.MSG files)** edits the raw numbered text lines of a message file.
+
+### Dialogue designer (Play mode)
+
+A dialogue is what an NPC says, the replies the player can pick, what each reply needs and what it does. The designer shows it as a graph on its own screen.
+
+- **Nodes** are boxes: the title, what the NPC says, and the player replies under it. The node that opens the talk is green and marked **START**.
+- **Arrows** go from a reply to the node it leads to. A reply with a roll also has a red dot: its red arrow is where a failed roll goes. A reply with no arrow ends the dialogue (**[end]**).
+- In the reply rows, **?** means the reply has conditions, **%** a roll and **!** results.
+- Drag a node by its title. Drag from a reply's dot to a node to link the reply to it; drop on empty space to make a new node there. Right or middle drag moves the view. Double-click empty space to add a node.
+- **Add node** and **Delete node** in the bar. **Save** and **Save As...** keep the dialogue as a `.json` file (in `<game>\scripts_src` by default); **Open...** reads one back.
+
+Click empty space to edit the **Dialogue** settings: the script name (up to 8 letters), the NPC name, the **scripts.lst line** of the NPC's script (the game finds the text by it; the editor offers the line when the script name is already listed), and the line the NPC floats when it will not talk. **When the NPC talks** lists the start rules: the first rule whose conditions all pass picks the opening node.
+
+Click a node to edit its title, what the NPC says, the results **When the NPC says it**, and its replies. Click a reply to edit:
+
+- its text, and which Intelligence sees it: **Any**, **Normal (4+)**, **Smart (7+)** or **Dumb only (3 or less)**,
+- the NPC's reaction (good, neutral, bad) and where it **Goes to**,
+- **Shown only when** — conditions. Each is one of: a **Skill**, a **SPECIAL stat**, **Level**, **Gender**, an **Item carried** (and how many), a **Global variable**, a **Local variable**, **Karma**, a **Perk**, a **Trait**, or a **Quest stage**, compared with **at least**, **at most**, **is**, **is not**, **more than** or **less than** a number. Items, variables and quests have a **Find** box: type part of the name and click the match.
+- **When chosen** — results: **Give item**, **Take item**, **Set global**, **Add to global**, **Set local**, **Add to local**, **Karma**, **Give XP**, **Set quest stage**, **Open barter**, **Start combat**.
+- **Roll** — a **Skill roll** or **SPECIAL roll** with a modifier, and where to go **If the roll fails**.
+
+**Test / Simulate** plays the dialogue as the game would. Set up the test character on the right: SPECIAL, level, karma, gender, any skill, and every item, variable, perk and trait the dialogue checks. Click **Restart** to start again with the new values. Click a reply to pick it. Rolls can be real dice, **always pass** or **always fail**. With **Show hidden replies and why** on, replies the character cannot see are listed with the reason (for example "needs: Carries at least 1 x Bottle Caps (has 0)"). Results show in the conversation as they happen, and **Character now** shows the items and variables after them. The current node is selected in the graph.
+
+**Export to game** checks the dialogue, then writes:
+
+- `<game>\scripts_src\<name>.ssl` — the script source. It uses only built-in script commands, so it needs no header files.
+- `<game>\data\text\english\dialog\<NAME>.MSG` — the text: the refusal line is 100, each node's NPC line is 200, 220, 240 and so on, and its replies follow it (201, 202, ...).
+- With **sslc.exe** set (sfall's script compiler, under **Export** in the dialogue settings), it also compiles `<game>\data\scripts\<name>.int`. Without it, compile the `.ssl` yourself.
+
+The NPC's script must be the line set in **scripts.lst line**, and that line needs enough local variables for the local variables the dialogue uses.
+
+### Quest editor (Play mode)
+
+Each Pip-Boy quest is a global variable that holds its stage. The Pip-Boy lists the quest under its place once the variable reaches the **shown** stage, and marks it done at the **done** stage. The quest editor reads the game's `data\quests.txt`, the quest texts in `quests.msg` and the place names in `map.msg`.
+
+- The left list shows the quests by place. **Find** filters it. Click a quest to edit its Pip-Boy text, the place it is **Listed under**, its variable (with a **Find** box), **Shown from stage**, **Done from stage** and a note.
+- **New quest** adds a quest with a new global variable, under the place of the selected quest. **Delete quest** removes it from the list.
+- **Save to game folder** writes `data\data\quests.txt` and `data\text\english\game\quests.msg` as loose files. New quests also add their variables to `data\data\vault13.gam`; saved games made before that will not have the new variables, so start a new game to test.
+- In the dialogue designer, use the condition **Quest stage** and the result **Set quest stage** to move a quest on.
+
+### Text lines (.MSG files)
 
 1. Click a dialogue name from the game data to open it, or click **New dialogue**. **Find dialogue** filters the list. **Reload** reads the file again from the game data.
 2. **File name (8.3 .MSG)** — 1 to 8 characters (A-Z, 0-9, `_`, `-`) plus `.MSG`.
@@ -324,7 +373,7 @@ You can use the map editor in Play mode, without the **Tools** menu:
 
 The Play mode editor starts by itself after the scene loads. It keeps running when you change scenes. To close it, stop Play mode (press **Play** again).
 
-The Play mode editor has the same toolbar, side tabs (**Map**, **Build**, **Objects**, **Variables**, **Check**, **Dialogue**, **Generate map**) and canvas controls as the Unity Editor window. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key.
+The Play mode editor has the same toolbar and canvas controls as the Unity Editor window, in a dark theme. Its side tabs are **Map**, **Build**, **Objects**, **Variables**, **Check**, **Dialogue** and **Generate** (the Generate map tab), shown in two rows; the selected tab is amber. The line under the toolbar shows the game for new maps, the **Sfall** and **Hi-Res Patch** switches and a short game data summary; click the summary to see the full list of archives and mods. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key. Drag the edge between the side panel and the map to make the panel wider or narrower; the width is remembered. Fields in the side panel fit the panel width.
 
 The Play mode editor uses its own file picker instead of the Unity file dialog:
 
@@ -343,6 +392,7 @@ The Play mode editor has a **sprite strip** under the map. It shows the real gam
 - Click a wall, scenery, item or critter sprite: the editor switches to **Place object**. A see-through copy of the sprite follows the mouse on the map. Click a hex to place it.
 - Click a floor or roof sprite: it becomes the paint brush, and the editor switches to **Paint floor** or **Paint roof**.
 - Press **R**, or click **Rotate (R)**, to turn the object before you place it (directions 0 to 5). R does nothing while you type in a text field.
+- Click **2 rows** to show two rows of sprites (the button then says **1 row**). The choice is remembered.
 
 **Wall blockers.** In the original maps each wall object stands on one hex. When a wall sprite is wider than one hex, the other hexes under it are blocked with invisible **Blocking Hex** scenery objects. With **Wall blockers** on (the default), the editor does this for you: when you place a wall, it adds a Blocking Hex on each other hex under the bottom of the sprite that is not blocked yet. Orange hex outlines show these hexes before you click.
 
@@ -351,5 +401,38 @@ The Play mode editor has a **sprite strip** under the map. It shows the real gam
 - Narrow wall pieces (most walls) cover only their own hex, so they add no blockers.
 - Blockers are normal map objects. Delete them with **Delete object**, or press **Undo**: one Undo removes the wall and its blockers. Deleting a wall does not delete its blockers.
 - Turn **Wall blockers** off to place walls the way they are, with no extra objects.
+
+### Buildings
+
+The Play mode editor draws houses copied from the game's own maps. The first time you open **Buildings** in the sprite strip, the editor looks through the game's maps for houses that stand on their own (a closed box of walls) and keeps the best one of each wall style as a template. This takes a few seconds. Each strip entry shows a small picture of that house with its roof, for example **adb (redment)** (adobe, from REDMENT.MAP) or **nec (sfchina)** (brick).
+
+1. Click **Buildings** in the sprite strip and click a house. The editor switches to **Draw building**.
+2. **Draw building**: press the mouse on one corner, drag to the opposite corner and release. A yellow outline shows the walls while you drag. The house is stretched to that size: its corners stay exactly as in the original, and each wall is lengthened with plain wall pieces that stand side by side in the original map. Walls, invisible blocking hexes, windows, floor and roof all come from the original house.
+3. **Draw wall**: drag to draw one straight wall at a time, in the chosen style. When your walls close a box, the box is redrawn as a whole house with corners, floor and roof.
+4. **Add door**: click a straight part of a wall. The editor copies a door together with its doorframe and the wall pieces around it from an original house of the same style. Doors are collected from every building of that style in the game's maps, so every wall (back, front, left and right) can get one. When no building of the style has a door on that side, the editor uses the door of the opposite side, and as a last resort a door and frame from another style.
+5. **Add window**: click a straight part of a wall. The editor copies a whole window from an original house of the same style. This includes windows made of wall pieces, such as the adobe arches and portholes. The status line says when a style has no windows on that wall.
+
+Rules the editor follows:
+
+- A house cannot be smaller than its original corners, and its size grows in steps of two hexes, so the drawn box may be a little bigger than your drag.
+- Windows, doors and decorations are never cut in half: a stretched wall repeats only plain wall, and doors and windows are copied whole.
+- One **Undo** removes one drawing step (a house, a wall, a door or a window).
+- Roofs are drawn over walls and objects, as in the game. Turn off **Show roofs** in the **Map** tab to see and edit the inside of buildings.
+
+### Map tools
+
+The **Build** tab has these tools besides painting and placing. Each drag is one **Undo** step.
+
+- **Fill**: click a square. The area of the same tile around it (squares that touch side by side) gets the brush tile. Choose **Floor** or **Roof** under the tool list.
+- **Fill selection**: drag a rectangle of squares. It all gets the brush tile, on the floor or the roof.
+- **Erase**: drag over squares to clear their floor or roof. **Brush size** sets how many squares wide the brush is.
+- **Road brush**: drag to paint a road or path. The first time, click **Learn road edges from the game maps**: the editor reads every map and learns, for each kind of tile, which edge tiles the game puts beside it. Pick the kind of tile in the list (for example **road** or **edg**). The squares around your stroke get the edge tile the original maps use for that pattern and for the ground there, so the road's edges blend into the ground instead of ending in a hard line.
+- **Wall blocker**: click or drag over hexes to add invisible **Blocking Hex** objects, for example to close a gap that a critter could walk through.
+- **Exit grids**: drag along a row or a column of hexes to place exit grids. Set where they lead before you drag: **Map** (-2 is the world map), **Hex**, **Elevation** and **Rotation**. Change one exit grid later in the **Objects** tab.
+- **Draw street**: drag along a row or a column of squares. The editor draws a street centred on your drag, as the game's maps lay them out: road tiles with lane marks and cracks, and curb (sidewalk) tiles on both sides, for example New Reno's 2 curb + 5 road + 2 curb. The first time, click **Learn streets from the game maps**. Pick the kind of street in the list (the road and side tiles, and how wide). Where a street crosses another of the same kind, the road goes on and the curbs stop, so they join into a crossing. A yellow outline shows the street while you drag.
+- **Draw ruin**: places a piece of a ruined building copied from the city encounter maps (CITY1 to CITY8): its broken walls, blockers, weeds and junk, and the sidewalks and rubble floor around it. The first time, click **Learn ruins from the city maps**. Click a picture in the list, then click the map: the ruin is centred on that hex. A yellow outline under the mouse shows where its walls go. Turn on **Random piece after each click** to get a different ruin each time.
+- **Draw cave** (not finished: the caves it draws do not look like the game's yet): drag to dig open cave floor; rock walls close around it. **Start a new cave** begins a separate cave.
+
+**Show:** switches on the map bar show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, in the grid colour and **Grid opacity**), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
 
 The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`). The Unity Editor window and the batch self test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The Unity Editor assembly references the runtime assembly, so both use the same map, game data, validation, inventory, dialogue and generator code.
