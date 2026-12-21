@@ -86,7 +86,6 @@ namespace OFFalloutEditor
                 case SideTab.Variables: return "scripts";
                 case SideTab.Check: return "check";
                 case SideTab.Dialogue: return "dialogue";
-                case SideTab.Generate: return "generate";
                 case SideTab.Build: return "paint";
                 default: return "screen";
             }

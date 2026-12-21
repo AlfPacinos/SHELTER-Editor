@@ -175,7 +175,6 @@ namespace OFFalloutEditor
                 List<ProtoInfo> containers = InventorySorter.ContainerProtos(db);
                 Lines.Add("INFO FO1 storage container prototypes found: " + containers.Count + (containers.Count > 0 ? " (default: " + InventorySorter.PickDefaultContainer(db).DisplayLabel + ")" : ""));
                 Check(containers.Count > 0 && InventorySorter.PickDefaultContainer(db) != null, "Storage container prototypes are found in the Fallout 1 game data");
-                TestGeneratedMaps(db, FalloutGame.Fallout1, "FO1");
             }
         }
 

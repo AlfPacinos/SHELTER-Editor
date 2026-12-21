@@ -12,7 +12,7 @@ namespace OFFalloutEditor
     public sealed partial class FalloutMapEditorWindow : EditorWindow
     {
         private enum ToolMode { Select, Floor, Roof, Object, Delete, Entrance }
-        private enum SideTab { Map, Build, Objects, Variables, Check, Dialogue, Generate }
+        private enum SideTab { Map, Build, Objects, Variables, Check, Dialogue }
 
         private const string PrefGameFolder = "OFFalloutEditor.GameFolder";
         private const string PrefGame = "OFFalloutEditor.Game";
@@ -88,7 +88,6 @@ namespace OFFalloutEditor
         private GUIStyle overlayStyle;
         private GUIStyle overlaySmallStyle;
 
-        private readonly MapGeneratorParameters genParams = new MapGeneratorParameters();
         private List<string> dialogueNames = new List<string>();
         private string dialogueSearch = "";
         private string dialogueStatus = "";

@@ -94,7 +94,6 @@ namespace OFFalloutEditor
                     Check(map.Objects[0].Count(o => o.ObjectType == ObjectType.Wall) >= walls, "Placed ruins keep all their wall pieces (" + walls + ")");
                     SaveBuildingShot(map, art, "ruins_city", 100, 98, 0.6f, false);
                 }
-                TestPieceGenerator(vfs, db, art, blend, ruins);
             }
         }
     }

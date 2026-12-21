@@ -128,10 +128,8 @@ namespace OFFalloutEditor
             if (chosen >= 0 && chosen != mainIndex) tab = (SideTab)chosen;
             GUILayout.BeginHorizontal();
             bool dialogueOn = GUILayout.Toggle(tab == SideTab.Dialogue, "Dialogue", EditorStyles.toolbarButton);
-            bool generateOn = GUILayout.Toggle(tab == SideTab.Generate, "Generate map", EditorStyles.toolbarButton);
             GUILayout.EndHorizontal();
             if (dialogueOn && tab != SideTab.Dialogue) tab = SideTab.Dialogue;
-            if (generateOn && tab != SideTab.Generate) tab = SideTab.Generate;
             sideScroll = GUILayout.BeginScrollView(sideScroll, GUILayout.ExpandHeight(true));
             switch (tab)
             {
@@ -141,7 +139,6 @@ namespace OFFalloutEditor
                 case SideTab.Variables: DrawVariablesTab(); break;
                 case SideTab.Check: DrawCheckTab(); break;
                 case SideTab.Dialogue: DrawDialogueTab(); break;
-                case SideTab.Generate: DrawGenerateTab(); break;
             }
             GUILayout.EndScrollView();
         }

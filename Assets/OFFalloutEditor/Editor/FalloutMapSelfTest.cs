@@ -51,7 +51,6 @@ namespace OFFalloutEditor
                     Check(modMap != null, "A map from the RPU mod archive opens (ABBASEM.MAP)");
                     if (modMap != null) TestRealMap("ABBASEM.MAP", modMap, db);
                 }
-                TestGeneratedMaps(db, FalloutGame.Fallout2, "");
                 List<ProtoInfo> containers = InventorySorter.ContainerProtos(db);
                 Lines.Add("INFO storage container prototypes found: " + containers.Count + (containers.Count > 0 ? " (default: " + InventorySorter.PickDefaultContainer(db).DisplayLabel + ")" : ""));
                 Check(containers.Count > 0 && InventorySorter.PickDefaultContainer(db) != null, "Storage container prototypes are found in the Fallout 2 game data");
@@ -153,39 +152,6 @@ namespace OFFalloutEditor
             for (int i = 0; same && i < doc.Entries.Count; i++)
                 same = again.Entries[i].Id == doc.Entries[i].Id && again.Entries[i].Sound == doc.Entries[i].Sound && again.Entries[i].Text == doc.Entries[i].Text;
             Check(same, "A real Fallout 2 dialogue file keeps all entries after read and write");
-        }
-
-        private static void TestGeneratedMaps(ProtoDatabase db, FalloutGame game, string label)
-        {
-            foreach (GeneratedMapStyle style in new[] { GeneratedMapStyle.Town, GeneratedMapStyle.Wasteland, GeneratedMapStyle.Cave })
-            {
-                var p = new MapGeneratorParameters
-                {
-                    Game = game,
-                    Name = "GENTEST.MAP",
-                    Seed = 11,
-                    Style = style,
-                    AreaPercent = 70,
-                    ElevationCount = 1,
-                    Buildings = 5,
-                    SceneryCount = 12,
-                    CritterCount = 5,
-                    ItemCount = 5
-                };
-                var map = FalloutMap.CreateNew(p.Name, p.Game);
-                string summary = MapGenerator.Generate(map, p, db);
-                var issues = MapValidator.Validate(map, CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch, db, MapEdgeFile.CreateDefault(map));
-                ValidationIssue firstError = issues.FirstOrDefault(i => i.Severity == IssueSeverity.Error);
-                Check(firstError == null, label + "Generated " + style + " map has no validation errors" + (firstError == null ? "" : ": " + firstError.Message));
-                var back = FalloutMapIO.ReadBytes(FalloutMapIO.WriteBytes(map, db.SubtypeOf), db.SubtypeOf);
-                bool same = back.AllTopLevelObjects().Count() == map.AllTopLevelObjects().Count() && back.EnteringTile == map.EnteringTile && back.EnteringElevation == 0;
-                Check(same, label + "Generated " + style + " map writes and reads back");
-                Check(FalloutMapIO.WriteBytes(back, db.SubtypeOf).SequenceEqual(FalloutMapIO.WriteBytes(map, db.SubtypeOf)), label + "Generated " + style + " map is byte-stable after read and write");
-                var map2 = FalloutMap.CreateNew(p.Name, p.Game);
-                MapGenerator.Generate(map2, p, db);
-                Check(FalloutMapIO.WriteBytes(map2, db.SubtypeOf).SequenceEqual(FalloutMapIO.WriteBytes(map, db.SubtypeOf)), label + "Generated " + style + " map is the same for the same seed");
-                Lines.Add("INFO " + label + " " + summary);
-            }
         }
 
         private static void TestRealMap(string name, byte[] source, ProtoDatabase db)

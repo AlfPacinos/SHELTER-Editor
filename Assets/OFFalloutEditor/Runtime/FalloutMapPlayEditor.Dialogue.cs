@@ -154,7 +154,6 @@ namespace OFFalloutEditor
             });
         }
 
-        // ---------- Generate tab ----------
 
     }
 }

@@ -46,7 +46,7 @@ namespace OFFalloutEditor
             }).ToList();
         }
 
-        /// <summary>Forgets all steps. Call after New, Open or Generate.</summary>
+        /// <summary>Forgets all steps. Call after New or Open.</summary>
         public void Reset(FalloutMap current, IList<EdgeBlock> edges = null)
         {
             undo.Clear();

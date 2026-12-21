@@ -202,7 +202,7 @@ namespace OFFalloutEditor
         private void DrawSideTabs()
         {
             // All seven tabs, in two rows, in the same order as the SideTab list.
-            string[] tabs = { "Map", "Build", "Objects", "Variables", "Check", "Dialogue", "Generate" };
+            string[] tabs = { "Map", "Build", "Objects", "Variables", "Check", "Dialogue" };
             int chosen = GUILayout.SelectionGrid((int)tab, UiTips.Tips(tabs, "Tab:"), 4, tabStyle);
             if (chosen != (int)tab) { tab = (SideTab)chosen; GUIUtility.keyboardControl = 0; GUIUtility.ExitGUI(); }
             GUILayout.Space(4);
@@ -219,7 +219,6 @@ namespace OFFalloutEditor
                 case SideTab.Variables: DrawVariablesTab(); break;
                 case SideTab.Check: DrawCheckTab(); break;
                 case SideTab.Dialogue: DrawDialogueTab(); break;
-                case SideTab.Generate: DrawGenerateTab(); break;
             }
             GUILayout.EndVertical();
             GUILayout.EndScrollView();

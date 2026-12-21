@@ -81,7 +81,7 @@ Toolbar buttons:
 - The Play mode editor keeps a copy of an unsaved map when Play mode stops or the program closes, and opens it again on the next start.
 - Changes to object **Flags (hex)** and **Art FID (hex)** also count as unsaved changes.
 
-Side tabs: **Map**, **Build**, **Objects**, **Variables**, **Check**, and on a second row **Dialogue** and **Generate map**.
+Side tabs: **Map**, **Build**, **Objects**, **Variables**, **Check**, and on a second row **Dialogue**.
 
 Canvas controls:
 
@@ -267,22 +267,9 @@ Click **World Map** in the top bar to edit the locations of the Fallout 2 world 
 
 The file uses the `{id}{sound}{text}` format with CRLF line ends. The editor keeps comment lines that start with `#`, empty lines and the original line wrapping: a file you open and save without changes stays the same byte for byte. A message you change is written on one line. Comments above a line you remove are removed with it.
 
-## 11. Generate map tab
+## 11. Map generator
 
-**Play mode editor:** the generator builds a new Fallout 2 map from pieces of the game's own maps. Load the game folder first. The first map takes a few seconds while the generator reads the game's maps.
-
-- **Map name (8.3)** — file name of the new map.
-- **Seed** and **New seed** — the random seed. The same seed and settings always make the same map.
-- **Kind**:
-  - **Desert encounter** — desert ground from the DESERT encounter maps, patches of other ground with the game's own edge tiles, a track across the map, rocks and plants from the desert maps, and a few ruin pieces.
-  - **Town** — a main street and side streets (cross-sections learned from the game maps), houses of the **House style** you pick along the streets, each with a door on the side facing the nearest street.
-  - **Ruined city** — two broken streets and the ruin pieces of the city encounter maps (CITY1-6), with scenery from those maps.
-- **Size** — Small, Medium or Large.
-- The density slider (**Rocks, plants and ruins**, **Houses and scenery** or **Ruins and scenery**) sets how full the map is.
-
-Click **Generate map**. The map is ready to play: the start hex is on free ground near the middle, exit grids to the world map run along every side, and scroll blockers stand just outside them. The new map replaces the current one; **Undo** brings back the map you had. Use **Save As...** to keep it. Generated objects have no scripts.
-
-**Unity Editor window:** the Generate map tab there still has the older generator, with **Style** (Town, Wasteland, Cave), **Area size (%)**, **Elevations**, tile art IDs and object counts.
+The map generator is not ready yet, so it is not in this version. Work on it continues on the `feature/map-generator` branch.
 
 ## 12. Test in Game
 
@@ -341,7 +328,6 @@ The editor writes clean maps: it clears the saved-game flag, pads script extents
 
 - Tested game data: Fallout 2 (GOG with RPU, EcCo and the other mods) and Fallout 1 (Steam, with the High Resolution Patch). The game data loader reads Fallout 1 DAT1 archives (big-endian directory at the start, LZSS blocks) and Fallout 2 DAT2 archives, plus loose files. With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load with 0 missing prototype files. All 72 Fallout 1 maps open, write back with all their data, and validate with no errors. The written file can differ from the original bytes because the editor writes clean maps (see section 13).
 - **Test in Game** is not available for Fallout 1. Fallout 1 maps use MAP version 19. The self test does not start the Fallout 1 or Fallout 2 engine.
-- Generated map objects have no scripts attached.
 - The editor does not change `maps.txt`, `map.msg`, world map data or prototype files.
 - With the game folder loaded, the canvas draws original FRM art; without it, generated isometric shapes. At **Fit** the whole 100 x 100 tile map and all 200 x 200 hexes are centered in the canvas; clicks, hovers and markers use the same screen positions as the drawing.
 - **Test in Game** changes the game's `StartingMap` setting and writes a map into the game folder. Use **Restore Game Config** to undo both.
@@ -390,7 +376,7 @@ You can use the map editor in Play mode, without the **Tools** menu:
 
 The Play mode editor starts by itself after the scene loads. It keeps running when you change scenes. To close it, stop Play mode (press **Play** again).
 
-The Play mode editor has the same toolbar and canvas controls as the Unity Editor window, in a dark theme. Its side tabs are **Map**, **Build**, **Objects**, **Variables**, **Check**, **Dialogue** and **Generate** (the Generate map tab), shown in two rows; the selected tab is amber. The line under the toolbar shows the game for new maps, the **Sfall** and **Hi-Res Patch** switches and a short game data summary; click the summary to see the full list of archives and mods. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key. Drag the edge between the side panel and the map to make the panel wider or narrower; the width is remembered. Fields in the side panel fit the panel width.
+The Play mode editor has the same toolbar and canvas controls as the Unity Editor window, in a dark theme. Its side tabs are **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**, shown in two rows; the selected tab is amber. The line under the toolbar shows the game for new maps, the **Sfall** and **Hi-Res Patch** switches and a short game data summary; click the summary to see the full list of archives and mods. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key. Drag the edge between the side panel and the map to make the panel wider or narrower; the width is remembered. Fields in the side panel fit the panel width.
 
 The Play mode editor uses its own file picker instead of the Unity file dialog:
 
@@ -402,7 +388,7 @@ The Play mode editor uses its own file picker instead of the Unity file dialog:
 
 ### Help and tooltips
 
-- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 9 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Generate a map, Reference). The index stays on the left; click a page to read it.
+- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 8 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Reference). The index stays on the left; click a page to read it.
 - **Search** finds pages by words. **< Previous** and **Next >** go through the pages in order. **< Back to the map** closes the help.
 - Press **F1** anywhere in the Play mode editor to open the page about what you are doing (the active tool, the tab, the dialogue designer, the quest editor or the world map). Press F1 again to close it.
 - Hover a button, switch, tab, tool or field label to see a tooltip that says what it does.

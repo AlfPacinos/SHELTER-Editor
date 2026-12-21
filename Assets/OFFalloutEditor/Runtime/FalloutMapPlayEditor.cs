@@ -14,7 +14,7 @@ namespace OFFalloutEditor
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private enum ToolMode { Select, Floor, Roof, Object, Delete, Entrance, Building, WallLine, Door, Window, Fill, FillRect, Erase, Road, Blocker, ExitGrid, Street, Ruin, Cave }
-        private enum SideTab { Map, Build, Objects, Variables, Check, Dialogue, Generate }
+        private enum SideTab { Map, Build, Objects, Variables, Check, Dialogue }
         private enum PickerMode { None, GameFolder, OpenMap, SaveMap, SaveDialogue, OpenFile, SaveFile }
         /// <summary>File type the OpenFile and SaveFile pickers list, such as ".JSON"; empty lists every file.</summary>
         private string pickerExt = "";

@@ -32,7 +32,6 @@ namespace OFFalloutEditor
             ["Tab:Variables"] = "The map's global and local variables and script lists.",
             ["Tab:Check"] = "Problems in the map. Errors must be fixed before saving.",
             ["Tab:Dialogue"] = "NPC dialogue designer, quest editor and game text files.",
-            ["Tab:Generate"] = "Make a new, ready-to-play map from pieces of the game's maps.",
             // Tools
             ["Tool:Select"] = "Click an object to select and edit it. Right click switches to Select and back.",
             ["Tool:Paint floor"] = "Click or drag to paint floor tiles with the brush.",
@@ -209,16 +208,6 @@ namespace OFFalloutEditor
             ["Size:Small"] = "Small circle on the world map.",
             ["Size:Medium"] = "Medium circle on the world map.",
             ["Size:Large"] = "Large circle on the world map.",
-            // Generate
-            ["Seed"] = "The same seed and settings always make the same map.",
-            ["New seed"] = "Pick a random seed for a different map.",
-            ["Generate map"] = "Make the map. Undo brings back the old one.",
-            ["Kind:Desert encounter"] = "Desert sand, plants and rocks from the desert encounter maps, and a few ruins.",
-            ["Kind:Town"] = "Streets with houses of the chosen style, doors facing the street.",
-            ["Kind:Ruined city"] = "Broken streets and ruins from the city encounter maps.",
-            ["Gen:Small"] = "About 33 x 33 squares.",
-            ["Gen:Medium"] = "About 49 x 49 squares.",
-            ["Gen:Large"] = "About 65 x 65 squares.",
             // Help and pickers
             ["Index"] = "Back to the list of all help pages.",
             ["< Previous"] = "Previous help page.",

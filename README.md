@@ -1,59 +1,116 @@
 # S.H.E.L.T.E.R.
 
-**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms** — a map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, builds new maps from pieces of the original ones, and saves `.MAP` files the original engine (and sfall / Fallout 2 CE) loads.
+**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
 
 > Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
 
 ## Features
 
-**Game data**
-- Reads Fallout 1 and Fallout 2 DAT archives, loose files, sfall mods (`mods_order.txt`) and patch files, in the game's own load order.
-- Opens any map from the game data or from disk (`.MAP` and `.SAV`), with a picture preview before opening.
-- Switches to the right game install by itself when a map sits inside another install or mod.
-- Draws the original tile, object, critter and interface art (FRM files and palettes).
+### Two ways to work
+- **Play mode editor**: press **Play** in any scene and the full editor opens in the Game view, with a dark theme made for map work.
+- **Unity Editor window**: **Tools > S.H.E.L.T.E.R.** opens a docked editor window with the same map tools.
 
-**Map editing**
-- Paint floor and roof tiles; Fill, Fill selection and Erase; a tile palette with names.
-- Sprite strip with the real sprites of walls, scenery, items, critters, floors, roofs and buildings; place and rotate objects.
-- Select and edit any object: hex, direction, frame, flags, light, art, type data, script.
-- Containers and critter inventories: add, count, sort, move and collect items, with weight, value and space.
-- Three elevations, map script, global and local variables, entrance point, darkness, map index.
-- Undo and redo (40 steps), unsaved-change recovery, and Hide / Show switches for walls, roofs, objects, critters, hex grid, scroll blockers, wall blockers, exit grids and lights.
+### Game data
+- Reads Fallout 1 (DAT1) and Fallout 2 (DAT2) archives directly; nothing needs to be unpacked.
+- Loads mods the way the game does: `master_patches`, `critter_patches`, `mods\mods_order.txt` (folders and `.dat` files), `PatchFileXX` in `ddraw.ini`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`, in the game's priority order.
+- Reads prototypes, item, critter, scenery and wall names, tile names, scripts, dialogue files, quests, map lists and world map data.
+- Finds the game folder by itself, and switches to the right install when you open a map that belongs to another install or mod.
+- Draws the original FRM art (tiles, walls, scenery, items, critters, interface) with the game's palettes.
 
-**Learned from the game's own maps**
-- **Draw building / Draw wall**: whole houses in the game's styles, stretched to any size, with corners, floor, roof and blocking hexes.
-- **Add door / Add window**: doors with frames and whole windows copied from real houses of the same style.
+### Open and save maps
+- Open any map from the game data (with a searchable list) or from disk (`.MAP` and `.SAV` files).
+- See a picture of each map before you open it, in the game map list and in the file picker.
+- New Fallout 1 (version 19) or Fallout 2 (version 20) maps.
+- Save writes clean maps: unique object IDs, padded script blocks, cleared saved-game data.
+- **Save As** asks before replacing a file and keeps the old one once as `.bak`; saves go through a temporary file, so a failed save never leaves a broken map.
+- Hi-Res Patch edge files (`.edg`) are read, edited and written next to the map.
+- Unsaved maps are kept when Play mode stops or scripts reload, and come back the next time.
+
+### Map view
+- Zoom, pan and **Fit**; three elevations.
+- Hover cursor shaped like the game's hex cursor.
+- Hex grid with an opacity slider (10% by default).
+- **Hide** switches for walls, roofs, objects and critters.
+- **Show** switches for the hex grid, scroll blockers, wall blockers, exit grids and lights.
+- Right click switches to **Select** and back to the last tool.
+- Double click an exit grid to open the map it leads to, centered on its entrance.
+- Resizable side panel, and a sprite strip with one or two rows.
+
+### Paint the ground
+- Paint floor and roof tiles from a named tile palette.
+- **Fill** a whole elevation, **Fill selection** for a dragged box, **Erase** floor or roof.
 - **Road brush**: paths whose edges blend into the ground with the game's own edge tiles.
-- **Draw street**: streets with curbs and lane marks, like New Reno; crossings join by themselves.
-- **Draw ruin**: ruined building pieces from the city encounter maps.
-- **Draw cave**: a cave brush that copies the original caves (CAVE6, CAVE7, Vault 13 entrance, the Abbey and more), with cliffs, boulders and blockers.
-- **Wall blockers**: invisible blocking hexes added under wide walls automatically.
 
-**Playable maps**
-- Set the player start, place exit grids (to maps or the world map), blockers and scroll blockers.
-- Double click an exit grid to open the map it leads to.
-- Hi-Res Patch edge files (`.edg`) and sfall options.
-- **Check** tab: validation of every part of the map; errors block saving, so the game never gets a broken map.
-- **Test in Game**: writes the map into the game and starts Fallout 2 on it with sfall; one click undoes it.
+### Place things
+- Sprite strip under the map with the real sprites of walls, scenery, items, critters, floors, roofs and houses, with a search box.
+- See-through placement preview; rotate with **R**.
+- Invisible blocking hexes are added under wide walls by themselves (not under doorways and arches).
+- Select any object and edit its hex, direction, frame, flags, light, art, type data and script.
+- Delete objects together with their scripts.
 
-**Generate map**
-- Builds a ready-to-play **Desert encounter**, **Town** (streets with houses whose doors face the street) or **Ruined city** from pieces of the game's maps, with start point, exit grids and scroll blockers.
+### Buildings, streets, ruins and caves
+- **Draw building**: drag a box and get a whole house in one of the game's styles (adobe, wood, brick, metal, SF Chinatown and others), stretched to any size, with matching corners, floor, roof and blocking hexes.
+- **Draw wall**: free walls in the same styles; walls join at corners.
+- **Add door** and **Add window**: real doors with their doorframes and whole windows, matching the wall's style.
+- **Draw street**: city streets with curbs and lane marks, like New Reno; crossings join by themselves.
+- **Draw ruin**: broken buildings from the city encounter maps.
+- **Draw cave**: a cave brush in the style of the game's caves (cave encounters, Vault 13 entrance, the Abbey and more), with cave walls, boulders and blockers. Keep painting to grow the same cave.
+- Each house, wall, door, street or cave stroke is one undo step.
 
-**Story tools**
-- **Dialogue designer**: NPC conversations as a node graph, with conditions (skills, SPECIAL, items, perks, traits, karma, variables, quests), results, skill rolls and Intelligence-based replies.
-- **Test / Simulate**: play a dialogue with a test character and see why hidden replies are hidden.
-- **Export to game**: writes the script source (`.ssl`) and text (`.MSG`), and compiles with sfall's `sslc` when set.
-- **Quest editor**: the Pip-Boy quest list (`quests.txt`, `quests.msg`, global variables).
-- **World map editor**: Fallout 2 locations and entrances (`city.txt`) drawn on the world map; drag to move them.
-- **Text lines**: edit `.MSG` message files line by line.
+### Objects, containers and critters
+- Container and critter inventory editor: add items by name, change counts, remove items, see weight, value and space left.
+- **Sort inventory** by kind and name, merging equal stacks.
+- Storage containers: add one to the map, **Collect loose items** into it, move stacks or everything into it.
 
-**Help**
-- In-tool **Help (F1)** manual with an index, search and a page for every tool; F1 opens the page about what you are doing.
+### Make a map playable
+- Player start hex, direction and elevation.
+- Exit grids to other maps or to the world map; scroll blockers and blockers.
+- Map script, global and local map variables, darkness, map index.
+- Map edges for the Hi-Res Patch, with a reset to the full map.
+- **Check** tab: validates the header, name, start point, tiles, objects, prototypes, inventories, scripts, sfall options and edges. Errors block saving, so the game never gets a broken map.
+
+### Test in the game
+- **Test in Game** writes the map into the game folder and starts Fallout 2 on it (sfall `StartingMap`).
+- One click (**Restore game files**) puts everything back. Files you changed after the test are left alone.
+
+### Dialogue designer
+- NPC conversations as a node graph: NPC lines and player replies joined by arrows.
+- Conditions on replies and lines: skills, SPECIAL stats, level, gender, items (and how many), perks and traits (with ranks), karma, global and local variables, quest stages.
+- Results: give or take items, set or add to global and local variables, change karma, give XP, set a quest stage, open barter, start combat.
+- Skill rolls and stat rolls, with success and failure branches.
+- Intelligence-based replies (dumb and normal versions), with the Smooth Talker perk counted as in the game.
+- **Test / Simulate**: talk through the dialogue with a test character whose skills, stats, items, perks and variables you set; hidden replies show why they are hidden, and skill rolls can be forced to pass or fail.
+- **Export**: writes the script source (`.ssl`) and the text (`.MSG`), and compiles to `.int` with sfall's `sslc` when you point the editor at it.
+- Problems that block export are listed, plus warnings: nodes where every reply can be hidden, and the `local_vars` count the script needs in `scripts.lst`.
+
+### Quest editor
+- Edit the Pip-Boy quest list: place, text, global variable, the stage that shows the quest and the stage that marks it done.
+- Reads and writes `quests.txt` and `quests.msg`; new quests add their variables to `vault13.gam`.
+
+### World map editor
+- Fallout 2 locations and their entrances (`city.txt`) drawn on the real world map.
+- Drag locations to move them; edit name, size, start state, lock state, town map art and entrances (map, hex, elevation, direction).
+- Add new locations; area and entrance numbers and unknown lines are kept as they were.
+
+### Text files
+- Edit `.MSG` message files line by line; unchanged files save byte for byte.
+
+### Help
+- In-tool **Help (F1)**: an index of 8 chapters and over 40 how-to pages, with search and Previous / Next. F1 opens the page about the tool or screen you are using.
 - Tooltips on every button, tool, tab, switch and field.
 - Full [user manual](USER_MANUAL.md).
 
-**Tests**
-- A batch self test (about 290 checks) reads, writes and re-reads every map of the game, learns buildings, streets, ruins and caves, and renders them to images; a GUI test clicks the Play mode editor with real mouse events.
+### Safety
+- Undo and redo, 40 steps (Ctrl+Z, Ctrl+Y), including map edges.
+- Backups (`.bak`) the first time a game file is replaced: maps, `city.txt`, `quests.txt`, `quests.msg`, dialogues, `vault13.gam`, `ddraw.ini`.
+- Corrupt files give an error message instead of crashing Unity.
+
+### Tests
+- A batch self test (about 260 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, and renders them to images.
+- A GUI test drives the Play mode editor and the editor window with real mouse events.
+
+### Not ready yet
+- A map generator (desert encounters, towns and ruined cities) is in progress on the `feature/map-generator` branch.
 
 See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with **Tools > S.H.E.L.T.E.R. > User Manual** or the **User manual** button in the Check tab. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
 
@@ -108,14 +165,6 @@ A storage container is a normal Fallout container prototype with its own script 
 
 The file uses the original `{id}{sound}{text}` format with CRLF line ends. Comments, empty lines and the original line wrapping are kept: an unchanged file saves byte for byte. A changed message is written on one line.
 
-## Make a procedural map
-
-1. Open the **Generate map** tab.
-2. Set the map name (8.3 name such as `HILLTWN.MAP`), game format, seed, style, area size, elevation count, tile art IDs and object counts.
-3. Click **Generate map**. The new map replaces the current map in the editor. Use **Save As...** to keep it.
-
-Styles: **Town** (roads and roof rectangles), **Wasteland** (ground patches), **Cave** (noise blob with edge tiles). The same seed and parameters always make the same map. The entering point is in the middle of elevation 0. Without game data, the map has tiles only.
-
 ## Test a map in the game
 
 1. Load the game folder and a valid map (the Check tab must show no errors).
@@ -146,16 +195,16 @@ The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEdi
 - Undo and redo (toolbar buttons, Ctrl+Z, Ctrl+Y) work in the editor window and the Play mode editor. The editor window keeps an unsaved map across script reloads, and asks to save when you close it with unsaved changes.
 - The self test checks undo and redo, script cleanup when objects, inventory items or elevations are removed, split stacks with their own script record, scripts kept by collected items, Fallout 1 stairs data order, misc prototypes without scripts (exit grids), `.edg` version 2 files, dialogue comments, zero-filled script padding, and Test in Game backups and restore on a temporary game folder (replaced maps come back, added maps are deleted, later `ddraw.ini` changes and non-English text stay).
 - The Play mode editor has a sprite strip under the map with real game sprites (walls, scenery, items, critters, floor and roof tiles), a see-through placement preview, rotation with R, and automatic Blocking Hex objects under wide wall sprites (not under doorways, archways, entrances or pipes). The self test checks the hex lookup, the blocker rules and the thumbnails; the GUI test picks and places a wall and a doorway from the strip in Play mode.
-- The Play mode editor draws houses copied from the game's own maps: each style is a real standalone house that is stretched to the dragged size (corners as in the original, walls lengthened with plain wall that stands side by side in the original), with its floor and roof. Add door copies a door with its doorframe, and Add window copies whole windows. The Play mode editor has a dark theme, all seven tabs as tabs, a short game data line, and house pictures in the strip. The self test finds the house styles (7 in Fallout 2, under 3 seconds), checks that a house drawn at its own size gives back the original walls, stretches each one, adds doors and windows, and renders the results to PNG files.
-- The Play mode editor has a dialogue designer (node graph, conditions, actions, a test character simulator, export to .SSL and .MSG), a quest editor (quests.txt, quests.msg, global variables), a world map editor (Fallout 2 locations and entrances in city.txt, drawn on the world map), a container editor with item weights, map tools (fill, fill selection, erase, road brush with edge tiles learned from the game maps, wall blockers, exit grids), Hide and Show switches on the map bar, map pictures when browsing maps, Draw street (cross-sections learned from the game maps, such as New Reno) and Draw ruin (pieces copied from the city encounter maps). Generate map (Play mode) builds desert encounters, towns and ruined cities from pieces of the game maps, ready to play. Double clicking an exit grid opens the map it leads to. Draw cave is a brush that copies squares of the original caves (CAVE6, CAVE7, the Abbey, Vault 13 and others). The self test learns road edges, streets, cave pieces and ruins from the game maps and renders streets, a cave and ruins to PNG files; the GUI test clicks a map bar switch with a real mouse event in Play mode.
+- The Play mode editor draws houses copied from the game's own maps: each style is a real standalone house that is stretched to the dragged size (corners as in the original, walls lengthened with plain wall that stands side by side in the original), with its floor and roof. Add door copies a door with its doorframe, and Add window copies whole windows. The Play mode editor has a dark theme, all six tabs as tabs, a short game data line, and house pictures in the strip. The self test finds the house styles (7 in Fallout 2, under 3 seconds), checks that a house drawn at its own size gives back the original walls, stretches each one, adds doors and windows, and renders the results to PNG files.
+- The Play mode editor has a dialogue designer (node graph, conditions, actions, a test character simulator, export to .SSL and .MSG), a quest editor (quests.txt, quests.msg, global variables), a world map editor (Fallout 2 locations and entrances in city.txt, drawn on the world map), a container editor with item weights, map tools (fill, fill selection, erase, road brush with edge tiles learned from the game maps, wall blockers, exit grids), Hide and Show switches on the map bar, map pictures when browsing maps, Draw street (cross-sections learned from the game maps, such as New Reno) and Draw ruin (pieces copied from the city encounter maps). Double clicking an exit grid opens the map it leads to. Draw cave is a brush that copies squares of the original caves (CAVE6, CAVE7, the Abbey, Vault 13 and others). The self test learns road edges, streets, cave pieces and ruins from the game maps and renders streets, a cave and ruins to PNG files; the GUI test clicks a map bar switch with a real mouse event in Play mode.
 - The self test checks that the canvas keeps its size and click mapping through IMGUI Layout passes (these used to send clicks in the Play mode editor to the wrong hex and redraw the map twice per frame), and that the hover outline sits on the hex under the mouse. The GUI test checks the same in Play mode.
 - Every real map the self test reads is compared field by field with the original file after one rewrite: all data is kept. The bytes can differ because the editor writes clean maps (objects sorted by tile, padded script blocks, cleared program pointers and unused name bytes).
 - The self test passes in Unity batch mode with the supplied Fallout 2 game folder. It covers Fallout 1/2 new-map round trips, scripts, inventory, `.edg` files, validation, the prototype database, six clean Fallout 2 maps and 12 more sample maps from the game archives.
-- The self test covers the dialogue format and one real Fallout 2 dialogue file (802 names listed), the Town/Wasteland/Cave generator (validation, save round trip, same seed gives same map), and the `StartingMap` change and restore on a test copy of `ddraw.ini`. The self test does not start the game engine.
+- The self test covers the dialogue format and one real Fallout 2 dialogue file (802 names listed), and the `StartingMap` change and restore on a test copy of `ddraw.ini`. The self test does not start the game engine.
 - The self test loads the mods from `D:\Games\Fallout 2\mods\mods_order.txt` (14 mod entries) and checks mod priority (later mods override earlier mods), mod dialogue files, prototypes from the modded lists with 0 missing files, a map from the RPU archive (`ABBASEM.MAP`), and real maps now read from the modded archives. A separate test with a temporary game folder checks the full load order with loose folders and small test archives: `master_patches`, `mods_order.txt` with mixed folder and `.dat` entries, `PatchFileXX`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. It also finds the Fallout 2 engine (`fallout2.exe`) for **Test in Game**.
 - The self test covers the map canvas math with a test texture: fit centering, texture row orientation, marker positions for objects and the entrance, elevation filtering, screen-to-hex and screen-to-square clicks, zoom anchor and pan delta.
 - The self test covers the inventory sorter and storage containers with test prototypes: sorting and stack merge, partial stack move with a new object ID, move all, equip flag clear, collecting loose items, validation, and map write/read round trip. The storage section in the editor window was not viewed, and collecting items was not tried in the game engine.
-- The self test also passes with the Fallout 1 game folder. Fallout 1 DAT1 archives load 2684 prototypes, 960 scripts, 1621 tile names, 621 dialogue names, 77 storage container prototypes and 72 map names with 0 missing prototypes. It reads a real Fallout 1 dialogue file (`ABEL.MSG`), and all 72 Fallout 1 maps (version 19) parse, rewrite with all their data, are byte-stable after the first rewrite, and validate with no errors. Generated Fallout 1 Town/Wasteland/Cave maps validate with no errors. It finds `falloutw.exe` and confirms that it is not used for **Test in Game**.
+- The self test also passes with the Fallout 1 game folder. Fallout 1 DAT1 archives load 2684 prototypes, 960 scripts, 1621 tile names, 621 dialogue names, 77 storage container prototypes and 72 map names with 0 missing prototypes. It reads a real Fallout 1 dialogue file (`ABEL.MSG`), and all 72 Fallout 1 maps (version 19) parse, rewrite with all their data, are byte-stable after the first rewrite, and validate with no errors. It finds `falloutw.exe` and confirms that it is not used for **Test in Game**.
 - **Test in Game** works with Fallout 2 only. Fallout 1 was tested for game data loading, map reading, writing and validation, not in the Fallout 1 engine.
 - A GUI test (`FalloutMapGuiTest`, see the manual, section 16) passes in the Unity 6000.6.12f1 editor with the Fallout 2 folder: the editor window loads the game data and draws game art, opens `ARTEMPLE.MAP`, paints with a mouse click, undoes and redoes with Ctrl+Z and Ctrl+Y, deletes an object and its script with the Delete object tool and undoes it, and brings back the unsaved map after a script reload. In Play mode the Play mode editor starts, loads the game data, opens the map, paints and undoes, and keeps a copy of the unsaved map when Play mode stops.
-- The GUI test sends events to the window; it does not press real keys. The Delete key, the Dialogue and Generate map tabs and Test in Game were not tried in the GUI test. The game engine was not started to load a test map.
+- The GUI test sends events to the window; it does not press real keys. The Delete key, the Dialogue tab and Test in Game were not tried in the GUI test. The game engine was not started to load a test map.

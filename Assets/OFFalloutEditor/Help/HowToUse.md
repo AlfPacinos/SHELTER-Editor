@@ -8,7 +8,6 @@ You can:
 - draw whole houses, streets, ruins and caves copied from the game's own maps,
 - make a map playable: start point, exit grids, blockers,
 - write NPC dialogues and Pip-Boy quests, and edit the world map,
-- generate a ready-to-play map from pieces of the game's maps,
 - test your map in the game with one click.
 
 Start with **Load the game folder**, then **The screen at a glance**.
@@ -27,7 +26,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 ## The screen at a glance {screen}
 - **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Game Folder..., Test in Game, World Map and **Help**. The map name and "unsaved" show on the right.
 - **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches, and a summary of the loaded game data (click it for the full list).
-- **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check**, **Dialogue** and **Generate**. Drag the edge of the panel to make it wider.
+- **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**. Drag the edge of the panel to make it wider.
 - **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show switches).
 - **Sprite strip** (bottom): the game's sprites, to pick what to place.
 - **Status line** (bottom left of the map): what the last action did. The **top left** of the map shows a hint for the active tool.
@@ -50,8 +49,6 @@ The editor remembers the folder. On the first start it also tries the usual plac
 1. On the line under the top bar, pick the game for new maps (**Fallout 1** or **Fallout 2**).
 2. Click **New**. You get an empty map with elevation 0.
 3. Give it a name in the **Map** tab (**Map name**, up to 8 letters and `.MAP`).
-
-For a quick start with ground, houses or ruins already in place, use the **Generate** tab instead (see **Generate a map**).
 
 ## Open a map from the game {opengame}
 1. Click **Open from Game...**.
@@ -269,16 +266,6 @@ Edit the places on the Fallout 2 world map.
 
 The game's own places cannot be removed (scripts find them by number); untick **Known at the start of the game** to hide one.
 
-# Generate a map
-
-## Generate a map {generate}
-The **Generate** tab builds a new, ready-to-play map from pieces of the game's own maps.
-1. Pick a **Kind**: **Desert encounter**, **Town** or **Ruined city**. For a town, pick a **House style**.
-2. Pick a **Size** and how full it is.
-3. Click **Generate map**. The first time takes a few seconds.
-
-The map gets a start point, exit grids to the world map on every side and scroll blockers. Click **New seed** for a different map. **Undo** brings back your old map; **Save As...** keeps the new one.
-
 # Reference
 
 ## Keys and mouse {keys}
@@ -303,7 +290,6 @@ The map gets a start point, exit grids to the world map on every side and scroll
 - **Variables**: the map's variables and script lists.
 - **Check**: problems in the map, and undoing **Test in Game**.
 - **Dialogue**: dialogue designer, quest editor, text lines.
-- **Generate**: make a new map.
 
 ## Words used here {glossary}
 - **Hex**: one cell of the map grid where objects stand and critters walk. A map is 200 x 200 hexes.
