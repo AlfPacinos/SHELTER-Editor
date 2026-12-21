@@ -167,6 +167,7 @@ namespace OFFalloutEditor
                     {
                         if (name == pickedGameMap) { open = name; break; }
                         pickedGameMap = name;
+                        GUIUtility.ExitGUI();
                     }
                 }
                 GUILayout.EndScrollView();
@@ -177,7 +178,7 @@ namespace OFFalloutEditor
                     DrawMapPreview("game:" + picked, () => gameFs.ReadMapForEdit(picked), w, w * 0.62f);
                     if (GUILayout.Button("Open " + picked, accentStyleButton)) open = picked;
                 }
-                if (open != null) { ClearMapPreview(); OpenFromGame(open); }
+                if (open != null) { ClearMapPreview(); OpenFromGame(open); GUIUtility.ExitGUI(); }
             }
             GUILayout.EndVertical();
         }
@@ -203,7 +204,7 @@ namespace OFFalloutEditor
             // All seven tabs, in two rows, in the same order as the SideTab list.
             string[] tabs = { "Map", "Build", "Objects", "Variables", "Check", "Dialogue", "Generate" };
             int chosen = GUILayout.SelectionGrid((int)tab, UiTips.Tips(tabs, "Tab:"), 4, tabStyle);
-            if (chosen != (int)tab) { tab = (SideTab)chosen; GUIUtility.keyboardControl = 0; }
+            if (chosen != (int)tab) { tab = (SideTab)chosen; GUIUtility.keyboardControl = 0; GUIUtility.ExitGUI(); }
             GUILayout.Space(4);
             // The content is as wide as the panel, so nothing is cut off at the right; drag the panel edge for more room.
             float inner = Mathf.Max(120f, Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f)) - 34f);

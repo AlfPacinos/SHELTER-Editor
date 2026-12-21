@@ -105,6 +105,7 @@ namespace OFFalloutEditor
 
         public static CaveBrush Learn(GameFileSystem vfs, ProtoDatabase db, GameArt art)
         {
+            LastReport.Clear();
             var brush = new CaveBrush();
             var byFamily = new Dictionary<string, Style>();
             var maps = new List<(string, FalloutMap)>();

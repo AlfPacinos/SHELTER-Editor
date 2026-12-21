@@ -75,7 +75,7 @@ namespace OFFalloutEditor
                 edges = recoveredEdges;
                 currentPath = source;
                 activeElevation = map.HasElevation(0) ? 0 : map.PresentElevations().FirstOrDefault();
-                history.Reset(map);
+                history.Reset(map, edges);
                 dirty = true;
                 canvas.RequestFit();
                 if (canvas.Art != null) canvas.Art.Preload(map);
@@ -107,7 +107,7 @@ namespace OFFalloutEditor
         {
             if (!pendingCommit) return;
             pendingCommit = false;
-            history.Commit(map);
+            history.Commit(map, edges);
         }
 
         private void UndoEdit(bool redo)
@@ -121,6 +121,7 @@ namespace OFFalloutEditor
             }
             int selectedId = selectedObject != null ? selectedObject.Id : -1;
             map = restored;
+            if (history.RestoredEdges != null) edges = history.RestoredEdges;
             selectedObject = selectedId >= 0 ? map.AllTopLevelObjects().FirstOrDefault(o => o.Id == selectedId) : null;
             transferTarget = null;
             if (!map.HasElevation(activeElevation) && map.PresentElevations().Length > 0) activeElevation = map.PresentElevations()[0];
@@ -196,6 +197,8 @@ namespace OFFalloutEditor
             canvas.Dispose();
             thumbs.Clear();
             DisposeTheme();
+            ClearMapPreview();
+            ResetWorldMap();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
             if (gameFs != null)
             {
@@ -236,7 +239,7 @@ namespace OFFalloutEditor
             edges = MapEdgeFile.CreateDefault(map);
             lastIssues = new List<ValidationIssue>();
             pendingCommit = false;
-            history.Reset(map);
+            history.Reset(map, edges);
             canvas.RequestFit();
             RefreshCanvas();
             statusMessage = "New " + (game == FalloutGame.Fallout1 ? "Fallout 1" : "Fallout 2") + " map created. Set a name, then paint tiles or place objects.";

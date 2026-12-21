@@ -122,6 +122,7 @@ namespace OFFalloutEditor
                         selectedObject.Inventory.RemoveAt(removeIndex);
                     }
                     MarkDirty();
+                    GUIUtility.ExitGUI();
                     break;
                 }
             }

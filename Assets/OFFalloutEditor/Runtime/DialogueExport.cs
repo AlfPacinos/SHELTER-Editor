@@ -153,6 +153,9 @@ namespace OFFalloutEditor
             File.WriteAllText(ssl, WriteSsl(g), Encoding.ASCII);
             File.WriteAllBytes(Path.Combine(msgDir, name.ToUpperInvariant() + ".MSG"), WriteMsg(g).WriteBytes());
             string report = "Wrote " + ssl + "\nWrote " + Path.Combine(msgDir, name.ToUpperInvariant() + ".MSG");
+            // A loose scripts.lst lets us check its "# local_vars=" count; otherwise the warning just says what it must be.
+            string lst = Path.Combine(intDir, "scripts.lst");
+            foreach (string w in g.Warnings(File.Exists(lst) ? File.ReadAllText(lst) : null)) report += "\nWarning: " + w;
             if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath))
                 return report + "\nNo script compiler set: compile the .ssl with sfall's sslc to make " + name + ".int.";
             Directory.CreateDirectory(intDir);

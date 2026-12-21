@@ -28,7 +28,8 @@ namespace OFFalloutEditor
         private readonly Dictionary<int, string> objectPathCache = new Dictionary<int, string>();
         private readonly Dictionary<string, FrmFrame> frameCache = new Dictionary<string, FrmFrame>(StringComparer.OrdinalIgnoreCase);
         private readonly Queue<string> frameCacheOrder = new Queue<string>();
-        private const int FrameCacheLimit = 100000;
+        private const long FrameCacheByteLimit = 64L * 1024 * 1024;
+        private long frameCacheBytes;
 
         public bool Ready { get; private set; }
         public uint[] PaletteArgb { get; private set; }

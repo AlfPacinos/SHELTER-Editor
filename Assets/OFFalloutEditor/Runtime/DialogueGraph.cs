@@ -143,5 +143,42 @@ namespace OFFalloutEditor
             }
             return issues;
         }
+
+        /// <summary>
+        /// Things that may go wrong but do not stop the export. Give the text of scripts.lst, when known, to check the
+        /// script's "# local_vars=" count.
+        /// </summary>
+        public List<string> Warnings(string scriptsLst = null)
+        {
+            var warnings = new List<string>();
+            foreach (DialogueNode n in Nodes)
+                if (n.Replies.Count > 0 && n.Replies.All(r => r.Conditions.Count > 0))
+                    warnings.Add(n.Title + ": every reply has conditions. If none pass, the player has no reply and is stuck. Add one reply with no conditions.");
+            CheckLocalVars(warnings, scriptsLst);
+            return warnings;
+        }
+
+        /// <summary>How many local variables the script needs: the highest local variable number used, plus one.</summary>
+        public int LocalVarCount()
+        {
+            var conds = Starts.SelectMany(s => s.Conditions).Concat(Nodes.SelectMany(n => n.Replies.SelectMany(r => r.Conditions)));
+            var acts = Nodes.SelectMany(n => n.OnEnter.Concat(n.Replies.SelectMany(r => r.Actions)));
+            int max = -1;
+            foreach (DialogueCondition c in conds) if (c.Kind == CondKind.LocalVar) max = Math.Max(max, c.Ref);
+            foreach (DialogueAction a in acts) if (a.Kind == ActionKind.SetLocal || a.Kind == ActionKind.AddLocal) max = Math.Max(max, a.Ref);
+            return max + 1;
+        }
+
+        private void CheckLocalVars(List<string> issues, string scriptsLst)
+        {
+            int need = LocalVarCount();
+            if (need <= 0) return;
+            string advice = "The dialogue uses " + need + " local variable" + (need == 1 ? "" : "s") + ". The script's line in scripts.lst must have \"# local_vars=" + need + "\" (or more), or the game cannot keep them.";
+            string[] lines = scriptsLst?.Replace("\r", "").Split('\n');
+            if (lines == null || ScriptIndex < 0 || ScriptIndex >= lines.Length) { issues.Add(advice); return; }
+            var m = System.Text.RegularExpressions.Regex.Match(lines[ScriptIndex], @"local_vars\s*=\s*(\d+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            int have = m.Success ? int.Parse(m.Groups[1].Value) : 0;
+            if (have < need) issues.Add(advice + " Now it says " + have + ".");
+        }
     }
 }

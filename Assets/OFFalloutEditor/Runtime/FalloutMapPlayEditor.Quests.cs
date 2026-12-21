@@ -36,7 +36,7 @@ namespace OFFalloutEditor
             Divider();
             if (GUILayout.Button(Tip("New quest"))) NewQuest();
             GUI.enabled = selQuest >= 0 && selQuest < questBook.Quests.Count;
-            if (GUILayout.Button(Tip("Delete quest"))) { questBook.Quests.RemoveAt(selQuest); selQuest = -1; questsDirty = true; }
+            if (GUILayout.Button(Tip("Delete quest"))) { questBook.Quests.RemoveAt(selQuest); selQuest = -1; questsDirty = true; GUIUtility.ExitGUI(); }
             GUI.enabled = true;
             Divider();
             if (GUILayout.Button(Tip("Save to game folder"))) SaveQuests();
@@ -69,7 +69,7 @@ namespace OFFalloutEditor
                 foreach (var (q, i) in shown)
                 {
                     string text = string.IsNullOrWhiteSpace(q.Description) ? "(no text) " + gameNames.Global(q.Gvar) : q.Description;
-                    if (GUILayout.Button(text.Length > 70 ? text.Substring(0, 70) + "..." : text, i == selQuest ? accentStyleButton : GUI.skin.button)) selQuest = i;
+                    if (GUILayout.Button(text.Length > 70 ? text.Substring(0, 70) + "..." : text, i == selQuest ? accentStyleButton : GUI.skin.button)) { selQuest = i; GUIUtility.ExitGUI(); }
                 }
             }
             GUILayout.EndScrollView();
@@ -148,16 +148,16 @@ namespace OFFalloutEditor
                 Directory.CreateDirectory(dataDir);
                 Directory.CreateDirectory(textDir);
                 questBook.SyncTexts();
-                File.WriteAllText(Path.Combine(dataDir, "quests.txt"), questBook.WriteList(), Encoding.GetEncoding(28591));
-                File.WriteAllBytes(Path.Combine(textDir, "quests.msg"), questBook.QuestTexts.WriteBytes());
-                string report = "Wrote data\\data\\quests.txt and data\\text\\english\\game\\quests.msg.";
+                SafeFile.WriteText(Path.Combine(dataDir, "quests.txt"), questBook.WriteList(), true);
+                SafeFile.Write(Path.Combine(textDir, "quests.msg"), questBook.QuestTexts.WriteBytes(), true);
+                string report = "Wrote data\\data\\quests.txt and data\\text\\english\\game\\quests.msg. Files that were already there are kept once as .bak.";
                 if (addedGlobals.Count > 0)
                 {
                     byte[] gam = gameFs.ReadFile("data/vault13.gam");
                     var sb = new StringBuilder(gam != null ? Encoding.GetEncoding(28591).GetString(gam).TrimEnd() : "GAME_GLOBAL_VARS:");
                     int first = gameNames.Globals.Count - addedGlobals.Count;
                     for (int i = 0; i < addedGlobals.Count; i++) sb.Append("\r\n").Append(addedGlobals[i].PadRight(40)).Append(":=0;    //      (").Append(first + i).Append(")");
-                    File.WriteAllText(Path.Combine(dataDir, "vault13.gam"), sb.Append("\r\n").ToString(), Encoding.GetEncoding(28591));
+                    SafeFile.WriteText(Path.Combine(dataDir, "vault13.gam"), sb.Append("\r\n").ToString(), true);
                     report += "\nAdded " + addedGlobals.Count + " global variable(s) to data\\data\\vault13.gam. Saved games made before this will not load the new variables: start a new game to test.";
                     addedGlobals.Clear();
                 }

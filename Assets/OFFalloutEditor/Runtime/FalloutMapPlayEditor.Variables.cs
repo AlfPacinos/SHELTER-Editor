@@ -22,13 +22,13 @@ namespace OFFalloutEditor
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Add global var"))) { map.GlobalVars.Add(0); MarkDirty(); }
-            if (GUILayout.Button(Tip("Remove last")) && map.GlobalVars.Count > 0) { map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1); MarkDirty(); }
+            if (GUILayout.Button(Tip("Remove last")) && map.GlobalVars.Count > 0) { map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1); MarkDirty(); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
             Bold("Local map variables");
             Box("Local variables back script local vars. Clean maps usually store zero-filled arrays. The engine clears script local var counts when the saved-map flag is clear.");
-            varsScroll = GUILayout.BeginScrollView(varsScroll, GUILayout.Height(Mathf.Clamp(map.LocalVars.Count * 22f + 8f, 28f, 190f)));
+            localVarsScroll = GUILayout.BeginScrollView(localVarsScroll, GUILayout.Height(Mathf.Clamp(map.LocalVars.Count * 22f + 8f, 28f, 190f)));
             for (int i = 0; i < map.LocalVars.Count; i++)
             {
                 int v = IntField("Local var " + i, map.LocalVars[i]);
@@ -37,7 +37,7 @@ namespace OFFalloutEditor
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Add local var"))) { map.LocalVars.Add(0); MarkDirty(); }
-            if (GUILayout.Button(Tip("Remove last")) && map.LocalVars.Count > 0) { map.LocalVars.RemoveAt(map.LocalVars.Count - 1); MarkDirty(); }
+            if (GUILayout.Button(Tip("Remove last")) && map.LocalVars.Count > 0) { map.LocalVars.RemoveAt(map.LocalVars.Count - 1); MarkDirty(); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
@@ -62,7 +62,8 @@ namespace OFFalloutEditor
 
         private void DrawCheckTab()
         {
-            RefreshValidation();
+            // Checking a big map is slow, so it runs once per drawn frame, not on every mouse or key event.
+            if (Event.current.type == EventType.Layout) RefreshValidation();
             Bold("Check and export");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Validate now"))) RefreshValidation();

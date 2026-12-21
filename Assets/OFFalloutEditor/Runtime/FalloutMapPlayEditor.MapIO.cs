@@ -68,6 +68,10 @@ namespace OFFalloutEditor
             activeElevation = map.HasElevation(0) ? 0 : map.PresentElevations().FirstOrDefault();
             selectedObject = null;
             hoverTile = -1;
+            transferTarget = null;
+            painting = false;
+            buildDragging = false;
+            mapToolDragging = false;
             lastIssues = new List<ValidationIssue>();
             edges = MapEdgeFile.CreateDefault(map);
             string edgNote = null;
@@ -82,7 +86,7 @@ namespace OFFalloutEditor
                 PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(sourcePath) ?? "");
             }
             pendingCommit = false;
-            history.Reset(map);
+            history.Reset(map, edges);
             canvas.RequestFit();
             if (canvas.Art != null) canvas.Art.Preload(map);
             RefreshCanvas();
@@ -260,14 +264,10 @@ namespace OFFalloutEditor
                     return;
                 }
                 byte[] data = FalloutMapIO.WriteBytes(map, SubtypeResolver);
-                string dir = Path.GetDirectoryName(path);
-                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllBytes(path, data);
-                if ((compat & CompatibilityOptions.HiResPatch) != 0)
-                {
-                    string edgPath = MapEdgeFile.GetEdgePath(path);
-                    File.WriteAllBytes(edgPath, MapEdgeFile.Write(edges, map));
-                }
+                // Writing over another file (not the one this map came from) keeps its old copy once as .bak.
+                bool other = !string.Equals(path, currentPath, StringComparison.OrdinalIgnoreCase);
+                SafeFile.Write(path, data, other);
+                if ((compat & CompatibilityOptions.HiResPatch) != 0) SafeFile.Write(MapEdgeFile.GetEdgePath(path), MapEdgeFile.Write(edges, map), other);
                 dirty = false;
                 currentPath = path;
                 statusMessage = "Saved " + Path.GetFileName(path) + " (" + data.Length + " bytes)." + ((compat & CompatibilityOptions.HiResPatch) != 0 ? " Also wrote the .edg file." : "");

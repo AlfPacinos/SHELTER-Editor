@@ -63,6 +63,7 @@ namespace OFFalloutEditor
                     MapEdgeFile.EnsureBlocks(edges, map);
                     statusMessage = "Elevation " + elev + " added with 10000 empty tiles.";
                     MarkDirty();
+                    GUIUtility.ExitGUI();
                 }
                 else if (map.Objects[elev].Count == 0)
                 {
@@ -128,6 +129,8 @@ namespace OFFalloutEditor
         private void RemoveElevation(int e)
         {
             map.RemoveElevation(e);
+            if (selectedObject != null && !map.AllTopLevelObjects().Contains(selectedObject)) selectedObject = null;
+            if (transferTarget != null && !map.AllTopLevelObjects().Contains(transferTarget)) transferTarget = null;
             MapEdgeFile.EnsureBlocks(edges, map);
             if (activeElevation == e) activeElevation = map.PresentElevations().FirstOrDefault();
             if (map.EnteringElevation == e && map.PresentElevations().Length > 0) map.EnteringElevation = map.PresentElevations()[0];

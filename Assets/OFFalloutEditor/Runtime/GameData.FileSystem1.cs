@@ -95,7 +95,7 @@ namespace OFFalloutEditor
             vfs.GameRoot = root;
 
             // Engine order from ddraw.ini: master_patches > critter_patches > mods_order.txt > PatchFileXX > patchXXX.dat > sfall.dat > critter.dat > f2_res_patches > f2_res_dat > master.dat
-            Dictionary<string, string> cfg = IniValues(System.IO.Path.Combine(root, "fallout2.cfg"), "system");
+            Dictionary<string, string> cfg = IniValues(GameConfigPath(root), "system");
             vfs.AddLooseDir(vfs.ResolvePath(root, CfgValue(cfg, "master_patches", "data")));
             vfs.AddLooseDir(vfs.ResolvePath(root, CfgValue(cfg, "critter_patches", "data")));
             vfs.AddLooseDir(vfs.DataFolder);

@@ -101,17 +101,28 @@ namespace OFFalloutEditor
 
         private void CacheFrame(string key, FrmFrame frame)
         {
-            if (frameCache.Count >= FrameCacheLimit)
+            long size = FrameBytes(frame);
+            if (frameCacheBytes + size > FrameCacheByteLimit)
             {
+                // Drop the oldest quarter of the frames.
                 int removeCount = Math.Max(1, frameCache.Count / 4);
                 for (int i = 0; i < removeCount && frameCacheOrder.Count > 0; i++)
                 {
                     string oldKey = frameCacheOrder.Dequeue();
+                    FrmFrame old;
+                    if (frameCache.TryGetValue(oldKey, out old)) frameCacheBytes -= FrameBytes(old);
                     frameCache.Remove(oldKey);
                 }
             }
             frameCache[key] = frame;
             frameCacheOrder.Enqueue(key);
+            frameCacheBytes += size;
+        }
+
+        // Pixel bytes plus a small fixed cost, so empty (null) entries also count.
+        private static long FrameBytes(FrmFrame frame)
+        {
+            return 64 + (frame != null && frame.Pixels != null ? frame.Pixels.Length : 0);
         }
 
         private void LoadPalette()

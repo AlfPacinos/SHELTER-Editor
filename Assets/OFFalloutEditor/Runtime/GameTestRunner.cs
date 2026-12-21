@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace OFFalloutEditor
@@ -28,8 +29,20 @@ namespace OFFalloutEditor
             return engineName != null && engineName.StartsWith("fallout2", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Lists the map files a test wrote: "path|1" when the editor made a backup of an existing file, "path|0" when the file was new.</summary>
+        /// <summary>
+        /// Lists the map files a test wrote: "path|1|hash" when the editor made a backup of an existing file,
+        /// "path|0|hash" when the file was new. The hash is the SHA1 of what the test wrote ("-" = the test removed it).
+        /// Older lines have no hash.
+        /// </summary>
         public static string ManifestPath(string gameFolder) { return Path.Combine(gameFolder, "ofeditor_test_files.txt"); }
+
+        private sealed class TestFile
+        {
+            public bool Existed;
+            public string Hash;
+        }
+
+        private const string RemovedHash = "-";
 
         /// <summary>
         /// Writes the map (and edges when given) to data/maps and returns the map path.
@@ -47,6 +60,10 @@ namespace OFFalloutEditor
             KeepOriginal(gameFolder, edgPath);
             if (edgeBytes != null) File.WriteAllBytes(edgPath, edgeBytes);
             else if (File.Exists(edgPath)) File.Delete(edgPath); // no stale edges from an older test
+            var entries = ReadManifest(gameFolder);
+            entries[path].Hash = HashOf(mapBytes);
+            entries[edgPath].Hash = edgeBytes != null ? HashOf(edgeBytes) : RemovedHash;
+            WriteManifest(gameFolder, entries);
             return path;
         }
 
@@ -56,51 +73,84 @@ namespace OFFalloutEditor
             if (entries.ContainsKey(path)) return;
             bool existed = File.Exists(path);
             if (existed) File.Copy(path, path + BackupSuffix, true);
-            entries[path] = existed;
+            entries[path] = new TestFile { Existed = existed };
             WriteManifest(gameFolder, entries);
         }
 
-        private static Dictionary<string, bool> ReadManifest(string gameFolder)
+        private static Dictionary<string, TestFile> ReadManifest(string gameFolder)
         {
-            var result = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            var result = new Dictionary<string, TestFile>(StringComparer.OrdinalIgnoreCase);
             string manifest = ManifestPath(gameFolder);
             if (!File.Exists(manifest)) return result;
             foreach (string line in File.ReadAllLines(manifest))
             {
-                int bar = line.LastIndexOf('|');
-                if (bar > 0) result[line.Substring(0, bar)] = line.Substring(bar + 1) == "1";
+                string[] parts = line.Split('|'); // Windows paths cannot contain '|'
+                if (parts.Length < 2 || parts[0].Length == 0) continue;
+                result[parts[0]] = new TestFile { Existed = parts[1] == "1", Hash = parts.Length > 2 ? parts[2] : null };
             }
             return result;
         }
 
-        private static void WriteManifest(string gameFolder, Dictionary<string, bool> entries)
+        private static void WriteManifest(string gameFolder, Dictionary<string, TestFile> entries)
         {
             string manifest = ManifestPath(gameFolder);
             if (entries.Count == 0) { if (File.Exists(manifest)) File.Delete(manifest); return; }
-            File.WriteAllLines(manifest, entries.Select(kv => kv.Key + "|" + (kv.Value ? "1" : "0")).ToArray());
+            File.WriteAllLines(manifest, entries.Select(kv => kv.Key + "|" + (kv.Value.Existed ? "1" : "0")
+                + (kv.Value.Hash != null ? "|" + kv.Value.Hash : "")).ToArray());
+        }
+
+        private static string HashOf(byte[] data)
+        {
+            using (var sha = SHA1.Create()) return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "");
+        }
+
+        /// <summary>True when the file is still as the test left it (always true for old manifest lines without a hash).</summary>
+        private static bool StillAsTestLeft(string path, string hash)
+        {
+            if (hash == null) return true;
+            if (!File.Exists(path)) return hash == RemovedHash;
+            return hash != RemovedHash && HashOf(File.ReadAllBytes(path)) == hash;
         }
 
         /// <summary>Puts back the map files that tests replaced and deletes the ones tests added.</summary>
         public static int RestoreTestMaps(string gameFolder)
         {
+            List<string> changed;
+            return RestoreTestMaps(gameFolder, out changed);
+        }
+
+        /// <summary>
+        /// Same, but a file changed after the test is left alone (with its backup); changed lists those files.
+        /// They stay in the list, so a later restore can still undo them.
+        /// </summary>
+        public static int RestoreTestMaps(string gameFolder, out List<string> changed)
+        {
             var entries = ReadManifest(gameFolder);
+            var keep = new Dictionary<string, TestFile>(StringComparer.OrdinalIgnoreCase);
+            changed = new List<string>();
             int count = 0;
             foreach (var kv in entries)
             {
+                if (!StillAsTestLeft(kv.Key, kv.Value.Hash))
+                {
+                    changed.Add(kv.Key);
+                    keep[kv.Key] = kv.Value;
+                    continue;
+                }
                 string backup = kv.Key + BackupSuffix;
-                if (kv.Value && File.Exists(backup))
+                if (kv.Value.Existed && File.Exists(backup))
                 {
                     File.Copy(backup, kv.Key, true);
                     File.Delete(backup);
                     count++;
                 }
-                else if (!kv.Value && File.Exists(kv.Key))
+                else if (!kv.Value.Existed && File.Exists(kv.Key))
                 {
                     File.Delete(kv.Key);
                     count++;
                 }
             }
-            WriteManifest(gameFolder, new Dictionary<string, bool>());
+            WriteManifest(gameFolder, keep);
             return count;
         }
 
@@ -148,12 +198,17 @@ namespace OFFalloutEditor
         public static bool RestoreConfig(string gameFolder, out string message)
         {
             string backup = BackupPath(gameFolder);
-            int maps = RestoreTestMaps(gameFolder);
+            List<string> changed;
+            int maps = RestoreTestMaps(gameFolder, out changed);
             string mapNote = maps > 0 ? " Restored " + maps + " map file(s) in data\\maps." : "";
+            if (changed.Count > 0)
+                mapNote += " Left " + changed.Count + " file(s) alone because they changed after the test: "
+                    + string.Join(", ", changed.Select(Path.GetFileName).ToArray()) + ". Any saved original is still there as a " + BackupSuffix + " file.";
             if (!File.Exists(backup))
             {
-                message = maps > 0 ? mapNote.Trim() : "No saved ddraw.ini backup was found.";
-                return maps > 0;
+                bool any = maps > 0 || changed.Count > 0;
+                message = any ? mapNote.Trim() : "No saved ddraw.ini backup was found.";
+                return any;
             }
             string ini = ConfigPath(gameFolder);
             if (!File.Exists(ini))

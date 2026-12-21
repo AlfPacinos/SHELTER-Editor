@@ -110,8 +110,8 @@ namespace OFFalloutEditor
                     sb.Append(entry.Raw);
                     continue;
                 }
-                string body = OneLine(entry.Text);
-                string sound = OneLine(entry.Sound);
+                string body = NoBraces(OneLine(entry.Text));
+                string sound = NoBraces(OneLine(entry.Sound));
                 sb.Append('{').Append(entry.Id).Append("}{").Append(sound).Append("}{").Append(body).Append('}');
             }
             if (trailing != null) sb.Append(trailing);
@@ -130,6 +130,8 @@ namespace OFFalloutEditor
                 if (entry.Id < 0) problems.Add("Message ID " + entry.Id + " cannot be negative.");
                 else if (!seen.Add(entry.Id)) problems.Add("Message ID " + entry.Id + " is used more than once.");
                 if (string.IsNullOrEmpty(OneLine(entry.Text))) problems.Add("Message " + entry.Id + " has no text.");
+                if (HasBraces(entry.Text) || HasBraces(entry.Sound))
+                    problems.Add("Message " + entry.Id + " uses { or }. The game cannot read them, so they are saved as ( and ).");
             }
             return problems;
         }
@@ -166,6 +168,17 @@ namespace OFFalloutEditor
                 }
             }
             return true;
+        }
+
+        private static bool HasBraces(string text)
+        {
+            return text != null && (text.IndexOf('{') >= 0 || text.IndexOf('}') >= 0);
+        }
+
+        // { and } end a .MSG field, so they would break the file.
+        private static string NoBraces(string text)
+        {
+            return text.Replace('{', '(').Replace('}', ')');
         }
 
         private static string OneLine(string text)

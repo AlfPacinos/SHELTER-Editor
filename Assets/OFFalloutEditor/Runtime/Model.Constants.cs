@@ -192,5 +192,4 @@ namespace OFFalloutEditor
         Item = 3,
         Critter = 4
     }
-    /// <summary>One placed or inventory object. All fields match the MAP record on disk.</summary>
 }

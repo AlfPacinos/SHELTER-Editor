@@ -23,11 +23,10 @@ namespace OFFalloutEditor
         private static string PidsOf(IEnumerable<TemplatePiece> pieces) { return pieces == null ? "" : string.Join(",", pieces.Select(p => p.Pid).OrderBy(p => p)); }
 
         /// <summary>The visible wall pieces of a template on a hex; "" when there are none, "#" when a door is there.</summary>
-        private static string PiecesAt(FalloutMap map, int elevation, ProtoDatabase db, BuildingTemplate t, int x, int y)
+        private static string PiecesAt(Dictionary<int, List<MapObject>> byTile, ProtoDatabase db, BuildingTemplate t, int x, int y)
         {
             if (!BuildingGeometry.Inside(x, y)) return "";
-            int tile = BuildingGeometry.Tile(x, y);
-            var here = map.Objects[elevation].Where(o => o != null && o.Tile == tile).ToList();
+            if (!byTile.TryGetValue(BuildingGeometry.Tile(x, y), out List<MapObject> here)) return "";
             if (here.Any(o => BuildingTemplate.IsDoor(db, o.Pid))) return "#";
             return string.Join(",", here.Where(o => t.VisiblePids.Contains(o.Pid)).Select(o => o.Pid).OrderBy(p => p));
         }
@@ -43,6 +42,16 @@ namespace OFFalloutEditor
             int cx = BuildingGeometry.Hx(tile), cy = BuildingGeometry.Hy(tile);
             double best = 0;
             var cache = new Dictionary<(BuildingTemplate, int, int), string>();
+            // Index the objects once; the loops below look up many hexes per template and edge.
+            var byTile = new Dictionary<int, List<MapObject>>();
+            var wallTiles = new HashSet<int>();
+            foreach (MapObject obj in map.Objects[elevation])
+            {
+                if (obj == null) continue;
+                if (!byTile.TryGetValue(obj.Tile, out List<MapObject> list)) byTile[obj.Tile] = list = new List<MapObject>();
+                list.Add(obj);
+                if (obj.ObjectType == ObjectType.Wall) wallTiles.Add(obj.Tile);
+            }
             foreach (BuildingTemplate t in templates)
                 for (int e = 0; e < 4; e++)
                 {
@@ -58,7 +67,7 @@ namespace OFFalloutEditor
                             for (int d = 0; d < BuildingTemplate.Band; d++)
                             {
                                 var (x, y) = AbsoluteEdgeCell(e, o, along + k, d);
-                                if (!cache.TryGetValue((t, x, y), out string have)) cache[(t, x, y)] = have = PiecesAt(map, elevation, db, t, x, y);
+                                if (!cache.TryGetValue((t, x, y), out string have)) cache[(t, x, y)] = have = PiecesAt(byTile, db, t, x, y);
                                 parts.Add(have.Length == 0 ? "-" : have);
                             }
                             string column = string.Join("|", parts);
@@ -68,16 +77,15 @@ namespace OFFalloutEditor
                         }
                         double score = total < 4 ? 0 : (double)match / 9;
                         // The wall on the far side of the house must be inward from this one.
-                        if (score > 0 && HasWallInward(map, elevation, e, o, along)) score += 0.5;
+                        if (score > 0 && HasWallInward(wallTiles, e, o, along)) score += 0.5;
                         if (score > best) { best = score; template = t; edge = e; outer = o; }
                     }
                 }
             return best >= 1.0;
         }
 
-        private static bool HasWallInward(FalloutMap map, int elevation, int edge, int outer, int along)
+        private static bool HasWallInward(HashSet<int> tiles, int edge, int outer, int along)
         {
-            var tiles = new HashSet<int>(map.Objects[elevation].Where(o => o != null && o.ObjectType == ObjectType.Wall).Select(o => o.Tile));
             for (int depth = BuildingTemplate.Band + 2; depth < BuildingTemplates.MaxSize; depth++)
             {
                 var (x, y) = AbsoluteEdgeCell(edge, outer, along, depth);
@@ -162,9 +170,10 @@ namespace OFFalloutEditor
             int from = row ? Math.Min(ax, bx) : Math.Min(ay, by), to = row ? Math.Max(ax, bx) : Math.Max(ay, by);
             List<int> tiles = WallHexes(fromTile, toTile, t);
             BuildingTemplate.ClearCells(map, elevation, tiles, db);
-            // Along a row, each column must stand on a hex of the same parity as in the original; skip one if needed.
+            // Each step along the wall must stand on a hex of the same parity as in the original; skip one if needed.
             int[] path = t.EdgePath(edge, to - from + 2, true);
-            int shift = row && ((t.X0 + path[0]) & 1) != (from & 1) ? 1 : 0;
+            int start = row ? t.X0 : t.Y0;
+            int shift = ((start + path[0]) & 1) != (from & 1) ? 1 : 0;
             for (int a = from; a <= to; a++)
                 for (int d = 0; d < BuildingTemplate.Band; d++)
                 {

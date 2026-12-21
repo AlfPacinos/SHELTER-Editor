@@ -40,7 +40,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - The yellow hexagon under the mouse is the hex your next click acts on.
 
 ## Undo, save and unsaved changes {undo}
-- **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) take back the last 40 steps. One drag, one house or one typed value is one step.
+- **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) take back the last 40 steps. Undo also covers the Hi-Res map edges. One drag, one house or one typed value is one step.
 - The top bar says **unsaved** when the map has changes.
 - If Unity stops or closes with unsaved changes, the editor keeps a copy and opens it again next time.
 
@@ -66,7 +66,7 @@ Game maps open as a copy: **Save As...** writes your edited copy, the game's fil
 3. Click it again, or click **Open**.
 
 ## Save your map {save}
-- **Save** writes the map back to its file. **Save As...** writes it to a folder you choose.
+- **Save** writes the map back to its file. **Save As...** writes it to a folder you choose. If the file is already there, the editor asks first and keeps the old one once as `.bak`.
 - With **Hi-Res Patch** on, a `.edg` file is written next to the map. Keep the two together.
 - Errors (see **Check your map**) stop the save, so the game never gets a broken map.
 

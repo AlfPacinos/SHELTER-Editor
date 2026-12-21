@@ -33,6 +33,20 @@ namespace OFFalloutEditor
         public DatArchive(string path)
         {
             stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            try
+            {
+                dataOffset = LoadDirectory(path);
+            }
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>Reads the file list and returns the start of the data block.</summary>
+        private long LoadDirectory(string path)
+        {
             long size = stream.Length;
             if (size < 16) throw new InvalidDataException("DAT archive is too small: " + path);
             byte[] footer = ReadAt(size - 8, 8);
@@ -40,7 +54,7 @@ namespace OFFalloutEditor
             uint archiveSize = ReadU32(footer, 4);
             if (treeSize < 4 || treeSize > 128u * 1024 * 1024 || archiveSize < 8 || archiveSize > (ulong)size)
                 throw new InvalidDataException("Not a Fallout 2 DAT archive: " + path);
-            dataOffset = size - archiveSize;
+            long start = size - archiveSize;
             long treeStart = size - 8 - treeSize;
             if (treeStart < 0) throw new InvalidDataException("DAT directory is outside the file: " + path);
             byte[] tree = ReadAt(treeStart, (int)treeSize);
@@ -64,6 +78,7 @@ namespace OFFalloutEditor
                 pos += 13;
                 entries[name] = e;
             }
+            return start;
         }
 
         public bool Contains(string relativePath)
@@ -134,36 +149,11 @@ namespace OFFalloutEditor
         {
             var result = new Dictionary<int, string>();
             if (bytes == null) return result;
-            string text = Encoding.GetEncoding(28591).GetString(bytes).Replace("\r\n", "\n").Replace('\r', '\n');
-            string[] lines = text.Split('\n');
-            int currentId = -1;
-            var body = new StringBuilder();
-            Action flush = () =>
+            // Same parser as the dialogue editor: entries may span lines, # comments and stray text are skipped.
+            foreach (DialogueEntry entry in DialogueDocument.Read("TEMP.MSG", bytes).Entries)
             {
-                if (currentId >= 0) result[currentId] = Clean(body.ToString());
-                body.Length = 0;
-            };
-            foreach (string line in lines)
-            {
-                if (line.StartsWith("{", StringComparison.Ordinal))
-                {
-                    int close1 = line.IndexOf('}');
-                    int open2 = close1 >= 0 ? line.IndexOf('{', close1 + 1) : -1;
-                    int close2 = open2 >= 0 ? line.IndexOf('}', open2 + 1) : -1;
-                    int open3 = close2 >= 0 ? line.IndexOf('{', close2 + 1) : -1;
-                    int id;
-                    if (open3 >= 0 && int.TryParse(line.Substring(1, close1 - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out id))
-                    {
-                        flush();
-                        currentId = id;
-                        int lastClose = line.LastIndexOf('}');
-                        if (lastClose > open3) body.Append(line.Substring(open3 + 1, lastClose - open3 - 1));
-                        continue;
-                    }
-                }
-                if (currentId >= 0) body.Append(' ').Append(line);
+                if (entry.Id >= 0) result[entry.Id] = Clean(entry.Text);
             }
-            flush();
             return result;
         }
 

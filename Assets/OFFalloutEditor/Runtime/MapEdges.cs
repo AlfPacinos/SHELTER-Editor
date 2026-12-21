@@ -81,6 +81,8 @@ namespace OFFalloutEditor
             if (list.Count == 0) list = CreateDefault(map);
             // Keep version 2 (angled edges) when the loaded file had it.
             bool version2 = list.Any(b => b.Version2Data != null);
+            // A newly added elevation copies the angled-edge words of an elevation that has them.
+            int[] fallback = list.Select(b => b.Version2Data).FirstOrDefault(d => d != null);
             var w = new BigEndianWriter();
             w.Bytes(Encoding.ASCII.GetBytes("EDGE"));
             w.Int32(version2 ? 2 : 1);
@@ -90,8 +92,9 @@ namespace OFFalloutEditor
                 w.Int32(b.Elevation);
                 if (version2 && !firstSeen[b.Elevation])
                 {
+                    int[] data = b.Version2Data ?? fallback;
                     for (int i = 0; i < V2Words; i++)
-                        w.Int32(b.Version2Data != null && i < b.Version2Data.Length ? b.Version2Data[i] : 0);
+                        w.Int32(data != null && i < data.Length ? data[i] : 0);
                 }
                 firstSeen[b.Elevation] = true;
                 w.Int32(b.Left);

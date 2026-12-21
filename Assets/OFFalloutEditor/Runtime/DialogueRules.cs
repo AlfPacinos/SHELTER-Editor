@@ -38,6 +38,10 @@ namespace OFFalloutEditor
     public static class DialogueRules
     {
         public static readonly string[] OpWords = { "at least", "at most", "is", "is not", "more than", "less than" };
+        public const int SmoothTalkerPerk = 49;
+
+        /// <summary>The game's has_trait(0, ...) gives the perk rank. The test character only has or lacks a perk, so "has" is rank 1.</summary>
+        public static int PerkRank(TestCharacter p, int perk) { return p.Perks.Contains(perk) ? 1 : 0; }
 
         public static int Actual(DialogueCondition c, TestCharacter p)
         {
@@ -51,7 +55,7 @@ namespace OFFalloutEditor
                 case CondKind.GlobalVar: case CondKind.Quest: return p.Global(c.Ref);
                 case CondKind.LocalVar: return p.Local(c.Ref);
                 case CondKind.Karma: return p.Karma;
-                case CondKind.Perk: return p.Perks.Contains(c.Ref) ? 1 : 0;
+                case CondKind.Perk: return PerkRank(p, c.Ref);
                 case CondKind.Trait: return p.Traits.Contains(c.Ref) ? 1 : 0;
             }
             return 0;
@@ -107,7 +111,10 @@ namespace OFFalloutEditor
                 case CondKind.Level: return "Level " + op + " " + c.Value;
                 case CondKind.Gender: return (c.Op == CondOp.NotEqual) == (c.Value == 0) ? "Player is female" : "Player is male";
                 case CondKind.Karma: return "Karma " + op + " " + c.Value;
-                case CondKind.Perk: return (Compare(1, c.Op, c.Value) ? "Has perk " : "Lacks perk ") + RefName(c.Kind, c.Ref, names, protos, quests);
+                case CondKind.Perk:
+                    // Values above 1 test the perk rank, as the game does.
+                    if (c.Value > 1) return "Perk " + RefName(c.Kind, c.Ref, names, protos, quests) + " rank " + op + " " + c.Value;
+                    return (Compare(1, c.Op, c.Value) ? "Has perk " : "Lacks perk ") + RefName(c.Kind, c.Ref, names, protos, quests);
                 case CondKind.Trait: return (Compare(1, c.Op, c.Value) ? "Has trait " : "Lacks trait ") + RefName(c.Kind, c.Ref, names, protos, quests);
                 case CondKind.Item: return "Carries " + op + " " + c.Value + " x " + RefName(c.Kind, c.Ref, names, protos, quests);
                 case CondKind.Quest: return "Quest " + RefName(c.Kind, c.Ref, names, protos, quests) + " stage " + op + " " + c.Value;

@@ -23,7 +23,7 @@ namespace OFFalloutEditor
             if (clicked) openChoiceKey = openChoiceKey == key ? null : key;
             if (openChoiceKey != key) return index;
             GUILayout.BeginVertical(boxStyle);
-            choiceScroll = GUILayout.BeginScrollView(choiceScroll, GUILayout.Height(Mathf.Min(200f, options.Length * 24f + 6f)));
+            ruleChoiceScroll = GUILayout.BeginScrollView(ruleChoiceScroll, GUILayout.Height(Mathf.Min(200f, options.Length * 24f + 6f)));
             for (int i = 0; i < options.Length; i++)
                 if (GUILayout.Button((i == index ? "> " : "") + options[i])) { index = i; openChoiceKey = null; }
             GUILayout.EndScrollView();
@@ -42,7 +42,7 @@ namespace OFFalloutEditor
                 int kind = Pick(k + "kind", (int)c.Kind, CondNames, 130);
                 if (kind != (int)c.Kind) { c.Kind = (CondKind)kind; c.Ref = 0; c.Value = DefaultValue(c.Kind); graphDirty = true; }
                 GUILayout.Label(DialogueRules.Describe(c, gameNames, protos, questBook), miniWrap);
-                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();
                 if (c.Kind == CondKind.Gender)
                 {
@@ -89,7 +89,7 @@ namespace OFFalloutEditor
                 int kind = Pick(k + "kind", (int)a.Kind, ActionNames, 130);
                 if (kind != (int)a.Kind) { a.Kind = (ActionKind)kind; a.Ref = 0; a.Value = 1; graphDirty = true; }
                 GUILayout.Label(DialogueRules.Describe(a, gameNames, protos, questBook), miniWrap);
-                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();
                 CondKind refKind = a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? CondKind.Item
                     : a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal ? CondKind.GlobalVar

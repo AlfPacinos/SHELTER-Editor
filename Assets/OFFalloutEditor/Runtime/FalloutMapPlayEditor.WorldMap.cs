@@ -195,8 +195,7 @@ namespace OFFalloutEditor
                 string dataDir = Path.Combine(gameFolder, "data", "data");
                 Directory.CreateDirectory(dataDir);
                 string path = Path.Combine(dataDir, "city.txt");
-                if (File.Exists(path) && !File.Exists(path + ".bak")) File.Copy(path, path + ".bak");
-                File.WriteAllText(path, worldLocations.Write(), Encoding.GetEncoding(28591));
+                SafeFile.WriteText(path, worldLocations.Write(), true);
                 worldDirty = false;
                 ShowMessage("World map saved", "Wrote data\\data\\city.txt (" + worldLocations.Locations.Count + " locations).\nThe game keeps world map state in saved games: start a new game to see the changes.");
             }

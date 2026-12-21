@@ -81,7 +81,9 @@ namespace OFFalloutEditor
                     r.Int32(); // next pointer placeholder; the engine ignores it
                     if (length < 0 || length > 16)
                         throw new InvalidDataException("Invalid script extent length " + length + " at 0x" + (r.Position - 8).ToString("X") + ".");
-                    for (int i = 0; i < expected; i++) map.Scripts[listIndex].Add(slots[i]);
+                    // Slots past the extent length are padding: the engine does not load them.
+                    int live = Math.Min(expected, length);
+                    for (int i = 0; i < live; i++) map.Scripts[listIndex].Add(slots[i]);
                     readSoFar += expected;
                 }
             }
@@ -168,8 +170,12 @@ namespace OFFalloutEditor
             return rec;
         }
 
-        private static MapObject ReadObject(BigEndianReader r, FalloutMap map, int elevation, Func<int, int?> subtypeResolver)
+        private const int MaxInventoryDepth = 8;
+
+        private static MapObject ReadObject(BigEndianReader r, FalloutMap map, int elevation, Func<int, int?> subtypeResolver, int depth = 0)
         {
+            if (depth > MaxInventoryDepth)
+                throw new InvalidDataException("Items are nested inside other items more than " + MaxInventoryDepth + " levels deep at 0x" + r.Position.ToString("X") + ". The map is probably damaged.");
             var obj = new MapObject();
             obj.Id = r.Int32();
             obj.Tile = r.Int32();
@@ -214,7 +220,7 @@ namespace OFFalloutEditor
             {
                 var entry = new InventoryEntry();
                 entry.Quantity = r.Int32();
-                entry.Item = ReadObject(r, map, elevation, subtypeResolver);
+                entry.Item = ReadObject(r, map, elevation, subtypeResolver, depth + 1);
                 obj.Inventory.Add(entry);
             }
             return obj;

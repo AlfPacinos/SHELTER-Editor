@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace OFFalloutEditor
 {
-    public sealed class FalloutMap
+    public sealed partial class FalloutMap
     {
         public int Version = 20;
         public string Name = "NEWMAP.MAP";
@@ -133,32 +133,6 @@ namespace OFFalloutEditor
             for (int e = 0; e < MapConstants.ElevationCount; e++)
             {
                 if (Tiles[e] == null) Flags |= MapConstants.ElevationAbsentBit(e);
-            }
-        }
-
-        public int AllocateObjectId(HashSet<int> alsoUsed = null)
-        {
-            var used = new HashSet<int>();
-            foreach (var list in Objects)
-            {
-                foreach (var obj in list) CollectIds(obj, used);
-            }
-            if (alsoUsed != null) used.UnionWith(alsoUsed);
-            int start = used.Count == 0 ? 1 : (used.Max() % (MapConstants.PlayerObjectId - 1)) + 1;
-            for (int i = 0; i < MapConstants.PlayerObjectId - 1; i++)
-            {
-                int candidate = ((start - 1 + i) % (MapConstants.PlayerObjectId - 1)) + 1;
-                if (!used.Contains(candidate)) return candidate;
-            }
-            throw new InvalidOperationException("No free object id below the party range (18000).");
-        }
-
-        private static void CollectIds(MapObject obj, HashSet<int> ids)
-        {
-            ids.Add(obj.Id);
-            foreach (var entry in obj.Inventory)
-            {
-                if (entry.Item != null) CollectIds(entry.Item, ids);
             }
         }
 

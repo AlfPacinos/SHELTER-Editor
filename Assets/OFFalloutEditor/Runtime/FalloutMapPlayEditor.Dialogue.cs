@@ -37,11 +37,11 @@ namespace OFFalloutEditor
                     if (GUILayout.Button(name)) { open = name; break; }
                 }
                 GUILayout.EndScrollView();
-                if (open != null) OpenDialogue(open);
+                if (open != null) { OpenDialogue(open); GUIUtility.ExitGUI(); }
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("New dialogue"))) NewDialogue();
-            if (dialogueDoc != null && GUILayout.Button(Tip("Reload")) && gameFs != null) OpenDialogue(dialogueDoc.Name);
+            if (GUILayout.Button(Tip("New dialogue"))) { NewDialogue(); GUIUtility.ExitGUI(); }
+            if (dialogueDoc != null && GUILayout.Button(Tip("Reload")) && gameFs != null) { OpenDialogue(dialogueDoc.Name); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             if (dialogueDoc == null)
             {
@@ -72,7 +72,7 @@ namespace OFFalloutEditor
                 entry.Text = GUILayout.TextArea(entry.Text ?? "", GUILayout.MinHeight(48));
                 if (GUILayout.Button(Tip("Remove line"), GUILayout.Width(90))) removeIndex = i;
                 GUILayout.EndVertical();
-                if (removeIndex >= 0) { dialogueDoc.Entries.RemoveAt(removeIndex); break; }
+                if (removeIndex >= 0) { dialogueDoc.Entries.RemoveAt(removeIndex); GUIUtility.ExitGUI(); break; }
             }
             GUILayout.EndScrollView();
             if (GUILayout.Button(Tip("Add line")))
@@ -125,7 +125,7 @@ namespace OFFalloutEditor
             try
             {
                 Directory.CreateDirectory(dir);
-                File.WriteAllBytes(Path.Combine(dir, dialogueDoc.Name), dialogueDoc.WriteBytes());
+                SafeFile.Write(Path.Combine(dir, dialogueDoc.Name), dialogueDoc.WriteBytes(), true);
             }
             catch (Exception ex) { ShowMessage("Could not save the dialogue", ex.Message); dialogueStatus = "Not saved: " + ex.Message; return false; }
             RememberDialogueName(dialogueDoc.Name);
@@ -144,7 +144,7 @@ namespace OFFalloutEditor
                 string error;
                 if (!DialogueDocument.IsValidName(fileName, out error)) { ShowMessage("Invalid dialogue file name", error); return; }
                 dialogueDoc.Name = DialogueDocument.NormalizeName(fileName);
-                try { File.WriteAllBytes(path, dialogueDoc.WriteBytes()); }
+                try { SafeFile.Write(path, dialogueDoc.WriteBytes(), true); }
                 catch (Exception ex) { ShowMessage("Could not save the dialogue", ex.Message); return; }
                 string dir = Path.GetDirectoryName(path) ?? "";
                 PlayerPrefs.SetString(PrefLastDir, dir);

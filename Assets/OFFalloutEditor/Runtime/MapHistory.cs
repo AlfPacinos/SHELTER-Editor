@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// Undo and redo for map edits. Keeps full map copies. Edits close together in time
+    /// Undo and redo for map edits. Keeps full map copies (and the Hi-Res edges when given). Edits close together in time
     /// (typing a value, one paint drag) become one step.
     /// </summary>
     public sealed class MapHistory
@@ -12,9 +13,15 @@ namespace OFFalloutEditor
         public const int MaxSteps = 40;
         private const double GroupSeconds = 1.0;
 
-        private readonly List<FalloutMap> undo = new List<FalloutMap>();
-        private readonly List<FalloutMap> redo = new List<FalloutMap>();
-        private FalloutMap baseline;
+        private sealed class Step
+        {
+            public FalloutMap Map;
+            public List<EdgeBlock> Edges;
+        }
+
+        private readonly List<Step> undo = new List<Step>();
+        private readonly List<Step> redo = new List<Step>();
+        private Step baseline;
         private DateTime lastCommit = DateTime.MinValue;
         private bool groupBroken = true;
 
@@ -22,12 +29,29 @@ namespace OFFalloutEditor
         public bool CanRedo { get { return redo.Count > 0; } }
         public int UndoCount { get { return undo.Count; } }
 
+        /// <summary>The edges of the step the last Undo or Redo went to (a copy), or null when none were stored.</summary>
+        public List<EdgeBlock> RestoredEdges { get; private set; }
+
+        private static Step Snap(FalloutMap map, IList<EdgeBlock> edges)
+        {
+            return new Step { Map = map.Clone(), Edges = CloneEdges(edges) };
+        }
+
+        public static List<EdgeBlock> CloneEdges(IList<EdgeBlock> edges)
+        {
+            return edges?.Select(e => new EdgeBlock
+            {
+                Elevation = e.Elevation, Left = e.Left, Top = e.Top, Right = e.Right, Bottom = e.Bottom,
+                Version2Data = e.Version2Data == null ? null : (int[])e.Version2Data.Clone()
+            }).ToList();
+        }
+
         /// <summary>Forgets all steps. Call after New, Open or Generate.</summary>
-        public void Reset(FalloutMap current)
+        public void Reset(FalloutMap current, IList<EdgeBlock> edges = null)
         {
             undo.Clear();
             redo.Clear();
-            baseline = current == null ? null : current.Clone();
+            baseline = current == null ? null : Snap(current, edges);
             groupBroken = true;
         }
 
@@ -38,7 +62,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Records the map after an edit. The state before the edit becomes an undo step.</summary>
-        public void Commit(FalloutMap current)
+        public void Commit(FalloutMap current, IList<EdgeBlock> edges = null)
         {
             if (current == null) return;
             DateTime now = DateTime.UtcNow;
@@ -49,7 +73,7 @@ namespace OFFalloutEditor
                 if (undo.Count > MaxSteps) undo.RemoveAt(0);
             }
             redo.Clear();
-            baseline = current.Clone();
+            baseline = Snap(current, edges);
             lastCommit = now;
             groupBroken = false;
         }
@@ -57,23 +81,24 @@ namespace OFFalloutEditor
         /// <summary>Returns the map before the last step, or null when there is nothing to undo.</summary>
         public FalloutMap Undo()
         {
-            if (undo.Count == 0) return null;
-            if (baseline != null) redo.Add(baseline);
-            baseline = undo[undo.Count - 1];
-            undo.RemoveAt(undo.Count - 1);
-            groupBroken = true;
-            return baseline.Clone();
+            return Move(undo, redo);
         }
 
         /// <summary>Returns the map after the last undone step, or null when there is nothing to redo.</summary>
         public FalloutMap Redo()
         {
-            if (redo.Count == 0) return null;
-            if (baseline != null) undo.Add(baseline);
-            baseline = redo[redo.Count - 1];
-            redo.RemoveAt(redo.Count - 1);
+            return Move(redo, undo);
+        }
+
+        private FalloutMap Move(List<Step> from, List<Step> to)
+        {
+            if (from.Count == 0) return null;
+            if (baseline != null) to.Add(baseline);
+            baseline = from[from.Count - 1];
+            from.RemoveAt(from.Count - 1);
             groupBroken = true;
-            return baseline.Clone();
+            RestoredEdges = CloneEdges(baseline.Edges);
+            return baseline.Map.Clone();
         }
     }
 }

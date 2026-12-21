@@ -90,10 +90,10 @@ namespace OFFalloutEditor
 
         private List<ValidationIssue> lastIssues = new List<ValidationIssue>();
         private string statusMessage = "Ready.";
-        private Vector2 sideScroll;
+        private Vector2 sideScroll, pickerSideScroll;
         private Vector2 issuesScroll;
         private Vector2 paletteScroll;
-        private Vector2 varsScroll;
+        private Vector2 varsScroll, localVarsScroll;
         private bool showReserved;
         private Rect lastCanvasRect = new Rect(400f, 110f, 800f, 600f);
 
@@ -107,7 +107,7 @@ namespace OFFalloutEditor
 
         private GUIStyle boldStyle, miniStyle, wrapStyle, boxStyle, overlayStyle, overlaySmallStyle;
         private string openChoiceKey;
-        private Vector2 choiceScroll;
+        private Vector2 choiceScroll, ruleChoiceScroll;
 
         // Message box and confirm box state.
         private string modalTitle;

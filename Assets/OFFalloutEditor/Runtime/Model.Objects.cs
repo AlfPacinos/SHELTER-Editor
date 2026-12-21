@@ -96,6 +96,4 @@ namespace OFFalloutEditor
         /// <summary>Version 2 .edg data (angled edges and flags, 5 words) of the first block of a level; null for version 1.</summary>
         public int[] Version2Data;
     }
-
-    /// <summary>Complete editable representation of one Fallout MAP file.</summary>
 }

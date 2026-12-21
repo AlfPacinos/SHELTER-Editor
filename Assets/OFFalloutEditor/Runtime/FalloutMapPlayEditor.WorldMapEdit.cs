@@ -36,7 +36,7 @@ namespace OFFalloutEditor
                 WorldLocation l = worldLocations.Locations[i];
                 if (find.Length > 0 && !l.Name.ToLowerInvariant().Contains(find)) continue;
                 string label = i.ToString("00") + "  " + l.Name + (l.StartOn ? "" : "  (hidden)");
-                if (GUILayout.Toggle(i == selLocation, label, "Button") && i != selLocation) { selLocation = i; CenterWorldOn(l); }
+                if (GUILayout.Toggle(i == selLocation, label, "Button") && i != selLocation) { selLocation = i; CenterWorldOn(l); GUIUtility.ExitGUI(); }
             }
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
@@ -74,7 +74,7 @@ namespace OFFalloutEditor
             }
             Mini("Town map art -1: the location has no town map; travel goes straight to entrance 0.");
             if (selLocation < worldLocations.OriginalCount) Mini("Scripts find locations by number, so game locations cannot be removed. Untick \"Known\" to hide one.");
-            else if (GUILayout.Button(Tip("Remove this location"))) { worldLocations.Locations.RemoveAt(selLocation); selLocation = -1; worldDirty = true; fieldLabelWidth = oldLabel; return; }
+            else if (GUILayout.Button(Tip("Remove this location"))) { worldLocations.Locations.RemoveAt(selLocation); selLocation = -1; worldDirty = true; fieldLabelWidth = oldLabel; GUIUtility.ExitGUI(); }
 
             GUILayout.Space(8);
             Bold("Entrances");
@@ -91,7 +91,7 @@ namespace OFFalloutEditor
                 GUI.enabled = target != null && target.File != null;
                 if (GUILayout.Button(Tip("Open map"), GUILayout.Width(80))) { string file = target.File; worldMapOpen = false; ConfirmDiscardThen(() => { OpenFromGame(file); if (map != null && e.Tile >= 0) JumpTo(e.Tile, Mathf.Max(0, e.Elevation)); }); }
                 GUI.enabled = true;
-                if (GUILayout.Button(Tip("x"), GUILayout.Width(24)) && l.Entrances.Count > 1) { l.Entrances.RemoveAt(n); worldDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24)) && l.Entrances.Count > 1) { l.Entrances.RemoveAt(n); worldDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();
                 int mapIndex = Mathf.Max(0, worldLocations.Maps.FindIndex(m => m == target));
                 int picked = Pick("wm" + selLocation + "e" + n, mapIndex, worldMapNames, 0);

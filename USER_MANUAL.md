@@ -67,9 +67,9 @@ Toolbar buttons:
 - **New** — make a new empty map in the selected game format.
 - **Open Map...** — open a `.MAP` or `.SAV` file from disk. Gzip `.SAV` files are unpacked when read. When the file is inside another game install (for example a mod folder such as `FOC Demo\mods\foc\maps`), the editor first loads that install as the game folder, because the map needs that game's own prototypes.
 - **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to see a picture of the whole map with its elevations and object count; click it again, or press **Open**, to open it. **Open Map...** in Play mode shows the same picture when you click a .MAP file. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
-- **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 40 steps. **New**, **Open** and **Open from Game** start a new history. Undo works for map data; dialogue text and Hi-Res edge values are not part of it.
+- **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 40 steps. **New**, **Open** and **Open from Game** start a new history. Undo works for map data; dialogue text and Hi-Res edge values are not part of it. Undo also takes back changes to the Hi-Res map edges.
 - **Save** — write the current map. Errors block saving.
-- **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose.
+- **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose. If a file with that name is already there, the editor asks first and keeps the old file once as `<name>.bak`. Saves go to a temporary file first, so a failed save never leaves a half-written map.
 - **Game Folder...** — choose the Fallout game folder.
 - **Test in Game** — write the map to the game folder and start the engine on it. See section 12.
 - On the right, the toolbar shows the file name, or "Unsaved changes".
@@ -230,6 +230,8 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 - `<game>\scripts_src\<name>.ssl` — the script source. It uses only built-in script commands, so it needs no header files.
 - `<game>\data\text\english\dialog\<NAME>.MSG` — the text: the refusal line is 100, each node's NPC line is 200, 220, 240 and so on, and its replies follow it (201, 202, ...).
 - With **sslc.exe** set (sfall's script compiler, under **Export** in the dialogue settings), it also compiles `<game>\data\scripts\<name>.int`. Without it, compile the `.ssl` yourself.
+- The settings panel lists problems that block export, and warnings. One warning: a dialogue that uses local variables needs `# local_vars=N` (or more) on its line in `scripts.lst`; export checks the game's `scripts.lst` and says when the number is too low.
+- **Test**: like in the game, ranks of the Smooth Talker perk count as extra Intelligence when the simulator decides which replies show.
 
 The NPC's script must be the line set in **scripts.lst line**, and that line needs enough local variables for the local variables the dialogue uses.
 
@@ -239,7 +241,7 @@ Each Pip-Boy quest is a global variable that holds its stage. The Pip-Boy lists 
 
 - The left list shows the quests by place. **Find** filters it. Click a quest to edit its Pip-Boy text, the place it is **Listed under**, its variable (with a **Find** box), **Shown from stage**, **Done from stage** and a note.
 - **New quest** adds a quest with a new global variable, under the place of the selected quest. **Delete quest** removes it from the list.
-- **Save to game folder** writes `data\data\quests.txt` and `data\text\english\game\quests.msg` as loose files. New quests also add their variables to `data\data\vault13.gam`; saved games made before that will not have the new variables, so start a new game to test.
+- **Save to game folder** writes `data\data\quests.txt` and `data\text\english\game\quests.msg` as loose files. New quests also add their variables to `data\data\vault13.gam`; saved games made before that will not have the new variables, so start a new game to test. Files that were already there are kept once as `.bak`.
 - In the dialogue designer, use the condition **Quest stage** and the result **Set quest stage** to move a quest on.
 
 ### World map editor (Play mode, Fallout 2)
@@ -306,7 +308,7 @@ Backups:
 To undo the test, click **Restore game files (undo Test in Game)** in the Check tab, or click **Tools > S.H.E.L.T.E.R. > Restore Game Config**. The editor:
 
 - puts the original `StartingMap` line back in `ddraw.ini`. Other changes you made to `ddraw.ini` after the test stay.
-- puts back the map and `.edg` files that the test replaced, and deletes the ones that only the test added.
+- puts back the map and `.edg` files that the test replaced, and deletes the ones that only the test added. A file you changed after the test (for example saved over it) is left alone, with its backup, and the message names it.
 - deletes the backup files.
 
 The editor reads and writes `ddraw.ini` byte for byte, so comments in other languages stay as they are.

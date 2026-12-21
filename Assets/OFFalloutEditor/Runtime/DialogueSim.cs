@@ -78,7 +78,8 @@ namespace OFFalloutEditor
         {
             var list = new List<SimOption>();
             if (Current == null) return list;
-            int iq = Player.Special[4];
+            // Like giQ_Option in the game: Smooth Talker ranks count as extra Intelligence.
+            int iq = Player.Special[4] + DialogueRules.PerkRank(Player, DialogueRules.SmoothTalkerPerk);
             for (int i = 0; i < Current.Replies.Count; i++)
             {
                 DialogueReply r = Current.Replies[i];

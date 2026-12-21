@@ -176,6 +176,15 @@ namespace OFFalloutEditor
             return values;
         }
 
+        /// <summary>fallout.cfg for Fallout 1 (DAT1 master.dat), fallout2.cfg for Fallout 2; the other one if it is missing.</summary>
+        private static string GameConfigPath(string root)
+        {
+            bool fallout1 = Dat1Archive.HasDat1Header(System.IO.Path.Combine(root, "master.dat"));
+            string first = System.IO.Path.Combine(root, fallout1 ? "fallout.cfg" : "fallout2.cfg");
+            string second = System.IO.Path.Combine(root, fallout1 ? "fallout2.cfg" : "fallout.cfg");
+            return File.Exists(first) || !File.Exists(second) ? first : second;
+        }
+
         private static string CfgValue(Dictionary<string, string> cfg, string key, string fallback)
         {
             string value;

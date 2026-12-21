@@ -55,7 +55,7 @@ namespace OFFalloutEditor
                 GUILayout.Label("Rule " + (i + 1) + ": open at", GUILayout.Width(110));
                 int pick = Pick("start" + i, NodeIndex(s.Node) - 1, graph.Nodes.Select(n => n.Title).ToArray(), 160);
                 if (pick >= 0 && pick < graph.Nodes.Count && graph.Nodes[pick].Id != s.Node) { s.Node = graph.Nodes[pick].Id; graphDirty = true; }
-                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { graph.Starts.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); break; }
+                if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { graph.Starts.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();
                 DrawConditions(s.Conditions, "start" + i);
                 GUILayout.EndVertical();
@@ -75,6 +75,7 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             Bold(issues.Count == 0 ? "No problems found." : issues.Count + " problem(s):");
             foreach (string issue in issues) Mini("- " + issue);
+            foreach (string warning in graph.Warnings()) Mini("Warning: " + warning);
         }
 
         private void DrawNodeEditor(DialogueNode n)
@@ -97,9 +98,9 @@ namespace OFFalloutEditor
             {
                 DialogueReply r = n.Replies[i];
                 bool on = i == selReply;
-                if (GUILayout.Button((i + 1) + ". " + (string.IsNullOrEmpty(r.Text) ? "(empty)" : r.Text), on ? accentStyleButton : GUI.skin.button)) selReply = on ? -1 : i;
+                if (GUILayout.Button((i + 1) + ". " + (string.IsNullOrEmpty(r.Text) ? "(empty)" : r.Text), on ? accentStyleButton : GUI.skin.button)) { selReply = on ? -1 : i; GUIUtility.ExitGUI(); }
             }
-            if (n.Replies.Count < 19 && GUILayout.Button(Tip("Add reply"))) { n.Replies.Add(new DialogueReply { Text = "..." }); selReply = n.Replies.Count - 1; graphDirty = true; }
+            if (n.Replies.Count < 19 && GUILayout.Button(Tip("Add reply"))) { n.Replies.Add(new DialogueReply { Text = "..." }); selReply = n.Replies.Count - 1; graphDirty = true; GUIUtility.ExitGUI(); }
             if (selReply >= 0 && selReply < n.Replies.Count) DrawReplyEditor(n, n.Replies[selReply]);
         }
 
@@ -139,9 +140,9 @@ namespace OFFalloutEditor
             }
             GUILayout.BeginHorizontal();
             int i = selReply;
-            if (GUILayout.Button(Tip("Up")) && i > 0) { n.Replies.RemoveAt(i); n.Replies.Insert(i - 1, r); selReply--; graphDirty = true; }
-            if (GUILayout.Button(Tip("Down")) && i < n.Replies.Count - 1) { n.Replies.RemoveAt(i); n.Replies.Insert(i + 1, r); selReply++; graphDirty = true; }
-            if (GUILayout.Button(Tip("Delete reply"))) { n.Replies.RemoveAt(i); selReply = -1; graphDirty = true; }
+            if (GUILayout.Button(Tip("Up")) && i > 0) { n.Replies.RemoveAt(i); n.Replies.Insert(i - 1, r); selReply--; graphDirty = true; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Down")) && i < n.Replies.Count - 1) { n.Replies.RemoveAt(i); n.Replies.Insert(i + 1, r); selReply++; graphDirty = true; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Delete reply"))) { n.Replies.RemoveAt(i); selReply = -1; graphDirty = true; GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
         }

@@ -45,6 +45,19 @@ namespace OFFalloutEditor
         public Dat1Archive(string path)
         {
             stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            try
+            {
+                LoadDirectory(path);
+            }
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
+        }
+
+        private void LoadDirectory(string path)
+        {
             long size = stream.Length;
             if (size < 20) throw new InvalidDataException("DAT1 archive is too small: " + path);
             uint folderCount = ReadU32At(0);

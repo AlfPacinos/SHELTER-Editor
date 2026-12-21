@@ -17,6 +17,7 @@ namespace OFFalloutEditor
 
         public static List<BuildingTemplate> Learn(GameFileSystem vfs, ProtoDatabase db, GameArt art, int maxMaps = 1000)
         {
+            Rejects.Clear();
             var found = new List<BuildingTemplate>();
             var prefixCache = new Dictionary<int, string>();
             var loose = new List<EdgeStamp>();

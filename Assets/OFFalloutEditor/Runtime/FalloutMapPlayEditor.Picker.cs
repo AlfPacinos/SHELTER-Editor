@@ -47,9 +47,10 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Up"), GUILayout.Width(46)))
             {
                 string parent = Path.GetDirectoryName(pickerDir.TrimEnd('\\', '/'));
-                if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent)) { pickerDir = parent; pickerError = ""; }
+                if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent)) { pickerDir = parent; pickerError = ""; GUIUtility.ExitGUI(); }
             }
-            pickerDir = GUILayout.TextField(pickerDir, GUILayout.ExpandWidth(true));
+            string typedDir = GUILayout.TextField(pickerDir, GUILayout.ExpandWidth(true));
+            if (typedDir != pickerDir) { pickerDir = typedDir; GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Go"), GUILayout.Width(46)))
             {
                 if (Directory.Exists(pickerDir)) pickerError = "";
@@ -117,6 +118,7 @@ namespace OFFalloutEditor
                                 if (accept != null) accept(f);
                                 return;
                             }
+                            GUIUtility.ExitGUI();
                         }
                     }
                 }
@@ -162,7 +164,10 @@ namespace OFFalloutEditor
                         GUILayout.EndHorizontal();
                         KeepTip(); GUILayout.EndArea();
                         pendingClosePicker = true;
-                        if (accept != null) accept(path);
+                        bool saving = pickerMode != PickerMode.OpenMap && pickerMode != PickerMode.OpenFile;
+                        if (accept != null && saving && File.Exists(path))
+                            ShowConfirm("Replace file?", Path.GetFileName(path) + " already exists in this folder. Replace it? The old file is kept once as " + Path.GetFileName(path) + ".bak.", () => accept(path));
+                        else if (accept != null) accept(path);
                         return;
                     }
                 }
@@ -181,7 +186,7 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(r, boxStyle);
             Bold(modalTitle ?? "");
             GUILayout.Space(8);
-            sideScroll = GUILayout.BeginScrollView(sideScroll, GUILayout.ExpandHeight(true));
+            pickerSideScroll = GUILayout.BeginScrollView(pickerSideScroll, GUILayout.ExpandHeight(true));
             GUILayout.Label(modalMessage ?? "", wrapStyle);
             GUILayout.EndScrollView();
             GUILayout.Space(6);
