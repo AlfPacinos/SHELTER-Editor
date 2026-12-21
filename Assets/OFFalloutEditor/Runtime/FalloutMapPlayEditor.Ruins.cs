@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>Draw ruin: pick a piece of ruined building from the city maps and click to place a copy.</summary>
+    /// <summary>Print ruin: pick a piece of ruined building from the city maps and click to place a copy.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private RuinFragments ruins;

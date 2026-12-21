@@ -61,6 +61,7 @@ namespace OFFalloutEditor
         private string HelpContext()
         {
             if (worldMapOpen) return "worldmap";
+            if (cavePlannerOpen) return "caveplanner";
             if (designerOpen) return "dialogue";
             if (questEditorOpen) return "quests";
             switch (tool)
@@ -78,7 +79,7 @@ namespace OFFalloutEditor
                 case ToolMode.ExitGrid: return "exits";
                 case ToolMode.Street: return "street";
                 case ToolMode.Ruin: return "ruin";
-                case ToolMode.Cave: return "cave";
+                case ToolMode.Cave: return "caveplanner";
             }
             switch (tab)
             {

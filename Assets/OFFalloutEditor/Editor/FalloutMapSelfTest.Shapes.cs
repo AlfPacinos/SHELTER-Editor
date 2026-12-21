@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace OFFalloutEditor
 {
-    /// <summary>Self test for Draw street, Draw cave and Draw ruin, with renders to look at.</summary>
+    /// <summary>Self test for Draw street, Draw cave and Print ruin, with renders to look at.</summary>
     public static partial class FalloutMapSelfTest
     {
         private static void TestShapes(string root)
@@ -63,6 +63,8 @@ namespace OFFalloutEditor
                     Check(pieces > 0 && closed, style.Label + ": the cave brush paints " + open.Count + " walkable squares with " + pieces + " cliff pieces, and every rock hex beside the floor blocks");
                     SaveBuildingShot(map, art, "cave_" + style.Maps.First(), BuildingGeometry.Hx(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), BuildingGeometry.Hy(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), 0.55f, false);
                 }
+
+                TestCavePlanner(db, art, caves);
 
                 foreach (string refMap in new[] { "V13ENT.MAP", "CAVE1.MAP", "CAVE6.MAP", "CAVE7.MAP", "ABBASEM.MAP" })
                 {

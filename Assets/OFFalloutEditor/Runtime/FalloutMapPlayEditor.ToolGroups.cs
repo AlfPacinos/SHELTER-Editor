@@ -12,7 +12,7 @@ namespace OFFalloutEditor
             ("Basics", new[] { ToolMode.Select, ToolMode.Object, ToolMode.Delete, ToolMode.Entrance }),
             ("Ground", new[] { ToolMode.Floor, ToolMode.Roof, ToolMode.Fill, ToolMode.FillRect, ToolMode.Erase, ToolMode.Road }),
             ("Buildings", new[] { ToolMode.Building, ToolMode.WallLine, ToolMode.Door, ToolMode.Window }),
-            ("Streets, ruins and caves", new[] { ToolMode.Street, ToolMode.Ruin, ToolMode.Cave }),
+            ("Streets, ruins and caves", new[] { ToolMode.Street, ToolMode.Ruin }),
             ("Make it playable", new[] { ToolMode.ExitGrid, ToolMode.Blocker })
         };
 
@@ -23,6 +23,7 @@ namespace OFFalloutEditor
             int at = Array.IndexOf(tools, tool);
             int picked = GUILayout.SelectionGrid(at, UiTips.Tips(names, "Tool:"), 2);
             if (picked != at && picked >= 0) { tool = tools[picked]; canvasDirty = true; GUIUtility.ExitGUI(); }
+            if (tools.Contains(ToolMode.Ruin) && GUILayout.Button(Tip("Cave planner..."))) { OpenCavePlanner(); GUIUtility.ExitGUI(); }
             GUILayout.Space(5);
         }
     }

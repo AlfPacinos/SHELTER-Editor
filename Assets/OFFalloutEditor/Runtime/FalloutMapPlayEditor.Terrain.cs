@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>Draw street, Draw ruin and Draw cave: shapes learned from the game's own maps.</summary>
+    /// <summary>Draw street, Print ruin and Draw cave: shapes learned from the game's own maps.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private CaveBrush caveBrushData;

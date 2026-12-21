@@ -25,7 +25,7 @@ namespace OFFalloutEditor
         private const string PrefLastDir = "OFFalloutEditor.Play.LastDirectory";
         private const int StorageFilter = -2;
 
-        private static readonly string[] ToolNames = { "Select", "Paint floor", "Paint roof", "Place object", "Delete object", "Set entrance", "Draw building", "Draw wall", "Add door", "Add window", "Fill", "Fill selection", "Erase", "Road brush", "Wall blocker", "Exit grids", "Draw street", "Draw ruin", "Draw cave" };
+        private static readonly string[] ToolNames = { "Select", "Paint floor", "Paint roof", "Place object", "Delete object", "Set entrance", "Draw building", "Draw wall", "Add door", "Add window", "Fill", "Fill selection", "Erase", "Road brush", "Wall blocker", "Exit grids", "Draw street", "Print ruin", "Draw cave" };
         private static readonly string[] ProtoFilterNames = { "All objects", "Items", "Critters", "Scenery", "Walls", "Misc", "Storage containers" };
         private static readonly int[] ProtoFilterTypes = { -1, (int)ObjectType.Item, (int)ObjectType.Critter, (int)ObjectType.Scenery, (int)ObjectType.Wall, (int)ObjectType.Misc, StorageFilter };
         private static readonly string[] EquipNames = { "Not equipped", "Left hand", "Right hand", "Worn" };

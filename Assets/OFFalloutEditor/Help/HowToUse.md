@@ -176,18 +176,21 @@ In the game, a wall stands on one hex. Wide wall sprites cover more hexes, and t
 - The **Wall blocker** tool adds them by hand, for example to close a gap.
 - **Show: Wall blockers** on the map bar shows them in orange.
 
-## Draw ruin {ruin}
+## Print ruin {ruin}
 Places a piece of a ruined building copied from the city encounter maps: broken walls, rubble, weeds and sidewalk.
-1. Pick **Draw ruin**. The first time, click **Learn ruins from the city maps**.
+1. Pick **Print ruin**. The first time, click **Learn ruins from the city maps**.
 2. Click a picture in the list, then click the map. A yellow outline shows where it goes.
 3. Turn on **Random piece after each click** for a different ruin every time.
 
-## Draw cave {cave}
-A brush for caves like the ones under Arroyo or at the Vault 13 entrance.
-1. Pick **Draw cave**. The first time, click **Learn caves from the game maps**.
-2. Pick the original cave to copy (**CAVE6**, **CAVE7**, **V13ENT**, **ABBASEM** and more).
-3. Paint the floor the player walks on. Rock, cliffs and boulders form around it, and every rock hex next to the floor blocks.
-4. Paint again to make the cave bigger. **Start a new cave** begins a separate one.
+## Cave planner {caveplanner}
+Plan a cave from above, then let the editor build it in the style of a cave from the game (the caves under Arroyo, the cave encounters, the Abbey, the Vault 13 entrance and more).
+1. In the **Build** tab, click **Cave planner...** (under Streets, ruins and caves). A top view of the map opens. Each cell is 2 x 2 floor squares.
+2. With the **Floor** brush, paint the rooms and tunnels where people walk. **Size** sets the brush size. Right click erases.
+3. With the **Exit** brush, paint at least one exit where the cave leads out. Exits get exit grids to the world map, and the player starts next to one.
+4. Pick the **Cave style** on the right. **Seed** gives a different cave from the same plan.
+5. Click **Generate cave**. Cave floor, rock walls, boulders and blockers are copied from the original cave, cell by cell. Outside the cave stays dark rock: caves have no sky.
+
+Only the planned area of the active elevation changes. **Undo** takes the whole cave back. The **Check** list on the right says what is missing, and warns about floor that cannot reach an exit.
 
 # Make the map playable
 

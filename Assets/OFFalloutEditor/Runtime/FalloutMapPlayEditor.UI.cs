@@ -34,6 +34,7 @@ namespace OFFalloutEditor
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
+            if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
             HandleUndoKeys();
             HandleStripKeys();
             // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.

@@ -97,7 +97,7 @@ namespace OFFalloutEditor
             return RockArt.Any(a.StartsWith);
         }
 
-        private static bool Removable(ProtoDatabase db, MapObject o)
+        internal static bool Removable(ProtoDatabase db, MapObject o)
         {
             if (o.Tile < 0 || PidUtil.IsExitGrid(o.Pid) || o.Pid == 0x0500000C) return false;
             return o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid) || (o.ObjectType == ObjectType.Scenery && o.Sid < 0);
