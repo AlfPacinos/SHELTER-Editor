@@ -25,6 +25,7 @@ namespace OFFalloutEditor
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
+            if (worldMapOpen) { DrawWorldMapEditor(); return; }
             HandleUndoKeys();
             HandleStripKeys();
             // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
@@ -84,6 +85,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button("Game Folder...", GUILayout.Width(104)))
                 StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder => TryLoadGameFolder(folder, true));
             if (GUILayout.Button("Test in Game", GUILayout.Width(96))) RunMapInGame();
+            if (GUILayout.Button("World Map", GUILayout.Width(84))) OpenWorldMapEditor();
             GUILayout.FlexibleSpace();
             string mapName = map == null ? "No map" : map.Name;
             GUILayout.Label(mapName, boldStyle);

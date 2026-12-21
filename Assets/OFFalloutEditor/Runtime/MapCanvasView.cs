@@ -17,13 +17,15 @@ namespace OFFalloutEditor
         public bool ShowHex = true;
         public bool ShowGrid = true;
         /// <summary>How strongly the tile grid is drawn, 0 (hidden) to 1.</summary>
-        public float GridOpacity = 0.35f;
+        public float GridOpacity = 0.10f;
         public bool ShowRoofs = true;
         public bool ShowWalls = true;
         /// <summary>Items, scenery and other objects that are not walls or critters.</summary>
         public bool ShowObjects = true;
         public bool ShowCritters = true;
         public bool ShowHexGrid;
+        /// <summary>Redraw calls and finished redraws, for the GUI test.</summary>
+        public int RedrawCalls, RedrawsDone;
         public bool ShowScrollBlockers, ShowWallBlockers, ShowLights, ShowExitGrids;
 
         public GameArt Art;
@@ -42,6 +44,16 @@ namespace OFFalloutEditor
 
         public Texture2D Texture { get { return texture; } }
         public bool NeedsRedraw { get { return dirty || fitPending || texture == null; } }
+
+        /// <summary>Puts a hex in the middle of the view at the current zoom.</summary>
+        public void CenterOnHex(int tile)
+        {
+            MapScenePainter.HexCenter(tile, out float x, out float y);
+            Zoom = Mathf.Max(Zoom, 0.5f);
+            Pan = new Vector2(-(x - WorldCenterX) * Zoom, -(y - WorldCenterY) * Zoom);
+            fitPending = false;
+            dirty = true;
+        }
 
         public void RequestFit()
         {

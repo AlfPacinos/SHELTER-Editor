@@ -9,59 +9,71 @@ namespace OFFalloutEditor
 {
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
+        private readonly PieceMapParameters pieceParams = new PieceMapParameters();
+        private PieceKit pieceKit;
+        private static readonly string[] PieceKindNames = { "Desert encounter", "Town", "Ruined city" };
+        private static readonly string[] PieceSizeNames = { "Small", "Medium", "Large" };
+
         private void DrawGenerateTab()
         {
-            Bold("Procedural map generator");
-            Box("Makes a new map from the parameters below. The result replaces the current map in the editor. Use Save As... to keep it.");
-            genParams.Name = TextField("Map name (8.3)", genParams.Name);
-            string nameError;
-            if (!MapNaming.IsValidMapName(genParams.Name, out nameError)) Box(nameError);
-            int genGameIndex = genParams.Game == FalloutGame.Fallout2 ? 1 : 0;
-            genGameIndex = EnumChoice<FalloutGame>("gengame", "Game format", genGameIndex);
-            genParams.Game = genGameIndex == 0 ? FalloutGame.Fallout1 : FalloutGame.Fallout2;
+            Bold("Map generator");
+            Box("Makes a new map from pieces of the game's own maps: ground with its edge tiles, roads, streets, houses and ruins. The map is ready to play: a start hex, exit grids to the world map on every side and scroll blockers around it. The result replaces the current map; Undo brings the old one back. Use Save As... to keep it.");
+            if (gameFs == null || protos == null || canvas.Art == null) { Box("Load the game folder first: the generator copies the game's maps."); return; }
+            pieceParams.Name = TextField("Map name (8.3)", pieceParams.Name);
+            if (!MapNaming.IsValidMapName(pieceParams.Name, out string nameError)) Box(nameError);
             GUILayout.BeginHorizontal();
-            genParams.Seed = IntField("Seed", genParams.Seed);
-            if (GUILayout.Button("New seed", GUILayout.Width(76))) genParams.Seed = new System.Random().Next(1, 999999);
+            pieceParams.Seed = IntField("Seed", pieceParams.Seed);
+            if (GUILayout.Button("New seed", GUILayout.Width(76))) pieceParams.Seed = new System.Random().Next(1, 999999);
             GUILayout.EndHorizontal();
-            genParams.Style = (GeneratedMapStyle)EnumChoice<GeneratedMapStyle>("genstyle", "Style", (int)genParams.Style);
-            genParams.AreaPercent = IntSlider("Area size (%)", genParams.AreaPercent, 20, 96);
-            genParams.ElevationCount = IntSlider("Elevations", genParams.ElevationCount, 1, 3);
-
-            GUILayout.Space(6);
-            Bold("Tiles (art IDs 0-4095)");
-            genParams.GroundTile = Mathf.Clamp(IntField("Ground floor tile", genParams.GroundTile), 0, 4095);
-            genParams.DetailTile = Mathf.Clamp(IntField("Detail floor tile", genParams.DetailTile), 0, 4095);
-            genParams.RoofTile = Mathf.Clamp(IntField("Building roof tile", genParams.RoofTile), 0, 4095);
-            if (protos != null)
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Kind", GUILayout.Width(fieldLabelWidth));
+            pieceParams.Kind = (PieceMapKind)GUILayout.Toolbar((int)pieceParams.Kind, PieceKindNames);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Size", GUILayout.Width(fieldLabelWidth));
+            pieceParams.Size = GUILayout.Toolbar(pieceParams.Size, PieceSizeNames);
+            GUILayout.EndHorizontal();
+            pieceParams.Density = IntSlider(pieceParams.Kind == PieceMapKind.Town ? "Houses and scenery (%)" : pieceParams.Kind == PieceMapKind.RuinedCity ? "Ruins and scenery (%)" : "Rocks, plants and ruins (%)", pieceParams.Density, 0, 100);
+            if (pieceParams.Kind == PieceMapKind.Town)
             {
-                string groundName = protos.TileName(genParams.GroundTile);
-                if (groundName != null) Mini("Ground tile name: " + groundName);
+                if (buildingStyles == null) { if (GUILayout.Button("Read house styles from the game maps")) { stylesRequested = true; EnsureBuildingStyles(); } }
+                else if (buildingStyles.Count > 0)
+                {
+                    string[] labels = buildingStyles.Select(b => b.Label).ToArray();
+                    int at = Mathf.Max(0, Array.IndexOf(labels, pieceParams.BuildingStyle));
+                    GUILayout.Label("House style", GUILayout.Width(fieldLabelWidth));
+                    pieceParams.BuildingStyle = labels[Pick("genhouse", at, labels, 0)];
+                }
             }
-            Wrap("Detail tile: roads and cave edge (Town/Cave), ground patches (Wasteland).");
-
+            if (pieceKit == null) Mini("The first map takes a few seconds: the generator reads the game's maps once.");
             GUILayout.Space(6);
-            genParams.Buildings = IntSlider("Buildings (Town style)", genParams.Buildings, 0, 20);
-            genParams.SceneryCount = IntSlider("Scenery objects", genParams.SceneryCount, 0, 150);
-            genParams.CritterCount = IntSlider("Critters", genParams.CritterCount, 0, 60);
-            genParams.ItemCount = IntSlider("Items on ground", genParams.ItemCount, 0, 80);
-            if (protos == null) Box("Load the game folder to place prototypes. Without game data the map gets tiles only.");
-            GUILayout.Space(6);
-            if (GUILayout.Button("Generate map", GUILayout.Height(28))) GenerateProceduralMap();
+            if (GUILayout.Button("Generate map", accentStyleButton, GUILayout.Height(30))) GeneratePieceMap();
         }
 
-        private void GenerateProceduralMap()
+        private void GeneratePieceMap()
         {
-            string error;
-            if (!MapNaming.IsValidMapName(genParams.Name, out error)) { ShowMessage("Invalid map name", error); return; }
+            if (!MapNaming.IsValidMapName(pieceParams.Name, out string error)) { ShowMessage("Invalid map name", error); return; }
             ConfirmDiscardThen(() =>
             {
-                FalloutMap generated = FalloutMap.CreateNew(genParams.Name, genParams.Game);
+                FalloutMap generated = FalloutMap.CreateNew(pieceParams.Name, FalloutGame.Fallout2);
                 string summary;
-                try { summary = MapGenerator.Generate(generated, genParams, protos); }
+                try
+                {
+                    if (pieceKit == null)
+                    {
+                        EnsureTileBlend();
+                        EnsureRuins();
+                        if (buildingStyles == null) { stylesRequested = true; EnsureBuildingStyles(); }
+                        pieceKit = new PieceKit { Db = protos, Blend = tileBlend, Ruins = ruins, Buildings = buildingStyles ?? new List<BuildingTemplate>() };
+                        pieceKit.LearnGroups(gameFs, canvas.Art);
+                    }
+                    pieceKit.Buildings = buildingStyles ?? pieceKit.Buildings;
+                    summary = PieceGenerator.Generate(generated, pieceParams, pieceKit);
+                }
                 catch (Exception ex) { ShowMessage("Could not generate map", ex.Message); return; }
                 map = generated;
                 currentPath = null;
-                newMapGame = genParams.Game;
+                newMapGame = FalloutGame.Fallout2;
                 activeElevation = 0;
                 selectedObject = null;
                 selectedProto = null;

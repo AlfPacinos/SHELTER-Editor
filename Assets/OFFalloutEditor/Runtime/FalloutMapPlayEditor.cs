@@ -97,7 +97,7 @@ namespace OFFalloutEditor
         private bool showReserved;
         private Rect lastCanvasRect = new Rect(400f, 110f, 800f, 600f);
 
-        private readonly MapGeneratorParameters genParams = new MapGeneratorParameters();
+
         private List<string> dialogueNames = new List<string>();
         private string dialogueSearch = "";
         private string dialogueStatus = "";

@@ -108,7 +108,7 @@ Tools (Build tab): **Select**, **Paint floor**, **Paint roof**, **Place object**
 - **Map index (maps.txt)** — map index in the game map list.
 - **Darkness** — map darkness value.
 - **Elevations** — **Elevation 0/1/2 present** toggles. Each present elevation holds 10000 floor/roof squares and up to 40000 object hexes. Removing an elevation with objects asks first and deletes those objects.
-- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Grid opacity** slider sets how strongly the grid lines show (5% to 100%).
+- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Grid opacity** slider sets how strongly the grid lines show (5% to 100%, 10% at start).
 - **Hi-Res Patch map edges (.edg)** — the four edge hex values (West, North, East, South) for each elevation, and **Reset edges to full map**. This section is shown when Hi-Res Patch is on.
 
 The saved-game flag of a loaded file is cleared when the map is saved.
@@ -242,6 +242,18 @@ Each Pip-Boy quest is a global variable that holds its stage. The Pip-Boy lists 
 - **Save to game folder** writes `data\data\quests.txt` and `data\text\english\game\quests.msg` as loose files. New quests also add their variables to `data\data\vault13.gam`; saved games made before that will not have the new variables, so start a new game to test.
 - In the dialogue designer, use the condition **Quest stage** and the result **Set quest stage** to move a quest on.
 
+### World map editor (Play mode, Fallout 2)
+
+Click **World Map** in the top bar to edit the locations of the Fallout 2 world map (`data\city.txt`). Load the game folder first. Fallout 1 keeps its locations inside the game program, so it cannot be edited here.
+
+- The world map picture shows every location as a circle: green if it is **Known at the start of the game**, grey if it is hidden until a script or the player finds it, orange for the picked one.
+- Click a circle to pick it and drag it to move it. Right drag pans the map, the wheel zooms. The list on the right (with **Find**) picks a location and moves the map to it.
+- Each location has a **Name**, **World X** and **World Y** (pixels on the world map), **Circle size** (Small, Medium, Large), **Locked** (Not set, Off, On), and the **Town map art** and **Town map label art** numbers (-1: no town map; travel goes straight to entrance 0).
+- **Entrances** are the ways in: each has **On**, the map (from `data\maps.txt`), its spot on the town map (**Town map X/Y**), and the **Elevation**, **Hex** and **Facing** to start on (-1: the map's own start). **Open map** opens that map in the editor. **Add entrance** adds one (up to 10); **x** removes one.
+- **New location** adds a location in the middle of the view, with an entrance to the map you have open if it is in `maps.txt`. New locations can be removed again; the game's own locations cannot, because scripts find locations by number. Untick **Known at the start of the game** to hide one instead.
+- **Save to game folder** writes `data\data\city.txt` as a loose file (an existing one is kept as `city.txt.bak` the first time). **Reload** reads it again from the game data. Saved games keep world map state, so start a new game to see the changes.
+- A new map needs its own line in `data\maps.txt` before an entrance can use it.
+
 ### Text lines (.MSG files)
 
 1. Click a dialogue name from the game data to open it, or click **New dialogue**. **Find dialogue** filters the list. **Reload** reads the file again from the game data.
@@ -255,18 +267,20 @@ The file uses the `{id}{sound}{text}` format with CRLF line ends. The editor kee
 
 ## 11. Generate map tab
 
-The generator makes a new map from parameters. The new map replaces the current map in the editor. Use **Save As...** to keep it.
+**Play mode editor:** the generator builds a new Fallout 2 map from pieces of the game's own maps. Load the game folder first. The first map takes a few seconds while the generator reads the game's maps.
 
 - **Map name (8.3)** — file name of the new map.
-- **Game format** — Fallout 1 or Fallout 2.
-- **Seed** and **New seed** — the random seed. The same seed and parameters always make the same map.
-- **Style** — **Town** (roads and roof rectangles), **Wasteland** (ground patches) or **Cave** (a noise blob with edge tiles).
-- **Area size (%)** — part of the map that gets tiles (20 to 96).
-- **Elevations** — number of present elevations (1 to 3). Higher elevations are left empty.
-- **Ground floor tile**, **Detail floor tile**, **Building roof tile** — tile art IDs (0-4095). The tab shows the name of the ground tile when the game folder is loaded. Detail tiles make roads and cave edges (Town/Cave) or ground patches (Wasteland).
-- **Buildings (Town style)**, **Scenery objects**, **Critters**, **Items on ground** — object counts.
+- **Seed** and **New seed** — the random seed. The same seed and settings always make the same map.
+- **Kind**:
+  - **Desert encounter** — desert ground from the DESERT encounter maps, patches of other ground with the game's own edge tiles, a track across the map, rocks and plants from the desert maps, and a few ruin pieces.
+  - **Town** — a main street and side streets (cross-sections learned from the game maps), houses of the **House style** you pick along the streets, each with a door on the side facing the nearest street.
+  - **Ruined city** — two broken streets and the ruin pieces of the city encounter maps (CITY1-6), with scenery from those maps.
+- **Size** — Small, Medium or Large.
+- The density slider (**Rocks, plants and ruins**, **Houses and scenery** or **Ruins and scenery**) sets how full the map is.
 
-Click **Generate map**. The entering point is in the middle of elevation 0. **Undo** brings back the map you had before you generated a new one. Without game data the map gets tiles only. Generated object scripts are not attached, so generated maps stay valid for any script list.
+Click **Generate map**. The map is ready to play: the start hex is on free ground near the middle, exit grids to the world map run along every side, and scroll blockers stand just outside them. The new map replaces the current one; **Undo** brings back the map you had. Use **Save As...** to keep it. Generated objects have no scripts.
+
+**Unity Editor window:** the Generate map tab there still has the older generator, with **Style** (Town, Wasteland, Cave), **Area size (%)**, **Elevations**, tile art IDs and object counts.
 
 ## 12. Test in Game
 
@@ -431,8 +445,10 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 - **Exit grids**: drag along a row or a column of hexes to place exit grids. Set where they lead before you drag: **Map** (-2 is the world map), **Hex**, **Elevation** and **Rotation**. Change one exit grid later in the **Objects** tab.
 - **Draw street**: drag along a row or a column of squares. The editor draws a street centred on your drag, as the game's maps lay them out: road tiles with lane marks and cracks, and curb (sidewalk) tiles on both sides, for example New Reno's 2 curb + 5 road + 2 curb. The first time, click **Learn streets from the game maps**. Pick the kind of street in the list (the road and side tiles, and how wide). Where a street crosses another of the same kind, the road goes on and the curbs stop, so they join into a crossing. A yellow outline shows the street while you drag.
 - **Draw ruin**: places a piece of a ruined building copied from the city encounter maps (CITY1 to CITY8): its broken walls, blockers, weeds and junk, and the sidewalks and rubble floor around it. The first time, click **Learn ruins from the city maps**. Click a picture in the list, then click the map: the ruin is centred on that hex. A yellow outline under the mouse shows where its walls go. Turn on **Random piece after each click** to get a different ruin each time.
-- **Draw cave**: a brush, like the road brush, for caves. Paint the walkable cave floor; the squares around it become rock, with cliff faces, boulders and blockers. The first time, click **Learn caves from the game maps**. Pick the original cave to copy in the list (for example **CAVE6**, **CAVE7**, **ABBASEM** or **V13ENT**). For each square the brush copies a square of that cave with the same rock around it (floor tile, cliff pieces, loose rocks and blockers), and keeps following the same part of the original cave while it fits, so cliffs stay whole. **Brush size** sets how wide the brush is. Paint again to widen the cave; **Start a new cave** begins a separate one. Rock hexes beside the walkable floor always block.
+- **Draw cave**: a brush, like the road brush, for caves. Paint the walkable cave floor; the squares around it become rock, with cliff faces, boulders and blockers. The first time, click **Learn caves from the game maps**. Pick the original cave to copy in the list; it starts with **CAVE6**, **CAVE7**, **V13ENT** and **ABBASEM**. Maps that are mostly desert with a cave mouth are not in the list, and desert squares near a cave mouth are never copied. For each square the brush copies a square of that cave with the same rock around it (floor tile, cliff pieces, loose rocks and blockers), and keeps following the same part of the original cave while it fits, so cliffs stay whole. **Brush size** sets how wide the brush is. Paint again to widen the cave; **Start a new cave** begins a separate one. Rock hexes beside the walkable floor always block.
 
-**Show:** switches on the map bar show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, in the grid colour and **Grid opacity**), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
+**Exit grids lead somewhere:** double click a green exit grid on the map to open the map it leads to, at its destination hex and elevation (it asks first if you have unsaved changes). An exit grid to the world map only says so in the status line.
+
+**Show:** switches on the map bar (also in the **Map** tab of the Play mode editor, as **Show walls**, **Show hex grid** and so on) show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, in the grid colour and **Grid opacity**), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
 
 The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`). The Unity Editor window and the batch self test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`). The Unity Editor assembly references the runtime assembly, so both use the same map, game data, validation, inventory, dialogue and generator code.

@@ -103,6 +103,7 @@ namespace OFFalloutEditor
                 if (gameFs != null) gameFs.Dispose();
                 if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
                 gameFs = vfs;
+                mapIndexLookup = null;
                 vfs = null;
                 protos = db;
                 thumbs.Clear();

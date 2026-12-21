@@ -70,7 +70,8 @@ namespace OFFalloutEditor
                 {
                     if (o.Tile < 0 || !inside(o.Tile)) continue;
                     bool keep = groupSet.Contains(o) || BuildingTemplate.IsBlocker(db, o.Pid)
-                        || (o.ObjectType == ObjectType.Scenery && o.Sid < 0 && !PidUtil.IsExitGrid(o.Pid) && o.Pid != 0x0500000C);
+                        || (o.ObjectType == ObjectType.Scenery && o.Sid < 0 && !PidUtil.IsExitGrid(o.Pid) && o.Pid != 0x0500000C
+                            && !Path.GetFileName(art.ResolveObjectArt(o.Fid) ?? "").StartsWith("black", StringComparison.OrdinalIgnoreCase));
                     if (keep) f.Objects.Add(o.Clone());
                 }
                 for (int hy = f.Hy0; hy <= f.Hy1; hy += 2)

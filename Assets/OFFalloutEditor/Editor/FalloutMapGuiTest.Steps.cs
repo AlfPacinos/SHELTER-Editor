@@ -344,6 +344,29 @@ namespace OFFalloutEditor
                 {
                     var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
                     if (play != null) Check(((MapCanvasView)Get(play, "canvas")).ShowWalls, "A second click shows the walls again");
+                    if (play != null) SessionState.SetString("OFGuiTest.Pixels", PixelSum(play).ToString());
+                    // A click as a person makes it: press, a few frames, release.
+                    SendBarSwitch(play, "Roofs", true, false);
+                    Next(291, 1);
+                    break;
+                }
+                case 291:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    SendBarSwitch(play, "Roofs", false, true);
+                    Next(292, 2);
+                    break;
+                }
+                case 292:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null) Check(!((MapCanvasView)Get(play, "canvas")).ShowRoofs, "A slow click (press, frames, release) on Hide: Roofs hides the roofs (status: " + Get(play, "statusMessage") + ")");
+                    if (play != null)
+                    {
+                        long before = long.Parse(SessionState.GetString("OFGuiTest.Pixels", "0")), after = PixelSum(play);
+                        var cv = (MapCanvasView)Get(play, "canvas");
+                        Check(before != after, "Hiding the roofs changes the map picture (pixel sum " + before + " -> " + after + "; redraw calls " + cv.RedrawCalls + ", done " + cv.RedrawsDone + ", zoom " + cv.Zoom + ", elevation " + Get(play, "activeElevation") + ", roof squares " + ((FalloutMap)Get(play, "map")).Tiles[0].Count(v => ((v >> 16) & 0x0FFF) > 1) + ")");
+                    }
                     Log("INFO leaving Play mode with unsaved changes");
                     Next(12, 6);
                     EditorApplication.ExitPlaymode();

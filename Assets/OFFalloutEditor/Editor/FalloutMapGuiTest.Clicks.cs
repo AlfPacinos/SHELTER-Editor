@@ -12,7 +12,20 @@ namespace OFFalloutEditor
         /// <summary>Measured gap between where the test aims in the Game view and where the game gets the press.</summary>
         private static Vector2 clickCorrection;
 
-        private static void ClickBarSwitch(FalloutMapPlayEditor play, string label)
+        /// <summary>Sum of the map picture's pixels, to tell whether it changed.</summary>
+        private static long PixelSum(FalloutMapPlayEditor play)
+        {
+            var canvas = (MapCanvasView)Get(play, "canvas");
+            if (canvas.Texture == null) return -1;
+            long sum = 0;
+            foreach (Color32 c in canvas.Texture.GetPixels32()) sum += c.r * 3 + c.g * 5 + c.b * 7;
+            return sum;
+        }
+
+        private static void ClickBarSwitch(FalloutMapPlayEditor play, string label) { SendBarSwitch(play, label, true, true); }
+
+        /// <summary>Sends the press, the release, or both, at the switch.</summary>
+        private static void SendBarSwitch(FalloutMapPlayEditor play, string label, bool down, bool up)
         {
             if (play == null) return;
             var rects = (Dictionary<string, Rect>)Get(play, "barRects");
@@ -28,8 +41,8 @@ namespace OFFalloutEditor
             Vector2 p = new Vector2(offX + r.center.x * scale, offY + r.center.y * scale) + clickCorrection;
             Log("INFO click " + label + " at " + p + " (switch " + r + ", screen " + Screen.width + "x" + Screen.height + ", view " + gameView.position.size + ")");
             gameView.Focus();
-            gameView.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = p, clickCount = 1 });
-            gameView.SendEvent(new Event { type = EventType.MouseUp, button = 0, mousePosition = p });
+            if (down) gameView.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = p, clickCount = 1 });
+            if (up) gameView.SendEvent(new Event { type = EventType.MouseUp, button = 0, mousePosition = p });
             gameView.Repaint();
         }
     }

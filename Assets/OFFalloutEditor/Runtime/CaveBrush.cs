@@ -22,6 +22,8 @@ namespace OFFalloutEditor
         public sealed class Style
         {
             public string Family = "";
+            /// <summary>Walkable squares left out because they are desert or shore.</summary>
+            public int Outdoor;
             public readonly SortedSet<string> Maps = new SortedSet<string>();
             public readonly List<SquareSample> Samples = new List<SquareSample>();
             public readonly Dictionary<int, List<int>> ByKey = new Dictionary<int, List<int>>();
@@ -32,6 +34,13 @@ namespace OFFalloutEditor
         public readonly List<Style> Styles = new List<Style>();
         public int MapsRead;
         public static readonly List<string> LastReport = new List<string>();
+        private static readonly string[] Favourites = { "CAVE6", "CAVE7", "V13ENT", "ABBASEM", "GSTCAV1", "REDDTUN" };
+
+        private static bool IsOutdoor(ProtoDatabase db, int floor)
+        {
+            string n = floor < db.TileNames.Length ? (db.TileNames[floor] ?? "").ToLowerInvariant() : "";
+            return n.StartsWith("edg") || n.StartsWith("shore") || n.StartsWith("des") || n.StartsWith("dirt") || n.StartsWith("grs");
+        }
         /// <summary>Floor tiles of the rock tops (dark ground nobody walks on).</summary>
         public readonly HashSet<int> RockTiles = new HashSet<int>();
         private int sources;
@@ -118,7 +127,9 @@ namespace OFFalloutEditor
             foreach (var kv in count) if (!hosts.Contains(kv.Key) && kv.Value * 50 >= total) brush.RockTiles.Add(kv.Key);
             foreach (var (name, map) in maps)
                 if (brush.LearnMap(map, name, db, art, byFamily)) brush.MapsRead++;
-            brush.Styles.AddRange(byFamily.Values.Where(s => s.Samples.Count >= 150).OrderByDescending(s => s.Samples.Count));
+            // Maps that are mostly desert with a cave mouth are not cave styles. The caves people know come first.
+            brush.Styles.AddRange(byFamily.Values.Where(s => s.Samples.Count >= 150 && s.Outdoor * 3 < s.Samples.Count(x => (x.Key & 256) == 0))
+                .OrderBy(s => Array.IndexOf(Favourites, s.Maps.FirstOrDefault()) is int f && f >= 0 ? f : 99).ThenByDescending(s => s.Samples.Count));
             return brush;
         }
 
@@ -149,6 +160,8 @@ namespace OFFalloutEditor
             {
                 int floor = (int)(tiles[s] & 0x0FFF);
                 if (floor <= 1) continue;
+                // Desert and shore squares near the cave mouth are outside: not cave.
+                if (open.Contains(s) && IsOutdoor(db, floor)) { style.Outdoor++; continue; }
                 var sample = new SquareSample { Source = source, Square = s, Key = KeyOf(s, q => !open.Contains(q)), Floor = floor };
                 if (objectsOn.TryGetValue(s, out var on)) foreach (MapObject o in on) sample.Objects.Add(o.Clone());
                 style.At[(source, s)] = style.Samples.Count;

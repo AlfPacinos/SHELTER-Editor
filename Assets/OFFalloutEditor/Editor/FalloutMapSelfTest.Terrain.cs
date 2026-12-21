@@ -15,6 +15,10 @@ namespace OFFalloutEditor
             {
                 var art = new GameArt(vfs);
                 ProtoDatabase db = ProtoDatabase.Load(vfs);
+                var lookup = MapIndexLookup.Build(vfs);
+                var artemple = FalloutMapIO.ReadBytes(vfs.ReadMapForEdit("ARTEMPLE.MAP"), db.SubtypeOf);
+                Check(lookup.Count > 50 && lookup.FileFor(artemple.MapIndex) == "ARTEMPLE.MAP", "Exit grid map numbers find their map files (" + lookup.Count + " maps; " + artemple.MapIndex + " -> " + lookup.FileFor(artemple.MapIndex) + ")");
+                TestWorldLocations(vfs, art);
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 TileBlend blend = TileBlend.Learn(vfs, db);
                 var families = blend.BrushFamilies();

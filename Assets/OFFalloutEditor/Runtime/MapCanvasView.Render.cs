@@ -7,8 +7,10 @@ namespace OFFalloutEditor
     {
         public void Redraw(Rect rect, FalloutMap map, int elevation, int hoverTile, MapObject selected, bool mapIsActive)
         {
+            RedrawCalls++;
             // IMGUI Layout passes give a 1 x 1 dummy rect. Keep the real texture size, or clicks map to the wrong hex.
-            if (IsDummyRect(rect)) return;
+            // Skipped passes keep the redraw waiting, so a change made during a click is not lost.
+            if (IsDummyRect(rect)) { dirty = true; return; }
             int w = Mathf.Clamp(Mathf.RoundToInt(rect.width), 64, 1800);
             int h = Mathf.Clamp(Mathf.RoundToInt(rect.height), 64, 1200);
             if (texture == null || texW != w || texH != h)
@@ -41,6 +43,7 @@ namespace OFFalloutEditor
             viewCenterX = texW * 0.5f + Pan.x;
             viewCenterY = texH * 0.5f + Pan.y;
 
+            RedrawsDone++;
             int tileSprites, objectSprites;
             MapScenePainter.Render(sceneBuffer, texW, texH, map, elevation, Art, Zoom, viewCenterX, viewCenterY, out tileSprites, out objectSprites, ShowRoofs, ShowWalls, ShowObjects, ShowCritters);
             LastSpriteCount = tileSprites + objectSprites;

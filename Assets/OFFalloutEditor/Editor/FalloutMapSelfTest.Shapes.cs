@@ -46,6 +46,9 @@ namespace OFFalloutEditor
                 Check(caves.Styles.Count > 0, "Cave squares are learned from " + caves.MapsRead + " cave maps");
                 foreach (string line in CaveBrush.LastReport) Lines.Add("INFO " + line);
                 Lines.Add("INFO rock-top tiles: " + string.Join(", ", caves.RockTiles.Select(t => db.TileNames[t])));
+                Func<CaveBrush.Style, int> desertFloor = st => st.Samples.Count(s => (s.Key & 256) == 0 && (db.TileNames[s.Floor].StartsWith("edg", StringComparison.OrdinalIgnoreCase) || db.TileNames[s.Floor].StartsWith("shore", StringComparison.OrdinalIgnoreCase)));
+                Check(caves.Styles.Count > 0 && caves.Styles[0].Maps.Contains("CAVE6") && caves.Styles.All(st => desertFloor(st) == 0), "Cave styles have no desert floor and start with CAVE6 (" + string.Join(", ", caves.Styles.Select(st => st.Label + (desertFloor(st) > 0 ? " DESERT " + desertFloor(st) : ""))) + ")");
+                foreach (var st in caves.Styles) Lines.Add("INFO cave style " + st.Label + " walkable floor: " + string.Join(", ", st.Samples.Where(s => (s.Key & 256) == 0).GroupBy(s => db.TileNames[s.Floor]).OrderByDescending(g => g.Count()).Take(4).Select(g => g.Key + " x" + g.Count())));
                 foreach (CaveBrush.Style style in caves.Styles.Where(s => s.Maps.Any(m => m == "CAVE6" || m == "CAVE7" || m == "ABBASEM")).DefaultIfEmpty(caves.Styles.FirstOrDefault()).Where(s => s != null))
                 {
                     var map = FalloutMap.CreateNew("CAVE.MAP", FalloutGame.Fallout2);
@@ -91,6 +94,7 @@ namespace OFFalloutEditor
                     Check(map.Objects[0].Count(o => o.ObjectType == ObjectType.Wall) >= walls, "Placed ruins keep all their wall pieces (" + walls + ")");
                     SaveBuildingShot(map, art, "ruins_city", 100, 98, 0.6f, false);
                 }
+                TestPieceGenerator(vfs, db, art, blend, ruins);
             }
         }
     }

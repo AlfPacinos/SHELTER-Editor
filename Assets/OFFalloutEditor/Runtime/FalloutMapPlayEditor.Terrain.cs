@@ -25,6 +25,7 @@ namespace OFFalloutEditor
         {
             ResetRuins();
             caveBrushData = null;
+            pieceKit = null;
             tileBlend = null;
             caveOpen.Clear();
         }

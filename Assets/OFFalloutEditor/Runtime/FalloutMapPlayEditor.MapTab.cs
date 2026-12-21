@@ -90,8 +90,16 @@ namespace OFFalloutEditor
                 GUILayout.EndHorizontal();
                 if (Mathf.Abs(opacity - canvas.GridOpacity) > 0.001f) { canvas.GridOpacity = opacity; canvasDirty = true; }
             }
-            bool newRoofs = GUILayout.Toggle(canvas.ShowRoofs, " Show roofs");
-            if (newRoofs != canvas.ShowRoofs) { canvas.ShowRoofs = newRoofs; canvasDirty = true; }
+            // The same switches as on the map bar.
+            canvas.ShowRoofs = ViewCheck(canvas.ShowRoofs, " Show roofs", true);
+            canvas.ShowWalls = ViewCheck(canvas.ShowWalls, " Show walls", true);
+            canvas.ShowObjects = ViewCheck(canvas.ShowObjects, " Show objects", true);
+            canvas.ShowCritters = ViewCheck(canvas.ShowCritters, " Show critters", true);
+            canvas.ShowHexGrid = ViewCheck(canvas.ShowHexGrid, " Show hex grid", true);
+            canvas.ShowScrollBlockers = ViewCheck(canvas.ShowScrollBlockers, " Show scroll blockers", false);
+            canvas.ShowWallBlockers = ViewCheck(canvas.ShowWallBlockers, " Show wall blockers", false);
+            canvas.ShowExitGrids = ViewCheck(canvas.ShowExitGrids, " Show exit grids", false);
+            canvas.ShowLights = ViewCheck(canvas.ShowLights, " Show lights", false);
 
             if ((compat & CompatibilityOptions.HiResPatch) != 0)
             {
@@ -128,5 +136,12 @@ namespace OFFalloutEditor
 
         // ---------- Build tab ----------
 
+
+        private bool ViewCheck(bool value, string label, bool redraw)
+        {
+            bool now = GUILayout.Toggle(value, label);
+            if (now != value && redraw) canvasDirty = true;
+            return now;
+        }
     }
 }
