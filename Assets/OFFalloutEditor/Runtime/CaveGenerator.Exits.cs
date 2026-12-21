@@ -13,31 +13,24 @@ namespace OFFalloutEditor
             grids = 0;
             int stamped = 0;
             db.TryGet(MapConstants.ExitGridFirstPid, out ProtoInfo gridProto);
+            // Entrances the user placed: their mouth goes exactly where it was put.
+            var placed = new HashSet<int>();
+            foreach (CavePlan.Entrance entrance in plan.Entrances)
+            {
+                grids += StampMouth(map, elevation, db, entrance.Mouth, entrance.X, entrance.Y, open);
+                foreach (var s in entrance.Footprint()) placed.Add(s.y * 100 + s.x);
+                stamped++;
+            }
             foreach (List<int> group in ExitGroups(plan))
             {
+                if (group.Any(placed.Contains)) continue;
                 double ex = group.Average(s => s % 100), ey = group.Average(s => s / 100);
                 var floor = group.SelectMany(s => new[] { s - 1, s + 1, s - 100, s + 100 }).Where(n => n >= 0 && n < 10000 && plan.Cells[n] == CavePlan.Floor).ToList();
                 int dir = floor.Count == 0 ? 0 : CaveMouth.DirOf(floor.Average(s => s % 100) - ex, floor.Average(s => s / 100) - ey);
                 var fits = (mouths ?? new List<CaveMouth>()).Where(m => m.Dir == dir).ToList();
                 if (fits.Count > 0)
                 {
-                    CaveMouth mouth = fits[random.Next(fits.Count)];
-                    int cx = (int)Math.Round(ex), cy = (int)Math.Round(ey);
-                    foreach (var sq in mouth.Squares)
-                    {
-                        int tx = cx + sq.dx, ty = cy + sq.dy;
-                        if (tx < 0 || ty < 0 || tx >= 100 || ty >= 100) continue;
-                        int target = ty * 100 + tx;
-                        var hexes = new HashSet<int>(CaveBrush.HexesOfSquare(target));
-                        foreach (MapObject gone in map.Objects[elevation].Where(o => hexes.Contains(o.Tile) && (CaveBrush.Removable(db, o) || PidUtil.IsExitGrid(o.Pid))).ToList()) map.RemoveObject(gone);
-                        map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)sq.floor;
-                        if (sq.open) open.Add(target); else open.Remove(target);
-                        foreach (MapObject o in sq.objects)
-                        {
-                            Place(map, elevation, o, o.Tile, tx, ty);
-                            if (PidUtil.IsExitGrid(o.Pid)) grids++;
-                        }
-                    }
+                    grids += StampMouth(map, elevation, db, fits[random.Next(fits.Count)], (int)Math.Round(ex), (int)Math.Round(ey), open);
                     stamped++;
                 }
                 else if (gridProto != null)
@@ -50,6 +43,28 @@ namespace OFFalloutEditor
                     }
             }
             return stamped;
+        }
+
+        /// <summary>Copies a cave mouth centred on square (cx, cy): floor, cliffs and exit grids. Returns the exit grids added.</summary>
+        private static int StampMouth(FalloutMap map, int elevation, ProtoDatabase db, CaveMouth mouth, int cx, int cy, HashSet<int> open)
+        {
+            int grids = 0;
+            foreach (var sq in mouth.Squares)
+            {
+                int tx = cx + sq.dx, ty = cy + sq.dy;
+                if (tx < 0 || ty < 0 || tx >= 100 || ty >= 100) continue;
+                int target = ty * 100 + tx;
+                var hexes = new HashSet<int>(CaveBrush.HexesOfSquare(target));
+                foreach (MapObject gone in map.Objects[elevation].Where(o => hexes.Contains(o.Tile) && (CaveBrush.Removable(db, o) || PidUtil.IsExitGrid(o.Pid))).ToList()) map.RemoveObject(gone);
+                map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)sq.floor;
+                if (sq.open) open.Add(target); else open.Remove(target);
+                foreach (MapObject o in sq.objects)
+                {
+                    Place(map, elevation, o, o.Tile, tx, ty);
+                    if (PidUtil.IsExitGrid(o.Pid)) grids++;
+                }
+            }
+            return grids;
         }
 
         /// <summary>Groups of Exit cells that touch (4 neighbours).</summary>

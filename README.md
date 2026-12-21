@@ -4,7 +4,7 @@
 
 Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
 
-> Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods (Restoration Project, Fallout 2 CE, sfall and mod folders): it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
+> Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods: it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
 
 ## Features
 
@@ -58,7 +58,7 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 - **Add door** and **Add window**: real doors with their doorframes and whole windows, matching the wall's style. A window never adds a door and never covers one.
 - **Draw street**: city streets with curbs and lane marks, like New Reno; crossings join by themselves.
 - **Print ruin**: broken buildings from the city encounter maps.
-- **Cave planner**: paint rooms, tunnels and exits on a top-view grid (one cell per floor square), pick a cave style (cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and more) and click **Generate cave**: the whole elevation becomes rock with your cave cut into it, with cliffs, boulders, blockers, the player start and real cave mouths at the exits. No sky.
+- **Cave planner**: paint rooms and tunnels on a top-view grid (cells of 4 x 4 floor squares), place real cave mouths picked from a list with pictures, pick a cave style (cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and more) and click **Generate cave**: the whole elevation becomes rock with your cave cut into it, with cliffs, boulders, blockers, the player start and your entrances. No sky.
 - Each house, wall, door, street or cave stroke is one undo step.
 
 ### Objects, containers and critters

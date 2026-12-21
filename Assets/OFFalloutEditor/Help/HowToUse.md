@@ -186,13 +186,13 @@ Places a piece of a ruined building copied from the city encounter maps: broken 
 
 ## Cave planner {caveplanner}
 Plan a cave from above, then let the editor build it in the style of a cave from the game (the caves under Arroyo, the cave encounters, the Abbey, the Vault 13 entrance and more).
-1. In the **Build** tab, click **Cave planner...** (under Streets, ruins and caves). A top view of the map opens. Each cell is one floor square.
-2. With the **Floor** brush, paint the rooms and tunnels where people walk. **Size** (1 to 4) sets the brush size. Right click erases.
-3. With the **Exit** brush, paint at least one exit at the end of a tunnel. Each exit becomes a real cave mouth copied from the Vault 13 entrance, the Broken Hills mine or the Umbra cave, opening the same way as your tunnel, with exit grids to the world map. The original mouths only face some ways; the panel says which tunnel ends get a real mouth (other exits get plain exit grids). The player starts near an exit.
+1. In the **Build** tab, click **Cave planner...** (under Streets, ruins and caves). A top view of the map opens. Each grid cell is 4 x 4 floor squares, and the brush always fills whole cells.
+2. With the **Floor** brush, paint the rooms and tunnels where people walk. **Size** (1 to 3 cells) sets the brush. A light square shows what the brush will fill. Right click erases.
+3. In the **Entrance** list on the right, pick a cave mouth: each has a picture of how it looks in the game (Vault 13 entrance, Broken Hills mine, Umbra cave) and says which way the cave goes from it. Then click the grid: a green preview follows the mouse and shows where it opens. Click to place it, and paint a tunnel from the green opening into the cave. A cave needs at least one entrance; right click on one removes it. The player starts near an entrance.
 4. Pick the **Cave style** on the right. **Seed** gives a different cave from the same plan.
 5. Click **Generate cave** and confirm. The whole active elevation becomes rock; the painted floor opens up with cave walls, boulders and blockers copied from the original cave, square by square. Caves have no sky, except at the mouths.
 
-Critters and items on the elevation stay. **Undo** takes the whole cave back. The **Check** list on the right says what is missing, and warns about floor that cannot reach an exit.
+Critters and items on the elevation stay. **Undo** takes the whole cave back. The **Check** list on the right says what is missing, and warns about floor that cannot reach an entrance.
 
 # Make the map playable
 

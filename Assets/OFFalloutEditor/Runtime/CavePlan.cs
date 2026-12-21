@@ -4,39 +4,77 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// A top-view plan of a cave: 100 x 100 cells, one per floor square of the map.
-    /// Cells are rock, walkable floor, or exit (walkable floor with exit grids to the world map).
+    /// A top-view plan of a cave. It is kept per floor square (100 x 100), but painted in grid cells of 4 x 4 squares.
+    /// Cells are rock or walkable floor; entrances are real cave mouths placed on the plan, and their open squares are exits.
     /// </summary>
     public sealed class CavePlan
     {
-        public const int Size = 100;
+        public const int Size = 100, CellSize = 4, Grid = Size / CellSize;
         public const byte Rock = 0, Floor = 1, Exit = 2;
         public readonly byte[] Cells = new byte[Size * Size];
+
+        /// <summary>A cave mouth placed on the plan: which one, and the square its centre is on.</summary>
+        public sealed class Entrance
+        {
+            public CaveMouth Mouth;
+            public int X, Y;
+            public IEnumerable<(int x, int y, bool open)> Footprint()
+            {
+                foreach (var s in Mouth.Squares) yield return (X + s.dx, Y + s.dy, s.open);
+            }
+        }
+
+        public readonly List<Entrance> Entrances = new List<Entrance>();
 
         public byte Get(int cx, int cy) { return cx < 0 || cy < 0 || cx >= Size || cy >= Size ? Rock : Cells[cy * Size + cx]; }
         public void Set(int cx, int cy, byte value) { if (cx >= 0 && cy >= 0 && cx < Size && cy < Size) Cells[cy * Size + cx] = value; }
         public bool IsOpen(int cx, int cy) { return Get(cx, cy) != Rock; }
         public int Count(byte value) { return Cells.Count(c => c == value); }
-        public void Clear() { for (int i = 0; i < Cells.Length; i++) Cells[i] = Rock; }
+        public void Clear() { for (int i = 0; i < Cells.Length; i++) Cells[i] = Rock; Entrances.Clear(); }
 
-        /// <summary>Paints a round brush of the given radius (0 = one cell).</summary>
-        public void Paint(int cx, int cy, int radius, byte value)
+        /// <summary>Paints a block of size x size grid cells around grid cell (gx, gy). Entrance squares are not painted over.</summary>
+        public void PaintCells(int gx, int gy, int size, byte value)
         {
-            for (int y = cy - radius; y <= cy + radius; y++)
-                for (int x = cx - radius; x <= cx + radius; x++)
-                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= radius * radius + radius) Set(x, y, value);
+            var mouth = new HashSet<int>(Entrances.SelectMany(e => e.Footprint()).Select(s => s.y * Size + s.x));
+            for (int cy = gy - (size - 1) / 2; cy <= gy + size / 2; cy++)
+                for (int cx = gx - (size - 1) / 2; cx <= gx + size / 2; cx++)
+                {
+                    if (cx < 0 || cy < 0 || cx >= Grid || cy >= Grid) continue;
+                    for (int y = cy * CellSize; y < (cy + 1) * CellSize; y++)
+                        for (int x = cx * CellSize; x < (cx + 1) * CellSize; x++)
+                            if (!mouth.Contains(y * Size + x)) Set(x, y, value);
+                }
         }
 
-        /// <summary>What stops Generate: no floor, or no exit next to the floor.</summary>
+        /// <summary>Places a cave mouth centred on a square. Its open squares become exits.</summary>
+        public Entrance PlaceEntrance(CaveMouth mouth, int x, int y)
+        {
+            var e = new Entrance { Mouth = mouth, X = x, Y = y };
+            Entrances.Add(e);
+            foreach (var s in e.Footprint()) if (s.open) Set(s.x, s.y, Exit);
+            return e;
+        }
+
+        /// <summary>Removes the entrance that covers a square. Returns false when none does.</summary>
+        public bool RemoveEntranceAt(int x, int y)
+        {
+            Entrance hit = Entrances.LastOrDefault(e => e.Footprint().Any(s => s.x == x && s.y == y));
+            if (hit == null) return false;
+            Entrances.Remove(hit);
+            foreach (var s in hit.Footprint()) if (Get(s.x, s.y) == Exit) Set(s.x, s.y, Rock);
+            return true;
+        }
+
+        /// <summary>What stops Generate: no floor, or no entrance.</summary>
         public List<string> Problems()
         {
             var problems = new List<string>();
-            if (Count(Floor) + Count(Exit) == 0) problems.Add("Paint the cave floor first (Floor brush).");
-            if (Count(Exit) == 0) problems.Add("The cave needs at least one exit: paint an Exit cell at the end of a tunnel.");
+            if (Count(Floor) == 0) problems.Add("Paint the cave floor first (Floor brush).");
+            if (Count(Exit) == 0) problems.Add("The cave needs at least one entrance: pick one in the Entrance list and click the grid.");
             return problems;
         }
 
-        /// <summary>Floor cells that no exit can be reached from.</summary>
+        /// <summary>Floor cells (of 4 x 4 squares) that no exit can be reached from.</summary>
         public int CutOffCells()
         {
             var seen = new HashSet<int>();
@@ -51,7 +89,8 @@ namespace OFFalloutEditor
                     if (IsOpen(nx, ny) && seen.Add(n)) queue.Enqueue(n);
                 }
             }
-            return Cells.Where((c, i) => c != Rock && !seen.Contains(i)).Count();
+            int cut = Cells.Where((c, i) => c != Rock && !seen.Contains(i)).Count();
+            return (cut + CellSize * CellSize - 1) / (CellSize * CellSize);
         }
     }
 }

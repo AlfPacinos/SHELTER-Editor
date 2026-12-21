@@ -14,6 +14,17 @@ namespace OFFalloutEditor
         /// <summary>Side the cave floor is on, seen from the exit: 0 = +x, 1 = -x, 2 = +y, 3 = -y (square coordinates).</summary>
         public int Dir;
         public string Source = "";
+        /// <summary>Name for the entrance list: the place the mouth comes from.</summary>
+        public string Label
+        {
+            get
+            {
+                string place = Source.StartsWith("V13ENT") ? "Vault 13 entrance" : Source.StartsWith("BROKEN2") ? "Broken Hills mine" : Source.StartsWith("TRIBE02") ? "Umbra cave" : Source;
+                return place + (Number > 1 ? " " + Number : "");
+            }
+        }
+        public int Number = 1;
+        internal int At;
         /// <summary>Squares relative to the exit group centre: floor tile, open or not, and the objects standing there.</summary>
         public readonly List<(int dx, int dy, int floor, bool open, List<MapObject> objects)> Squares = new List<(int, int, int, bool, List<MapObject>)>();
 
@@ -46,6 +57,9 @@ namespace OFFalloutEditor
                         if (near.Count < 4) continue;
                         var mouth = new CaveMouth { Source = srcName + (srcElev >= 0 ? " e" + e : ""), Dir = DirOf(near.Average(s => s % 100) - gx, near.Average(s => s / 100) - gy) };
                         int cx = (int)Math.Round(gx), cy = (int)Math.Round(gy);
+                        // Exit strips side by side are one mouth.
+                        if (mouths.Any(m => m.Source == mouth.Source && Math.Abs(m.At % 100 - cx) < 12 && Math.Abs(m.At / 100 - cy) < 12)) continue;
+                        mouth.At = cy * 100 + cx;
                         var objectsOn = map.Objects[e].Where(o => o.Tile >= 0 && (PidUtil.IsExitGrid(o.Pid) || CaveBrush.Copyable(db, art, o))).GroupBy(o => CaveBrush.SquareOf(o.Tile)).ToDictionary(g => g.Key, g => g.ToList());
                         var span = new HashSet<int>();
                         foreach (int s in group)
@@ -63,6 +77,7 @@ namespace OFFalloutEditor
                             foreach (MapObject o in objs) o.Tile = (o.Tile / 200 - 2 * (s / 100)) * 200 + o.Tile % 200 - 2 * (s % 100);
                             mouth.Squares.Add((s % 100 - cx, s / 100 - cy, (int)(tiles[s] & 0x0FFF), open(s) || exitSquares.Contains(s), objs));
                         }
+                        mouth.Number = mouths.Count(m => m.Source == mouth.Source) + 1;
                         mouths.Add(mouth);
                     }
                 }
