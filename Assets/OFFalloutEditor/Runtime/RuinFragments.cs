@@ -76,7 +76,7 @@ namespace OFFalloutEditor
                 for (int hy = f.Hy0; hy <= f.Hy1; hy += 2)
                     for (int hx = f.Hx0; hx <= f.Hx1; hx += 2)
                     {
-                        int s = TerrainKits.SquareOf(BuildingGeometry.Tile(hx, hy));
+                        int s = CaveBrush.SquareOf(BuildingGeometry.Tile(hx, hy));
                         int floor = (int)(map.Tiles[e][s] & 0x0FFF);
                         if (floor > 1) f.Floor[s] = floor;
                     }

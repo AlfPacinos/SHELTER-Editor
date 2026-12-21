@@ -22,8 +22,8 @@ namespace OFFalloutEditor
         private int toolStartSquare = -1, toolEndSquare = -1, toolStartHex = -1, toolEndHex = -1;
         private int exitMap = -2, exitTile = -1, exitElevation, exitRotation;
 
-        private bool IsSquareTool { get { return tool == ToolMode.Fill || tool == ToolMode.Erase || tool == ToolMode.Road || tool == ToolMode.FillRect || tool == ToolMode.Street; } }
-        private bool IsHexTool { get { return tool == ToolMode.Blocker || tool == ToolMode.ExitGrid || tool == ToolMode.Cave; } }
+        private bool IsSquareTool { get { return tool == ToolMode.Fill || tool == ToolMode.Erase || tool == ToolMode.Road || tool == ToolMode.FillRect || tool == ToolMode.Street || tool == ToolMode.Cave; } }
+        private bool IsHexTool { get { return tool == ToolMode.Blocker || tool == ToolMode.ExitGrid; } }
 
         private void EnsureTileBlend()
         {
@@ -44,6 +44,7 @@ namespace OFFalloutEditor
                 toolStartSquare = toolEndSquare = sy * 100 + sx;
                 if (tool == ToolMode.Fill) { FloodFill(sx, sy); return true; }
                 if (tool == ToolMode.Road || tool == ToolMode.Street) EnsureTileBlend();
+                if (tool == ToolMode.Cave) { EnsureCaveBrush(); caveStroke.Clear(); }
                 if (tool != ToolMode.FillRect && tool != ToolMode.Street) SquareStroke(toolStartSquare, toolStartSquare);
             }
             else
@@ -51,7 +52,7 @@ namespace OFFalloutEditor
                 if (!canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _)) return true;
                 toolStartHex = toolEndHex = tile;
                 if (tool == ToolMode.Blocker) AddBlocker(tile);
-                if (tool == ToolMode.Cave) { EnsureTerrainKits(); caveStroke.Clear(); caveStroke.UnionWith(HexLattice.Disc(tile, caveBrush)); }
+
             }
             mapToolDragging = true;
             return true;
@@ -70,7 +71,7 @@ namespace OFFalloutEditor
             {
                 toolEndHex = tile;
                 if (tool == ToolMode.Blocker) AddBlocker(tile);
-                if (tool == ToolMode.Cave) caveStroke.UnionWith(HexLattice.Disc(tile, caveBrush));
+
             }
         }
 
@@ -103,6 +104,7 @@ namespace OFFalloutEditor
         private void SquareStroke(int from, int to)
         {
             List<int> squares = StrokeSquares(from, to);
+            if (tool == ToolMode.Cave) { caveStroke.UnionWith(squares); return; }
             if (tool == ToolMode.Erase)
             {
                 foreach (int s in squares) map.SetTileArtId(activeElevation, s, toolOnRoof, 1, 0, false);
@@ -199,7 +201,7 @@ namespace OFFalloutEditor
             Bold(ToolNames[(int)tool]);
             if (tool == ToolMode.Fill || tool == ToolMode.FillRect || tool == ToolMode.Erase)
                 toolOnRoof = Pick("toolroof", toolOnRoof ? 1 : 0, new[] { "Floor", "Roof" }, 0) == 1;
-            if (tool == ToolMode.Erase || tool == ToolMode.Road) brushSize = IntSlider("Brush size (squares)", brushSize, 1, 5);
+            if (tool == ToolMode.Erase || tool == ToolMode.Road || tool == ToolMode.Cave) brushSize = IntSlider("Brush size (squares)", brushSize, 1, 5);
             if (tool == ToolMode.Road)
             {
                 if (tileBlend == null) { if (GUILayout.Button("Learn road edges from the game maps (a few seconds)")) EnsureTileBlend(); }
@@ -233,7 +235,7 @@ namespace OFFalloutEditor
                 case ToolMode.ExitGrid: return "Drag a line of hexes to place exit grids.";
                 case ToolMode.Street: return "Drag along a row or column of squares to draw a street with curbs.";
                 case ToolMode.Ruin: return "Click the map to place the picked ruin from the city maps.";
-                case ToolMode.Cave: return "Drag to dig open cave floor; rock walls close around it.";
+                case ToolMode.Cave: return "Paint the walkable cave floor; rock, cliffs and boulders form around it as in the game.";
             }
             return "Pick the brush tile in the Tile palette or in the sprite strip (Floors, Roofs).";
         }

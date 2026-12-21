@@ -40,22 +40,25 @@ namespace OFFalloutEditor
                     SaveBuildingShot(map, art, "street_" + kinds[0].Replace('|', '_'), 100, 100, 0.55f, false);
                 }
 
-                // Caves: an open area of two blobs, closed by learned rock pieces.
-                TerrainKits kits = TerrainKits.Learn(vfs, db, art);
-                Lines.Add("INFO caves: " + string.Join(", ", kits.Caves.Take(5).Select(k => k.Label + " " + k.BySignature.Count + " patterns")) + "; rubble kinds " + kits.Rubble.Count + " from " + kits.CityMaps + " city maps");
-                Check(kits.Caves.Count > 0 && kits.Rubble.Count > 0, "Cave walls and ruin rubble are learned from " + kits.CaveMaps + " cave and " + kits.CityMaps + " city maps");
-                if (kits.Caves.Count > 0)
+                // Caves: two rooms and a tunnel painted with the cave brush.
+                CaveBrush caves = CaveBrush.Learn(vfs, db, art);
+                Lines.Add("INFO cave styles: " + string.Join("; ", caves.Styles.Select(s => s.Label + " " + s.Samples.Count + " squares")));
+                Check(caves.Styles.Count > 0, "Cave squares are learned from " + caves.MapsRead + " cave maps");
+                foreach (string line in CaveBrush.LastReport) Lines.Add("INFO " + line);
+                Lines.Add("INFO rock-top tiles: " + string.Join(", ", caves.RockTiles.Select(t => db.TileNames[t])));
+                foreach (CaveBrush.Style style in caves.Styles.Where(s => s.Maps.Any(m => m == "CAVE6" || m == "CAVE7" || m == "ABBASEM")).DefaultIfEmpty(caves.Styles.FirstOrDefault()).Where(s => s != null))
                 {
                     var map = FalloutMap.CreateNew("CAVE.MAP", FalloutGame.Fallout2);
-                    for (int s = 0; s < 10000; s++) map.Tiles[0][s] = 1;
-                    var open = HexLattice.Disc(BuildingGeometry.Tile(94, 96), 10);
-                    open.UnionWith(HexLattice.Disc(BuildingGeometry.Tile(118, 108), 8));
-                    for (int i = 0; i <= 24; i++) open.UnionWith(HexLattice.Disc(BuildingGeometry.Tile(94 + i, 96 + i / 2), 2));
-                    int pieces = TerrainDraw.DrawCave(map, 0, db, kits.Caves[0], open, random);
-                    int edge = TerrainDraw.Edge(open).Count;
-                    bool closed = TerrainDraw.Edge(open).All(t => map.Objects[0].Any(o => o.Tile == t));
-                    Check(closed && pieces > 0, "Draw cave closes the open area: every one of its " + edge + " edge hexes has a rock piece or a blocker (" + pieces + " rock pieces)");
-                    SaveBuildingShot(map, art, "cave_" + kits.Caves[0].Family, 106, 100, 0.55f, true);
+                    var open = new HashSet<int>();
+                    Action<int, int, int> room = (cx, cy, r) => { for (int y = cy - r; y <= cy + r; y++) for (int x = cx - r; x <= cx + r; x++) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r + 1) open.Add(y * 100 + x); };
+                    room(44, 46, 5);
+                    room(58, 54, 4);
+                    for (int i = 0; i <= 14; i++) { open.Add((46 + i / 2) * 100 + 44 + i); open.Add((47 + i / 2) * 100 + 44 + i); }
+                    int pieces = caves.Paint(map, 0, db, style, open, random);
+                    var blockedNow = new HashSet<int>(map.Objects[0].Where(o => o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid)).Select(o => o.Tile));
+                    bool closed = open.SelectMany(CaveBrush.HexesOfSquare).SelectMany(HexLattice.Ring1).Where(t => !open.Contains(CaveBrush.SquareOf(t))).All(blockedNow.Contains);
+                    Check(pieces > 0 && closed, style.Label + ": the cave brush paints " + open.Count + " walkable squares with " + pieces + " cliff pieces, and every rock hex beside the floor blocks");
+                    SaveBuildingShot(map, art, "cave_" + style.Maps.First(), BuildingGeometry.Hx(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), BuildingGeometry.Hy(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), 0.55f, false);
                 }
 
                 foreach (string refMap in new[] { "V13ENT.MAP", "CAVE1.MAP", "CAVE6.MAP", "CAVE7.MAP", "ABBASEM.MAP" })
