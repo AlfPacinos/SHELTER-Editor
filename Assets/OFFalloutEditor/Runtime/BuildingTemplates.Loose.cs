@@ -138,6 +138,31 @@ namespace OFFalloutEditor
 
         internal static bool HasDoorPiece(EdgeStamp s) { return s.Cells.Values.Any(l => l.Any(p => p.IsDoor)); }
 
+        /// <summary>True when the stamp holds a door, or a wall piece of a doorway or door frame.</summary>
+        public static bool HasDoorway(EdgeStamp s, ProtoDatabase db)
+        {
+            return s.Cells.Values.Any(l => l.Any(p => p.IsDoor || (db.TryGet(p.Pid, out ProtoInfo i) && (i.Name ?? "").ToLowerInvariant().Contains("door"))));
+        }
+
+        /// <summary>The hexes an opening of this radius covers, centred on a hex along the edge.</summary>
+        private static List<int> SpanTiles(int edge, int outer, int along, int radius)
+        {
+            var tiles = new List<int>();
+            for (int k = -radius; k <= radius; k++)
+                for (int d = 0; d < BuildingTemplate.Band; d++)
+                {
+                    var (x, y) = AbsoluteEdgeCell(edge, outer, along + k, d);
+                    if (BuildingGeometry.Inside(x, y)) tiles.Add(BuildingGeometry.Tile(x, y));
+                }
+            return tiles;
+        }
+
+        /// <summary>True when the hex holds a door, or a doorway or door frame wall piece.</summary>
+        private static bool HasDoorAt(FalloutMap map, int elevation, ProtoDatabase db, int tile)
+        {
+            return map.Objects[elevation].Any(o => o != null && o.Tile == tile && (BuildingTemplate.IsDoor(db, o.Pid) || (db.TryGet(o.Pid, out ProtoInfo i) && (i.Name ?? "").ToLowerInvariant().Contains("door"))));
+        }
+
         /// <summary>The opening moved to the opposite wall: back to front or left to right, depth turned round.</summary>
         private static EdgeStamp Mirror(EdgeStamp s)
         {

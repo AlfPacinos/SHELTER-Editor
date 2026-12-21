@@ -62,6 +62,8 @@ namespace OFFalloutEditor
                     EdgeStamp fit = FitToWall(best, s);
                     if (fit != null) AddUnique(s.IsDoor ? best.Doors : best.Windows, new[] { fit });
                 }
+                // A window copy must not bring a door with it (some originals have a door right beside a window).
+                best.Windows.RemoveAll(s => HasDoorway(s, db));
                 // Walls with no real door get just the door and frame of another building, set into the wall;
                 // when no building of the style has one on that side, the door of the opposite side, turned round.
                 for (int edge = 0; edge < 4; edge++)
@@ -70,7 +72,7 @@ namespace OFFalloutEditor
                     if (!best.Doors.Any(d => d.Edge == edge && HasDoorPiece(d))) AddUnique(best.Doors, loose.Where(s => s.Family == best.Family && s.Edge == (edge ^ 1) && HasDoorPiece(s)).OrderBy(s => s.MinRadius).Take(2).Select(s => Mirror(CoreOf(s))), true);
                     // Last resort: a door and frame from a building of another style, so every wall can have a door.
                     if (!best.Doors.Any(d => d.Edge == edge && HasDoorPiece(d))) AddUnique(best.Doors, loose.Where(s => s.Edge == edge && HasDoorPiece(s)).OrderBy(s => s.MinRadius).Take(1).Select(CoreOf), true);
-                    if (!best.Windows.Any(d => d.Edge == edge)) AddUnique(best.Windows, loose.Where(s => s.Family == best.Family && s.Edge == edge && !s.IsDoor).OrderBy(s => s.MinRadius).Take(2).Select(CoreOf));
+                    if (!best.Windows.Any(d => d.Edge == edge)) AddUnique(best.Windows, loose.Where(s => s.Family == best.Family && s.Edge == edge && !s.IsDoor && !HasDoorway(s, db)).OrderBy(s => s.MinRadius).Take(2).Select(CoreOf));
                 }
                 best.Label = best.Family + " (" + best.SourceMap.Replace(".MAP", "").ToLowerInvariant() + ")";
                 result.Add(best);

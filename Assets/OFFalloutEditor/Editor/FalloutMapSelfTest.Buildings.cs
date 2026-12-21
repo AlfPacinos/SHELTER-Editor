@@ -79,6 +79,16 @@ namespace OFFalloutEditor
             Check(doorWalls.Contains("front"), "Add door puts a door with its frame in the front wall of " + t.Label + " (doors on: " + string.Join(", ", doorWalls) + "; " + t.Doors.Count + " doors, " + t.Windows.Count + " windows learned)");
             BuildingEdit w = BuildingTemplates.AddOpening(big, 0, db, new List<BuildingTemplate> { t }, BuildingGeometry.Tile(r.X0 + r.W / 4, r.Y0 + r.H - 1), false);
             Lines.Add("INFO front window in " + t.Label + ": " + w.Message);
+            // Add window on each wall of a fresh house must never bring a door or doorway with it.
+            Check(!t.Windows.Any(s => BuildingTemplates.HasDoorway(s, db)), "No learned window of " + t.Label + " holds a door or doorway (" + t.Windows.Count + " windows)");
+            var plain = FalloutMap.CreateNew("WIN.MAP", FalloutGame.Fallout2);
+            BuildingEdit pr = t.Stamp(plain, 0, db, bx, by, bx + t.W + 9, by + t.H + 5);
+            Func<int> doorish = () => plain.Objects[0].Count(o => BuildingTemplate.IsDoor(db, o.Pid) || (db.TryGet(o.Pid, out ProtoInfo pi) && (pi.Name ?? "").ToLowerInvariant().Contains("door")));
+            int doorsBefore = doorish(), windowsAdded = 0;
+            foreach (var spot in new[] { (pr.X0 + pr.W / 4, pr.Y0), (pr.X0 + pr.W / 4, pr.Y0 + pr.H - 1), (pr.X0, pr.Y0 + pr.H / 4), (pr.X0 + pr.W - 1, pr.Y0 + pr.H / 4) })
+                if (BuildingTemplates.AddOpening(plain, 0, db, new List<BuildingTemplate> { t }, BuildingGeometry.Tile(spot.Item1, spot.Item2), false).Done) windowsAdded++;
+            Check(doorish() == doorsBefore, "Add window adds no door to " + t.Label + " (" + windowsAdded + " windows added, door pieces " + doorsBefore + " -> " + doorish() + ")");
+            SaveBuildingShot(plain, art, "tpl_" + name + "_3windows", pr.X0 + pr.W / 2, pr.Y0 + pr.H / 2, 1f, true);
             SaveBuildingShot(big, art, "tpl_" + name + "_1big", r.X0 + r.W / 2, r.Y0 + r.H / 2, 1f, true);
             var small = FalloutMap.CreateNew("SMALL.MAP", FalloutGame.Fallout2);
             BuildingEdit s2 = t.Stamp(small, 0, db, 96, 96, 96, 96);

@@ -112,17 +112,25 @@ namespace OFFalloutEditor
                 result.Message = "The original " + t.Family + " houses have no " + (door ? "door" : "window") + " in the " + names[edge] + " wall. Try another wall.";
                 return result;
             }
-            EdgeStamp stamp = stamps[0];
-            // The opening centre sits on a hex of the same parity as in the original, so the sprites line up.
-            int along = edge < 2 ? BuildingGeometry.Hx(tile) : BuildingGeometry.Hy(tile);
-            if ((along & 1) != stamp.Parity) along++;
-            var tiles = new List<int>();
-            for (int k = -stamp.Radius; k <= stamp.Radius; k++)
-                for (int d = 0; d < BuildingTemplate.Band; d++)
-                {
-                    var (x, y) = AbsoluteEdgeCell(edge, outer, along + k, d);
-                    if (BuildingGeometry.Inside(x, y)) tiles.Add(BuildingGeometry.Tile(x, y));
-                }
+            EdgeStamp stamp = null;
+            int along = 0;
+            List<int> tiles = null;
+            // A window never replaces a door: take the first window copy whose span holds no door, narrow ones first.
+            foreach (EdgeStamp s in door ? stamps.Take(1) : stamps.OrderBy(s => s.Radius))
+            {
+                // The opening centre sits on a hex of the same parity as in the original, so the sprites line up.
+                int a = edge < 2 ? BuildingGeometry.Hx(tile) : BuildingGeometry.Hy(tile);
+                if ((a & 1) != s.Parity) a++;
+                List<int> span = SpanTiles(edge, outer, a, s.Radius);
+                if (!door && span.Any(h => HasDoorAt(map, elevation, db, h))) continue;
+                stamp = s; along = a; tiles = span;
+                break;
+            }
+            if (stamp == null)
+            {
+                result.Message = "A window here would cover a door. Click further from the door.";
+                return result;
+            }
             BuildingTemplate.ClearCells(map, elevation, tiles, db);
             foreach (var cell in stamp.Cells)
             {
