@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace OFFalloutEditor
+{
+    public sealed partial class FalloutMapPlayEditor : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+            if (UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>() != null) return;
+            var go = new GameObject("Old Fallout Map Editor (Play Mode)");
+            DontDestroyOnLoad(go);
+            go.AddComponent<FalloutMapPlayEditor>();
+        }
+
+        private void Awake()
+        {
+            newMapGame = (FalloutGame)PlayerPrefs.GetInt(PrefGame, (int)FalloutGame.Fallout2);
+            if (newMapGame != FalloutGame.Fallout1 && newMapGame != FalloutGame.Fallout2) newMapGame = FalloutGame.Fallout2;
+            compat = (CompatibilityOptions)PlayerPrefs.GetInt(PrefCompat, (int)CompatibilityOptions.HiResPatch);
+            compat &= (CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch);
+            gameFolder = PlayerPrefs.GetString(PrefGameFolder, "");
+            if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
+            {
+                string[] guesses =
+                {
+                    "D:/Games/Fallout 2", "C:/GOG Games/Fallout 2",
+                    "C:/Program Files (x86)/GOG Galaxy/Games/Fallout 2",
+                    "C:/Program Files (x86)/Steam/steamapps/common/Fallout 2",
+                    "C:/Program Files (x86)/Steam/steamapps/common/Fallout"
+                };
+                gameFolder = "";
+                foreach (string guess in guesses)
+                {
+                    if (File.Exists(Path.Combine(guess, "master.dat")))
+                    {
+                        gameFolder = guess;
+                        break;
+                    }
+                }
+            }
+            CreateMap(newMapGame);
+            if (!string.IsNullOrEmpty(gameFolder) && Directory.Exists(gameFolder)) TryLoadGameFolder(gameFolder, false);
+            RecoverUnsavedMap();
+        }
+
+        private void Update()
+        {
+            CommitPendingEdit();
+        }
+
+        private static string RecoveryDir
+        {
+            get { return Path.Combine(Application.persistentDataPath, "Recovery"); }
+        }
+
+        /// <summary>Brings back the map that was not saved when the editor last closed.</summary>
+        private void RecoverUnsavedMap()
+        {
+            if (!MapRecovery.Exists(RecoveryDir)) return;
+            FalloutMap recovered;
+            List<EdgeBlock> recoveredEdges;
+            string source, error;
+            if (MapRecovery.TryLoad(RecoveryDir, SubtypeResolver, out recovered, out recoveredEdges, out source, out error))
+            {
+                map = recovered;
+                edges = recoveredEdges;
+                currentPath = source;
+                activeElevation = map.HasElevation(0) ? 0 : map.PresentElevations().FirstOrDefault();
+                history.Reset(map);
+                dirty = true;
+                canvas.RequestFit();
+                if (canvas.Art != null) canvas.Art.Preload(map);
+                RefreshCanvas();
+                statusMessage = "Recovered the unsaved map " + map.Name + ". Save it to keep it.";
+            }
+            else
+            {
+                Debug.LogWarning("Old Fallout Map Editor: the unsaved map could not be recovered: " + error);
+            }
+            MapRecovery.Clear(RecoveryDir);
+        }
+
+        private void KeepUnsavedMap()
+        {
+            if (!dirty || map == null) return;
+            CommitPendingEdit();
+            string error;
+            if (MapRecovery.Save(RecoveryDir, map, edges, currentPath, SubtypeResolver, out error)) dirty = false;
+            else Debug.LogWarning("Old Fallout Map Editor: could not keep a copy of the unsaved map: " + error);
+        }
+
+        private void OnApplicationQuit()
+        {
+            KeepUnsavedMap();
+        }
+
+        private void CommitPendingEdit()
+        {
+            if (!pendingCommit) return;
+            pendingCommit = false;
+            history.Commit(map);
+        }
+
+        private void UndoEdit(bool redo)
+        {
+            CommitPendingEdit();
+            FalloutMap restored = redo ? history.Redo() : history.Undo();
+            if (restored == null)
+            {
+                statusMessage = redo ? "Nothing to redo." : "Nothing to undo.";
+                return;
+            }
+            int selectedId = selectedObject != null ? selectedObject.Id : -1;
+            map = restored;
+            selectedObject = selectedId >= 0 ? map.AllTopLevelObjects().FirstOrDefault(o => o.Id == selectedId) : null;
+            transferTarget = null;
+            if (!map.HasElevation(activeElevation) && map.PresentElevations().Length > 0) activeElevation = map.PresentElevations()[0];
+            MapEdgeFile.EnsureBlocks(edges, map);
+            dirty = true;
+            statusMessage = redo ? "Redo." : "Undo.";
+            RefreshCanvas();
+        }
+
+        /// <summary>Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes, when no text field has focus.</summary>
+        private void HandleUndoKeys()
+        {
+            Event e = Event.current;
+            if (e.type != EventType.KeyDown || !(e.control || e.command) || GUIUtility.keyboardControl != 0) return;
+            if (e.keyCode == KeyCode.Z) { UndoEdit(e.shift); e.Use(); }
+            else if (e.keyCode == KeyCode.Y) { UndoEdit(true); e.Use(); }
+        }
+
+        private void ApplyPendingState()
+        {
+            if (pendingCloseModal)
+            {
+                modalTitle = null;
+                modalMessage = null;
+                modalYes = null;
+                modalHasCancel = false;
+                pendingCloseModal = false;
+            }
+            if (hasPendingModal)
+            {
+                modalTitle = pendingModalTitle;
+                modalMessage = pendingModalMessage;
+                modalYes = pendingModalYes;
+                modalHasCancel = pendingModalHasCancel;
+                hasPendingModal = false;
+                pendingModalTitle = null;
+                pendingModalMessage = null;
+                pendingModalYes = null;
+            }
+            if (pendingClosePicker)
+            {
+                pickerMode = PickerMode.None;
+                pickerAccept = null;
+                pendingClosePicker = false;
+            }
+            if (hasPendingShowGameMapPicker)
+            {
+                showGameMapPicker = pendingShowGameMapPicker;
+                hasPendingShowGameMapPicker = false;
+            }
+            if (hasPendingTab)
+            {
+                tab = pendingTab;
+                hasPendingTab = false;
+            }
+            if (hasPendingPicker)
+            {
+                pickerMode = pendingPickerMode;
+                pickerTitle = pendingPickerTitle;
+                pickerAccept = pendingPickerAccept;
+                pickerFile = pendingPickerStartFile ?? "";
+                pickerError = "";
+                pickerDir = pendingPickerStartDir;
+                if (string.IsNullOrEmpty(pickerDir) || !Directory.Exists(pickerDir)) pickerDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                RefreshPickerList();
+                hasPendingPicker = false;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            KeepUnsavedMap();
+            canvas.Dispose();
+            if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
+            if (gameFs != null)
+            {
+                gameFs.Dispose();
+                gameFs = null;
+            }
+        }
+
+        private Func<int, int?> SubtypeResolver
+        {
+            get { return protos == null ? (Func<int, int?>)null : protos.SubtypeOf; }
+        }
+
+        private void MarkDirty()
+        {
+            dirty = true;
+            pendingCommit = true;
+            canvasDirty = true;
+        }
+
+        private void RefreshCanvas()
+        {
+            canvasDirty = true;
+        }
+
+        private void CreateMap(FalloutGame game)
+        {
+            map = FalloutMap.CreateNew("NEWMAP.MAP", game);
+            newMapGame = game;
+            currentPath = null;
+            dirty = false;
+            activeElevation = 0;
+            selectedObject = null;
+            selectedProto = null;
+            hoverTile = -1;
+            hoverSqX = hoverSqY = -1;
+            tool = ToolMode.Select;
+            edges = MapEdgeFile.CreateDefault(map);
+            lastIssues = new List<ValidationIssue>();
+            pendingCommit = false;
+            history.Reset(map);
+            canvas.RequestFit();
+            RefreshCanvas();
+            statusMessage = "New " + (game == FalloutGame.Fallout1 ? "Fallout 1" : "Fallout 2") + " map created. Set a name, then paint tiles or place objects.";
+        }
+
+    }
+}

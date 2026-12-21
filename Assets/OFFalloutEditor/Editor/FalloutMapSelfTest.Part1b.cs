@@ -1,0 +1,78 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace OFFalloutEditor
+{
+    public static partial class FalloutMapSelfTest
+    {
+        private static void TestModLoadOrder()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "of_modorder_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                WriteTestDat(Path.Combine(temp, "master.dat"), "maps/tf2r.map", "MASTER", "maps/tdatawin.map", "MASTER");
+                WriteTestDat(Path.Combine(temp, "critter.dat"), "maps/tcrit.map", "CRITTER", "maps/tsfall.map", "CRITTER");
+                WriteTestDat(Path.Combine(temp, "sfall.dat"), "maps/tsfall.map", "SFALL");
+                WriteTestText(Path.Combine(temp, "data", "maps", "tdatawin.map"), "DATA");
+                WriteTestText(Path.Combine(temp, "mods", "folderA", "maps", "tmod.map"), "FOLDERA");
+                WriteTestDat(Path.Combine(temp, "mods", "z.dat"), "maps/tmod.map", "ZDAT");
+                WriteTestText(Path.Combine(temp, "mods", "mods_order.txt"), "folderA\nz.dat\n");
+                WriteTestText(Path.Combine(temp, "extra3", "maps", "textra.map"), "EXTRA3");
+                WriteTestText(Path.Combine(temp, "extra10", "maps", "textra.map"), "EXTRA10");
+                WriteTestDat(Path.Combine(temp, "patch005.dat"), "maps/tpatch.map", "PATCH005");
+                WriteTestDat(Path.Combine(temp, "patch010.dat"), "maps/tpatch.map", "PATCH010");
+                WriteTestText(Path.Combine(temp, "mods", "f2respatches", "maps", "tf2p.map"), "F2PATCH");
+                WriteTestDat(Path.Combine(temp, "mods", "f2res.dat"), "maps/tf2p.map", "F2DAT", "maps/tf2r.map", "F2DAT", "maps/tcrit.map", "F2DAT");
+                WriteTestText(Path.Combine(temp, "ddraw.ini"), "[ExtraPatches]\r\nPatchFile3=extra3\r\nPatchFile10=extra10\r\n");
+                WriteTestText(Path.Combine(temp, "fallout2.cfg"), "[system]\r\nmaster_patches=data\r\ncritter_patches=data\r\nf2_res_dat=mods\\f2res.dat\r\n");
+                WriteTestText(Path.Combine(temp, "f2_res.ini"), "[MAIN]\r\nf2_res_patches=mods\\f2respatches\r\n");
+                using (var vfs = GameFileSystem.Open(temp))
+                {
+                    Func<string, string> read = name =>
+                    {
+                        byte[] data = vfs.ReadMapForEdit(name);
+                        return data == null ? "(missing)" : Encoding.ASCII.GetString(data);
+                    };
+                    Check(read("TDATAWIN.MAP") == "DATA", "master_patches loose files beat mods (got " + read("TDATAWIN.MAP") + ")");
+                    Check(read("TMOD.MAP") == "ZDAT", "A later DAT mod in mods_order.txt beats an earlier folder mod (got " + read("TMOD.MAP") + ")");
+                    Check(read("TEXTRA.MAP") == "EXTRA10", "ExtraPatches PatchFile10 beats PatchFile3 (got " + read("TEXTRA.MAP") + ")");
+                    Check(read("TPATCH.MAP") == "PATCH010", "patch010.dat beats patch005.dat (got " + read("TPATCH.MAP") + ")");
+                    Check(read("TSFALL.MAP") == "SFALL", "sfall.dat beats critter.dat (got " + read("TSFALL.MAP") + ")");
+                    Check(read("TCRIT.MAP") == "CRITTER", "critter.dat beats f2_res_dat and master.dat (got " + read("TCRIT.MAP") + ")");
+                    Check(read("TF2P.MAP") == "F2PATCH", "f2_res_patches beats f2_res_dat (got " + read("TF2P.MAP") + ")");
+                    Check(read("TF2R.MAP") == "F2DAT", "f2_res_dat beats master.dat (got " + read("TF2R.MAP") + ")");
+                }
+            }
+            finally
+            {
+                if (Directory.Exists(temp)) Directory.Delete(temp, true);
+            }
+        }
+
+        private static void TestUserManual()
+        {
+            string root = Path.GetDirectoryName(UnityEngine.Application.dataPath);
+            string path = Path.Combine(root ?? "", "USER_MANUAL.md");
+            if (!File.Exists(path))
+            {
+                Lines.Add("SKIP user manual check: file not found: " + path);
+                return;
+            }
+            string text = File.ReadAllText(path);
+            string[] required =
+            {
+                "Open the editor", "Load the game folder", "Mods and load order", "Editor choices", "Map tab", "Build tab", "Objects tab",
+                "Storage containers", "Inventory sorter", "Variables tab", "Check tab", "Dialogue tab", "Generate map tab",
+                "Test in Game", "Play mode editor", "User manual update rule", "Undo", "Redo", "Unsaved changes", "Restore game files"
+            };
+            string[] missing = required.Where(r => text.IndexOf(r, StringComparison.OrdinalIgnoreCase) < 0).ToArray();
+            Check(missing.Length == 0, "User manual documents every current editor feature" + (missing.Length == 0 ? "" : " (missing: " + string.Join(", ", missing) + ")"));
+        }
+
+    }
+}

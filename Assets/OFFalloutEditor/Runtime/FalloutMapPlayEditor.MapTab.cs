@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace OFFalloutEditor
+{
+    public sealed partial class FalloutMapPlayEditor : MonoBehaviour
+    {
+        private void DrawMapTab()
+        {
+            Bold("Map header");
+            string newName = TextField("Map name (8.3)", map.Name);
+            if (newName != map.Name) { map.Name = newName; MarkDirty(); }
+            string nameError;
+            if (!MapNaming.IsValidMapName(map.Name, out nameError)) Box(nameError);
+            else Mini("Header file name: " + MapNaming.Normalize(map.Name));
+
+            int mapGameIndex = map.Game == FalloutGame.Fallout2 ? 1 : 0;
+            int newGameIndex = EnumChoice<FalloutGame>("mapgame", "Game format", mapGameIndex);
+            if (newGameIndex != mapGameIndex)
+            {
+                FalloutGame newGame = newGameIndex == 0 ? FalloutGame.Fallout1 : FalloutGame.Fallout2;
+                if (!dirty) ChangeMapVersion(newGame);
+                else ShowConfirm("Change map format?", "Change between Fallout 1 (version 19) and Fallout 2 (version 20)? Object data for ladders is converted. Check the map afterwards.", () => ChangeMapVersion(newGame));
+            }
+            Box(map.Version == 19 ? "Fallout 1 format: version 19." : "Fallout 2 format: version 20. Use this format with Sfall and the Hi-Res Patch.");
+
+            int entering = IntField("Entering tile", map.EnteringTile);
+            if (entering != map.EnteringTile) { map.EnteringTile = entering; MarkDirty(); }
+            int enteringElev = Choice("entelev", "Entering elevation", Mathf.Clamp(map.EnteringElevation, 0, 2), MapConstants.ElevationNames);
+            if (enteringElev != map.EnteringElevation) { map.EnteringElevation = enteringElev; MarkDirty(); }
+            int enteringRot = Choice("entrot", "Entering rotation", Mathf.Clamp(map.EnteringRotation, 0, 5), MapConstants.RotationNames);
+            if (enteringRot != map.EnteringRotation) { map.EnteringRotation = enteringRot; MarkDirty(); }
+            Mini("Entering tile XY: " + (map.EnteringTile % MapConstants.HexWidth) + ", " + (map.EnteringTile / MapConstants.HexWidth) + "  (tile = y * 200 + x)");
+
+            int scriptIndex = IntField("Map script index", map.ScriptIndex);
+            if (scriptIndex != map.ScriptIndex) { map.ScriptIndex = scriptIndex; MarkDirty(); }
+            if (protos != null && map.ScriptIndex > 0 && protos.ScriptName(map.ScriptIndex - 1) != null)
+                Mini("Map script: " + protos.ScriptName(map.ScriptIndex - 1) + ".int");
+            int mapIndex = IntField("Map index (maps.txt)", map.MapIndex);
+            if (mapIndex != map.MapIndex) { map.MapIndex = mapIndex; MarkDirty(); }
+            int darkness = IntField("Darkness", map.Darkness);
+            if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirty(); }
+
+            int absent = map.Flags & MapConstants.ElevationAbsentMask;
+            if (GUILayout.Button("Fit map to view")) canvas.RequestFit();
+            Mini("Header flags: 0x" + ((uint)(map.Flags & ~MapConstants.FlagSaved)).ToString("X2") + " (absent elevations: " + absent + "). Saved bit is cleared on save.");
+
+            GUILayout.Space(6);
+            Bold("Elevations");
+            for (int e = 0; e < MapConstants.ElevationCount; e++)
+            {
+                bool present = map.HasElevation(e);
+                bool newPresent = GUILayout.Toggle(present, "Elevation " + e + " present");
+                if (newPresent == present) continue;
+                int elev = e;
+                if (newPresent)
+                {
+                    map.EnsureElevation(elev);
+                    MapEdgeFile.EnsureBlocks(edges, map);
+                    statusMessage = "Elevation " + elev + " added with 10000 empty tiles.";
+                    MarkDirty();
+                }
+                else if (map.Objects[elev].Count == 0)
+                {
+                    RemoveElevation(elev);
+                }
+                else
+                {
+                    ShowConfirm("Remove elevation?", "Elevation " + elev + " has " + map.Objects[elev].Count + " object(s). Removing the elevation also removes those objects from the map.", () => RemoveElevation(elev));
+                }
+            }
+            Box("Each present elevation stores 10000 floor/roof squares (100 x 100) and up to 40000 object hexes.");
+
+            GUILayout.Space(6);
+            Bold("View");
+            bool newHex = GUILayout.Toggle(canvas.ShowHex, " Show hex dots at close zoom");
+            if (newHex != canvas.ShowHex) { canvas.ShowHex = newHex; canvasDirty = true; }
+            bool newGrid = GUILayout.Toggle(canvas.ShowGrid, " Show tile grid");
+            if (newGrid != canvas.ShowGrid) { canvas.ShowGrid = newGrid; canvasDirty = true; }
+
+            if ((compat & CompatibilityOptions.HiResPatch) != 0)
+            {
+                GUILayout.Space(6);
+                Bold("Hi-Res Patch map edges (.edg)");
+                Box("The high resolution patch uses these four hex positions per elevation for scrolling and edge clipping. Saving writes them to a .edg file next to the map.");
+                MapEdgeFile.EnsureBlocks(edges, map);
+                foreach (EdgeBlock b in edges)
+                {
+                    Bold("Elevation " + b.Elevation);
+                    int left = IntField("West (left)", b.Left);
+                    int top = IntField("North (top)", b.Top);
+                    int right = IntField("East (right)", b.Right);
+                    int bottom = IntField("South (bottom)", b.Bottom);
+                    if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom) { b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom; MarkDirty(); }
+                }
+                if (GUILayout.Button("Reset edges to full map")) { edges = MapEdgeFile.CreateDefault(map); MarkDirty(); }
+            }
+            else if ((compat & CompatibilityOptions.Sfall) != 0)
+            {
+                GUILayout.Space(6);
+                Box("Sfall mode: Sfall reads the standard MAP format and needs no extra map flags. This profile adds Sfall checks and a reminder in the Check tab.");
+            }
+        }
+
+        private void RemoveElevation(int e)
+        {
+            map.RemoveElevation(e);
+            MapEdgeFile.EnsureBlocks(edges, map);
+            if (activeElevation == e) activeElevation = map.PresentElevations().FirstOrDefault();
+            if (map.EnteringElevation == e && map.PresentElevations().Length > 0) map.EnteringElevation = map.PresentElevations()[0];
+            MarkDirty();
+        }
+
+        // ---------- Build tab ----------
+
+    }
+}

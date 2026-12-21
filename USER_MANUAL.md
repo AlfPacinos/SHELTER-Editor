@@ -92,6 +92,7 @@ Canvas controls:
 - Paint floor or roof: click or drag. A fast drag paints all squares between the last and the new mouse position, so the line has no gaps.
 - Delete key — delete the selected object when the mouse is over the map.
 - The green entrance marker and the object markers show only on their own elevation.
+- A white outline shows the hex under the mouse pointer. It is drawn on top of the map, so it follows the mouse without drawing the map again. A click acts on the hex that has the outline.
 - The bottom-left text shows the last action. The top-left text shows a hint for the active tool.
 
 Tools (Build tab): **Select**, **Paint floor**, **Paint roof**, **Place object**, **Delete object**, **Set entrance**.

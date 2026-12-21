@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -19,6 +20,36 @@ namespace OFFalloutEditor
             TestDialogueComments();
             TestTestMapBackups();
             TestZeroPaddedScripts();
+            TestCanvasLayoutPass();
+        }
+
+        /// <summary>IMGUI Layout passes give a 1 x 1 dummy rect. They must not change how clicks map to hexes.</summary>
+        private static void TestCanvasLayoutPass()
+        {
+            var canvas = new MapCanvasView();
+            var map = FalloutMap.CreateNew("LAYOUT.MAP", FalloutGame.Fallout2);
+            var rect = new Rect(100f, 50f, 800f, 600f);
+            var dummy = new Rect(0f, 0f, 1f, 1f);
+            canvas.RequestFit();
+            canvas.Redraw(rect, map, 0, -1, null, true);
+            canvas.ZoomAt(rect, new Vector2(300f, 200f), canvas.Zoom * 2f);
+            canvas.Redraw(rect, map, 0, -1, null, true);
+            var point = new Vector2(650f, 480f);
+            int before, after, hx, hy;
+            canvas.ScreenToHex(rect, point, out before, out hx, out hy);
+            int sxBefore, syBefore, sxAfter, syAfter;
+            canvas.ScreenToSquare(rect, point, out sxBefore, out syBefore);
+            canvas.ScreenToHex(dummy, point, out after, out hx, out hy);
+            canvas.Redraw(dummy, map, 0, -1, null, true);
+            canvas.ScreenToHex(rect, point, out after, out hx, out hy);
+            canvas.ScreenToSquare(rect, point, out sxAfter, out syAfter);
+            Check(before >= 0 && after == before && sxAfter == sxBefore && syAfter == syBefore, "A Layout pass with a dummy rect does not change which hex or square a click hits (" + before + " -> " + after + ")");
+            Check(canvas.Texture != null && canvas.Texture.width == 800 && canvas.Texture.height == 600, "A Layout pass with a dummy rect keeps the canvas texture");
+            Vector2 hoverCenter, hoverHalf;
+            int back;
+            bool shown = canvas.HexToGui(rect, before, out hoverCenter, out hoverHalf);
+            canvas.ScreenToHex(rect, hoverCenter, out back, out hx, out hy);
+            Check(shown && back == before && hoverHalf.x > 0f, "The hover outline is drawn on the hex under the mouse (" + before + " -> " + back + ")");
         }
 
         private static void TestUndoHistory()

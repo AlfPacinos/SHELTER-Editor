@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace OFFalloutEditor
+{
+    public sealed partial class FalloutMapPlayEditor : MonoBehaviour
+    {
+        private void AddStorageContainer(ProtoInfo proto)
+        {
+            if (map == null || proto == null) return;
+            if (!map.HasElevation(activeElevation))
+            {
+                map.EnsureElevation(activeElevation);
+                MapEdgeFile.EnsureBlocks(edges, map);
+            }
+            int tile = FindFreeTileNearEntrance();
+            try
+            {
+                MapObject obj = MapObjectFactory.CreateFromProto(map, proto, tile, activeElevation, 0, true);
+                obj.InventoryCapacity = Math.Max(obj.InventoryCapacity, 10);
+                map.Objects[activeElevation].Add(obj);
+                selectedObject = obj;
+                scriptIndexInput = obj.ScriptIndex.ToString();
+                tool = ToolMode.Select;
+                MarkDirty();
+                statusMessage = "Added storage container " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ". Select it on the map to add items.";
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Could not add storage container", ex.Message);
+            }
+        }
+
+        private int FindFreeTileNearEntrance()
+        {
+            int hx = map.EnteringTile % MapConstants.HexWidth;
+            int hy = map.EnteringTile / MapConstants.HexWidth;
+            for (int radius = 0; radius <= 12; radius++)
+            {
+                for (int dy = -radius; dy <= radius; dy++)
+                {
+                    for (int dx = -radius; dx <= radius; dx++)
+                    {
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius) continue;
+                        int x = hx + dx, y = hy + dy;
+                        if (x < 0 || x >= MapConstants.HexWidth || y < 0 || y >= MapConstants.HexHeight) continue;
+                        int tile = y * MapConstants.HexWidth + x;
+                        if (map.FindObjectByTile(activeElevation, tile) == null) return tile;
+                    }
+                }
+            }
+            return map.EnteringTile;
+        }
+
+        private void PlaceObjectAt(int tile)
+        {
+            if (selectedProto == null)
+            {
+                tool = ToolMode.Select;
+                statusMessage = "Pick an object in the Objects tab first.";
+                pendingTab = SideTab.Objects;
+                hasPendingTab = true;
+                return;
+            }
+            if (!map.HasElevation(activeElevation))
+            {
+                map.EnsureElevation(activeElevation);
+                MapEdgeFile.EnsureBlocks(edges, map);
+            }
+            try
+            {
+                MapObject obj = MapObjectFactory.CreateFromProto(map, selectedProto, tile, activeElevation, 0, true);
+                map.Objects[activeElevation].Add(obj);
+                selectedObject = obj;
+                scriptIndexInput = obj.ScriptIndex.ToString();
+                MarkDirty();
+                statusMessage = "Placed " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ".";
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Could not place object", ex.Message);
+            }
+        }
+    }
+}
