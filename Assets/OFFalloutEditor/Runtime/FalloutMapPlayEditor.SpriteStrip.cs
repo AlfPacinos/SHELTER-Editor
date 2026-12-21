@@ -36,7 +36,7 @@ namespace OFFalloutEditor
         {
             // Narrow screens put the tools on a second header line, so nothing runs off the right edge.
             float headerWidth = StripCategoryNames.Length * 66f + 560f;
-            bool twoLines = Screen.width - Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f)) < headerWidth;
+            bool twoLines = UiWidth - Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) < headerWidth;
             GUILayout.BeginVertical(panelStyle, GUILayout.Height(StripHeight + (twoLines ? 26f : 0f)));
             GUILayout.BeginHorizontal(GUILayout.Height(24));
             int cat = GUILayout.SelectionGrid((int)stripCategory, UiTips.Tips(StripCategoryNames, "Strip:"), StripCategoryNames.Length, tabStyle, GUILayout.Width(StripCategoryNames.Length * 66f));
@@ -72,7 +72,7 @@ namespace OFFalloutEditor
             if (StripShowsStyles) return;
             if (StripShowsTiles)
             {
-                for (int i = 2; i < protos.TileNames.Length; i++)
+                for (int i = 2; i < Mathf.Min(protos.TileNames.Length, MapConstants.ArtLimit); i++)
                 {
                     string name = protos.TileNames[i] ?? "";
                     if (name.Length == 0 || name.StartsWith("reserve", System.StringComparison.OrdinalIgnoreCase)) continue;

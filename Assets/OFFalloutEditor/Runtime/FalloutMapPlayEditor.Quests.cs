@@ -30,7 +30,7 @@ namespace OFFalloutEditor
 
         private void DrawQuestEditor()
         {
-            GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
+            GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back"))) questEditorOpen = false;
             Divider();
@@ -47,11 +47,11 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
-            float top = TopBarHeight - 24f, listW = Mathf.Clamp(Screen.width * 0.38f, 300f, 520f);
-            GUILayout.BeginArea(new Rect(0, top, listW, Screen.height - top));
+            float top = TopBarHeight - 24f, listW = Mathf.Clamp(UiWidth * 0.38f, 300f, 520f);
+            GUILayout.BeginArea(new Rect(0, top, listW, UiHeight - top));
             DrawQuestList();
             KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(listW + 4f, top, Screen.width - listW - 4f, Screen.height - top));
+            GUILayout.BeginArea(new Rect(listW + 4f, top, UiWidth - listW - 4f, UiHeight - top));
             DrawQuestEdit();
             KeepTip(); GUILayout.EndArea();
         }

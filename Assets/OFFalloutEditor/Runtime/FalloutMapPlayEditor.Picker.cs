@@ -35,11 +35,11 @@ namespace OFFalloutEditor
 
         private void DrawPickerModal()
         {
-            if (Screen.width <= 0 || Screen.height <= 0) return;
-            DrawRect(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, 0.75f));
-            float w = Mathf.Max(1f, Mathf.Min(720f, Screen.width - 40f));
-            float h = Mathf.Max(1f, Mathf.Min(560f, Screen.height - 40f));
-            Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
+            if (UiWidth <= 0 || UiHeight <= 0) return;
+            DrawRect(new Rect(0, 0, UiWidth, UiHeight), new Color(0, 0, 0, 0.75f));
+            float w = Mathf.Max(1f, Mathf.Min(720f, UiWidth - 40f));
+            float h = Mathf.Max(1f, Mathf.Min(560f, UiHeight - 40f));
+            Rect r = new Rect((UiWidth - w) * 0.5f, (UiHeight - h) * 0.5f, w, h);
             GUILayout.BeginArea(r, boxStyle);
             Bold(pickerTitle);
             GUILayout.Space(4);
@@ -128,7 +128,7 @@ namespace OFFalloutEditor
             if (pickerMode == PickerMode.OpenMap && !string.IsNullOrEmpty(pickerFile) && File.Exists(Path.Combine(pickerDir, pickerFile)))
             {
                 string path = Path.Combine(pickerDir, pickerFile);
-                float ph = Mathf.Clamp(Screen.height * 0.3f, 140f, 320f);
+                float ph = Mathf.Clamp(UiHeight * 0.3f, 140f, 320f);
                 DrawMapPreview("file:" + path, () => File.ReadAllBytes(path), ph * 1.6f, ph);
             }
             GUILayout.Space(4);
@@ -178,11 +178,11 @@ namespace OFFalloutEditor
 
         private void DrawMessageModal()
         {
-            if (Screen.width <= 0 || Screen.height <= 0) return;
-            DrawRect(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, 0.75f));
-            float w = Mathf.Max(1f, Mathf.Min(620f, Screen.width - 40f));
-            float h = Mathf.Max(1f, Mathf.Min(380f, Screen.height - 40f));
-            Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
+            if (UiWidth <= 0 || UiHeight <= 0) return;
+            DrawRect(new Rect(0, 0, UiWidth, UiHeight), new Color(0, 0, 0, 0.75f));
+            float w = Mathf.Max(1f, Mathf.Min(620f, UiWidth - 40f));
+            float h = Mathf.Max(1f, Mathf.Min(380f, UiHeight - 40f));
+            Rect r = new Rect((UiWidth - w) * 0.5f, (UiHeight - h) * 0.5f, w, h);
             GUILayout.BeginArea(r, boxStyle);
             Bold(modalTitle ?? "");
             GUILayout.Space(8);

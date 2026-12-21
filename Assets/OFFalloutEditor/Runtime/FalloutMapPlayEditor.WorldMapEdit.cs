@@ -12,8 +12,8 @@ namespace OFFalloutEditor
 
         private void NewLocation()
         {
-            float sideW = Mathf.Clamp(Screen.width * 0.34f, 320f, 480f), top = TopBarHeight - 24f;
-            Vector2 c = new Vector2(((Screen.width - sideW) * 0.5f - worldPan.x) / worldZoom, ((Screen.height - top) * 0.5f - worldPan.y) / worldZoom);
+            float sideW = Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), top = TopBarHeight - 24f;
+            Vector2 c = new Vector2(((UiWidth - sideW) * 0.5f - worldPan.x) / worldZoom, ((UiHeight - top) * 0.5f - worldPan.y) / worldZoom);
             var l = new WorldLocation { Name = "New Location " + worldLocations.Locations.Count, X = Mathf.RoundToInt(c.x), Y = Mathf.RoundToInt(c.y), StartOn = true, Size = "Small" };
             string firstMap = map != null ? worldLocations.Maps.FirstOrDefault(m => m.File == (map.Name ?? "").ToUpperInvariant())?.LookupName : null;
             l.Entrances.Add(new WorldEntrance { Map = firstMap ?? (worldLocations.Maps.Count > 0 ? worldLocations.Maps[0].LookupName : "") });
@@ -24,7 +24,7 @@ namespace OFFalloutEditor
 
         private void DrawLocationPanel()
         {
-            GUILayout.BeginVertical(panelStyle, GUILayout.Height(Mathf.Min(230f, Screen.height * 0.3f)));
+            GUILayout.BeginVertical(panelStyle, GUILayout.Height(Mathf.Min(230f, UiHeight * 0.3f)));
             GUILayout.BeginHorizontal();
             GUILayout.Label("Find", GUILayout.Width(36));
             locationSearch = GUILayout.TextField(locationSearch);

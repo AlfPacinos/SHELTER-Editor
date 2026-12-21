@@ -30,7 +30,7 @@ namespace OFFalloutEditor
                 if (k.keyCode == KeyCode.Z) { UndoPlan(k.shift); k.Use(); }
                 else if (k.keyCode == KeyCode.Y) { UndoPlan(true); k.Use(); }
             }
-            GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
+            GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back"))) { cavePlannerOpen = false; GUIUtility.ExitGUI(); }
             Divider();
@@ -56,10 +56,10 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
-            float top = TopBarHeight - 24f, sideW = Mathf.Clamp(Screen.width * 0.28f, 280f, 420f);
-            Rect view = new Rect(0, top, Screen.width - sideW - 4f, Screen.height - top);
+            float top = TopBarHeight - 24f, sideW = Mathf.Clamp(UiWidth * 0.28f, 280f, 420f);
+            Rect view = new Rect(0, top, UiWidth - sideW - 4f, UiHeight - top);
             DrawCaveGrid(view);
-            GUILayout.BeginArea(new Rect(Screen.width - sideW, top, sideW, Screen.height - top), panelStyle);
+            GUILayout.BeginArea(new Rect(UiWidth - sideW, top, sideW, UiHeight - top), panelStyle);
             DrawCavePlanPanel();
             KeepTip(); GUILayout.EndArea();
         }

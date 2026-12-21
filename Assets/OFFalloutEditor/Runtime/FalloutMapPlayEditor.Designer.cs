@@ -37,7 +37,7 @@ namespace OFFalloutEditor
 
         private void DrawDesigner()
         {
-            GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
+            GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to map"))) designerOpen = false;
             Divider();
@@ -59,10 +59,10 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
-            float top = TopBarHeight - 24f, inspectorW = Mathf.Clamp(Screen.width * 0.32f, 320f, 460f);
-            graphArea = new Rect(0, top, Screen.width - inspectorW - 4f, Screen.height - top);
+            float top = TopBarHeight - 24f, inspectorW = Mathf.Clamp(UiWidth * 0.32f, 320f, 460f);
+            graphArea = new Rect(0, top, UiWidth - inspectorW - 4f, UiHeight - top);
             DrawGraph(graphArea);
-            GUILayout.BeginArea(new Rect(Screen.width - inspectorW, top, inspectorW, Screen.height - top));
+            GUILayout.BeginArea(new Rect(UiWidth - inspectorW, top, inspectorW, UiHeight - top));
             if (sim != null) DrawSimPanel(); else DrawInspector();
             KeepTip(); GUILayout.EndArea();
         }
@@ -246,12 +246,27 @@ namespace OFFalloutEditor
             if (len < 1f) return;
             float angle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
             Matrix4x4 old = GUI.matrix;
-            GUIUtility.RotateAroundPivot(angle, a);
-            DrawRect(new Rect(a.x, a.y - 1f, len, 2f), color);
+            // In short pieces: a long turned rectangle is cut where it would leave the graph before turning.
+            const float piece = 24f;
+            for (float at = 0f; at < len; at += piece)
+            {
+                Vector2 p = a + d * (at / len);
+                Turn(old, angle, p);
+                DrawRect(new Rect(p.x, p.y - 1f, Mathf.Min(piece, len - at), 2f), color);
+                GUI.matrix = old;
+            }
             GUI.matrix = old;
-            GUIUtility.RotateAroundPivot(angle, b);
+            Turn(old, angle, b);
             DrawRect(new Rect(b.x - 8f, b.y - 4f, 8f, 8f), color);
             GUI.matrix = old;
+        }
+
+        /// <summary>Turns what is drawn next around a point, inside the interface scale.</summary>
+        private static void Turn(Matrix4x4 scale, float angle, Vector2 pivot)
+        {
+            GUI.matrix = Matrix4x4.identity;
+            GUIUtility.RotateAroundPivot(angle, pivot);
+            GUI.matrix = scale * GUI.matrix;
         }
     }
 }

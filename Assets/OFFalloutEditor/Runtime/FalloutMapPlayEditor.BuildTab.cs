@@ -35,6 +35,7 @@ namespace OFFalloutEditor
                 brushArtId = Mathf.Clamp(IntField("Tile art ID (0-4095)", brushArtId), 0, 4095);
                 brushFlags = Mathf.Clamp(IntField("Tile flags (0-15)", brushFlags), 0, 15);
                 keepTileFlags = GUILayout.Toggle(keepTileFlags, Tip("Keep existing flags"));
+                if (tool == ToolMode.Floor) DrawSandSwitch();
                 string tileName = protos == null ? null : protos.TileName(brushArtId);
                 Mini("tiles.lst: " + (tileName ?? "unknown (load game folder for names)") + ". ID 1 means no tile.");
                 GUILayout.BeginHorizontal();
@@ -91,7 +92,7 @@ namespace OFFalloutEditor
                 tileSearch = TextField("Find tile", tileSearch);
                 string search = (tileSearch ?? "").Trim().ToLowerInvariant();
                 var matches = new List<int>();
-                for (int i = 0; i < protos.TileNames.Length && matches.Count < 150; i++)
+                for (int i = 0; i < Mathf.Min(protos.TileNames.Length, MapConstants.ArtLimit) && matches.Count < 150; i++)
                 {
                     string name = protos.TileNames[i] ?? "";
                     if (search.Length == 0 || name.ToLowerInvariant().Contains(search)) matches.Add(i);
@@ -129,11 +130,12 @@ namespace OFFalloutEditor
         private void FillLayer(bool roof)
         {
             if (!map.HasElevation(activeElevation)) map.EnsureElevation(activeElevation);
+            LinesUpSand(roof);
             for (int i = 0; i < MapConstants.SquareCount; i++)
-                map.SetTileArtId(activeElevation, i, roof, brushArtId, brushFlags, keepTileFlags);
+                map.SetTileArtId(activeElevation, i, roof, BrushTileAt(i, roof), brushFlags, keepTileFlags);
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();
-            statusMessage = (roof ? "Roof" : "Floor") + " filled on elevation " + activeElevation + " with tile " + brushArtId + ".";
+            statusMessage = (roof ? "Roof" : "Floor") + " filled on elevation " + activeElevation + " with " + (sandPlace.HasValue ? "lined-up desert sand." : "tile " + brushArtId + ".");
         }
 
         private void ClearTilesNow()

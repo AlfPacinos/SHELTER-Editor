@@ -126,7 +126,10 @@ namespace OFFalloutEditor
             uint[] tiles = map.Tiles[activeElevation];
             Func<int, int> idAt = s => (int)(roof ? (tiles[s] >> 16) & 0x0FFF : tiles[s] & 0x0FFF);
             int start = sy * 100 + sx, old = idAt(start);
-            if (old == brushArtId) { statusMessage = "That area already has tile " + brushArtId + "."; return; }
+            bool lined = LinesUpSand(roof);
+            if (old == brushArtId && !lined) { statusMessage = "That area already has tile " + brushArtId + "."; return; }
+            // Sand is many tiles that make one ground: filling it covers all of them.
+            bool Same(int id) { return id == old || (lined && tileBlend.Sand.IsSand(old) && tileBlend.Sand.IsSand(id)); }
             var queue = new Queue<int>();
             var seen = new HashSet<int> { start };
             queue.Enqueue(start);
@@ -134,24 +137,25 @@ namespace OFFalloutEditor
             while (queue.Count > 0)
             {
                 int s = queue.Dequeue();
-                map.SetTileArtId(activeElevation, s, roof, brushArtId, brushFlags, keepTileFlags);
+                map.SetTileArtId(activeElevation, s, roof, BrushTileAt(s, roof), brushFlags, keepTileFlags);
                 filled++;
                 int x = s % 100, y = s / 100;
                 foreach (int n in new[] { x > 0 ? s - 1 : -1, x < 99 ? s + 1 : -1, y > 0 ? s - 100 : -1, y < 99 ? s + 100 : -1 })
-                    if (n >= 0 && !seen.Contains(n) && idAt(n) == old) { seen.Add(n); queue.Enqueue(n); }
+                    if (n >= 0 && !seen.Contains(n) && Same(idAt(n))) { seen.Add(n); queue.Enqueue(n); }
             }
             MarkDirty();
-            statusMessage = "Filled " + filled + " " + (roof ? "roof" : "floor") + " square(s) with tile " + brushArtId + ".";
+            statusMessage = "Filled " + filled + " " + (roof ? "roof" : "floor") + " square(s) with " + (sandPlace.HasValue ? "sand, lined up with the desert floor." : "tile " + brushArtId + ".");
         }
 
         private void FillRect(int a, int b)
         {
             if (a < 0 || b < 0) return;
+            LinesUpSand(toolOnRoof);
             int x0 = Math.Min(a % 100, b % 100), x1 = Math.Max(a % 100, b % 100), y0 = Math.Min(a / 100, b / 100), y1 = Math.Max(a / 100, b / 100);
             for (int y = y0; y <= y1; y++)
-                for (int x = x0; x <= x1; x++) map.SetTileArtId(activeElevation, y * 100 + x, toolOnRoof, brushArtId, brushFlags, keepTileFlags);
+                for (int x = x0; x <= x1; x++) map.SetTileArtId(activeElevation, y * 100 + x, toolOnRoof, BrushTileAt(y * 100 + x, toolOnRoof), brushFlags, keepTileFlags);
             MarkDirty();
-            statusMessage = "Filled " + (x1 - x0 + 1) * (y1 - y0 + 1) + " " + (toolOnRoof ? "roof" : "floor") + " square(s) with tile " + brushArtId + ".";
+            statusMessage = "Filled " + (x1 - x0 + 1) * (y1 - y0 + 1) + " " + (toolOnRoof ? "roof" : "floor") + " square(s) with " + (sandPlace.HasValue ? "sand, lined up with the desert floor." : "tile " + brushArtId + ".");
         }
 
         private void AddBlocker(int tile)
@@ -200,6 +204,7 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             if (tool == ToolMode.Fill || tool == ToolMode.FillRect || tool == ToolMode.Erase)
                 toolOnRoof = Pick("toolroof", toolOnRoof ? 1 : 0, new[] { "Floor", "Roof" }, 0) == 1;
+            if (tool == ToolMode.Fill || tool == ToolMode.FillRect) DrawSandSwitch();
             if (tool == ToolMode.Erase || tool == ToolMode.Road || tool == ToolMode.Cave) brushSize = IntSlider("Brush size (squares)", brushSize, 1, 5);
             if (tool == ToolMode.Road)
             {

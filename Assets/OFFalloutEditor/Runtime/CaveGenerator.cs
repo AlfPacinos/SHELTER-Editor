@@ -32,6 +32,8 @@ namespace OFFalloutEditor
             internal readonly Dictionary<(int, int, int), Block> At = new Dictionary<(int, int, int), Block>();
             internal readonly Dictionary<(int, int), int> Sample = new Dictionary<(int, int), int>();
             internal int[] RockTiles = new int[0];
+            /// <summary>The rock top for each place in the 2 x 2 pattern of the original cave (row odd * 2 + column odd).</summary>
+            internal int[] RockAt = new int[0];
             internal int FloorTile = MapConstants.NoTile;
             /// <summary>Modules to build from; null builds from blocks.</summary>
             internal List<CaveModules.Module> Modules;
@@ -81,6 +83,9 @@ namespace OFFalloutEditor
             var deep = style.Samples.Where(s => s.Key == 511).GroupBy(s => s.Floor).OrderByDescending(g => g.Count()).ToList();
             kit.RockTiles = deep.Where(g => rockTiles != null && rockTiles.Contains(g.Key)).Select(g => g.Key).ToArray();
             if (kit.RockTiles.Length == 0) kit.RockTiles = deep.Take(Math.Max(1, deep.Count / 5)).Select(g => g.Key).ToArray();
+            if (kit.RockTiles.Length > 0)
+                kit.RockAt = Enumerable.Range(0, 4).Select(p => style.Samples.Where(s => kit.RockTiles.Contains(s.Floor) && s.Square / 100 % 2 * 2 + s.Square % 2 == p)
+                    .GroupBy(s => s.Floor).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault()).Select(t => t == 0 ? kit.RockTiles[0] : t).ToArray();
             kit.FloorTile = style.Samples.Where(s => (s.Key & 256) == 0).GroupBy(s => s.Floor).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
             for (int i = 0; i < style.Samples.Count; i++) kit.Sample[(style.Samples[i].Source, style.Samples[i].Square)] = i;
             foreach (CaveBrush.SquareSample s in style.Samples)
@@ -231,7 +236,7 @@ namespace OFFalloutEditor
 
         private static void FillRock(FalloutMap map, int elevation, Kit kit, int square, Random random)
         {
-            int tile = kit.RockTiles.Length > 0 ? kit.RockTiles[random.Next(kit.RockTiles.Length)] : MapConstants.NoTile;
+            int tile = kit.RockAt.Length > 0 ? kit.RockAt[square / 100 % 2 * 2 + square % 2] : MapConstants.NoTile;
             map.Tiles[elevation][square] = ((uint)MapConstants.NoTile << 16) | (uint)tile;
         }
 

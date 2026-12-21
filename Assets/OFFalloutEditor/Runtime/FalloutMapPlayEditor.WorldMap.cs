@@ -82,7 +82,7 @@ namespace OFFalloutEditor
         {
             HandleWorldUndoKeys();
             TrackWorldChanges();
-            GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
+            GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back"))) worldMapOpen = false;
             Divider();
@@ -98,10 +98,10 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
-            float top = TopBarHeight - 24f, sideW = Mathf.Clamp(Screen.width * 0.34f, 320f, 480f);
-            Rect view = new Rect(0, top, Screen.width - sideW - 4f, Screen.height - top);
+            float top = TopBarHeight - 24f, sideW = Mathf.Clamp(UiWidth * 0.34f, 320f, 480f);
+            Rect view = new Rect(0, top, UiWidth - sideW - 4f, UiHeight - top);
             DrawWorldView(view);
-            GUILayout.BeginArea(new Rect(Screen.width - sideW, top, sideW, Screen.height - top));
+            GUILayout.BeginArea(new Rect(UiWidth - sideW, top, sideW, UiHeight - top));
             DrawLocationPanel();
             KeepTip(); GUILayout.EndArea();
         }
@@ -186,8 +186,8 @@ namespace OFFalloutEditor
 
         private void CenterWorldOn(WorldLocation l)
         {
-            float sideW = Mathf.Clamp(Screen.width * 0.34f, 320f, 480f), top = TopBarHeight - 24f;
-            worldPan = new Vector2((Screen.width - sideW) * 0.5f - l.X * worldZoom, (Screen.height - top) * 0.5f - l.Y * worldZoom);
+            float sideW = Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), top = TopBarHeight - 24f;
+            worldPan = new Vector2((UiWidth - sideW) * 0.5f - l.X * worldZoom, (UiHeight - top) * 0.5f - l.Y * worldZoom);
         }
 
         private void SaveWorldLocations()

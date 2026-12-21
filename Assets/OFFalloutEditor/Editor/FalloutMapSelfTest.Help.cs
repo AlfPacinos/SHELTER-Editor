@@ -20,6 +20,7 @@ namespace OFFalloutEditor
             Check(missing.Count == 0, "Help: F1 finds a page for every tool, tab and screen" + (missing.Count > 0 ? " MISSING: " + string.Join(", ", missing) : ""));
             Check(book.Search("exit grid").Any(p => p.Id == "exits") && HelpBook.Rich("**Save** `x`").Contains("<b>Save</b>"), "Help: search finds pages and **bold** turns into rich text");
 
+            Check(FalloutMapPlayEditor.FitUiScale(120, 1920, 1080) == 1.2f && FalloutMapPlayEditor.FitUiScale(160, 1200, 700) < 1.2f && FalloutMapPlayEditor.FitUiScale(160, 640, 400) == 1f, "UI size: 120% on a normal window, less on a small one, never under 100%");
             var flags = BindingFlags.NonPublic | BindingFlags.Static;
             string[] Field(string name) { return (string[])typeof(FalloutMapPlayEditor).GetField(name, flags).GetValue(null); }
             var keys = Field("ToolNames").Select(n => "Tool:" + n)

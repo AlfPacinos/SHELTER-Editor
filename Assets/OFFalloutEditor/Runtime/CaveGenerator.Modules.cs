@@ -61,6 +61,7 @@ namespace OFFalloutEditor
             Kit own = Prepare(style, brush.RockTiles);
             Kit kit = Prepare(family, brush.RockTiles);
             kit.RockTiles = own.RockTiles;
+            kit.RockAt = own.RockAt;
             kit.FloorTile = own.FloorTile;
             kit.Own = ownSources;
             kit.AllModules = all;
@@ -168,7 +169,9 @@ namespace OFFalloutEditor
             // Squares deep in the rock were never learned: they stay rock.
             if (!kit.Sample.TryGetValue((source, from), out int index)) return 0;
             CaveBrush.SquareSample pick = kit.Style.Samples[index];
-            map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)pick.Floor;
+            // Rock tops make one picture over the whole map, so a piece that moved takes the tile of its new place. The user's own modules stay as made.
+            int floor = source > 0 && kit.RockAt.Length > 0 && kit.RockTiles.Contains(pick.Floor) ? kit.RockAt[target / 100 % 2 * 2 + target % 2] : pick.Floor;
+            map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)floor;
             bool isOpen = (pick.Key & 256) == 0;
             placedOpen[target] = isOpen;
             if (isOpen) openSquares.Add(target);

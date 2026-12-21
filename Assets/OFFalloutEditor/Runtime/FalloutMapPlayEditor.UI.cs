@@ -15,13 +15,14 @@ namespace OFFalloutEditor
 
         private void OnGUI()
         {
+            ApplyUiSize();
             DrawGui();
             DrawTooltip();
         }
 
         private void DrawGui()
         {
-            if (Event.current.type == EventType.MouseDown) { lastMouseDown = Event.current.mousePosition; mouseDowns++; }
+            if (Event.current.type == EventType.MouseDown) { lastMouseDown = Event.current.mousePosition * uiScale; mouseDowns++; }
             if (Event.current.type == EventType.Layout) ApplyPendingState();
             EnsureTheme();
             GUI.skin = theme;
@@ -40,17 +41,17 @@ namespace OFFalloutEditor
             HandleStripKeys();
             // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
             float topHeight = TopBarHeight + (showGameDetails ? 64f : 0f);
-            float sideWidth = Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f));
-            DrawSideSplitter(new Rect(sideWidth - 2f, topHeight, 6f, Screen.height - topHeight));
-            GUILayout.BeginArea(new Rect(0, 0, Screen.width, topHeight));
+            float sideWidth = Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f));
+            DrawSideSplitter(new Rect(sideWidth - 2f, topHeight, 6f, UiHeight - topHeight));
+            GUILayout.BeginArea(new Rect(0, 0, UiWidth, topHeight));
             DrawToolbar();
             DrawProfileBar();
             KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(0, topHeight, sideWidth, Screen.height - topHeight));
+            GUILayout.BeginArea(new Rect(0, topHeight, sideWidth, UiHeight - topHeight));
             if (showGameMapPicker) DrawGameMapPicker();
             DrawSideTabs();
             KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, Screen.width - sideWidth - 4f, Screen.height - topHeight));
+            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
             DrawCanvasArea();
             KeepTip(); GUILayout.EndArea();
         }
@@ -136,6 +137,7 @@ namespace OFFalloutEditor
                 : "Game data: " + protos.LoadedFileCount + " prototypes" + (gameFs != null && gameFs.ModNames.Count > 0 ? ", " + gameFs.ModNames.Count + " mods" : "");
             if (GUILayout.Button(summary + (showGameDetails ? "  (hide)" : "  (details)"), gameDataLoadFailed ? accentStyle : miniStyle)) showGameDetails = !showGameDetails;
             GUILayout.FlexibleSpace();
+            DrawUiSize();
             GUILayout.EndHorizontal();
             if (showGameDetails)
             {
@@ -199,7 +201,7 @@ namespace OFFalloutEditor
             bool hot = draggingSide || handle.Contains(e.mousePosition);
             if (e.type == EventType.Repaint) DrawRect(new Rect(handle.x + 2f, handle.y, 2f, handle.height), hot ? ThemeAccent : ThemeEdge);
             if (e.type == EventType.MouseDown && e.button == 0 && handle.Contains(e.mousePosition)) { draggingSide = true; e.Use(); }
-            else if (draggingSide && e.type == EventType.MouseDrag) { sidePanelWidth = Mathf.Clamp(e.mousePosition.x, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f)); e.Use(); }
+            else if (draggingSide && e.type == EventType.MouseDrag) { sidePanelWidth = Mathf.Clamp(e.mousePosition.x, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)); e.Use(); }
             else if (draggingSide && (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp)) { draggingSide = false; PlayerPrefs.SetFloat(PrefSideWidth, sidePanelWidth); e.Use(); }
         }
 
@@ -211,7 +213,7 @@ namespace OFFalloutEditor
             if (chosen != (int)tab) { tab = (SideTab)chosen; GUIUtility.keyboardControl = 0; GUIUtility.ExitGUI(); }
             GUILayout.Space(4);
             // The content is as wide as the panel, so nothing is cut off at the right; drag the panel edge for more room.
-            float inner = Mathf.Max(120f, Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, Screen.width * 0.6f)) - 34f);
+            float inner = Mathf.Max(120f, Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) - 34f);
             fieldLabelWidth = Mathf.Clamp(inner * 0.45f, 100f, 175f);
             sideScroll = GUILayout.BeginScrollView(sideScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(inner));

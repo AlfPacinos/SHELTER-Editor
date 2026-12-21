@@ -78,7 +78,7 @@ namespace OFFalloutEditor
 
         private void DrawCaveModules()
         {
-            GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
+            GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Back to planner"))) { caveModulesOpen = false; GUIUtility.ExitGUI(); }
             Divider();
@@ -93,11 +93,11 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
-            float top = TopBarHeight - 24f, sideW = Mathf.Clamp(Screen.width * 0.28f, 280f, 420f);
-            var view = new Rect(0, top, Screen.width - sideW - 4f, Screen.height - top);
+            float top = TopBarHeight - 24f, sideW = Mathf.Clamp(UiWidth * 0.28f, 280f, 420f);
+            var view = new Rect(0, top, UiWidth - sideW - 4f, UiHeight - top);
             DrawRect(view, new Color(0.05f, 0.05f, 0.06f));
             if (kit != null) DrawModuleGrid(view, kit, kit.AllModules.Where(ShowsModule).OrderBy(m => m.Entry == null).ThenBy(m => !kit.IsOwn(m)).ThenBy(m => m.Sides).ToList());
-            GUILayout.BeginArea(new Rect(Screen.width - sideW, top, sideW, Screen.height - top), panelStyle);
+            GUILayout.BeginArea(new Rect(UiWidth - sideW, top, sideW, UiHeight - top), panelStyle);
             modulePanelScroll = GUILayout.BeginScrollView(modulePanelScroll);
             DrawModulePanel(kit);
             GUILayout.EndScrollView();
@@ -125,6 +125,7 @@ namespace OFFalloutEditor
                 }
                 if (Event.current.type != EventType.Repaint) continue;
                 DrawRect(cell, m == selectedModule ? ThemeAccent : new Color(0.13f, 0.12f, 0.11f));
+                if (m == selectedModule) DrawRect(new Rect(cell.x + 2f, cell.y + 2f, cell.width - 4f, cell.height - 4f), new Color(0.13f, 0.12f, 0.11f));
                 Texture2D picture = ModulePicture(kit, m, ref budget);
                 if (picture != null)
                 {

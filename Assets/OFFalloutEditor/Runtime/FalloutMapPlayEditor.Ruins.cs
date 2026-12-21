@@ -77,7 +77,7 @@ namespace OFFalloutEditor
             Mini(ruins.Fragments.Count + " ruin pieces from the city maps. Click one, then click the map.");
             float cell = 150f;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((sidePanelWidth - 50f) / (cell + 6f)));
-            ruinScroll = GUILayout.BeginScrollView(ruinScroll, GUILayout.Height(Mathf.Min(360f, Screen.height * 0.4f)));
+            ruinScroll = GUILayout.BeginScrollView(ruinScroll, GUILayout.Height(Mathf.Min(360f, UiHeight * 0.4f)));
             for (int i = 0; i < ruins.Fragments.Count; i += perRow)
             {
                 GUILayout.BeginHorizontal();

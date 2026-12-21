@@ -42,7 +42,7 @@ namespace OFFalloutEditor
             cavePlannerOpen = caveModulesOpen = false;
             pendingShowGameMapPicker = showGameMapPicker = false;
             moduleShapeAt = -1f;
-            statusMessage = "Editing a cave module. The yellow frame is the 10 x 10 squares that fill one grid cell; the 2 squares of rock around it are used where the cave ends.";
+            statusMessage = "Editing a cave module: the yellow frame is one grid cell (10 x 10 squares). F1 tells more.";
         }
 
         private void ShowMap(FalloutMap shown, List<EdgeBlock> shownEdges, string path, bool unsaved, int elevation)

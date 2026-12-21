@@ -11,8 +11,8 @@ namespace OFFalloutEditor
             // IMGUI Layout passes give a 1 x 1 dummy rect. Keep the real texture size, or clicks map to the wrong hex.
             // Skipped passes keep the redraw waiting, so a change made during a click is not lost.
             if (IsDummyRect(rect)) { dirty = true; return; }
-            int w = Mathf.Clamp(Mathf.RoundToInt(rect.width), 64, 1800);
-            int h = Mathf.Clamp(Mathf.RoundToInt(rect.height), 64, 1200);
+            int w = Mathf.Clamp(Mathf.RoundToInt(rect.width * PixelScale), 64, 2560);
+            int h = Mathf.Clamp(Mathf.RoundToInt(rect.height * PixelScale), 64, 1440);
             if (texture == null || texW != w || texH != h)
             {
                 texW = w;

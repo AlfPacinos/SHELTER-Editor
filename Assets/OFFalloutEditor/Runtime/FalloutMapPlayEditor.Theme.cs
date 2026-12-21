@@ -13,7 +13,7 @@ namespace OFFalloutEditor
         private static readonly Color ThemeEdge = new Color32(15, 16, 18, 255);
         private static readonly Color ThemeAccent = new Color32(222, 158, 52, 255);
         private static readonly Color ThemeText = new Color32(222, 224, 228, 255);
-        private static readonly Color ThemeDim = new Color32(146, 150, 158, 255);
+        private static readonly Color ThemeDim = new Color32(196, 200, 208, 255);
 
         private GUISkin theme;
         private GUIStyle accentStyle, panelStyle, tabStyle, accentStyleButton, miniWrap;
@@ -106,7 +106,7 @@ namespace OFFalloutEditor
         /// <summary>Fills the screen with the background colour, so no camera colour shows between panels.</summary>
         private void DrawBackground()
         {
-            if (Event.current.type == EventType.Repaint) DrawRect(new Rect(0, 0, Screen.width, Screen.height), ThemeBg);
+            if (Event.current.type == EventType.Repaint) DrawRect(new Rect(0, 0, UiWidth, UiHeight), ThemeBg);
         }
 
         /// <summary>A thin vertical divider between toolbar groups.</summary>

@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.5**
+**Version 0.5.1**
 
 **Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
 
@@ -12,9 +12,11 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.5.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
 ## Features
+
+A number at the end of a line, such as (5.1), is the update that added or fixed it: 5.1 is version 0.5.1.
 
 ### Runs on its own or in Unity
 - Run the Windows program, or open the project in Unity.
@@ -44,11 +46,13 @@ Windows: get **SHELTER-0.5-windows.zip** from the [releases page](https://github
 - **Show** switches for the hex grid, scroll blockers, wall blockers, exit grids and lights.
 - Right click switches to **Select** and back to the last tool.
 - Double click an exit grid to open the map it leads to, centered on its entrance.
+- **UI size** from 100% to 160% for all text, buttons and panels; the map stays sharp. (5.1)
 - Resizable side panel, and a sprite strip with one or two rows.
 
 ### Paint the ground
 - Paint floor and roof tiles from a named tile palette.
 - **Fill** a whole elevation, **Fill selection** for a dragged box, **Erase** floor or roof.
+- **Lined-up desert sand**: painting and filling lay the game's 10 x 10 sand picture tile by tile, so the desert shows no seams. (5.1)
 - **Road brush** (work in progress): paths whose edges blend into the ground with the game's own edge tiles.
 
 ### Build tools
@@ -82,6 +86,7 @@ Windows: get **SHELTER-0.5-windows.zip** from the [releases page](https://github
 - Map script, global and local map variables, darkness, map index.
 - Map edges for the Hi-Res Patch, with a reset to the full map.
 - **Check** tab: validates the header, name, start point, tiles, objects, prototypes, inventories, scripts, sfall options and edges. Errors block saving, so the game never gets a broken map.
+- The **Check** tab also walks the map from the player start, through doors: it warns about a blocked start, exits nobody can reach and art the map format cannot name. (5.1)
 
 ### Test in the game
 - **Test in Game** writes the map into the game folder and starts Fallout 2 on it (sfall `StartingMap`).
@@ -96,6 +101,7 @@ Windows: get **SHELTER-0.5-windows.zip** from the [releases page](https://github
 - **Test / Simulate**: talk through the dialogue with a test character whose skills, stats, items, perks and variables you set; hidden replies show why they are hidden, and skill rolls can be forced to pass or fail.
 - **Export**: writes the script source (`.ssl`) and the text (`.MSG`), and compiles to `.int` with sfall's `sslc` when you point the editor at it.
 - Problems that block export are listed, plus warnings: nodes where every reply can be hidden, and the `local_vars` count the script needs in `scripts.lst`.
+- Warns about replies that do not fit the game's dialogue window, measured with the game's own font, and about nodes with no reply for low Intelligence. (5.1)
 
 ### Quest editor
 - Edit the Pip-Boy quest list: place, text, global variable, the stage that shows the quest and the stage that marks it done.
@@ -123,6 +129,14 @@ Windows: get **SHELTER-0.5-windows.zip** from the [releases page](https://github
 ### Tests
 - A batch self test (over 320 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, walks generated caves the way a player would, and renders them to images.
 - A GUI test drives the editor in Play mode with real mouse events.
+
+### Fixes
+- Cave rock follows the regular 2 x 2 pattern of the game's caves; it was laid at random. (5.1)
+- Grey text is lighter and easier to read. (5.1)
+- The name of the selected cave module can be read; it was lost on the orange background. (5.1)
+- Long arrows in the dialogue graph reach their node; they were cut off partway. (5.1)
+- The hint shown while you edit a cave module is no longer cut off. (5.1)
+- The tile lists no longer offer tiles past number 4095, which a map cannot store. (5.1)
 
 ### Not ready yet
 - All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are work in progress.

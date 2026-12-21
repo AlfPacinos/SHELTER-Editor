@@ -25,6 +25,7 @@ namespace OFFalloutEditor
             compat = (CompatibilityOptions)PlayerPrefs.GetInt(PrefCompat, (int)CompatibilityOptions.HiResPatch);
             compat &= (CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch);
             gameFolder = PlayerPrefs.GetString(PrefGameFolder, "");
+            uiSize = Mathf.Clamp(PlayerPrefs.GetInt(PrefUiSize, UiSizeDefault), UiSizeMin, UiSizeMax);
             sidePanelWidth = PlayerPrefs.GetFloat(PrefSideWidth, 330f);
             stripRows = Mathf.Clamp(PlayerPrefs.GetInt(PrefStripRows, 1), 1, 2);
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))

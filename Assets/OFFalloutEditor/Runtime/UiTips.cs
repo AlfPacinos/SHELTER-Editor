@@ -23,6 +23,8 @@ namespace OFFalloutEditor
             ["Test in Game"] = "Write the map into the game folder and start Fallout 2 on it (needs sfall). Choose New Game there.",
             ["World Map"] = "Edit the places on the Fallout 2 world map (data\\city.txt).",
             ["Help (F1)"] = "How to use the editor: an index of pages. F1 opens the page about what you are doing.",
+            ["UI smaller"] = "Make all text, buttons and panels smaller. The map keeps its size.",
+            ["UI bigger"] = "Make all text, buttons and panels bigger. The map keeps its size.",
             ["Sfall"] = "Turn on if your game uses sfall. The checks then accept sfall's extras.",
             ["Hi-Res Patch"] = "Turn on if your game uses the Hi-Res Patch. Saving then also writes the map's .edg edges file.",
             // Tabs
@@ -164,6 +166,7 @@ namespace OFFalloutEditor
             // Build tab
             ["Tile art ID (0-4095)"] = "The tile the brush paints, by its number in tiles.lst.",
             ["Tile flags (0-15)"] = "Extra bits stored with the tile. Leave 0 unless you know you need them.",
+            ["Line up desert sand"] = "Give each square the sand tile that belongs there, as in the game maps, so the desert shows no seams. Off: every square gets the same tile.",
             ["Keep existing flags"] = "Painting keeps the flags of the tiles already there.",
             ["ID - 1"] = "Use the previous tile.",
             ["ID + 1"] = "Use the next tile.",

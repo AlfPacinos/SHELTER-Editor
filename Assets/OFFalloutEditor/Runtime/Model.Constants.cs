@@ -6,6 +6,8 @@ namespace OFFalloutEditor
 {
     public static class MapConstants
     {
+        /// <summary>Maps keep 12 bits for an art number: art on line 4096 or later of its .lst file cannot be used.</summary>
+        public const int ArtLimit = 4096;
         public const int SquareWidth = 100;
         public const int SquareHeight = 100;
         public const int SquareCount = SquareWidth * SquareHeight;

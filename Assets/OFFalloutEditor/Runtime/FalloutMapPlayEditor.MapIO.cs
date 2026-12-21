@@ -108,6 +108,7 @@ namespace OFFalloutEditor
                 if (gameFs != null) gameFs.Dispose();
                 if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
                 gameFs = vfs;
+                DialogueFit.UseFont(gameFs.FileExists("font1.aaf") ? gameFs.ReadFile("font1.aaf") : null);
                 mapIndexLookup = null;
                 ResetWorldMap();
                 vfs = null;

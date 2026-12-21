@@ -201,7 +201,7 @@ namespace OFFalloutEditor
         private Rect GetCanvasRectForZoom()
         {
             if (lastCanvasRect.width < 50f || lastCanvasRect.height < 50f)
-                return new Rect(400f, 110f, Mathf.Max(100f, Screen.width - 420f), Mathf.Max(100f, Screen.height - 140f));
+                return new Rect(400f, 110f, Mathf.Max(100f, UiWidth - 420f), Mathf.Max(100f, UiHeight - 140f));
             return lastCanvasRect;
         }
         private void HandleCanvasClick(Rect canvasRect, Vector2 mouse)
@@ -212,6 +212,7 @@ namespace OFFalloutEditor
                 if (canvas.ScreenToSquare(canvasRect, mouse, out int sx, out int sy))
                 {
                     lastPaintedSquare = sy * MapConstants.SquareWidth + sx;
+                    LinesUpSand(tool == ToolMode.Roof);
                     PaintAt(sx, sy);
                     painting = true;
                 }

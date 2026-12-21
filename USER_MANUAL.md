@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.5**. All drawing features (**Road brush**, **Draw building**, **Draw wall**, **Add door**, **Add window**, **Draw street**, **Print ruin**, **Cave planner** and **Cave modules**) are still work in progress: they are usable, but check what they draw.
+This is the manual of version **0.5.1**. All drawing features (**Road brush**, **Draw building**, **Draw wall**, **Add door**, **Add window**, **Draw street**, **Print ruin**, **Cave planner** and **Cave modules**) are still work in progress: they are usable, but check what they draw.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -96,6 +96,14 @@ Canvas controls:
 - The green entrance marker and the object markers show only on their own elevation.
 - The hex under the mouse pointer is marked with the game's own hex cursor (the yellow hexagon from `art\intrface\msef000.frm`) when the game folder is loaded, and with a white outline otherwise. It is drawn on top of the map, so it follows the mouse without drawing the map again. A click acts on the marked hex.
 - The bottom-left text shows the last action. The top-left text shows a hint for the active tool.
+
+**Line up desert sand** (Paint floor, Fill and Fill selection, when the brush is a sand tile `edg5000` to `edg5007`): each square gets the sand tile that belongs there. The game's desert is one picture of 10 x 10 squares; the editor learns it from the game maps and finds where it lies on your map.
+
+**Check tab, walking:** the map is walked from the player start, through doors. A blocked start and exits nobody can reach are warnings; critters nobody can reach are a note. Objects with art past line 4096 of the .lst file are a warning.
+
+**Dialogue designer, reply size:** a warning tells when replies do not fit the game's dialogue window (nine lines, or eight short replies) and when a node has no reply for Intelligence 3 or less.
+
+**UI size** (**-** and **+**, right end of the line under the top bar) sets the size of all text, buttons and panels, from 100% to 160% (120% at first). The editor remembers it. A small window uses a smaller size so the bars fit. The map is drawn at the full resolution of the screen.
 
 Tools (Build tab), in groups: **Basics** (**Select**, **Place object**, **Delete object**, **Set entrance**), **Ground** (**Paint floor**, **Paint roof**, **Fill**, **Fill selection**, **Erase**, **Road brush**), **Buildings** (**Draw building**, **Draw wall**, **Add door**, **Add window**), **Streets, ruins and caves** (**Draw street**, **Print ruin**, and the **Cave planner...** button) and **Make it playable** (**Exit grids**, **Wall blocker**).
 

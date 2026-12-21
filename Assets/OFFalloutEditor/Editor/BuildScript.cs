@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// <summary>Builds the Windows program: Build/SHELTER/SHELTER.exe, with the F1 help and the user manual beside it.</summary>
     public static class BuildScript
     {
-        public const string Version = "0.5";
+        public const string Version = "0.5.1";
 
         public static void BuildWindowsStandalone()
         {

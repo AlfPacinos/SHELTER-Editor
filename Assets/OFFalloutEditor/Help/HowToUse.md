@@ -13,7 +13,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.5**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
+This is version **0.5.1**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
 
 Start with **Load the game folder**, then **The screen at a glance**.
 
@@ -30,7 +30,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 
 ## The screen at a glance {screen}
 - **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Game Folder..., Test in Game, World Map and **Help**. The map name and "unsaved" show on the right.
-- **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches, and a summary of the loaded game data (click it for the full list).
+- **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches, and a summary of the loaded game data (click it for the full list). On the right, **UI size** (**-** and **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
 - **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**. Drag the edge of the panel to make it wider.
 - **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show switches).
 - **Sprite strip** (bottom): the game's sprites, to pick what to place.
@@ -81,6 +81,8 @@ Open the **Check** tab. It lists every problem as **Error**, **Warning** or **In
 - **Warnings** are unusual things the game may still accept.
 - **Validate now** checks again.
 
+It also walks the map from the player start, through doors, and warns when the start is blocked or no exit can be reached. Critters nobody can walk to are listed as a note: on many maps that is on purpose. Art past line 4096 of its list is a warning too, because maps cannot name it.
+
 ## Test your map in the game {testgame}
 **Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall.
 
@@ -105,6 +107,8 @@ These are in the **Build** tab. Choose **Floor** or **Roof** under the tool list
 - **Fill**: click a square; the area of the same tile around it gets the brush tile.
 - **Fill selection**: drag a rectangle; all of it gets the brush tile.
 - **Erase**: drag to clear squares. **Brush size** sets how wide the brush is.
+
+Desert sand (tiles `edg5000` to `edg5007`) is one picture of 10 x 10 squares that repeats. With **Line up desert sand** on, painting and filling give each square the sand tile that belongs there, so no seams show. On a map whose picture is moved, the editor goes on with that place.
 
 ## Road brush {road}
 **Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
@@ -264,6 +268,8 @@ Write a conversation with an NPC as a graph.
 3. Click a reply to set **Shown only when** (skills, stats, items, perks, variables, quests...), **When chosen** (give items, set variables, give XP, barter, combat...) and a **Roll**.
 4. **Save** keeps it as a file you can open again.
 
+The dialogue window of the game holds nine lines of replies, or eight short replies. The editor measures them with the game's own font and warns when one does not fit: the player could never pick it. It also warns about a node with no reply for Intelligence 3 or less, because the talk ends there for that player.
+
 ## Test a dialogue {simulate}
 In the designer, **Test / Simulate** plays the dialogue like the game.
 - Set up the test character on the right: stats, skills, items, variables, perks.
@@ -352,3 +358,4 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **A piece of my cave looks wrong**: try another **Seed**, or click **Cave modules...** and edit that piece or click **Do not use**, then generate again.
 - **I see "Not usable yet" while editing a cave module**: the line says why. Its floor must be one piece and reach the yellow frame with one opening, 3 squares or wider, on a side.
 - **New, Open and Save As are gone**: a cave module is open. Click **Back to modules** to get your own map back.
+- **The text is too small or too big**: **UI size** on the right of the line under the top bar.

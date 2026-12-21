@@ -41,8 +41,8 @@ namespace OFFalloutEditor
             var content = new GUIContent(tip);
             float w = Mathf.Min(300f, tipStyle.CalcSize(content).x + 4f), h = tipStyle.CalcHeight(content, w);
             Vector2 m = Event.current.mousePosition;
-            float x = Mathf.Min(m.x + 16f, Screen.width - w - 4f), y = m.y + 20f;
-            if (y + h > Screen.height - 4f) y = m.y - h - 8f;
+            float x = Mathf.Min(m.x + 16f, UiWidth - w - 4f), y = m.y + 20f;
+            if (y + h > UiHeight - 4f) y = m.y - h - 8f;
             Rect r = new Rect(x, y, w, h);
             DrawRect(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(0.85f, 0.6f, 0.2f));
             DrawRect(r, new Color(0.1f, 0.1f, 0.11f, 0.97f));
@@ -116,7 +116,7 @@ namespace OFFalloutEditor
         private void DrawHelp()
         {
             EnsureHelpStyles();
-            GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
+            GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
@@ -137,11 +137,11 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
-            float top = TopBarHeight - 24f, indexW = Mathf.Clamp(Screen.width * 0.26f, 240f, 360f);
-            GUILayout.BeginArea(new Rect(0, top, indexW, Screen.height - top));
+            float top = TopBarHeight - 24f, indexW = Mathf.Clamp(UiWidth * 0.26f, 240f, 360f);
+            GUILayout.BeginArea(new Rect(0, top, indexW, UiHeight - top));
             DrawHelpIndex();
             KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(indexW + 6f, top, Screen.width - indexW - 10f, Screen.height - top));
+            GUILayout.BeginArea(new Rect(indexW + 6f, top, UiWidth - indexW - 10f, UiHeight - top));
             helpPageScroll = GUILayout.BeginScrollView(helpPageScroll);
             if (helpPage != null) DrawHelpPage(helpPage);
             else DrawHelpContents();

@@ -174,6 +174,7 @@ namespace OFFalloutEditor
             if (map.EnteringTile >= 0 && map.EnteringTile < MapConstants.HexCount && (hx < 44 || hx > 156 || hy < 45 || hy > 154))
                 add(IssueSeverity.Warning, "Header", "Entering tile (" + hx + ", " + hy + ") is near the map edge. Some engines may clamp the starting view.");
 
+            AddPlayChecks(map, protos, add);
             if ((compat & CompatibilityOptions.Sfall) != 0)
             {
                 add(IssueSeverity.Info, "Sfall", "Sfall uses the standard MAP format. No extra map fields are needed. This file is Sfall-compatible.");
@@ -199,6 +200,19 @@ namespace OFFalloutEditor
             int warnings = issues.Count(i => i.Severity == IssueSeverity.Warning);
             add(IssueSeverity.Info, "Summary", errors + " error(s), " + warnings + " warning(s).");
             return issues;
+        }
+
+        /// <summary>Things the game loads without a word but the player runs into: places nobody can reach, and art the map cannot name.</summary>
+        private static void AddPlayChecks(FalloutMap map, ProtoDatabase protos, Action<IssueSeverity, string, string> add)
+        {
+            // Scenery, walls and items have nothing in the bits after the art number, so anything there is a number that ran over.
+            var tooHigh = map.Objects.SelectMany(l => l).Where(o => (o.ObjectType == ObjectType.Scenery || o.ObjectType == ObjectType.Wall || o.ObjectType == ObjectType.Item) && (o.Fid & 0x00FFF000) != 0).ToList();
+            if (tooHigh.Count > 0) add(IssueSeverity.Warning, "Art", tooHigh.Count + " object(s) use art past line " + MapConstants.ArtLimit + " of its .lst file. The game cannot show it. Move that art up in the list. First at hex " + tooHigh[0].Tile + ".");
+            MapReach.Result r = MapReach.Check(map, protos);
+            if (r == null) return;
+            if (r.StartBlocked) { add(IssueSeverity.Warning, "Walking", "The player starts on a blocked hex (" + map.EnteringTile + ") and cannot move. Use Set entrance on free ground."); return; }
+            if (r.Exits > 0 && r.ExitsReached == 0) add(IssueSeverity.Warning, "Walking", "The player cannot walk to any exit grid from the start. This is right only if a script, stairs or a ladder leads out.");
+            if (r.CrittersCutOff > 0) add(IssueSeverity.Info, "Walking", r.CrittersCutOff + " of " + r.Critters + " critters cannot be reached on foot from the start, even through doors. First at hex " + string.Join(", ", r.CutOffAt) + ".");
         }
 
         private static bool ValidHex(int tile)

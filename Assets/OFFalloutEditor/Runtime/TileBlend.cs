@@ -24,11 +24,14 @@ namespace OFFalloutEditor
         public int MapsRead;
         /// <summary>Street cross-sections learned in the same pass.</summary>
         public readonly StreetStyles Streets;
+        /// <summary>The 10 x 10 picture of the desert floor, learned in the same pass.</summary>
+        public readonly SandBlock Sand;
 
         public TileBlend(string[] tileNames)
         {
             FamilyOf = tileNames.Select(Family).ToArray();
             Streets = new StreetStyles(this);
+            Sand = new SandBlock(tileNames);
         }
 
         /// <summary>The letters before the number, lower case: "ROAD12.FRM" is "road".</summary>
@@ -69,6 +72,7 @@ namespace OFFalloutEditor
         public void Add(uint[] tiles)
         {
             Streets.Add(tiles);
+            Sand.Add(tiles);
             for (int sy = 0; sy < 100; sy++)
                 for (int sx = 0; sx < 100; sx++)
                 {

@@ -13,6 +13,8 @@ namespace OFFalloutEditor
         public const float WorldCenterY = MapScenePainter.WorldCenterY;
 
         public float Zoom = 1f;
+        /// <summary>Screen pixels for one unit of the interface: the map picture has the full resolution of the screen.</summary>
+        public float PixelScale = 1f;
         public Vector2 Pan;
         public bool ShowHex = true;
         public bool ShowGrid = true;
@@ -132,7 +134,7 @@ namespace OFFalloutEditor
         private void EnsureRect(Rect rect)
         {
             if (IsDummyRect(rect)) return;
-            EnsureViewport(Mathf.Clamp(Mathf.RoundToInt(rect.width), 64, 1800), Mathf.Clamp(Mathf.RoundToInt(rect.height), 64, 1200));
+            EnsureViewport(Mathf.Clamp(Mathf.RoundToInt(rect.width * PixelScale), 64, 2560), Mathf.Clamp(Mathf.RoundToInt(rect.height * PixelScale), 64, 1440));
         }
 
         public void ZoomAt(Rect rect, Vector2 guiMouse, float newZoom)

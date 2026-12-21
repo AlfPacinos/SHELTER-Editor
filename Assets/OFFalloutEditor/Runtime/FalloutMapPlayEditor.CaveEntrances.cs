@@ -22,8 +22,8 @@ namespace OFFalloutEditor
             Section("Entrance");
             if (caveBrushData.Mouths.Count == 0) { Wrap("No cave mouths were found in the game maps."); return; }
             const float w = 120f, h = 90f;
-            int perRow = Mathf.Max(1, Mathf.FloorToInt((Mathf.Clamp(Screen.width * 0.28f, 280f, 420f) - 40f) / (w + 6f)));
-            caveMouthScroll = GUILayout.BeginScrollView(caveMouthScroll, GUILayout.Height(Mathf.Min(2 * (h + 40f), Screen.height * 0.35f)));
+            int perRow = Mathf.Max(1, Mathf.FloorToInt((Mathf.Clamp(UiWidth * 0.28f, 280f, 420f) - 40f) / (w + 6f)));
+            caveMouthScroll = GUILayout.BeginScrollView(caveMouthScroll, GUILayout.Height(Mathf.Min(2 * (h + 40f), UiHeight * 0.35f)));
             for (int i = 0; i < caveBrushData.Mouths.Count; i += perRow)
             {
                 GUILayout.BeginHorizontal();
