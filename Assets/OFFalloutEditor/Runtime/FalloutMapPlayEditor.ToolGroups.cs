@@ -18,7 +18,7 @@ namespace OFFalloutEditor
 
         private void DrawToolGroup(string title, ToolMode[] tools)
         {
-            Mini(title.ToUpperInvariant());
+            Mini(title.ToUpperInvariant() + (title == "Buildings" || title.StartsWith("Streets") ? "  (work in progress)" : ""));
             string[] names = tools.Select(t => ToolNames[(int)t]).ToArray();
             int at = Array.IndexOf(tools, tool);
             int picked = GUILayout.SelectionGrid(at, UiTips.Tips(names, "Tool:"), 2);

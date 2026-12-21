@@ -173,6 +173,7 @@ namespace OFFalloutEditor
             DrawPlacementGhost(canvasRect);
             DrawBuildPreview(canvasRect);
             DrawMapToolPreview(canvasRect);
+            DrawModuleFrame(canvasRect);
             DrawRuinGhost(canvasRect);
 
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));

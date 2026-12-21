@@ -173,7 +173,7 @@ namespace OFFalloutEditor
                 inventoryQuantity = Mathf.Max(1, IntField("Quantity", inventoryQuantity));
                 bool isCritter = selectedObject.ObjectType == ObjectType.Critter;
                 if (isCritter) inventoryEquip = Choice("equip", "Equip", Mathf.Clamp(inventoryEquip, 0, 3), EquipNames);
-                if (GUILayout.Button("Add " + selectedProto.Name + " to inventory"))
+                if (GUILayout.Button(Tip("Add " + selectedProto.Name + " to inventory", "Add to inventory")))
                 {
                     MapObjectFactory.AddInventoryItem(map, selectedObject, selectedProto, inventoryQuantity, isCritter ? inventoryEquip : 0);
                     MarkDirty();

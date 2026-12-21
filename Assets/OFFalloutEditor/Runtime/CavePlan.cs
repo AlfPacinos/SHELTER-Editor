@@ -9,7 +9,7 @@ namespace OFFalloutEditor
     /// </summary>
     public sealed class CavePlan
     {
-        public const int Size = 100, CellSize = 4, Grid = Size / CellSize;
+        public const int Size = 100, CellSize = 10, Grid = Size / CellSize;
         public const byte Rock = 0, Floor = 1, Exit = 2;
         public readonly byte[] Cells = new byte[Size * Size];
 
@@ -31,6 +31,20 @@ namespace OFFalloutEditor
         public bool IsOpen(int cx, int cy) { return Get(cx, cy) != Rock; }
         public int Count(byte value) { return Cells.Count(c => c == value); }
         public void Clear() { for (int i = 0; i < Cells.Length; i++) Cells[i] = Rock; Entrances.Clear(); }
+
+        public CavePlan Clone()
+        {
+            var c = new CavePlan();
+            c.CopyFrom(this);
+            return c;
+        }
+
+        public void CopyFrom(CavePlan other)
+        {
+            System.Array.Copy(other.Cells, Cells, Cells.Length);
+            Entrances.Clear();
+            foreach (Entrance e in other.Entrances) Entrances.Add(new Entrance { Mouth = e.Mouth, X = e.X, Y = e.Y });
+        }
 
         /// <summary>Paints a block of size x size grid cells around grid cell (gx, gy). Entrance squares are not painted over.</summary>
         public void PaintCells(int gx, int gy, int size, byte value)

@@ -11,7 +11,7 @@ namespace OFFalloutEditor
     /// its 8 neighbours are rock, its floor tile and the objects standing on it. Painting copies, for each square, an
     /// original square with the same rock around it, going on along the same original cave while it fits.
     /// </summary>
-    public sealed class CaveBrush
+    public sealed partial class CaveBrush
     {
         public sealed class SquareSample
         {
@@ -28,10 +28,14 @@ namespace OFFalloutEditor
             public readonly List<SquareSample> Samples = new List<SquareSample>();
             public readonly Dictionary<int, List<int>> ByKey = new Dictionary<int, List<int>>();
             public readonly Dictionary<(int, int), int> At = new Dictionary<(int, int), int>();
+            /// <summary>The dark rock tops (black002, black003) that draw the near edges of the rock. They only fit where the rock around them is the same as in the original.</summary>
+            public readonly HashSet<int> DarkPids = new HashSet<int>();
             public string Label { get { return string.Join(", ", Maps) + " (" + Family + ")"; } }
         }
 
         public readonly List<Style> Styles = new List<Style>();
+        /// <summary>Modules cut from the caves of each family, kept so that editing one does not cut them all again.</summary>
+        internal readonly Dictionary<string, List<CaveModules.Module>> FamilyCuts = new Dictionary<string, List<CaveModules.Module>>();
         /// <summary>Cave mouths around the exit grids of the Vault 13 entrance, the Broken Hills mine and the Umbra cave.</summary>
         public readonly List<CaveMouth> Mouths = new List<CaveMouth>();
         public int MapsRead;
@@ -47,7 +51,10 @@ namespace OFFalloutEditor
         public readonly HashSet<int> RockTiles = new HashSet<int>();
         private int sources;
         private const int Margin = 3;
-        private static readonly string[] CaveMaps = { "CAVE", "ABB", "V13ENT", "ARCAVES", "GSTCAV", "KLARATCV", "KLATOXCV", "REDDTUN", "REDMTUN", "GECKTUNL", "BROKEN2", "TRIBE02", "DESRT13" };
+        /// <summary>How far into the rock squares are learned: far enough to take the dark rock tops that hide the near cliffs.</summary>
+        private const int LearnMargin = 8;
+        /// <summary>The game's own caves, by exact name: maps saved by the user (CAVEROTO) are never learned.</summary>
+        private static readonly string[] CaveMaps = { "CAVE0", "CAVE1", "CAVE2", "CAVE3", "CAVE4", "CAVE5", "CAVE6", "CAVE7", "ABBASEM", "ABBEY", "V13ENT", "ARCAVES", "GSTCAV1", "GSTCAV2", "KLARATCV", "KLATOXCV", "REDDTUN", "REDMTUN", "GECKTUNL", "BROKEN2", "TRIBE02", "DESRT13" };
         private static readonly int[] Dx = { -1, 0, 1, -1, 1, -1, 0, 1 }, Dy = { -1, -1, -1, 0, 0, 1, 1, 1 };
 
         /// <summary>The floor square a hex stands on.</summary>
@@ -111,7 +118,7 @@ namespace OFFalloutEditor
             var brush = new CaveBrush();
             var byFamily = new Dictionary<string, Style>();
             var maps = new List<(string, FalloutMap)>();
-            foreach (string name in vfs.ListMapNames().Where(n => CaveMaps.Any(p => n.ToUpperInvariant().StartsWith(p))))
+            foreach (string name in vfs.ListMapNames().Where(n => CaveMaps.Contains(Path.GetFileNameWithoutExtension(n).ToUpperInvariant())))
             {
                 try { maps.Add((Path.GetFileNameWithoutExtension(name).ToUpperInvariant(), FalloutMapIO.ReadBytes(vfs.ReadMapForEdit(name), db.SubtypeOf))); } catch (Exception) { }
             }
@@ -160,8 +167,11 @@ namespace OFFalloutEditor
                 if (used == 0 || cave * 2 < used) return false;
             }
             uint[] tiles = map.Tiles[e];
-            // Walkable floor: every floor square that is not a rock top.
-            var open = new HashSet<int>(Enumerable.Range(0, 10000).Where(s => (tiles[s] & 0x0FFF) > 1 && !RockTiles.Contains((int)(tiles[s] & 0x0FFF))));
+            // Walkable floor: squares a critter can really reach in the original (boulders and cliffs block), else floor that is not a rock top.
+            var open = WalkableSquares(map, e, db);
+            // The player can step onto some rock tops in the originals, but they are not floor: the generator closes them.
+            open.RemoveWhere(s => RockTiles.Contains((int)(tiles[s] & 0x0FFF)));
+            if (open.Count < 50) open = new HashSet<int>(Enumerable.Range(0, 10000).Where(s => (tiles[s] & 0x0FFF) > 1 && !RockTiles.Contains((int)(tiles[s] & 0x0FFF))));
             if (open.Count < 50 || open.Count > 9000) return false;
             LastReport.Add(mapName + " walkable squares " + open.Count);
             var walls = map.Objects[e].Where(o => o.ObjectType == ObjectType.Wall && o.Tile >= 0 && !BuildingTemplate.IsBlocker(db, o.Pid)).ToList();
@@ -173,12 +183,13 @@ namespace OFFalloutEditor
             var objectsOn = new Dictionary<int, List<MapObject>>();
             foreach (MapObject o in map.Objects[e].Where(o => Copyable(db, art, o)))
             {
+                if (Path.GetFileName(art.ResolveObjectArt(o.Fid) ?? "").StartsWith("black", StringComparison.OrdinalIgnoreCase)) style.DarkPids.Add(o.Pid);
                 int s = SquareOf(o.Tile);
                 if (!objectsOn.TryGetValue(s, out var list)) objectsOn[s] = list = new List<MapObject>();
                 list.Add(o);
             }
             int source = ++sources;
-            foreach (int s in Around(open, Margin))
+            foreach (int s in Around(open, LearnMargin))
             {
                 int floor = (int)(tiles[s] & 0x0FFF);
                 if (floor <= 1) continue;

@@ -91,6 +91,11 @@ namespace OFFalloutEditor
 
         private void KeepUnsavedMap()
         {
+            if (moduleEdit != null)
+            {
+                if (dirty || pendingCommit) SaveModule(true);
+                EndModuleEdit();
+            }
             if (!dirty || map == null) return;
             CommitPendingEdit();
             string error;

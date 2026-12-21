@@ -34,7 +34,7 @@ namespace OFFalloutEditor
         private string currentPath;
         private bool dirty;
         private bool canvasDirty = true;
-        private readonly MapHistory history = new MapHistory();
+        private MapHistory history = new MapHistory();
         private bool pendingCommit;
 
         private FalloutGame newMapGame = FalloutGame.Fallout2;

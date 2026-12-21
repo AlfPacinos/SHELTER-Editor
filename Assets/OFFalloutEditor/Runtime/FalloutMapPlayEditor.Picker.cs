@@ -84,7 +84,7 @@ namespace OFFalloutEditor
                     foreach (string d in dirs)
                     {
                         if (shown++ >= 150) break;
-                        if (GUILayout.Button("[Folder] " + Path.GetFileName(d)))
+                        if (GUILayout.Button(Tip("[Folder] " + Path.GetFileName(d), "[Folder]")))
                         {
                             pickerDir = d;
                             pickerError = "";

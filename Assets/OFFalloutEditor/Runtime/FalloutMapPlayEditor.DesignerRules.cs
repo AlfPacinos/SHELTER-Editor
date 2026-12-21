@@ -19,7 +19,8 @@ namespace OFFalloutEditor
         {
             if (options == null || options.Length == 0) { GUILayout.Label("(none)", miniStyle); return index; }
             index = Mathf.Clamp(index, 0, options.Length - 1);
-            bool clicked = width > 0 ? GUILayout.Button(options[index], GUILayout.Width(width)) : GUILayout.Button(options[index]);
+            GUIContent shown = Tip(options[index], "Pick:" + (key.StartsWith("start") ? "start" : key.StartsWith("wm") ? "wm" : key));
+            bool clicked = width > 0 ? GUILayout.Button(shown, GUILayout.Width(width)) : GUILayout.Button(shown);
             if (clicked) openChoiceKey = openChoiceKey == key ? null : key;
             if (openChoiceKey != key) return index;
             GUILayout.BeginVertical(boxStyle);

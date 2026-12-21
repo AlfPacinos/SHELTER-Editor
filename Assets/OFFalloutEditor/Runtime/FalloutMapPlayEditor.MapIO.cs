@@ -60,6 +60,7 @@ namespace OFFalloutEditor
 
         private void LoadMapData(byte[] data, string sourcePath)
         {
+            if (moduleEdit != null) throw new InvalidOperationException("A cave module is open. Save it or go back to the modules first.");
             if (data == null) throw new InvalidDataException("The map file is empty.");
             FalloutMap loaded = FalloutMapIO.ReadBytes(data, SubtypeResolver);
             map = loaded;
@@ -207,6 +208,7 @@ namespace OFFalloutEditor
         private void SaveCurrent()
         {
             if (map == null) return;
+            if (moduleEdit != null) { SaveModule(false); return; }
             RefreshValidation();
             var errors = lastIssues.Where(i => i.Severity == IssueSeverity.Error).ToList();
             if (errors.Count > 0)
@@ -225,6 +227,7 @@ namespace OFFalloutEditor
         private void SaveAs()
         {
             if (map == null) return;
+            if (moduleEdit != null) { SaveModule(false); return; }
             if (HasValidationErrors())
             {
                 pendingTab = SideTab.Check;

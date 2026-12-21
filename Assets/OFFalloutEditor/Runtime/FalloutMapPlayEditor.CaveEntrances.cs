@@ -37,6 +37,7 @@ namespace OFFalloutEditor
                         DrawRect(r, j == caveMouthIndex ? ThemeAccent : new Color(0.05f, 0.05f, 0.06f));
                         Texture2D tex = MouthPreview(m);
                         if (tex != null) GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), tex, ScaleMode.ScaleToFit);
+                        GUI.Label(r, Tip("", "Entrance picture"), GUIStyle.none);
                     }
                     if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition))
                     {

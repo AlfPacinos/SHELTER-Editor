@@ -65,6 +65,7 @@ namespace OFFalloutEditor
                 }
 
                 TestCavePlanner(db, art, caves);
+                TestCaveModules(db, art, caves);
 
                 foreach (string refMap in new[] { "V13ENT.MAP", "CAVE1.MAP", "CAVE6.MAP", "CAVE7.MAP", "ABBASEM.MAP" })
                 {

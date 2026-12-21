@@ -39,7 +39,7 @@ namespace OFFalloutEditor
             string[] scripts = protos != null ? protos.ScriptNames : new string[0];
             Mini(graph.ScriptIndex >= 0 && graph.ScriptIndex < scripts.Length ? "Line " + graph.ScriptIndex + " is " + scripts[graph.ScriptIndex] + "." : "Pick the scripts.lst line of this NPC's script; the game finds the text by it.");
             int found = Array.FindIndex(scripts, s => s != null && s.StartsWith(graph.ScriptName, System.StringComparison.OrdinalIgnoreCase));
-            if (found >= 0 && found != graph.ScriptIndex && GUILayout.Button("Use line " + found + " (" + scripts[found] + ")")) { graph.ScriptIndex = found; graphDirty = true; }
+            if (found >= 0 && found != graph.ScriptIndex && GUILayout.Button(Tip("Use line " + found + " (" + scripts[found] + ")", "Use line"))) { graph.ScriptIndex = found; graphDirty = true; }
             GUILayout.Label("Line it floats when it will not talk");
             string refuse = GUILayout.TextArea(graph.RefuseText ?? "", GUILayout.MinHeight(36));
             if (refuse != graph.RefuseText) { graph.RefuseText = refuse; graphDirty = true; }

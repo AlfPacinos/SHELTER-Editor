@@ -61,6 +61,7 @@ namespace OFFalloutEditor
         private string HelpContext()
         {
             if (worldMapOpen) return "worldmap";
+            if (moduleEdit != null || (cavePlannerOpen && caveModulesOpen)) return "cavemodules";
             if (cavePlannerOpen) return "caveplanner";
             if (designerOpen) return "dialogue";
             if (questEditorOpen) return "quests";

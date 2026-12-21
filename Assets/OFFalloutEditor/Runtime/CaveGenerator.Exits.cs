@@ -56,7 +56,8 @@ namespace OFFalloutEditor
                 int target = ty * 100 + tx;
                 var hexes = new HashSet<int>(CaveBrush.HexesOfSquare(target));
                 foreach (MapObject gone in map.Objects[elevation].Where(o => hexes.Contains(o.Tile) && (CaveBrush.Removable(db, o) || PidUtil.IsExitGrid(o.Pid))).ToList()) map.RemoveObject(gone);
-                map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)sq.floor;
+                // Squares with no floor in the original keep the rock under them.
+                if (sq.floor > 1) map.Tiles[elevation][target] = ((uint)MapConstants.NoTile << 16) | (uint)sq.floor;
                 if (sq.open) open.Add(target); else open.Remove(target);
                 foreach (MapObject o in sq.objects)
                 {
@@ -108,10 +109,11 @@ namespace OFFalloutEditor
             var exits = map.Objects[elevation].Where(o => o.Tile >= 0 && PidUtil.IsExitGrid(o.Pid)).Select(o => o.Tile).ToList();
             var exitSquares = new HashSet<int>(exits.Select(CaveBrush.SquareOf));
             var nearExit = new HashSet<int>(exits.SelectMany(HexLattice.Ring1));
+            HashSet<int> walk = MainPiece(map, elevation, CaveCheck.Blocked(map, elevation, db));
             Func<int, int> distance = s => exitSquares.Count == 0 ? 0 : exitSquares.Min(e => Math.Max(Math.Abs(e % 100 - s % 100), Math.Abs(e / 100 - s / 100)));
             foreach (int s in open.Where(s => !exitSquares.Contains(s)).OrderBy(s => distance(s) < 2 ? 99 : distance(s)))
                 foreach (int t in CaveBrush.HexesOfSquare(s))
-                    if (!busy.Contains(t) && !nearExit.Contains(t)) return t;
+                    if (!busy.Contains(t) && !nearExit.Contains(t) && (walk.Count == 0 || walk.Contains(t))) return t;
             return -1;
         }
     }

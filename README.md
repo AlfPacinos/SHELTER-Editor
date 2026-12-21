@@ -1,15 +1,24 @@
 # S.H.E.L.T.E.R.
 
-**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
+**Version 0.5**
+
+**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
 
 Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
 
+> **Work in progress:** all drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still being worked on. They are usable, but can leave odd seams or misplaced pieces: check what they draw. Undo takes any of it back.
+
 > Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods: it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
+
+## Download
+
+Windows: get **SHELTER-0.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
 ## Features
 
-### Runs in Play mode
-- Press **Play** in any scene and the full editor fills the Game view, with a dark theme made for map work. There is no Unity Editor window or menu: everything happens in Play mode.
+### Runs on its own or in Unity
+- Run the Windows program, or open the project in Unity.
+- In Unity, press **Play** in any scene and the full editor fills the Game view, with a dark theme made for map work. There is no Unity Editor window or menu: everything happens in Play mode.
 
 ### Game data
 - Reads Fallout 1 (DAT1) and Fallout 2 (DAT2) archives directly; nothing needs to be unpacked.
@@ -40,7 +49,7 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 ### Paint the ground
 - Paint floor and roof tiles from a named tile palette.
 - **Fill** a whole elevation, **Fill selection** for a dragged box, **Erase** floor or roof.
-- **Road brush**: paths whose edges blend into the ground with the game's own edge tiles.
+- **Road brush** (work in progress): paths whose edges blend into the ground with the game's own edge tiles.
 
 ### Build tools
 - The Build tab groups its tools by job: **Basics**, **Ground**, **Buildings**, **Streets, ruins and caves** and **Make it playable**. One panel below shows the active tool, what it does and its settings.
@@ -52,13 +61,14 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 - Select any object and edit its hex, direction, frame, flags, light, art, type data and script.
 - Delete objects together with their scripts.
 
-### Buildings, streets, ruins and caves
+### Buildings, streets, ruins and caves (work in progress)
 - **Draw building**: drag a box and get a whole house in one of the game's styles (adobe, wood, brick, metal, SF Chinatown and others), stretched to any size, with matching corners, floor, roof and blocking hexes.
 - **Draw wall**: free walls in the same styles; walls join at corners.
 - **Add door** and **Add window**: real doors with their doorframes and whole windows, matching the wall's style. A window never adds a door and never covers one.
 - **Draw street**: city streets with curbs and lane marks, like New Reno; crossings join by themselves.
 - **Print ruin**: broken buildings from the city encounter maps.
-- **Cave planner**: paint rooms and tunnels on a top-view grid (cells of 4 x 4 floor squares), place real cave mouths picked from a list with pictures, pick a cave style (cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and more) and click **Generate cave**: the whole elevation becomes rock with your cave cut into it, with cliffs, boulders, blockers, the player start and your entrances. No sky.
+- **Cave planner**: paint rooms and tunnels on a top-view grid (cells of 10 x 10 floor squares), place real cave mouths picked from a list with pictures, pick a cave style (cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and more) and click **Generate cave**: the whole elevation becomes rock with your cave cut into it, with cliffs, boulders, blockers, the player start and your entrances. A line of cells becomes a tunnel; 2 x 2 cells or more become an open room. The pieces come from the game's caves, with walls that line up. Every painted cell can be reached and the rock cannot be walked into. No sky.
+- **Cave modules**: see every tunnel, bend, junction, dead end and room piece the cave planner builds from, with pictures; edit any of them with all the editor's tools, copy, hide or restore them, or make your own.
 - Each house, wall, door, street or cave stroke is one undo step.
 
 ### Objects, containers and critters
@@ -106,14 +116,16 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ### Safety
 - Undo and redo, 40 steps (Ctrl+Z, Ctrl+Y), including map edges.
+- The cave planner, the cave module editor and the world map editor each have their own undo and redo.
 - Backups (`.bak`) the first time a game file is replaced: maps, `city.txt`, `quests.txt`, `quests.msg`, dialogues, `vault13.gam`, `ddraw.ini`.
 - Corrupt files give an error message instead of crashing Unity.
 
 ### Tests
-- A batch self test (about 260 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, and renders them to images.
+- A batch self test (over 320 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, walks generated caves the way a player would, and renders them to images.
 - A GUI test drives the editor in Play mode with real mouse events.
 
 ### Not ready yet
+- All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are work in progress.
 - A map generator (desert encounters, towns and ruined cities) is in progress on the `feature/map-generator` branch.
 
 See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with the **User manual** button in the Check tab, or read the in-tool **Help (F1)**. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.

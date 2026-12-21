@@ -54,7 +54,7 @@ namespace OFFalloutEditor
             for (int e = 0; e < MapConstants.ElevationCount; e++)
             {
                 bool present = map.HasElevation(e);
-                bool newPresent = GUILayout.Toggle(present, "Elevation " + e + " present");
+                bool newPresent = GUILayout.Toggle(present, Tip("Elevation " + e + " present", "Elevation present"));
                 if (newPresent == present) continue;
                 int elev = e;
                 if (newPresent)

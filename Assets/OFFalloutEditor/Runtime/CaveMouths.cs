@@ -60,7 +60,7 @@ namespace OFFalloutEditor
                         // Exit strips side by side are one mouth.
                         if (mouths.Any(m => m.Source == mouth.Source && Math.Abs(m.At % 100 - cx) < 12 && Math.Abs(m.At / 100 - cy) < 12)) continue;
                         mouth.At = cy * 100 + cx;
-                        var objectsOn = map.Objects[e].Where(o => o.Tile >= 0 && (PidUtil.IsExitGrid(o.Pid) || CaveBrush.Copyable(db, art, o))).GroupBy(o => CaveBrush.SquareOf(o.Tile)).ToDictionary(g => g.Key, g => g.ToList());
+                        var objectsOn = map.Objects[e].Where(o => o.Tile >= 0 && (PidUtil.IsExitGrid(o.Pid) || (CaveBrush.Copyable(db, art, o) && !System.IO.Path.GetFileName(art.ResolveObjectArt(o.Fid) ?? "").StartsWith("black", StringComparison.OrdinalIgnoreCase)))).GroupBy(o => CaveBrush.SquareOf(o.Tile)).ToDictionary(g => g.Key, g => g.ToList());
                         var span = new HashSet<int>();
                         foreach (int s in group)
                             for (int dy = -Reach; dy <= Reach; dy++)

@@ -80,11 +80,15 @@ namespace OFFalloutEditor
 
         private void DrawWorldMapEditor()
         {
+            HandleWorldUndoKeys();
+            TrackWorldChanges();
             GUILayout.BeginArea(new Rect(0, 0, Screen.width, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back"))) worldMapOpen = false;
             Divider();
             if (GUILayout.Button(Tip("New location"))) NewLocation();
+            Divider();
+            DrawWorldUndoButtons();
             Divider();
             if (GUILayout.Button(Tip("Save to game folder"))) SaveWorldLocations();
             if (GUILayout.Button(Tip("Reload"))) { worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; }

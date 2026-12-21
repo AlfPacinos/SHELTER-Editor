@@ -34,6 +34,7 @@ namespace OFFalloutEditor
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
+            if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }
             if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
             HandleUndoKeys();
             HandleStripKeys();
@@ -58,6 +59,7 @@ namespace OFFalloutEditor
 
         private void DrawToolbar()
         {
+            if (moduleEdit != null) { DrawModuleBar(); return; }
             GUILayout.BeginHorizontal(panelStyle);
             if (GUILayout.Button(Tip("New"), GUILayout.Width(50))) ConfirmDiscardThen(() => CreateMap(newMapGame));
             if (GUILayout.Button(Tip("Open Map..."), GUILayout.Width(90)))
@@ -105,6 +107,7 @@ namespace OFFalloutEditor
 
         private void DrawProfileBar()
         {
+            if (moduleEdit != null) return;
             GUILayout.BeginHorizontal();
             GUILayout.Label("New maps for", miniStyle, GUILayout.Width(80));
             int newMapGameIndex = newMapGame == FalloutGame.Fallout2 ? 1 : 0;
@@ -177,7 +180,7 @@ namespace OFFalloutEditor
                     float w = Mathf.Max(120f, sidePanelWidth - 46f);
                     string picked = pickedGameMap;
                     DrawMapPreview("game:" + picked, () => gameFs.ReadMapForEdit(picked), w, w * 0.62f);
-                    if (GUILayout.Button("Open " + picked, accentStyleButton)) open = picked;
+                    if (GUILayout.Button(Tip("Open " + picked, "Open picked map"), accentStyleButton)) open = picked;
                 }
                 if (open != null) { ClearMapPreview(); OpenFromGame(open); GUIUtility.ExitGUI(); }
             }

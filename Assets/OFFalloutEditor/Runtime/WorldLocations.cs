@@ -34,6 +34,22 @@ namespace OFFalloutEditor
         public readonly List<string> OtherLines = new List<string>();
 
         public int Radius { get { return Size == "Large" ? 30 : Size == "Medium" ? 20 : 12; } }
+
+        public WorldLocation Clone()
+        {
+            var c = new WorldLocation { Name = Name, X = X, Y = Y, StartOn = StartOn, Size = Size, LockState = LockState, TownmapArt = TownmapArt, TownmapLabelArt = TownmapLabelArt, AreaNumber = AreaNumber };
+            foreach (WorldEntrance e in Entrances)
+                c.Entrances.Add(new WorldEntrance { On = e.On, TownX = e.TownX, TownY = e.TownY, Map = e.Map, Elevation = e.Elevation, Tile = e.Tile, Rotation = e.Rotation, Slot = e.Slot });
+            c.OtherLines.AddRange(OtherLines);
+            return c;
+        }
+
+        /// <summary>Everything the editor can change, as one line: two equal lines mean nothing changed.</summary>
+        public string Signature()
+        {
+            return string.Join("|", Name, X, Y, StartOn, Size, LockState, TownmapArt, TownmapLabelArt, AreaNumber) + "#"
+                + string.Join(";", Entrances.Select(e => string.Join(",", e.On, e.TownX, e.TownY, e.Map, e.Elevation, e.Tile, e.Rotation, e.Slot)));
+        }
     }
 
     /// <summary>A map of data\maps.txt: its number, the name entrances use and its file.</summary>
