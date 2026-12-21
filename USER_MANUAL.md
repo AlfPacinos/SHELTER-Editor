@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.5.1**. All drawing features (**Road brush**, **Draw building**, **Draw wall**, **Add door**, **Add window**, **Draw street**, **Print ruin**, **Cave planner** and **Cave modules**) are still work in progress: they are usable, but check what they draw.
+This is the manual of version **0.5.2**. All drawing features (**Road brush**, **Draw building**, **Draw wall**, **Add door**, **Add window**, **Draw street**, **Print ruin**, **Cave planner** and **Cave modules**) are still work in progress: they are usable, but check what they draw.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -13,6 +13,17 @@ The manual changes with the editor. Section 17 tells how the manual stays up to 
 1. Open this Unity project in Unity 6.
 2. Open any scene (for example `SampleScene`) and press **Play**. The editor only runs in Play mode; there is no Unity Editor window or menu.
 3. The editor fills the Game view and a new map opens. If a Fallout 2 folder is found in a common place (for example `D:\Games\Fallout 2`), the editor loads the game data at the same time.
+
+### Start screen
+
+The editor opens with the **Start screen**: the program's name and version, the game folder in use, and buttons for the usual first steps.
+
+- **Back to <map> (not saved)** — go on with a map that was not saved when the editor last closed. It shows only when there is one.
+- **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
+- **New map**, **Open a map file...**, **Open one of the game's maps...**, **World map** and **How to use the editor** — the same as the toolbar buttons. The game's maps and the world map need a game folder.
+- **Choose the folder...** or **Change folder...** — the same as **Game Folder...**.
+- **Go to the editor**, or **Esc** — close the screen.
+- **Show this screen at start** — turn it off to go straight to the editor. **Help (F1)** > **Start screen** opens it again.
 
 The editor has a toolbar at the top, a side panel on the left and the map canvas on the right. Section 18 has more about how it runs in Play mode.
 
@@ -67,7 +78,7 @@ The choices change the validation and the files the editor writes.
 Toolbar buttons:
 
 - **New** — make a new empty map in the selected game format.
-- **Open Map...** — open a `.MAP` or `.SAV` file from disk. Gzip `.SAV` files are unpacked when read. When the file is inside another game install (for example a mod folder such as `FOC Demo\mods\foc\maps`), the editor first loads that install as the game folder, because the map needs that game's own prototypes.
+- **Open Map...** — open a `.MAP` or `.SAV` file from disk. A map opened from a `.SAV` has no file yet: **Save** asks for a new `.MAP`, so a saved game is never written over. Gzip `.SAV` files are unpacked when read. When the file is inside another game install (for example a mod folder such as `FOC Demo\mods\foc\maps`), the editor first loads that install as the game folder, because the map needs that game's own prototypes.
 - **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to see a picture of the whole map with its elevations and object count; click it again, or press **Open**, to open it. **Open Map...** in Play mode shows the same picture when you click a .MAP file. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
 - **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 40 steps. **New**, **Open** and **Open from Game** start a new history. Undo works for map data; dialogue text and Hi-Res edge values are not part of it. Undo also takes back changes to the Hi-Res map edges.
 - **Save** — write the current map. Errors block saving.
@@ -78,7 +89,8 @@ Toolbar buttons:
 
 ### Unsaved changes
 
-- The editor keeps a copy of an unsaved map when Play mode stops or the program closes, and opens it again on the next start.
+- The editor keeps a copy of an unsaved map when Play mode stops or the program closes, and opens it again on the next start. When that copy cannot be opened, it stays in the folder the message names, and the editor tries again after you choose a game folder with **Game Folder...**.
+- **New**, **Open** and **Reload** in the dialogue designer, the text lines, the quest editor and the world map editor ask before unsaved changes are lost. Only the map is kept for the next start; save the others before you close.
 - Changes to object **Flags (hex)** and **Art FID (hex)** also count as unsaved changes.
 
 Side tabs: **Map**, **Build**, **Objects**, **Variables**, **Check**, and on a second row **Dialogue**.
@@ -234,7 +246,7 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 
 **Test / Simulate** plays the dialogue as the game would. Set up the test character on the right: SPECIAL, level, karma, gender, any skill, and every item, variable, perk and trait the dialogue checks. Click **Restart** to start again with the new values. Click a reply to pick it. Rolls can be real dice, **always pass** or **always fail**. With **Show hidden replies and why** on, replies the character cannot see are listed with the reason (for example "needs: Carries at least 1 x Bottle Caps (has 0)"). Results show in the conversation as they happen, and **Character now** shows the items and variables after them. The current node is selected in the graph.
 
-**Export to game** checks the dialogue, then writes:
+**Export to game** checks the dialogue, then asks if it would replace files it did not write itself (each old file is kept once as `.bak`), and writes:
 
 - `<game>\scripts_src\<name>.ssl` — the script source. It uses only built-in script commands, so it needs no header files.
 - `<game>\data\text\english\dialog\<NAME>.MSG` — the text: the refusal line is 100, each node's NPC line is 200, 220, 240 and so on, and its replies follow it (201, 202, ...).
@@ -302,7 +314,7 @@ Backups:
 - The list of files the tests changed is in `<game>\ofeditor_test_files.txt`.
 - With Hi-Res Patch off, an old `.edg` file from an earlier test is removed, so it does not change the new map.
 
-To undo the test, click **Restore game files (undo Test in Game)** in the Check tab. The editor:
+To undo the test, click **Restore game files (undo Test in Game)** in the Check tab. Map files you saved yourself after the test are left alone. The editor:
 
 - puts the original `StartingMap` line back in `ddraw.ini`. Other changes you made to `ddraw.ini` after the test stay.
 - puts back the map and `.edg` files that the test replaced, and deletes the ones that only the test added. A file you changed after the test (for example saved over it) is left alone, with its backup, and the message names it.
@@ -430,6 +442,8 @@ The Play mode editor draws houses copied from the game's own maps. The first tim
 3. **Draw wall**: drag to draw one straight wall at a time, in the chosen style. When your walls close a box, the box is redrawn as a whole house with corners, floor and roof.
 4. **Add door**: click a straight part of a wall. The editor copies a door together with its doorframe and the wall pieces around it from an original house of the same style. Doors are collected from every building of that style in the game's maps, so every wall (back, front, left and right) can get one. When no building of the style has a door on that side, the editor uses the door of the opposite side, and as a last resort a door and frame from another style.
 5. **Add window**: click a straight part of a wall. The editor copies a whole window from an original house of the same style. This includes windows made of wall pieces, such as the adobe arches and portholes. The status line says when a style has no windows on that wall. A window never brings a door with it and never covers a door that is already there; too close to a door, the editor says so.
+
+**Tents (test).** The last pictures in **Buildings** are tents: **Hide tent 1** and **2** (Arroyo and other tribes) and **Rag tent 1** and **2** (the Vault 15 town, the camps). The number tells on which side the door is. Click a tent, then click the map: the click is its corner. Tents are always 8 x 10 hexes in the game, so they are copied whole and never stretched. The copy holds what most tents of that kind share in the game's maps: walls, poles, blocking hexes and roof. Furniture and ground are yours. **Draw wall**, **Add door** and **Add window** do not work on tents.
 
 Rules the editor follows:
 

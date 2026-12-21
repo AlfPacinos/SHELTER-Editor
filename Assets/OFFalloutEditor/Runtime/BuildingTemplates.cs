@@ -15,7 +15,7 @@ namespace OFFalloutEditor
             Rejects[why] = Rejects.TryGetValue(why, out int c) ? c + 1 : 1;
         }
 
-        public static List<BuildingTemplate> Learn(GameFileSystem vfs, ProtoDatabase db, GameArt art, int maxMaps = 1000)
+        public static List<BuildingTemplate> Learn(GameFileSystem vfs, ProtoDatabase db, GameArt art, int maxMaps = 1000, TentFinder tents = null)
         {
             Rejects.Clear();
             var found = new List<BuildingTemplate>();
@@ -32,7 +32,11 @@ namespace OFFalloutEditor
                 }
                 catch (Exception) { continue; }
                 for (int e = 0; e < MapConstants.ElevationCount; e++)
-                    if (map.HasElevation(e)) FindHouses(map, e, name, db, art, prefixCache, found, loose);
+                    if (map.HasElevation(e))
+                    {
+                        FindHouses(map, e, name, db, art, prefixCache, found, loose);
+                        tents?.Add(map, e, name, db, art);
+                    }
             }
             var result = new List<BuildingTemplate>();
             foreach (var family in found.GroupBy(t => t.Family))

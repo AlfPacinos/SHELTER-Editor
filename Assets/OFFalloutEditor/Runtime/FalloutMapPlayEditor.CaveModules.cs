@@ -106,7 +106,7 @@ namespace OFFalloutEditor
 
         private void DrawModuleGrid(Rect view, CaveGenerator.Kit kit, List<CaveModules.Module> list)
         {
-            const float w = 168f, h = 150f, pictureH = 112f;
+            const float w = 168f, h = 153f, pictureH = 112f;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((view.width - 24f) / w));
             var inner = new Rect(0, 0, view.width - 20f, Mathf.CeilToInt(list.Count / (float)perRow) * h + 8f);
             moduleScroll = GUI.BeginScrollView(view, moduleScroll, inner);
@@ -135,7 +135,7 @@ namespace OFFalloutEditor
                     GUI.color = old;
                 }
                 GUI.Label(cell, Tip("", "Module picture"), GUIStyle.none);
-                GUI.Label(new Rect(cell.x + 4f, cell.y + pictureH + 2f, cell.width - 8f, 28f), (m.Entry != null ? "* " : "") + CaveModules.Describe(m) + (m.Hidden ? " (hidden)" : ""), miniStyle);
+                GUI.Label(new Rect(cell.x + 4f, cell.y + pictureH + 2f, cell.width - 8f, 31f), (m.Entry != null ? "* " : "") + CaveModules.Describe(m) + (m.Hidden ? " (hidden)" : ""), miniStyle);
             }
             GUI.EndScrollView();
         }

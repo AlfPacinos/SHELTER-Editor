@@ -26,7 +26,7 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginVertical(panelStyle, GUILayout.Height(Mathf.Min(230f, UiHeight * 0.3f)));
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Find", GUILayout.Width(36));
+            GUILayout.Label("Find", GUILayout.Width(40));
             locationSearch = GUILayout.TextField(locationSearch);
             GUILayout.EndHorizontal();
             locationListScroll = GUILayout.BeginScrollView(locationListScroll);
@@ -84,12 +84,12 @@ namespace OFFalloutEditor
                 WorldEntrance e = l.Entrances[n];
                 GUILayout.BeginVertical(boxStyle);
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("Entrance " + n, boldStyle, GUILayout.Width(80));
+                GUILayout.Label("Entrance " + n, boldStyle, GUILayout.Width(88));
                 bool eOn = GUILayout.Toggle(e.On, Tip(" On"));
                 GUILayout.FlexibleSpace();
                 WorldMapEntry target = worldLocations.MapByName(e.Map);
                 GUI.enabled = target != null && target.File != null;
-                if (GUILayout.Button(Tip("Open map"), GUILayout.Width(80))) { string file = target.File; worldMapOpen = false; ConfirmDiscardThen(() => { OpenFromGame(file); if (map != null && e.Tile >= 0) JumpTo(e.Tile, Mathf.Max(0, e.Elevation)); }); }
+                if (GUILayout.Button(Tip("Open map"), GUILayout.Width(88))) { string file = target.File; worldMapOpen = false; ConfirmDiscardThen(() => { OpenFromGame(file); if (map != null && e.Tile >= 0) JumpTo(e.Tile, Mathf.Max(0, e.Elevation)); }); }
                 GUI.enabled = true;
                 if (GUILayout.Button(Tip("x"), GUILayout.Width(24)) && l.Entrances.Count > 1) { l.Entrances.RemoveAt(n); worldDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();

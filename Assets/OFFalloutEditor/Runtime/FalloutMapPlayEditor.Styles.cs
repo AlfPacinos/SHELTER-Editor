@@ -13,14 +13,14 @@ namespace OFFalloutEditor
         {
             if (boldStyle != null) return;
             boldStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
-            miniStyle = new GUIStyle(GUI.skin.label) { fontSize = 11 };
-            miniStyle.normal.textColor = ThemeDim;
+            miniStyle = new GUIStyle(GUI.skin.label) { fontSize = 12 };
+            miniStyle.normal.textColor = Ink(ThemeDim);
             wrapStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
             boxStyle = new GUIStyle(GUI.skin.box) { padding = new RectOffset(8, 8, 6, 6) };
-            overlayStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold };
-            overlayStyle.normal.textColor = new Color(0.96f, 0.96f, 0.96f);
-            overlaySmallStyle = new GUIStyle(GUI.skin.label) { fontSize = 10 };
-            overlaySmallStyle.normal.textColor = new Color(0.90f, 0.92f, 0.95f);
+            overlayStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = false, clipping = TextClipping.Clip, fontStyle = FontStyle.Bold };
+            overlayStyle.normal.textColor = Ink(new Color(0.96f, 0.96f, 0.96f));
+            overlaySmallStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = false, clipping = TextClipping.Clip };
+            overlaySmallStyle.normal.textColor = Ink(new Color(0.90f, 0.92f, 0.95f));
         }
 
         private static GUIContent Tip(string label, string key = null) { return UiTips.Tip(label, key); }
@@ -35,6 +35,21 @@ namespace OFFalloutEditor
             if (Event.current.type == EventType.Repaint) DrawRect(line, new Color(0.87f, 0.62f, 0.2f, 0.35f));
             GUILayout.Space(4);
         }
+        /// <summary>A label as wide as its text, so it never wraps inside a bar.</summary>
+        private static void OneLine(string text, GUIStyle style)
+        {
+            GUILayout.Label(text, style, GUILayout.Width(Mathf.Ceil(style.CalcSize(new GUIContent(text)).x) + 2f));
+        }
+
+        /// <summary>A line of text on a dark box over the map, as wide as the text needs.</summary>
+        private static void MapLine(Rect area, float y, string text, GUIStyle style)
+        {
+            if (string.IsNullOrEmpty(text) || area.width < 76f) return;
+            Rect box = new Rect(area.x + 8f, y, Mathf.Min(style.CalcSize(new GUIContent(text)).x + 14f, area.width - 16f), 23f);
+            DrawRect(box, new Color(0, 0, 0, 0.62f));
+            GUI.Label(new Rect(box.x + 6f, box.y + 1f, box.width - 8f, 21f), text, style);
+        }
+
         private void Mini(string text) { GUILayout.Label(text, miniStyle); }
         private void Wrap(string text) { GUILayout.Label(text, wrapStyle); }
         private void Box(string text)
@@ -80,7 +95,7 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
             value = Mathf.RoundToInt(GUILayout.HorizontalSlider(value, min, max, GUILayout.ExpandWidth(true)));
-            GUILayout.Label(value.ToString(CultureInfo.InvariantCulture), GUILayout.Width(44));
+            GUILayout.Label(value.ToString(CultureInfo.InvariantCulture), GUILayout.Width(48));
             GUILayout.EndHorizontal();
             return value;
         }
@@ -97,7 +112,7 @@ namespace OFFalloutEditor
             if (openChoiceKey == key)
             {
                 GUILayout.BeginVertical(boxStyle);
-                choiceScroll = GUILayout.BeginScrollView(choiceScroll, GUILayout.Height(Mathf.Min(220f, options.Length * 22f + 6f)));
+                choiceScroll = GUILayout.BeginScrollView(choiceScroll, GUILayout.Height(Mathf.Min(220f, options.Length * 24f + 6f)));
                 int clicked = -1;
                 for (int i = 0; i < options.Length; i++)
                 {

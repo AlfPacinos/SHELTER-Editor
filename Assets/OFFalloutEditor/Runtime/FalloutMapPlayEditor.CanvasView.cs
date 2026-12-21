@@ -13,19 +13,19 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Zoom -"), GUILayout.Width(60)))
+            if (GUILayout.Button(Tip("Zoom -"), GUILayout.Width(66)))
             {
                 Rect r = GetCanvasRectForZoom();
                 canvas.ZoomAt(r, new Vector2(r.x + r.width * 0.5f, r.y + r.height * 0.5f), canvas.Zoom / 1.25f);
                 canvasDirty = true;
             }
-            if (GUILayout.Button(Tip("Zoom +"), GUILayout.Width(60)))
+            if (GUILayout.Button(Tip("Zoom +"), GUILayout.Width(66)))
             {
                 Rect r = GetCanvasRectForZoom();
                 canvas.ZoomAt(r, new Vector2(r.x + r.width * 0.5f, r.y + r.height * 0.5f), canvas.Zoom * 1.25f);
                 canvasDirty = true;
             }
-            if (GUILayout.Button(Tip("Fit"), GUILayout.Width(40))) { canvas.RequestFit(); canvasDirty = true; }
+            if (GUILayout.Button(Tip("Fit"), GUILayout.Width(44))) { canvas.RequestFit(); canvasDirty = true; }
             GUILayout.Label(string.Format("Zoom {0:0}%   Elevation {1}   Tool: {2}", canvas.Zoom * 100f, activeElevation, ToolNames[(int)tool]), miniStyle);
             GUILayout.FlexibleSpace();
             if (map != null)
@@ -43,14 +43,14 @@ namespace OFFalloutEditor
             }
             GUILayout.EndHorizontal();
             // Second row: layers to hide and markers to show.
-            GUILayout.BeginHorizontal(GUILayout.Height(22));
-            GUILayout.Label("Hide:", miniStyle, GUILayout.Width(34));
+            GUILayout.BeginHorizontal(GUILayout.Height(24));
+            GUILayout.Label("Hide:", miniStyle, GUILayout.Width(37));
             canvas.ShowWalls = HideToggle(canvas.ShowWalls, "Walls");
             canvas.ShowRoofs = HideToggle(canvas.ShowRoofs, "Roofs");
             canvas.ShowObjects = HideToggle(canvas.ShowObjects, "Objects");
             canvas.ShowCritters = HideToggle(canvas.ShowCritters, "Critters");
             GUILayout.Space(10);
-            GUILayout.Label("Show:", miniStyle, GUILayout.Width(38));
+            GUILayout.Label("Show:", miniStyle, GUILayout.Width(42));
             canvas.ShowHexGrid = ShowToggle(canvas.ShowHexGrid, "Hex grid", true);
             canvas.ShowScrollBlockers = ShowToggle(canvas.ShowScrollBlockers, "Scroll blockers", false);
             canvas.ShowWallBlockers = ShowToggle(canvas.ShowWallBlockers, "Wall blockers", false);
@@ -179,18 +179,8 @@ namespace OFFalloutEditor
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
             DrawRect(new Rect(canvasRect.x, canvasRect.yMax - 1, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
 
-            Rect hintRect = new Rect(canvasRect.x + 8, canvasRect.y + 7, Mathf.Min(620, canvasRect.width - 16), 21);
-            if (hintRect.width > 60)
-            {
-                DrawRect(hintRect, new Color(0, 0, 0, 0.62f));
-                GUI.Label(new Rect(hintRect.x + 6, hintRect.y + 2, hintRect.width - 12, 18), ToolHint(), overlayStyle);
-            }
-            Rect stateRect = new Rect(canvasRect.x + 8, canvasRect.yMax - 29, Mathf.Min(620, canvasRect.width - 16), 21);
-            if (stateRect.width > 60)
-            {
-                DrawRect(stateRect, new Color(0, 0, 0, 0.62f));
-                GUI.Label(new Rect(stateRect.x + 6, stateRect.y + 2, stateRect.width - 12, 18), statusMessage, overlaySmallStyle);
-            }
+            MapLine(canvasRect, canvasRect.y + 7f, ToolHint(), overlayStyle);
+            MapLine(canvasRect, canvasRect.yMax - 31f, statusMessage, overlaySmallStyle);
             if (!map.HasElevation(activeElevation))
             {
                 GUI.Label(new Rect(canvasRect.x + 12, canvasRect.y + 36, canvasRect.width - 24, 22), "Elevation " + activeElevation + " is not present. Paint or place an object to create it.", overlayStyle);

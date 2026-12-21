@@ -106,13 +106,13 @@ namespace OFFalloutEditor
                 bool moved = false;
                 if (transferTarget != null && holder)
                 {
-                    if (GUILayout.Button(Tip("Move"), GUILayout.Width(48)))
+                    if (GUILayout.Button(Tip("Move"), GUILayout.Width(53)))
                     {
                         moved = InventorySorter.MoveItem(map, protos, selectedObject, transferTarget, i, entry.Quantity);
                         if (moved) statusMessage = "Moved " + entry.Quantity + " x " + ObjectName(entry.Item) + " to " + ObjectName(transferTarget) + " (id " + transferTarget.Id + ").";
                     }
                 }
-                if (GUILayout.Button(Tip("Remove"), GUILayout.Width(60))) removeIndex = i;
+                if (GUILayout.Button(Tip("Remove"), GUILayout.Width(66))) removeIndex = i;
                 GUILayout.EndHorizontal();
                 if (moved || removeIndex >= 0)
                 {

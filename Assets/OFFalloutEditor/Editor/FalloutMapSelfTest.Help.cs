@@ -15,7 +15,7 @@ namespace OFFalloutEditor
             var dupes = pages.GroupBy(p => p.Id).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             Check(File.Exists(path) && book.Chapters.Count >= 8 && pages.Count >= 40 && empty.Count == 0 && dupes.Count == 0,
                 "Help: " + book.Chapters.Count + " chapters, " + pages.Count + " pages, each with text and its own id" + (empty.Count > 0 ? " EMPTY: " + string.Join(", ", empty) : "") + (dupes.Count > 0 ? " DUPLICATE: " + string.Join(", ", dupes) : ""));
-            string[] contextIds = { "screen", "paint", "place", "delete", "entrance", "building", "walls", "doors", "fill", "road", "blockers", "exits", "street", "ruin", "caveplanner", "cavemodules", "select", "scripts", "check", "dialogue", "worldmap", "quests" };
+            string[] contextIds = { "start", "screen", "paint", "place", "delete", "entrance", "building", "walls", "doors", "fill", "road", "blockers", "exits", "street", "ruin", "caveplanner", "cavemodules", "select", "scripts", "check", "dialogue", "worldmap", "quests" };
             var missing = contextIds.Where(id => book.Find(id) == null).ToList();
             Check(missing.Count == 0, "Help: F1 finds a page for every tool, tab and screen" + (missing.Count > 0 ? " MISSING: " + string.Join(", ", missing) : ""));
             Check(book.Search("exit grid").Any(p => p.Id == "exits") && HelpBook.Rich("**Save** `x`").Contains("<b>Save</b>"), "Help: search finds pages and **bold** turns into rich text");
@@ -35,6 +35,10 @@ namespace OFFalloutEditor
                 .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "Tip\\(\"([^\"]+)\"\\)").Cast<System.Text.RegularExpressions.Match>()).Select(m => m.Groups[1].Value.Trim()).Distinct().Where(k => !UiTips.Text.ContainsKey(k)).ToList();
             Check(labels.Count == 0, "Tooltips: every button with a fixed label has one" + (labels.Count > 0 ? " MISSING: " + string.Join(", ", labels) : ""));
             Check(noTip.Count == 0, "Tooltips: every tool, tab, strip category and map bar switch has one (" + UiTips.Text.Count + " tooltips)" + (noTip.Count > 0 ? " MISSING: " + string.Join(", ", noTip) : ""));
+            var icon = UnityEngine.Resources.Load<UnityEngine.Texture2D>(FalloutMapPlayEditor.IconResource);
+            Check(icon != null && icon.width == icon.height && icon.width >= 256, "Start screen: the program icon loads");
+            string readme = Path.Combine(Directory.GetParent(UnityEngine.Application.dataPath).FullName, "README.md");
+            Check(File.ReadAllText(readme).Contains("**Version " + FalloutMapPlayEditor.Version + "**") && File.ReadAllText(path).Contains("version **" + FalloutMapPlayEditor.Version + "**"), "The README and the help name version " + FalloutMapPlayEditor.Version);
         }
     }
 }

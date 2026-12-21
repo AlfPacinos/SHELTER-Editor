@@ -37,11 +37,11 @@ namespace OFFalloutEditor
                     if (GUILayout.Button(name)) { open = name; break; }
                 }
                 GUILayout.EndScrollView();
-                if (open != null) { OpenDialogue(open); GUIUtility.ExitGUI(); }
+                if (open != null) { ConfirmLose(TextLinesUnsaved(), "text lines have", () => OpenDialogue(open)); GUIUtility.ExitGUI(); }
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("New dialogue"))) { NewDialogue(); GUIUtility.ExitGUI(); }
-            if (dialogueDoc != null && GUILayout.Button(Tip("Reload")) && gameFs != null) { OpenDialogue(dialogueDoc.Name); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("New dialogue"))) { ConfirmLose(TextLinesUnsaved(), "text lines have", NewDialogue); GUIUtility.ExitGUI(); }
+            if (dialogueDoc != null && GUILayout.Button(Tip("Reload")) && gameFs != null) { ConfirmLose(TextLinesUnsaved(), "text lines have", () => OpenDialogue(dialogueDoc.Name)); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             if (dialogueDoc == null)
             {
@@ -70,7 +70,7 @@ namespace OFFalloutEditor
                 entry.Sound = TextField("Sound", entry.Sound);
                 GUILayout.Label("Text");
                 entry.Text = GUILayout.TextArea(entry.Text ?? "", GUILayout.MinHeight(48));
-                if (GUILayout.Button(Tip("Remove line"), GUILayout.Width(90))) removeIndex = i;
+                if (GUILayout.Button(Tip("Remove line"), GUILayout.Width(99))) removeIndex = i;
                 GUILayout.EndVertical();
                 if (removeIndex >= 0) { dialogueDoc.Entries.RemoveAt(removeIndex); GUIUtility.ExitGUI(); break; }
             }
@@ -88,12 +88,23 @@ namespace OFFalloutEditor
             if (!string.IsNullOrEmpty(dialogueStatus)) Wrap(dialogueStatus);
         }
 
+        // The text lines as they were last loaded or saved.
+        private string textLinesSaved = "";
+
+        private string TextLines()
+        {
+            return dialogueDoc == null ? "" : dialogueDoc.Name + "\n" + string.Join("\n", dialogueDoc.Entries.Select(e => e.Id + "\t" + e.Sound + "\t" + e.Text));
+        }
+
+        private bool TextLinesUnsaved() { return dialogueDoc != null && TextLines() != textLinesSaved; }
+
         private void OpenDialogue(string name)
         {
             if (gameFs == null) return;
             byte[] data = gameFs.ReadFile(DialogueDocument.Folder + "/" + name.ToLowerInvariant());
             if (data == null) { dialogueStatus = name + " was not found in the game data."; return; }
             dialogueDoc = DialogueDocument.Read(name, data);
+            textLinesSaved = TextLines();
             dialogueStatus = "Loaded " + dialogueDoc.Name + " (" + dialogueDoc.Entries.Count + " line(s)).";
         }
 
@@ -102,6 +113,7 @@ namespace OFFalloutEditor
             dialogueDoc = DialogueDocument.CreateNew("NEWDIAL.MSG");
             dialogueDoc.Entries.Add(new DialogueEntry { Id = 100, Text = "You see a person." });
             dialogueDoc.Entries.Add(new DialogueEntry { Id = 200, Text = "Hello." });
+            textLinesSaved = TextLines();
             dialogueStatus = "New dialogue created. Set the name and text, then save.";
         }
 
@@ -128,6 +140,7 @@ namespace OFFalloutEditor
                 SafeFile.Write(Path.Combine(dir, dialogueDoc.Name), dialogueDoc.WriteBytes(), true);
             }
             catch (Exception ex) { ShowMessage("Could not save the dialogue", ex.Message); dialogueStatus = "Not saved: " + ex.Message; return false; }
+            textLinesSaved = TextLines();
             RememberDialogueName(dialogueDoc.Name);
             dialogueStatus = "Saved " + dialogueDoc.Name + " to " + dir + ". The game reads this loose file before master.dat.";
             return true;
@@ -146,6 +159,7 @@ namespace OFFalloutEditor
                 dialogueDoc.Name = DialogueDocument.NormalizeName(fileName);
                 try { SafeFile.Write(path, dialogueDoc.WriteBytes(), true); }
                 catch (Exception ex) { ShowMessage("Could not save the dialogue", ex.Message); return; }
+                textLinesSaved = TextLines();
                 string dir = Path.GetDirectoryName(path) ?? "";
                 PlayerPrefs.SetString(PrefLastDir, dir);
                 string dialogDir = !string.IsNullOrEmpty(gameFolder) ? Path.Combine(gameFolder, "data", "text", "english", "dialog") : null;

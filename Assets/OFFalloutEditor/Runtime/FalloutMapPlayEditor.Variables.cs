@@ -13,7 +13,7 @@ namespace OFFalloutEditor
         {
             Section("Global map variables");
             Box("These are the map_var values in the MAP header. Fallout 2 also loads initial values from the matching .GAM file when it loads a clean map.");
-            varsScroll = GUILayout.BeginScrollView(varsScroll, GUILayout.Height(Mathf.Clamp(map.GlobalVars.Count * 22f + 8f, 28f, 190f)));
+            varsScroll = GUILayout.BeginScrollView(varsScroll, GUILayout.Height(Mathf.Clamp(map.GlobalVars.Count * 24f + 8f, 28f, 190f)));
             for (int i = 0; i < map.GlobalVars.Count; i++)
             {
                 int v = IntField("Global var " + i, map.GlobalVars[i]);
@@ -28,7 +28,7 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             Section("Local map variables");
             Box("Local variables back script local vars. Clean maps usually store zero-filled arrays. The engine clears script local var counts when the saved-map flag is clear.");
-            localVarsScroll = GUILayout.BeginScrollView(localVarsScroll, GUILayout.Height(Mathf.Clamp(map.LocalVars.Count * 22f + 8f, 28f, 190f)));
+            localVarsScroll = GUILayout.BeginScrollView(localVarsScroll, GUILayout.Height(Mathf.Clamp(map.LocalVars.Count * 24f + 8f, 28f, 190f)));
             for (int i = 0; i < map.LocalVars.Count; i++)
             {
                 int v = IntField("Local var " + i, map.LocalVars[i]);

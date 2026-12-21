@@ -32,6 +32,7 @@ namespace OFFalloutEditor
             if (helpOpen && modalTitle == null && pickerMode == PickerMode.None) { DrawHelp(); return; }
             if (modalTitle != null) { DrawMessageModal(); return; }
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
+            if (introOpen) { DrawIntro(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
@@ -56,61 +57,77 @@ namespace OFFalloutEditor
             KeepTip(); GUILayout.EndArea();
         }
 
-        private const float TopBarHeight = 62f;
+        private const float TopBarHeight = 66f;
 
         private void DrawToolbar()
         {
             if (moduleEdit != null) { DrawModuleBar(); return; }
             GUILayout.BeginHorizontal(panelStyle);
-            if (GUILayout.Button(Tip("New"), GUILayout.Width(50))) ConfirmDiscardThen(() => CreateMap(newMapGame));
-            if (GUILayout.Button(Tip("Open Map..."), GUILayout.Width(90)))
-                ConfirmDiscardThen(() => StartPicker(PickerMode.OpenMap, "Open Fallout map", DefaultMapDir(), "", path => TryLoadMapFile(path)));
-            if (GUILayout.Button(Tip("Open from Game..."), GUILayout.Width(128)))
-            {
-                ConfirmDiscardThen(() =>
-                {
-                    if (gameFs == null)
-                    {
-                        StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
-                        {
-                            TryLoadGameFolder(folder, true);
-                            if (gameFs != null) { gameMapNames = gameFs.ListMapNames(); gameMapSearch = ""; pendingShowGameMapPicker = true; hasPendingShowGameMapPicker = true; }
-                        });
-                        return;
-                    }
-                    gameMapNames = gameFs.ListMapNames();
-                    gameMapSearch = "";
-                    pendingShowGameMapPicker = !showGameMapPicker;
-                    hasPendingShowGameMapPicker = true;
-                });
-            }
+            if (GUILayout.Button(Tip("New"), GUILayout.Width(55))) ConfirmDiscardThen(() => CreateMap(newMapGame));
+            if (GUILayout.Button(Tip("Open Map..."), GUILayout.Width(99)))
+                OpenMapDialog();
+            if (GUILayout.Button(Tip("Open from Game..."), GUILayout.Width(134))) OpenGameMaps();
             Divider();
-            if (GUILayout.Button(Tip("Save"), GUILayout.Width(52))) SaveCurrent();
-            if (GUILayout.Button(Tip("Save As..."), GUILayout.Width(80))) SaveAs();
+            if (GUILayout.Button(Tip("Save"), GUILayout.Width(57))) SaveCurrent();
+            if (GUILayout.Button(Tip("Save As..."), GUILayout.Width(88))) SaveAs();
             Divider();
             GUI.enabled = history.CanUndo || pendingCommit;
-            if (GUILayout.Button(Tip("Undo"), GUILayout.Width(50))) UndoEdit(false);
+            if (GUILayout.Button(Tip("Undo"), GUILayout.Width(55))) UndoEdit(false);
             GUI.enabled = history.CanRedo;
-            if (GUILayout.Button(Tip("Redo"), GUILayout.Width(50))) UndoEdit(true);
+            if (GUILayout.Button(Tip("Redo"), GUILayout.Width(55))) UndoEdit(true);
             GUI.enabled = true;
             Divider();
-            if (GUILayout.Button(Tip("Game Folder..."), GUILayout.Width(104)))
-                StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder => TryLoadGameFolder(folder, true));
-            if (GUILayout.Button(Tip("Test in Game"), GUILayout.Width(96))) RunMapInGame();
-            if (GUILayout.Button(Tip("World Map"), GUILayout.Width(84))) OpenWorldMapEditor();
-            if (GUILayout.Button(Tip("Help (F1)"), accentStyleButton, GUILayout.Width(78))) OpenHelp(null);
+            if (GUILayout.Button(Tip("Game Folder..."), GUILayout.Width(108)))
+                OpenFolderDialog();
+            if (GUILayout.Button(Tip("Test in Game"), GUILayout.Width(106))) RunMapInGame();
+            if (GUILayout.Button(Tip("World Map"), GUILayout.Width(92))) OpenWorldMapEditor();
+            if (GUILayout.Button(Tip("Help (F1)"), accentStyleButton, GUILayout.Width(86))) OpenHelp(null);
             GUILayout.FlexibleSpace();
             string mapName = map == null ? "No map" : map.Name;
-            GUILayout.Label(mapName, boldStyle);
-            GUILayout.Label(dirty ? "unsaved" : (string.IsNullOrEmpty(currentPath) ? "not on disk" : "saved"), dirty ? accentStyle : miniStyle);
+            OneLine(mapName, boldStyle);
+            OneLine(dirty ? "unsaved" : (string.IsNullOrEmpty(currentPath) ? "not on disk" : "saved"), dirty ? accentStyle : miniStyle);
             GUILayout.EndHorizontal();
+        }
+
+        private void OpenMapDialog()
+        {
+            ConfirmDiscardThen(() => StartPicker(PickerMode.OpenMap, "Open Fallout map", DefaultMapDir(), "", path => { introOpen = false; TryLoadMapFile(path); }));
+        }
+
+        private void OpenFolderDialog()
+        {
+            StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
+            {
+                TryLoadGameFolder(folder, true);
+                if (recoveryFailed && !dirty && moduleEdit == null) RecoverUnsavedMap(RecoveryDir);
+            });
+        }
+
+        private void OpenGameMaps()
+        {
+            ConfirmDiscardThen(() =>
+            {
+                if (gameFs == null)
+                {
+                    StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
+                    {
+                        TryLoadGameFolder(folder, true);
+                        if (gameFs != null) { gameMapNames = gameFs.ListMapNames(); gameMapSearch = ""; pendingShowGameMapPicker = true; hasPendingShowGameMapPicker = true; }
+                    });
+                    return;
+                }
+                gameMapNames = gameFs.ListMapNames();
+                gameMapSearch = "";
+                pendingShowGameMapPicker = !showGameMapPicker;
+                hasPendingShowGameMapPicker = true;
+            });
         }
 
         private void DrawProfileBar()
         {
             if (moduleEdit != null) return;
             GUILayout.BeginHorizontal();
-            GUILayout.Label("New maps for", miniStyle, GUILayout.Width(80));
+            GUILayout.Label("New maps for", miniStyle, GUILayout.Width(88));
             int newMapGameIndex = newMapGame == FalloutGame.Fallout2 ? 1 : 0;
             int chosen = EnumChoice<FalloutGame>("newmapgame", "", newMapGameIndex);
             if (chosen != newMapGameIndex)
@@ -123,8 +140,8 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             bool sfall = (compat & CompatibilityOptions.Sfall) != 0;
             bool hires = (compat & CompatibilityOptions.HiResPatch) != 0;
-            bool newSfall = GUILayout.Toggle(sfall, Tip("Sfall"), GUILayout.Width(54));
-            bool newHires = GUILayout.Toggle(hires, Tip("Hi-Res Patch"), GUILayout.Width(96));
+            bool newSfall = GUILayout.Toggle(sfall, Tip("Sfall"), GUILayout.Width(59));
+            bool newHires = GUILayout.Toggle(hires, Tip("Hi-Res Patch"), GUILayout.Width(106));
             if (newSfall != sfall || newHires != hires)
             {
                 compat = (newSfall ? CompatibilityOptions.Sfall : CompatibilityOptions.None) | (newHires ? CompatibilityOptions.HiResPatch : CompatibilityOptions.None);
@@ -153,7 +170,7 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             Bold("Maps in game data");
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(Tip("Close"), GUILayout.Width(52))) { pendingShowGameMapPicker = false; hasPendingShowGameMapPicker = true; }
+            if (GUILayout.Button(Tip("Close"), GUILayout.Width(57))) { pendingShowGameMapPicker = false; hasPendingShowGameMapPicker = true; }
             GUILayout.EndHorizontal();
             if (gameFs == null) Box("Load the Fallout game folder first.");
             else

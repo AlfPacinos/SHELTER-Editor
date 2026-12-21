@@ -52,7 +52,7 @@ namespace OFFalloutEditor
                 DialogueStart s = graph.Starts[i];
                 GUILayout.BeginVertical(boxStyle);
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("Rule " + (i + 1) + ": open at", GUILayout.Width(110));
+                GUILayout.Label("Rule " + (i + 1) + ": open at", GUILayout.Width(121));
                 int pick = Pick("start" + i, NodeIndex(s.Node) - 1, graph.Nodes.Select(n => n.Title).ToArray(), 160);
                 if (pick >= 0 && pick < graph.Nodes.Count && graph.Nodes[pick].Id != s.Node) { s.Node = graph.Nodes[pick].Id; graphDirty = true; }
                 if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { graph.Starts.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }

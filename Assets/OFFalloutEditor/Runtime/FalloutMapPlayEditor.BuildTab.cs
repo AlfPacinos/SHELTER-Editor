@@ -64,7 +64,7 @@ namespace OFFalloutEditor
             {
                 GUILayout.Space(6);
                 Bold("Buildings");
-                Box(selectedStyle == null ? "Pick a house style in the strip under the map (Buildings). Each style is a real house from the game's maps." : "Style: " + selectedStyle.Label + " (" + selectedStyle.Doors.Count + " doors, " + selectedStyle.Windows.Count + " windows to copy)");
+                Box(selectedStyle == null ? "Pick a house style in the strip under the map (Buildings). Each style is a real house from the game's maps." : selectedStyle.IsTent ? "Style: " + selectedStyle.Label + " (test). Click the map to put it up whole. Tents have one size and no doors or windows to add." : "Style: " + selectedStyle.Label + " (" + selectedStyle.Doors.Count + " doors, " + selectedStyle.Windows.Count + " windows to copy)");
                 Wrap("Draw building: drag a rectangle; the house is stretched to fit, with its corners, floor and roof. Draw wall: drag one wall at a time; when the walls close a box it becomes a whole house. Add door and Add window: click a straight part of a wall. Undo removes the last step.");
             }
             else if (tool == ToolMode.Entrance)
@@ -118,7 +118,7 @@ namespace OFFalloutEditor
                 case ToolMode.Object: return "Click a hex to place the chosen object. R rotates it. Pick sprites in the strip under the map.";
                 case ToolMode.Delete: return "Click an object marker to delete that object and its script record.";
                 case ToolMode.Entrance: return "Click a hex to make it the entering tile and elevation.";
-                case ToolMode.Building: return "Drag from one corner to the other to draw a house in the chosen style. Pick styles in the strip (Buildings).";
+                case ToolMode.Building: return selectedStyle != null && selectedStyle.IsTent ? "Click the map to put up the tent. The click is one corner; the tent has one size." : "Drag from one corner to the other to draw a house in the chosen style. Pick styles in the strip (Buildings).";
                 case ToolMode.WallLine: return "Drag to draw one straight wall. Walls that meet join into corners; a closed building gets a floor and roof.";
                 case ToolMode.Door: return "Click a straight part of a building wall to open a doorway with a door.";
                 case ToolMode.Window: return "Click a straight part of a building wall to put a window in it.";

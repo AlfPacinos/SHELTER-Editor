@@ -44,14 +44,14 @@ namespace OFFalloutEditor
             Bold(pickerTitle);
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Up"), GUILayout.Width(46)))
+            if (GUILayout.Button(Tip("Up"), GUILayout.Width(51)))
             {
                 string parent = Path.GetDirectoryName(pickerDir.TrimEnd('\\', '/'));
                 if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent)) { pickerDir = parent; pickerError = ""; GUIUtility.ExitGUI(); }
             }
             string typedDir = GUILayout.TextField(pickerDir, GUILayout.ExpandWidth(true));
             if (typedDir != pickerDir) { pickerDir = typedDir; GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Go"), GUILayout.Width(46)))
+            if (GUILayout.Button(Tip("Go"), GUILayout.Width(51)))
             {
                 if (Directory.Exists(pickerDir)) pickerError = "";
                 else pickerError = "Folder not found: " + pickerDir;
@@ -62,7 +62,7 @@ namespace OFFalloutEditor
             if (pickerMode == PickerMode.SaveMap || pickerMode == PickerMode.SaveDialogue || pickerMode == PickerMode.SaveFile)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("File name", GUILayout.Width(80));
+                GUILayout.Label("File name", GUILayout.Width(88));
                 pickerFile = GUILayout.TextField(pickerFile, GUILayout.ExpandWidth(true));
                 GUILayout.EndHorizontal();
             }
@@ -133,11 +133,11 @@ namespace OFFalloutEditor
             }
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Cancel"), GUILayout.Width(90))) { pendingClosePicker = true; pickerAccept = null; GUILayout.EndHorizontal(); KeepTip(); GUILayout.EndArea(); return; }
+            if (GUILayout.Button(Tip("Cancel"), GUILayout.Width(99))) { pendingClosePicker = true; pickerAccept = null; GUILayout.EndHorizontal(); KeepTip(); GUILayout.EndArea(); return; }
             GUILayout.FlexibleSpace();
             if (pickerMode == PickerMode.GameFolder)
             {
-                if (GUILayout.Button(Tip("Use this folder"), GUILayout.Width(150)))
+                if (GUILayout.Button(Tip("Use this folder"), GUILayout.Width(165)))
                 {
                     if (!Directory.Exists(pickerDir)) { pickerError = "Folder not found."; }
                     else
@@ -154,7 +154,7 @@ namespace OFFalloutEditor
             }
             else
             {
-                if (GUILayout.Button(pickerMode == PickerMode.OpenMap || pickerMode == PickerMode.OpenFile ? "Open" : "Save", GUILayout.Width(110)))
+                if (GUILayout.Button(pickerMode == PickerMode.OpenMap || pickerMode == PickerMode.OpenFile ? "Open" : "Save", GUILayout.Width(121)))
                 {
                     if (string.IsNullOrEmpty(pickerFile)) pickerError = "Type a file name or click a file in the list.";
                     else
@@ -192,14 +192,14 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
-            if (modalHasCancel && GUILayout.Button(Tip("Cancel"), GUILayout.Width(100)))
+            if (modalHasCancel && GUILayout.Button(Tip("Cancel"), GUILayout.Width(110)))
             {
                 pendingCloseModal = true;
                 GUILayout.EndHorizontal();
                 KeepTip(); GUILayout.EndArea();
                 return;
             }
-            if (GUILayout.Button(Tip("OK"), GUILayout.Width(100)))
+            if (GUILayout.Button(Tip("OK"), GUILayout.Width(110)))
             {
                 Action yes = modalYes;
                 pendingCloseModal = true;

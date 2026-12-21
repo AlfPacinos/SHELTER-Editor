@@ -52,7 +52,7 @@ namespace OFFalloutEditor
                 list.Add(obj);
                 if (obj.ObjectType == ObjectType.Wall) wallTiles.Add(obj.Tile);
             }
-            foreach (BuildingTemplate t in templates)
+            foreach (BuildingTemplate t in templates.Where(b => !b.IsTent))
                 for (int e = 0; e < 4; e++)
                 {
                     HashSet<string> wall = t.SigSet(e);

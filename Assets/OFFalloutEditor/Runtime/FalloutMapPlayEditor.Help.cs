@@ -35,11 +35,11 @@ namespace OFFalloutEditor
             if (string.IsNullOrEmpty(tip)) return;
             if (tipStyle == null)
             {
-                tipStyle = new GUIStyle(wrapStyle ?? GUI.skin.label) { fontSize = 12, padding = new RectOffset(8, 8, 5, 5) };
-                tipStyle.normal.textColor = new Color(0.95f, 0.93f, 0.86f);
+                tipStyle = new GUIStyle(wrapStyle ?? GUI.skin.label) { fontSize = 13, padding = new RectOffset(8, 8, 5, 5) };
+                tipStyle.normal.textColor = Ink(new Color(0.95f, 0.93f, 0.86f));
             }
             var content = new GUIContent(tip);
-            float w = Mathf.Min(300f, tipStyle.CalcSize(content).x + 4f), h = tipStyle.CalcHeight(content, w);
+            float w = Mathf.Min(330f, tipStyle.CalcSize(content).x + 4f), h = tipStyle.CalcHeight(content, w);
             Vector2 m = Event.current.mousePosition;
             float x = Mathf.Min(m.x + 16f, UiWidth - w - 4f), y = m.y + 20f;
             if (y + h > UiHeight - 4f) y = m.y - h - 8f;
@@ -60,6 +60,7 @@ namespace OFFalloutEditor
         /// <summary>The page about what the user is doing now, for F1.</summary>
         private string HelpContext()
         {
+            if (introOpen) return "start";
             if (worldMapOpen) return "worldmap";
             if (moduleEdit != null || (cavePlannerOpen && caveModulesOpen)) return "cavemodules";
             if (cavePlannerOpen) return "caveplanner";
@@ -104,13 +105,13 @@ namespace OFFalloutEditor
         private void EnsureHelpStyles()
         {
             if (helpText != null) return;
-            helpText = new GUIStyle(wrapStyle) { richText = true, fontSize = 13 };
+            helpText = new GUIStyle(wrapStyle) { richText = true, fontSize = 14 };
             helpBullet = new GUIStyle(helpText) { padding = new RectOffset(18, 4, 1, 1) };
-            helpTitle = new GUIStyle(boldStyle) { fontSize = 20, richText = true };
-            helpChapter = new GUIStyle(accentStyle) { fontSize = 13, fontStyle = FontStyle.Bold };
+            helpTitle = new GUIStyle(boldStyle) { fontSize = 21, richText = true };
+            helpChapter = new GUIStyle(accentStyle) { fontSize = 14, fontStyle = FontStyle.Bold };
             helpLink = new GUIStyle(GUI.skin.label) { richText = true, padding = new RectOffset(12, 4, 2, 2) };
-            helpLink.normal.textColor = new Color(0.82f, 0.86f, 0.92f);
-            helpLink.hover.textColor = new Color(1f, 0.75f, 0.3f);
+            helpLink.normal.textColor = Ink(new Color(0.82f, 0.86f, 0.92f));
+            helpLink.hover.textColor = Ink(new Color(1f, 0.75f, 0.3f));
         }
 
         private void DrawHelp()
@@ -120,6 +121,9 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
+            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen;
+            if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
+            GUI.enabled = true;
             Divider();
             List<HelpBook.Page> all = helpBook.Pages.ToList();
             int at = helpPage == null ? -1 : all.IndexOf(helpPage);
@@ -129,7 +133,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Next >"))) ShowHelpPage(all[at + 1]);
             GUI.enabled = true;
             Divider();
-            GUILayout.Label("Search", GUILayout.Width(50));
+            GUILayout.Label("Search", GUILayout.Width(55));
             GUI.SetNextControlName("helpsearch");
             helpSearch = GUILayout.TextField(helpSearch, GUILayout.MinWidth(160), GUILayout.MaxWidth(320));
             GUILayout.FlexibleSpace();

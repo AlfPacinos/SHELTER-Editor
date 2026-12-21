@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace OFFalloutEditor
     /// <summary>Builds the Windows program: Build/SHELTER/SHELTER.exe, with the F1 help and the user manual beside it.</summary>
     public static class BuildScript
     {
-        public const string Version = "0.5.1";
+        public const string Version = FalloutMapPlayEditor.Version;
 
         public static void BuildWindowsStandalone()
         {
@@ -21,6 +22,10 @@ namespace OFFalloutEditor
             string product = PlayerSettings.productName, version = PlayerSettings.bundleVersion;
             FullScreenMode screen = PlayerSettings.fullScreenMode;
             bool resizable = PlayerSettings.resizableWindow, background = PlayerSettings.runInBackground;
+            bool splash = PlayerSettings.SplashScreen.show;
+            Texture2D[] icons = PlayerSettings.GetIcons(NamedBuildTarget.Unknown, IconKind.Any);
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/OFFalloutEditor/Runtime/Resources/" + FalloutMapPlayEditor.IconResource + ".png");
+            if (icon == null) throw new System.Exception("The program icon is missing.");
             int width = PlayerSettings.defaultScreenWidth, height = PlayerSettings.defaultScreenHeight;
             BuildReport report;
             try
@@ -30,6 +35,8 @@ namespace OFFalloutEditor
                 PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
                 PlayerSettings.resizableWindow = true;
                 PlayerSettings.runInBackground = true;
+                PlayerSettings.SplashScreen.show = false; // the start screen takes its place
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
                 PlayerSettings.defaultScreenWidth = 1600;
                 PlayerSettings.defaultScreenHeight = 900;
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -47,6 +54,8 @@ namespace OFFalloutEditor
                 PlayerSettings.fullScreenMode = screen;
                 PlayerSettings.resizableWindow = resizable;
                 PlayerSettings.runInBackground = background;
+                PlayerSettings.SplashScreen.show = splash;
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, icons, IconKind.Any);
                 PlayerSettings.defaultScreenWidth = width;
                 PlayerSettings.defaultScreenHeight = height;
             }

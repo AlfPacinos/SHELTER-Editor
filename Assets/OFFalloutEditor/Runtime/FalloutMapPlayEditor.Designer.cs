@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// <summary>The dialogue designer: a full screen with the conversation as a graph of NPC lines and player replies.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        private const float NodeW = 240f, NodeHead = 22f, NodeText = 40f, ReplyRow = 20f;
+        private const float NodeW = 240f, NodeHead = 23f, NodeText = 42f, ReplyRow = 21f;
         private const string PrefCompiler = "OFFalloutEditor.Play.Sslc";
 
         private bool designerOpen;
@@ -41,8 +41,8 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to map"))) designerOpen = false;
             Divider();
-            if (GUILayout.Button(Tip("New"))) { graph = DialogueGraph.CreateNew("NEWNPC"); graphPath = ""; graphDirty = false; selNode = selReply = -1; sim = null; }
-            if (GUILayout.Button(Tip("Open..."))) StartPicker(PickerMode.OpenFile, "Open dialogue (.json)", DesignerDir(), "", LoadGraph);
+            if (GUILayout.Button(Tip("New"))) ConfirmLose(graphDirty, "dialogue has", () => { graph = DialogueGraph.CreateNew("NEWNPC"); graphPath = ""; graphDirty = false; selNode = selReply = -1; sim = null; });
+            if (GUILayout.Button(Tip("Open..."))) ConfirmLose(graphDirty, "dialogue has", () => StartPicker(PickerMode.OpenFile, "Open dialogue (.json)", DesignerDir(), "", LoadGraph));
             if (GUILayout.Button(Tip("Save"))) SaveGraph(graphPath);
             if (GUILayout.Button(Tip("Save As..."))) SaveGraph(null);
             Divider();
@@ -96,7 +96,8 @@ namespace OFFalloutEditor
             }
             try
             {
-                File.WriteAllText(path, graph.ToJson());
+                bool other = !string.Equals(path, graphPath, StringComparison.OrdinalIgnoreCase);
+                SafeFile.Write(path, new System.Text.UTF8Encoding(false).GetBytes(graph.ToJson()), other);
                 graphPath = path;
                 graphDirty = false;
                 statusMessage = "Saved dialogue " + path;
@@ -109,6 +110,13 @@ namespace OFFalloutEditor
             var issues = graph.Validate();
             if (string.IsNullOrEmpty(gameFolder)) { ShowMessage("Export to game", "Load the game folder first."); return; }
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues)); return; }
+            var old = DialogueExport.WouldReplace(graph, gameFolder, compilerPath);
+            if (old.Count == 0) { WriteExport(); return; }
+            ShowConfirm("Replace these files?", string.Join("\n", old) + "\n\nThey are already there. Each old file is kept once as .bak; a .bak that is already there stays as it is.", WriteExport);
+        }
+
+        private void WriteExport()
+        {
             try { ShowMessage("Exported", DialogueExport.Export(graph, gameFolder, compilerPath)); }
             catch (Exception ex) { ShowMessage("Could not export", ex.Message); }
         }
@@ -153,7 +161,7 @@ namespace OFFalloutEditor
             if (linkNode >= 0 && graph.Find(linkNode) != null) DrawArrow(PortOf(graph.Find(linkNode), linkReply, linkFail), m, Color.white);
             foreach (DialogueNode n in graph.Nodes) DrawNodeBox(n);
             if (graph.Nodes.Count == 0) GUI.Label(new Rect(20, 20, 400, 22), "Double-click to add a node.", miniStyle);
-            GUI.Label(new Rect(8, area.height - 22, area.width - 16, 20), "Drag a node by its title. Drag from a reply's dot to a node to link it (to empty space: a new node). Right or middle drag pans. Double-click adds a node.", miniStyle);
+            GUI.Label(new Rect(8, area.height - 22, area.width - 16, 20), "Drag a title to move a node. Drag a reply's dot to a node to link it, or to empty space for a new node. Right drag pans. Double-click adds a node.", miniStyle);
             HandleGraphInput(e, m, inside);
             GUI.EndGroup();
         }

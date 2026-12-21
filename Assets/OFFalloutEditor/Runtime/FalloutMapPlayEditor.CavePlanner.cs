@@ -18,6 +18,7 @@ namespace OFFalloutEditor
 
         private void OpenCavePlanner()
         {
+            if (moduleEdit != null) { statusMessage = "Go back to the modules first: a cave module is open."; return; }
             EnsureCaveBrush();
             cavePlannerOpen = true;
         }
@@ -35,11 +36,11 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("< Back"))) { cavePlannerOpen = false; GUIUtility.ExitGUI(); }
             Divider();
             GUILayout.Label("Brush", miniStyle);
-            int paint = GUILayout.Toolbar(cavePaint == CavePlan.Floor ? 0 : cavePaint == CavePlan.Exit ? 1 : 2, UiTips.Tips(CavePaintNames, "Cave:"), GUILayout.Width(240));
+            int paint = GUILayout.Toolbar(cavePaint == CavePlan.Floor ? 0 : cavePaint == CavePlan.Exit ? 1 : 2, UiTips.Tips(CavePaintNames, "Cave:"), GUILayout.Width(264));
             cavePaint = paint == 0 ? CavePlan.Floor : paint == 1 ? CavePlan.Exit : CavePlan.Rock;
             GUI.enabled = cavePaint != CavePlan.Exit;
             GUILayout.Label("Size", miniStyle);
-            cavePlanRadius = GUILayout.Toolbar(cavePlanRadius, UiTips.Tips(new[] { "1", "2", "3" }, "CaveSize:"), GUILayout.Width(100));
+            cavePlanRadius = GUILayout.Toolbar(cavePlanRadius, UiTips.Tips(new[] { "1", "2", "3" }, "CaveSize:"), GUILayout.Width(110));
             GUI.enabled = true;
             Divider();
             if (GUILayout.Button(Tip("Cave modules..."))) { caveModulesOpen = true; GUIUtility.ExitGUI(); }

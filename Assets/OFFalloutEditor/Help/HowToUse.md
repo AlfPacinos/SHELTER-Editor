@@ -13,9 +13,20 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.5.1**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
+This is version **0.5.2**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
 
 Start with **Load the game folder**, then **The screen at a glance**.
+
+## The start screen {start}
+The editor opens with a start screen. It shows the version, the game folder in use, and the usual first steps:
+- **Back to** your map: shows when the editor brought back a map you had not saved.
+- **Continue**: open the map file you worked on last. It shows only when there is one.
+- **New map**, **Open a map file...** and **Open one of the game's maps...**: the same as **New**, **Open Map...** and **Open from Game...** in the top bar.
+- **World map**: change the places on the world map.
+- **Choose the folder...** or **Change folder...**: pick the Fallout folder. The game's maps and the world map need it.
+- **Go to the editor**, or the **Esc** key: close the screen and start on an empty map.
+
+Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
 ## Load the game folder {gamefolder}
 The editor needs the game's files to show the art and to know the objects.
@@ -47,7 +58,8 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) take back the last 40 steps. Undo also covers the Hi-Res map edges. One drag, one house or one typed value is one step.
 - The **cave planner** and the **world map editor** have their own undo, with the same keys. A cave module you are editing has its own steps too; your map's steps come back when you close it.
 - The top bar says **unsaved** when the map has changes.
-- If Unity stops or closes with unsaved changes, the editor keeps a copy and opens it again next time.
+- If Unity stops or closes with unsaved changes, the editor keeps a copy and opens it again next time. If that copy cannot be opened, for example because the game folder moved, it stays on disk and the editor says where. Choose the game folder again and the editor retries.
+- **New**, **Open** and **Reload** ask first when a dialogue, the text lines, the quests or the world map have unsaved changes. Save those before you close: only the map is kept for the next start.
 
 # Open and save maps
 
@@ -65,7 +77,7 @@ Game maps open as a copy: **Save As...** writes your edited copy, the game's fil
 
 ## Open a map file {openfile}
 1. Click **Open Map...**.
-2. Go to the folder and click a `.MAP` or `.SAV` file once to see its picture.
+2. Go to the folder and click a `.MAP` or `.SAV` file once to see its picture. A `.SAV` belongs to a saved game: **Save** asks for a new `.MAP` file and leaves the `.SAV` alone.
 3. Click it again, or click **Open**.
 
 ## Save your map {save}
@@ -90,7 +102,7 @@ It also walks the map from the player start, through doors, and warns when the s
 2. Click **Test in Game**.
 3. In the game's main menu click **New Game**. Your map loads instead of the first map.
 
-When you are done testing, click **Restore game files (undo Test in Game)** in the **Check** tab. Until then the game starts on your map, also in a normal game.
+When you are done testing, click **Restore game files (undo Test in Game)** in the **Check** tab. Until then the game starts on your map, also in a normal game. Maps you saved yourself after the test stay as you saved them.
 
 # Paint the ground
 
@@ -173,6 +185,8 @@ The editor copies houses from the game's own maps, so corners, windows, floor an
 3. Press on one corner of the map, drag to the opposite corner and let go.
 
 The house stretches to your box. It grows in steps of two hexes and cannot be smaller than its original corners.
+
+**Tents (test):** the last pictures in **Buildings** are tents from the game: **Hide tent** (Arroyo) and **Rag tent** (the Vault 15 town and the camps). 1 and 2 have the door on another side. Click a tent, then click the map. A tent has one size, keeps your ground, and has no doors or windows to add.
 
 ## Draw walls {walls}
 **Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
@@ -277,7 +291,7 @@ In the designer, **Test / Simulate** plays the dialogue like the game.
 - **Show hidden replies and why** lists the replies the character cannot see, and the reason.
 
 ## Put a dialogue in the game {export}
-**Export to game** writes the script source (`.ssl`) and the text (`.MSG`). With sfall's **sslc.exe** set in the dialogue settings it also compiles the script. The NPC's script line in `scripts.lst` must match the one in the dialogue settings.
+**Export to game** writes the script source (`.ssl`) and the text (`.MSG`). With sfall's **sslc.exe** set in the dialogue settings it also compiles the script. The NPC's script line in `scripts.lst` must match the one in the dialogue settings. If files with that name are already there and the editor did not write them, it asks first and keeps each old file once as `.bak`.
 
 - The script goes to `scripts_src`, the text to `data\text\english\dialog`, and the compiled script (with sslc) to `data\scripts`.
 - Without sslc, compile the `.ssl` yourself with sfall's compiler.

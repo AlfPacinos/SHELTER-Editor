@@ -13,11 +13,17 @@ namespace OFFalloutEditor
         {
             string dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            if (keepBackup && File.Exists(path) && !File.Exists(path + ".bak")) File.Copy(path, path + ".bak");
+            if (keepBackup) KeepBackup(path);
             string temp = path + ".tmp";
             File.WriteAllBytes(temp, data);
             if (File.Exists(path)) File.Replace(temp, path, null);
             else File.Move(temp, path);
+        }
+
+        /// <summary>Copies the file to name.bak, unless there is one already.</summary>
+        public static void KeepBackup(string path)
+        {
+            if (File.Exists(path) && !File.Exists(path + ".bak")) File.Copy(path, path + ".bak");
         }
 
         public static void WriteText(string path, string text, bool keepBackup)

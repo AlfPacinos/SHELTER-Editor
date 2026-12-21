@@ -39,7 +39,7 @@ namespace OFFalloutEditor
         {
             if (protos == null) return;
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Add item", GUILayout.Width(60));
+            GUILayout.Label("Add item", GUILayout.Width(66));
             addItemSearch = GUILayout.TextField(addItemSearch ?? "");
             GUILayout.Label("x", GUILayout.Width(12));
             addItemCount = Mathf.Max(1, IntBox(addItemCount));

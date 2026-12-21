@@ -18,6 +18,7 @@ namespace OFFalloutEditor
         /// <summary>Draws the house stretched to the dragged box: walls, blocking walls, floor and roof.</summary>
         public BuildingEdit Stamp(FalloutMap map, int elevation, ProtoDatabase db, int ax, int ay, int bx, int by)
         {
+            if (IsTent) return StampTent(map, elevation, db, ax, ay, bx, by);
             var result = new BuildingEdit();
             Snap(ax, ay, bx, by, out int x0, out int y0, out int w, out int h);
             result.X0 = x0; result.Y0 = y0; result.W = w; result.H = h;

@@ -38,11 +38,11 @@ namespace OFFalloutEditor
 
         private void DrawUiSize()
         {
-            GUILayout.Label("UI size", miniStyle);
+            OneLine("UI size", miniStyle);
             GUI.enabled = uiSize > UiSizeMin;
             if (GUILayout.Button(Tip("-", "UI smaller"), GUILayout.Width(24))) SetUiSize(uiSize - 10);
             GUI.enabled = true;
-            GUILayout.Label(uiSize + "%", miniStyle, GUILayout.Width(34));
+            GUILayout.Label(uiSize + "%", miniStyle, GUILayout.Width(37));
             GUI.enabled = uiSize < UiSizeMax;
             if (GUILayout.Button(Tip("+", "UI bigger"), GUILayout.Width(24))) SetUiSize(uiSize + 10);
             GUI.enabled = true;

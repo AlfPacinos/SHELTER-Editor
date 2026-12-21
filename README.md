@@ -1,6 +1,33 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.5.1**
+**Version 0.5.2**
+
+## What's new in 0.5.2
+
+**New**
+- **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or pick the game folder. It can be turned off. (5.2)
+- The program has its own icon. (5.2)
+- **Tents** (test): **Draw building** also puts up the game's tents, the hide tents of Arroyo and the rag tents of the Vault 15 town and the camps, each with its door on one of two sides. (5.2)
+- Bigger text everywhere, on top of **UI size**. (5.2)
+
+**Fixed**
+- Text shows in its real, lighter colour; Unity drew all of it too dark. (5.2)
+- Text fields, switches and labels use the same text size. (5.2)
+- Hints and messages over the map are no longer cut off, and long map names stay on one line in small windows. (5.2)
+- Opening a second cave module while one is open no longer loses your own map. (5.2)
+- **Restore game files** no longer puts an older map back over one you saved after the test. (5.2)
+- An unsaved map that cannot be opened at the next start stays on disk, and the editor says where; it used to be deleted. (5.2)
+- An unsaved map with a name the game cannot read is kept too when the editor closes. (5.2)
+- **Save As** over another map really keeps that map as `.bak`, and a failed save no longer changes the map's name. (5.2)
+- **Save** no longer writes over the `.SAV` file of a saved game: it asks for a new `.MAP` file. (5.2)
+- **Export to game** asks before it replaces a script or text it did not write, and keeps the old one as `.bak`. (5.2)
+- Saving a dialogue over another `.json` file keeps the old one as `.bak`. (5.2)
+- **New**, **Open** and **Reload** ask before they throw away unsaved dialogues, text lines, quests or world map changes. (5.2)
+- A script compiler that gets stuck no longer freezes the editor: it is stopped after 30 seconds. (5.2)
+
+Everything the editor does is in the full list under **Features** below.
+
+## About
 
 **Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
 
@@ -12,15 +39,17 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.5.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.5.2-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
 ## Features
 
-A number at the end of a line, such as (5.1), is the update that added or fixed it: 5.1 is version 0.5.1.
+A number at the end of a line, such as (5.2), is the update that added or fixed it: 5.2 is version 0.5.2.
 
 ### Runs on its own or in Unity
 - Run the Windows program, or open the project in Unity.
 - In Unity, press **Play** in any scene and the full editor fills the Game view, with a dark theme made for map work. There is no Unity Editor window or menu: everything happens in Play mode.
+- **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or pick the game folder. It can be turned off. (5.2)
+- The program has its own icon. (5.2)
 
 ### Game data
 - Reads Fallout 1 (DAT1) and Fallout 2 (DAT2) archives directly; nothing needs to be unpacked.
@@ -47,6 +76,7 @@ A number at the end of a line, such as (5.1), is the update that added or fixed 
 - Right click switches to **Select** and back to the last tool.
 - Double click an exit grid to open the map it leads to, centered on its entrance.
 - **UI size** from 100% to 160% for all text, buttons and panels; the map stays sharp. (5.1)
+- Bigger text everywhere, on top of **UI size**. (5.2)
 - Resizable side panel, and a sprite strip with one or two rows.
 
 ### Paint the ground
@@ -67,6 +97,7 @@ A number at the end of a line, such as (5.1), is the update that added or fixed 
 
 ### Buildings, streets, ruins and caves (work in progress)
 - **Draw building**: drag a box and get a whole house in one of the game's styles (adobe, wood, brick, metal, SF Chinatown and others), stretched to any size, with matching corners, floor, roof and blocking hexes.
+- **Tents** (test): **Draw building** also puts up the game's tents, the hide tents of Arroyo and the rag tents of the Vault 15 town and the camps, each with its door on one of two sides. (5.2)
 - **Draw wall**: free walls in the same styles; walls join at corners.
 - **Add door** and **Add window**: real doors with their doorframes and whole windows, matching the wall's style. A window never adds a door and never covers one.
 - **Draw street**: city streets with curbs and lane marks, like New Reno; crossings join by themselves.
@@ -127,10 +158,23 @@ A number at the end of a line, such as (5.1), is the update that added or fixed 
 - Corrupt files give an error message instead of crashing Unity.
 
 ### Tests
-- A batch self test (over 320 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, walks generated caves the way a player would, and renders them to images.
+- A batch self test (over 360 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, walks generated caves the way a player would, and renders them to images.
 - A GUI test drives the editor in Play mode with real mouse events.
 
 ### Fixes
+- Text shows in its real, lighter colour; Unity drew all of it too dark. (5.2)
+- Text fields, switches and labels use the same text size. (5.2)
+- Hints and messages over the map are no longer cut off, and long map names stay on one line in small windows. (5.2)
+- Opening a second cave module while one is open no longer loses your own map. (5.2)
+- **Restore game files** no longer puts an older map back over one you saved after the test. (5.2)
+- An unsaved map that cannot be opened at the next start stays on disk, and the editor says where; it used to be deleted. (5.2)
+- An unsaved map with a name the game cannot read is kept too when the editor closes. (5.2)
+- **Save As** over another map really keeps that map as `.bak`, and a failed save no longer changes the map's name. (5.2)
+- **Save** no longer writes over the `.SAV` file of a saved game: it asks for a new `.MAP` file. (5.2)
+- **Export to game** asks before it replaces a script or text it did not write, and keeps the old one as `.bak`. (5.2)
+- Saving a dialogue over another `.json` file keeps the old one as `.bak`. (5.2)
+- **New**, **Open** and **Reload** ask before they throw away unsaved dialogues, text lines, quests or world map changes. (5.2)
+- A script compiler that gets stuck no longer freezes the editor: it is stopped after 30 seconds. (5.2)
 - Cave rock follows the regular 2 x 2 pattern of the game's caves; it was laid at random. (5.1)
 - Grey text is lighter and easier to read. (5.1)
 - The name of the selected cave module can be read; it was lost on the orange background. (5.1)

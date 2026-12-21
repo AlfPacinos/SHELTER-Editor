@@ -35,13 +35,13 @@ namespace OFFalloutEditor
                 ProtoInfo chosenContainer = containerProtos[Mathf.Clamp(storageProtoIndex, 0, containerProtos.Count - 1)];
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(Tip("Add storage container to map"))) AddStorageContainer(chosenContainer);
-                if (GUILayout.Button(Tip("Pick for placing"), GUILayout.Width(120))) { selectedProto = chosenContainer; tool = ToolMode.Object; }
+                if (GUILayout.Button(Tip("Pick for placing"), GUILayout.Width(132))) { selectedProto = chosenContainer; tool = ToolMode.Object; }
                 GUILayout.EndHorizontal();
                 var storages = map.Objects[activeElevation].Where(o => InventorySorter.IsStorage(o, protos)).ToList();
                 if (storages.Count > 0)
                 {
                     Mini("Storage containers on elevation " + activeElevation + ":");
-                    storageScroll = GUILayout.BeginScrollView(storageScroll, GUILayout.Height(Mathf.Min(96f, storages.Count * 22f + 4f)));
+                    storageScroll = GUILayout.BeginScrollView(storageScroll, GUILayout.Height(Mathf.Min(96f, storages.Count * 24f + 4f)));
                     MapObject pick = null;
                     foreach (var s in storages)
                     {

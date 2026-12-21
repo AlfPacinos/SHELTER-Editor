@@ -103,7 +103,7 @@ namespace OFFalloutEditor
 
         private bool HideToggle(bool show, string label)
         {
-            bool hidden = GUILayout.Toggle(!show, Tip(label, "Hide:" + label), tabStyle, GUILayout.Width(58));
+            bool hidden = GUILayout.Toggle(!show, Tip(label, "Hide:" + label), tabStyle, GUILayout.Width(64));
             RememberBarRect(label);
             if (hidden == show)
             {

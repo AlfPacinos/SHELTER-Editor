@@ -24,7 +24,7 @@ namespace OFFalloutEditor
             if (clicked) openChoiceKey = openChoiceKey == key ? null : key;
             if (openChoiceKey != key) return index;
             GUILayout.BeginVertical(boxStyle);
-            ruleChoiceScroll = GUILayout.BeginScrollView(ruleChoiceScroll, GUILayout.Height(Mathf.Min(200f, options.Length * 24f + 6f)));
+            ruleChoiceScroll = GUILayout.BeginScrollView(ruleChoiceScroll, GUILayout.Height(Mathf.Min(200f, options.Length * 25f + 6f)));
             for (int i = 0; i < options.Length; i++)
                 if (GUILayout.Button((i == index ? "> " : "") + options[i])) { index = i; openChoiceKey = null; }
             GUILayout.EndScrollView();
@@ -104,7 +104,7 @@ namespace OFFalloutEditor
                 if (a.Kind != ActionKind.Barter && a.Kind != ActionKind.Combat)
                 {
                     GUILayout.BeginHorizontal();
-                    GUILayout.Label(a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? "How many" : a.Kind == ActionKind.SetQuest ? "Stage" : "Value", GUILayout.Width(80));
+                    GUILayout.Label(a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? "How many" : a.Kind == ActionKind.SetQuest ? "Stage" : "Value", GUILayout.Width(88));
                     int v = IntBox(a.Value);
                     if (v != a.Value) { a.Value = v; graphDirty = true; }
                     if (a.Kind == ActionKind.SetQuest) QuestStageHint(a.Ref);
@@ -117,7 +117,7 @@ namespace OFFalloutEditor
 
         private static int IntBox(int value)
         {
-            string s = GUILayout.TextField(value.ToString(CultureInfo.InvariantCulture), GUILayout.Width(70));
+            string s = GUILayout.TextField(value.ToString(CultureInfo.InvariantCulture), GUILayout.Width(77));
             return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : value;
         }
 
@@ -135,12 +135,12 @@ namespace OFFalloutEditor
                 case CondKind.Skill: return Pick(key + "ref", value, GameNames.Skills, 0);
                 case CondKind.Stat: return Pick(key + "ref", value, GameNames.Special, 0);
                 case CondKind.LocalVar:
-                    GUILayout.BeginHorizontal(); GUILayout.Label("Local variable", GUILayout.Width(100)); value = IntBox(value); GUILayout.EndHorizontal();
+                    GUILayout.BeginHorizontal(); GUILayout.Label("Local variable", GUILayout.Width(110)); value = IntBox(value); GUILayout.EndHorizontal();
                     return value;
                 case CondKind.Perk: case CondKind.Trait:
                 {
                     SortedDictionary<int, string> names = kind == CondKind.Perk ? gameNames?.Perks : gameNames?.Traits;
-                    if (names == null || names.Count == 0) { GUILayout.BeginHorizontal(); GUILayout.Label(kind + " number", GUILayout.Width(100)); value = IntBox(value); GUILayout.EndHorizontal(); return value; }
+                    if (names == null || names.Count == 0) { GUILayout.BeginHorizontal(); GUILayout.Label(kind + " number", GUILayout.Width(110)); value = IntBox(value); GUILayout.EndHorizontal(); return value; }
                     int[] ids = names.Keys.ToArray();
                     int at = Pick(key + "ref", Math.Max(0, Array.IndexOf(ids, value)), names.Values.ToArray(), 0);
                     return ids[at];
@@ -148,7 +148,7 @@ namespace OFFalloutEditor
             }
             // Items, globals and quests: a search box with matching entries under it.
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Find", GUILayout.Width(36));
+            GUILayout.Label("Find", GUILayout.Width(40));
             ruleSearch.TryGetValue(key, out string search);
             string typed = GUILayout.TextField(search ?? "");
             ruleSearch[key] = typed;

@@ -66,7 +66,7 @@ namespace OFFalloutEditor
             string text = File.ReadAllText(path);
             string[] required =
             {
-                "Open the editor", "Load the game folder", "Mods and load order", "Editor choices", "Map tab", "Build tab", "Objects tab",
+                "Open the editor", "Start screen", "Load the game folder", "Mods and load order", "Editor choices", "Map tab", "Build tab", "Objects tab",
                 "Storage containers", "Inventory sorter", "Variables tab", "Check tab", "Dialogue tab",
                 "Test in Game", "Play mode editor", "User manual update rule", "Undo", "Redo", "Unsaved changes", "Restore game files", "Sprite strip", "Wall blockers", "Rotate (R)", "Draw building", "Draw wall", "Add door", "Add window", "Show roofs", "Dialogue designer", "Quest editor", "Test / Simulate", "Export to game", "Add item", "Grid opacity", "2 rows", "Hide:", "Entrance list", "Undo plan", "Undo world map", "Map tools", "Fill selection", "Road brush", "Exit grids", "Show:", "Help (F1)", "Index", "World Map", "Known at the start of the game", "Add entrance", "Draw street", "Print ruin", "Cave planner", "Cave modules", "Edit module", "Save module", "Restore original"
             };

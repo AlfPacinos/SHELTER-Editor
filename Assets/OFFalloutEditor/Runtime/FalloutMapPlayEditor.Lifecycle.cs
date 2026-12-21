@@ -49,7 +49,8 @@ namespace OFFalloutEditor
             }
             CreateMap(newMapGame);
             if (!string.IsNullOrEmpty(gameFolder) && Directory.Exists(gameFolder)) TryLoadGameFolder(gameFolder, false);
-            RecoverUnsavedMap();
+            RecoverUnsavedMap(RecoveryDir);
+            OpenIntroAtStart();
         }
 
         private void Update()
@@ -63,14 +64,17 @@ namespace OFFalloutEditor
             get { return Path.Combine(Application.persistentDataPath, "Recovery"); }
         }
 
+        // The kept copy could not be opened; it stays on disk.
+        private bool recoveryFailed;
+
         /// <summary>Brings back the map that was not saved when the editor last closed.</summary>
-        private void RecoverUnsavedMap()
+        private void RecoverUnsavedMap(string dir)
         {
-            if (!MapRecovery.Exists(RecoveryDir)) return;
+            if (!MapRecovery.Exists(dir)) return;
             FalloutMap recovered;
             List<EdgeBlock> recoveredEdges;
             string source, error;
-            if (MapRecovery.TryLoad(RecoveryDir, SubtypeResolver, out recovered, out recoveredEdges, out source, out error))
+            if (MapRecovery.TryLoad(dir, SubtypeResolver, out recovered, out recoveredEdges, out source, out error))
             {
                 map = recovered;
                 edges = recoveredEdges;
@@ -82,15 +86,17 @@ namespace OFFalloutEditor
                 if (canvas.Art != null) canvas.Art.Preload(map);
                 RefreshCanvas();
                 statusMessage = "Recovered the unsaved map " + map.Name + ". Save it to keep it.";
+                recoveryFailed = false;
+                MapRecovery.Clear(dir);
             }
             else
             {
-                Debug.LogWarning("S.H.E.L.T.E.R.: the unsaved map could not be recovered: " + error);
+                recoveryFailed = true;
+                ShowMessage("Your unsaved map could not be opened", error + "\n\nThe copy is safe in:\n" + dir + "\n\nIt needs the game folder it was made with. Choose it with Game Folder... and the editor tries again.");
             }
-            MapRecovery.Clear(RecoveryDir);
         }
 
-        private void KeepUnsavedMap()
+        private void KeepUnsavedMap(string dir)
         {
             if (moduleEdit != null)
             {
@@ -100,13 +106,14 @@ namespace OFFalloutEditor
             if (!dirty || map == null) return;
             CommitPendingEdit();
             string error;
-            if (MapRecovery.Save(RecoveryDir, map, edges, currentPath, SubtypeResolver, out error)) dirty = false;
+            if (recoveryFailed) MapRecovery.SetAside(dir);
+            if (MapRecovery.Save(dir, map, edges, currentPath, SubtypeResolver, out error)) dirty = false;
             else Debug.LogWarning("S.H.E.L.T.E.R.: could not keep a copy of the unsaved map: " + error);
         }
 
         private void OnApplicationQuit()
         {
-            KeepUnsavedMap();
+            KeepUnsavedMap(RecoveryDir);
         }
 
         private void CommitPendingEdit()
@@ -199,7 +206,7 @@ namespace OFFalloutEditor
 
         private void OnDestroy()
         {
-            KeepUnsavedMap();
+            KeepUnsavedMap(RecoveryDir);
             canvas.Dispose();
             thumbs.Clear();
             DisposeTheme();

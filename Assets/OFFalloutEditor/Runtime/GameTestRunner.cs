@@ -77,6 +77,16 @@ namespace OFFalloutEditor
             WriteManifest(gameFolder, entries);
         }
 
+        /// <summary>Takes a file off the list: the user saved it, so Restore leaves it alone.</summary>
+        public static void Forget(string gameFolder, string path)
+        {
+            if (string.IsNullOrEmpty(gameFolder) || !File.Exists(ManifestPath(gameFolder))) return;
+            var entries = ReadManifest(gameFolder);
+            string full = Path.GetFullPath(path);
+            foreach (string key in entries.Keys.Where(k => string.Equals(Path.GetFullPath(k), full, StringComparison.OrdinalIgnoreCase)).ToList()) entries.Remove(key);
+            WriteManifest(gameFolder, entries);
+        }
+
         private static Dictionary<string, TestFile> ReadManifest(string gameFolder)
         {
             var result = new Dictionary<string, TestFile>(StringComparer.OrdinalIgnoreCase);

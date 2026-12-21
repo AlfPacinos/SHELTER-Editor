@@ -79,6 +79,7 @@ namespace OFFalloutEditor
         /// <summary>Template cell for a band cell of a stretched building of size w x h.</summary>
         public (int, int) Source(int x, int y, int w, int h)
         {
+            if (IsTent) return (x, y);
             if (y < Band) return (EdgePath(0, w)[x], y);
             if (y >= h - Band) return (EdgePath(1, w)[x], H - (h - y));
             if (x < Band) return (x, EdgePath(2, h)[y]);
@@ -89,8 +90,8 @@ namespace OFFalloutEditor
         public void Snap(int ax, int ay, int bx, int by, out int x0, out int y0, out int w, out int h)
         {
             x0 = Math.Min(ax, bx); y0 = Math.Min(ay, by);
-            w = Fit(Math.Abs(bx - ax) + 1, W, StepX, MinW);
-            h = Fit(Math.Abs(by - ay) + 1, H, StepY, MinH);
+            w = IsTent ? W : Fit(Math.Abs(bx - ax) + 1, W, StepX, MinW);
+            h = IsTent ? H : Fit(Math.Abs(by - ay) + 1, H, StepY, MinH);
             if (((x0 - X0) & 1) != 0) x0--;
             if (((y0 - Y0) & 1) != 0) y0--;
             x0 = Math.Max(0, Math.Min(x0, MapConstants.HexWidth - w));

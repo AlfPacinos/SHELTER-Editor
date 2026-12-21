@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace OFFalloutEditor
 {
@@ -136,6 +137,29 @@ namespace OFFalloutEditor
             return sb.ToString();
         }
 
+        private static string SslPath(DialogueGraph g, string root) { return Path.Combine(root, "scripts_src", g.ScriptName.ToLowerInvariant() + ".ssl"); }
+        private static string MsgPath(DialogueGraph g, string root) { return Path.Combine(root, "data", "text", "english", "dialog", g.ScriptName.ToUpperInvariant() + ".MSG"); }
+        private static string IntPath(DialogueGraph g, string root) { return Path.Combine(root, "data", "scripts", g.ScriptName.ToLowerInvariant() + ".int"); }
+
+        // What Export wrote since the editor started. A file that still looks like that holds nobody else's work.
+        private static readonly Dictionary<string, byte[]> own = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        private static void Remember(string path, byte[] data) { own[Path.GetFullPath(path)] = data; }
+        private static bool IsOwn(string path) { return own.TryGetValue(Path.GetFullPath(path), out byte[] data) && File.Exists(path) && data.SequenceEqual(File.ReadAllBytes(path)); }
+
+        private static void WriteOwn(string path, byte[] data)
+        {
+            SafeFile.Write(path, data, !IsOwn(path));
+            Remember(path, data);
+        }
+
+        /// <summary>The files Export would replace that it did not write itself: ask before losing them.</summary>
+        public static List<string> WouldReplace(DialogueGraph g, string gameRoot, string compilerPath)
+        {
+            var paths = new List<string> { SslPath(g, gameRoot), MsgPath(g, gameRoot) };
+            if (!string.IsNullOrEmpty(compilerPath) && File.Exists(compilerPath)) paths.Add(IntPath(g, gameRoot));
+            return paths.Where(p => File.Exists(p) && !IsOwn(p)).ToList();
+        }
+
         /// <summary>
         /// Writes NAME.ssl to &lt;game&gt;\scripts_src and NAME.MSG to the game's dialog folder; compiles to data\scripts\NAME.int
         /// when the path of sfall's script compiler (sslc) is given. Returns a report for the user.
@@ -143,40 +167,45 @@ namespace OFFalloutEditor
         public static string Export(DialogueGraph g, string gameRoot, string compilerPath)
         {
             if (g.ScriptIndex < 0) throw new InvalidOperationException("Set the scripts.lst line first: the game finds the dialogue text by it.");
-            string name = g.ScriptName.ToLowerInvariant();
-            string srcDir = Path.Combine(gameRoot, "scripts_src");
-            string msgDir = Path.Combine(gameRoot, "data", "text", "english", "dialog");
-            string intDir = Path.Combine(gameRoot, "data", "scripts");
-            Directory.CreateDirectory(srcDir);
-            Directory.CreateDirectory(msgDir);
-            string ssl = Path.Combine(srcDir, name + ".ssl");
-            File.WriteAllText(ssl, WriteSsl(g), Encoding.ASCII);
-            File.WriteAllBytes(Path.Combine(msgDir, name.ToUpperInvariant() + ".MSG"), WriteMsg(g).WriteBytes());
-            string report = "Wrote " + ssl + "\nWrote " + Path.Combine(msgDir, name.ToUpperInvariant() + ".MSG");
+            string name = g.ScriptName.ToLowerInvariant(), intDir = Path.Combine(gameRoot, "data", "scripts");
+            string ssl = SslPath(g, gameRoot), msg = MsgPath(g, gameRoot);
+            WriteOwn(ssl, Encoding.ASCII.GetBytes(WriteSsl(g)));
+            WriteOwn(msg, WriteMsg(g).WriteBytes());
+            string report = "Wrote " + ssl + "\nWrote " + msg;
             // A loose scripts.lst lets us check its "# local_vars=" count; otherwise the warning just says what it must be.
             string lst = Path.Combine(intDir, "scripts.lst");
             foreach (string w in g.Warnings(File.Exists(lst) ? File.ReadAllText(lst) : null)) report += "\nWarning: " + w;
             if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath))
                 return report + "\nNo script compiler set: compile the .ssl with sfall's sslc to make " + name + ".int.";
             Directory.CreateDirectory(intDir);
-            string output = Path.Combine(intDir, name + ".int");
+            string output = IntPath(g, gameRoot);
+            if (!IsOwn(output)) SafeFile.KeepBackup(output);
             string log = RunCompiler(compilerPath, ssl, output, out bool ok);
+            if (ok) Remember(output, File.ReadAllBytes(output));
             return report + (ok ? "\nCompiled " + output : "\nThe compiler reported a problem:\n" + log);
         }
 
-        public static string RunCompiler(string compilerPath, string ssl, string output, out bool ok)
+        public static string RunCompiler(string compilerPath, string ssl, string output, out bool ok, int limitMs = 30000)
         {
             var info = new ProcessStartInfo(compilerPath, "-q -p -l -O2 \"" + ssl + "\" -o \"" + output + "\"")
             {
-                UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true,
+                UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, CreateNoWindow = true,
                 WorkingDirectory = Path.GetDirectoryName(ssl)
             };
             using (Process p = Process.Start(info))
             {
-                string text = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
-                if (!p.WaitForExit(30000)) { try { p.Kill(); } catch (Exception) { } ok = false; return "The compiler did not finish in 30 seconds."; }
+                // Read both outputs while it runs: a full one would stop the compiler, and a stuck compiler would stop the editor.
+                Task<string> text = p.StandardOutput.ReadToEndAsync(), problems = p.StandardError.ReadToEndAsync();
+                p.StandardInput.Close(); // nobody is there to press a key
+                if (!p.WaitForExit(limitMs))
+                {
+                    try { p.Kill(); } catch (Exception) { }
+                    ok = false;
+                    return "The compiler did not finish in " + limitMs / 1000 + " seconds.";
+                }
+                Task.WaitAll(new Task[] { text, problems }, 2000);
                 ok = p.ExitCode == 0 && File.Exists(output);
-                return text.Trim();
+                return ((text.IsCompleted ? text.Result : "") + (problems.IsCompleted ? problems.Result : "")).Trim();
             }
         }
     }

@@ -12,6 +12,10 @@ Every time you add a new feature, or change an editor behavior, a button, a fiel
 4. Run the batch self test (see `USER_MANUAL.md`, section 16). It must end with `SELF TEST RESULT: ALL PASSED`.
 5. Update the in-tool help (`Assets/OFFalloutEditor/Help/HowToUse.md`) and the tooltips (`Assets/OFFalloutEditor/Runtime/UiTips.cs`) for any button, tool or screen you add or change. The self test checks that every tool, tab and map bar switch has a tooltip and every screen has a help page.
 
+## Keep scripts short
+
+No script may be longer than 300 lines. Split it by feature before it gets there. The self test checks every `.cs` file of the project.
+
 ## Write simple English
 
 Write user-facing text, the manual and replies in brief, simple English. Use short sentences and common words.

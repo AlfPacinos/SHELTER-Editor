@@ -22,7 +22,9 @@ namespace OFFalloutEditor
                 var art = new GameArt(vfs);
                 var watch = Stopwatch.StartNew();
                 BuildingTemplates.Rejects.Clear();
-                List<BuildingTemplate> styles = BuildingTemplates.Learn(vfs, db, art);
+                var tents = new TentFinder();
+                List<BuildingTemplate> styles = BuildingTemplates.Learn(vfs, db, art, tents: tents);
+                TestTents(vfs, db, art, tents);
                 Lines.Add("INFO skipped houses: " + string.Join(", ", BuildingTemplates.Rejects.Select(k => k.Key + " " + k.Value)));
                 if (styles.Count == 0) return;
                 Check(styles.Count >= 5, "House styles are found in the original maps (" + styles.Count + " in " + watch.ElapsedMilliseconds + " ms): "

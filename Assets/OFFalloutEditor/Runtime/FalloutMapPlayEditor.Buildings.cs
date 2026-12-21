@@ -33,8 +33,11 @@ namespace OFFalloutEditor
             stylesRequested = false;
             try
             {
-                buildingStyles = BuildingTemplates.Learn(gameFs, protos, canvas.Art);
-                statusMessage = "Found " + buildingStyles.Count + " house styles in the game's maps. Pick one in the strip.";
+                var tents = new TentFinder();
+                buildingStyles = BuildingTemplates.Learn(gameFs, protos, canvas.Art, tents: tents);
+                int houses = buildingStyles.Count;
+                buildingStyles.AddRange(tents.Styles());
+                statusMessage = "Found " + houses + " house styles and " + (buildingStyles.Count - houses) + " tents in the game's maps. Pick one in the strip.";
             }
             catch (Exception ex)
             {
@@ -57,6 +60,12 @@ namespace OFFalloutEditor
         {
             selectedStyle = style;
             if (!IsBuildingTool) tool = ToolMode.Building;
+            if (style.IsTent)
+            {
+                tool = ToolMode.Building;
+                statusMessage = style.Label + " (test). Click the map to put it up. Tents have one size.";
+                return;
+            }
             statusMessage = "House style " + style.Label + ". Drag on the map to draw a house"
                 + (style.Doors.Count > 0 ? ", then use Add door" : "") + (style.Windows.Count > 0 ? " and Add window" : "") + ".";
         }
@@ -73,7 +82,7 @@ namespace OFFalloutEditor
         private List<int> BuildPreviewHexes()
         {
             if (!buildDragging || buildDragStart < 0 || buildDragEnd < 0 || selectedStyle == null) return new List<int>();
-            if (tool == ToolMode.WallLine) return BuildingTemplates.WallHexes(buildDragStart, buildDragEnd, selectedStyle);
+            if (tool == ToolMode.WallLine && !selectedStyle.IsTent) return BuildingTemplates.WallHexes(buildDragStart, buildDragEnd, selectedStyle);
             return selectedStyle.Outline(BuildingGeometry.Hx(buildDragStart), BuildingGeometry.Hy(buildDragStart), BuildingGeometry.Hx(buildDragEnd), BuildingGeometry.Hy(buildDragEnd));
         }
 
@@ -85,7 +94,7 @@ namespace OFFalloutEditor
             if (selectedStyle == null || buildDragStart < 0 || buildDragEnd < 0) return;
             try
             {
-                BuildingEdit result = tool == ToolMode.WallLine
+                BuildingEdit result = tool == ToolMode.WallLine && !selectedStyle.IsTent
                     ? BuildingTemplates.DrawWall(map, activeElevation, protos, selectedStyle, buildDragStart, buildDragEnd)
                     : selectedStyle.Stamp(map, activeElevation, protos, BuildingGeometry.Hx(buildDragStart), BuildingGeometry.Hy(buildDragStart), BuildingGeometry.Hx(buildDragEnd), BuildingGeometry.Hy(buildDragEnd));
                 MapEdgeFile.EnsureBlocks(edges, map);

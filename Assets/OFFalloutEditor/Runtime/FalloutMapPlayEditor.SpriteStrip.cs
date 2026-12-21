@@ -9,11 +9,11 @@ namespace OFFalloutEditor
     {
         private enum StripCategory { Buildings, Walls, Scenery, Items, Critters, FloorTiles, RoofTiles }
         private static readonly string[] StripCategoryNames = { "Buildings", "Walls", "Scenery", "Items", "Critters", "Floors", "Roofs" };
-        private const float StripCellW = 96f, StripCellH = 100f;
+        private const float StripCellW = 104f, StripCellH = 100f;
         private const string PrefStripRows = "OFFalloutEditor.Play.StripRows";
         /// <summary>Rows of sprites in the strip: 1 or 2.</summary>
         private int stripRows = 1;
-        private float StripHeight { get { return 40f + stripRows * StripCellH; } }
+        private float StripHeight { get { return 44f + stripRows * StripCellH; } }
 
         private readonly SpriteThumbnails thumbs = new SpriteThumbnails();
         private StripCategory stripCategory = StripCategory.Buildings;
@@ -35,23 +35,23 @@ namespace OFFalloutEditor
         private void DrawSpriteStrip()
         {
             // Narrow screens put the tools on a second header line, so nothing runs off the right edge.
-            float headerWidth = StripCategoryNames.Length * 66f + 560f;
+            float headerWidth = StripCategoryNames.Length * 73f + 610f;
             bool twoLines = UiWidth - Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) < headerWidth;
             GUILayout.BeginVertical(panelStyle, GUILayout.Height(StripHeight + (twoLines ? 26f : 0f)));
-            GUILayout.BeginHorizontal(GUILayout.Height(24));
-            int cat = GUILayout.SelectionGrid((int)stripCategory, UiTips.Tips(StripCategoryNames, "Strip:"), StripCategoryNames.Length, tabStyle, GUILayout.Width(StripCategoryNames.Length * 66f));
+            GUILayout.BeginHorizontal(GUILayout.Height(26));
+            int cat = GUILayout.SelectionGrid((int)stripCategory, UiTips.Tips(StripCategoryNames, "Strip:"), StripCategoryNames.Length, tabStyle, GUILayout.Width(StripCategoryNames.Length * 73f));
             if (cat != (int)stripCategory) { stripCategory = (StripCategory)cat; stripPage = 0; }
-            if (twoLines) { GUILayout.FlexibleSpace(); GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(GUILayout.Height(24)); }
+            if (twoLines) { GUILayout.FlexibleSpace(); GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(GUILayout.Height(26)); }
             GUILayout.Space(6);
-            GUILayout.Label("Find", miniStyle, GUILayout.Width(28));
+            GUILayout.Label("Find", miniStyle, GUILayout.Width(31));
             string search = GUILayout.TextField(stripSearch ?? "", GUILayout.MinWidth(60), GUILayout.MaxWidth(130));
             if (search != stripSearch) { stripSearch = search; stripPage = 0; }
             GUILayout.Space(6);
-            if (GUILayout.Button(Tip("Rotate (R): " + placeRotation, "Rotate (R)"), GUILayout.Width(100))) RotatePlacement();
-            autoWallBlockers = GUILayout.Toggle(autoWallBlockers, Tip("Wall blockers"), GUILayout.Width(100));
-            if (GUILayout.Button(Tip(stripRows == 1 ? "2 rows" : "1 row"), GUILayout.Width(60))) { stripRows = stripRows == 1 ? 2 : 1; PlayerPrefs.SetInt(PrefStripRows, stripRows); stripPage = 0; }
+            if (GUILayout.Button(Tip("Rotate (R): " + placeRotation, "Rotate (R)"), GUILayout.Width(110))) RotatePlacement();
+            autoWallBlockers = GUILayout.Toggle(autoWallBlockers, Tip("Wall blockers"), GUILayout.Width(110));
+            if (GUILayout.Button(Tip(stripRows == 1 ? "2 rows" : "1 row"), GUILayout.Width(66))) { stripRows = stripRows == 1 ? 2 : 1; PlayerPrefs.SetInt(PrefStripRows, stripRows); stripPage = 0; }
             GUILayout.FlexibleSpace();
-            GUILayout.Label(stripHoverLabel, miniStyle, GUILayout.Height(20));
+            GUILayout.Label(stripHoverLabel, miniStyle, GUILayout.Height(21));
             GUILayout.EndHorizontal();
 
             RefreshStripList();
@@ -150,7 +150,7 @@ namespace OFFalloutEditor
                 bool hovered = cell.Contains(e.mousePosition);
                 DrawRect(cell, selected ? ThemeAccent : hovered ? ThemeHover : ThemeEdge);
                 DrawRect(new Rect(cell.x + 2, cell.y + 2, cell.width - 4, cell.height - 4), ThemePanel);
-                Rect pic = new Rect(cell.x + 4, cell.y + 4, cell.width - 8, cell.height - 24);
+                Rect pic = new Rect(cell.x + 4, cell.y + 4, cell.width - 8, cell.height - 26);
                 if (tex != null)
                 {
                     float scale = Mathf.Min(1f, Mathf.Min(pic.width / tex.width, pic.height / tex.height));
@@ -158,7 +158,7 @@ namespace OFFalloutEditor
                     GUI.DrawTexture(new Rect(pic.x + (pic.width - w) * 0.5f, pic.yMax - h, w, h), tex, ScaleMode.StretchToFill, true);
                 }
                 else GUI.Label(pic, "(no art)", miniStyle);
-                GUI.Label(new Rect(cell.x + 3, cell.yMax - 19, cell.width - 6, 18), label, miniStyle);
+                GUI.Label(new Rect(cell.x + 3, cell.yMax - 22, cell.width - 6, 20), label, miniStyle);
                 if (cell.Contains(e.mousePosition)) stripHoverLabel = label;
             }
             if (e.type == EventType.MouseDown && e.button == 0 && cell.Contains(e.mousePosition))

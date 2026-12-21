@@ -85,9 +85,9 @@ namespace OFFalloutEditor
             if (canvas.ShowGrid)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("Grid opacity", GUILayout.Width(90));
+                GUILayout.Label("Grid opacity", GUILayout.Width(99));
                 float opacity = GUILayout.HorizontalSlider(canvas.GridOpacity, 0.05f, 1f, GUILayout.ExpandWidth(true));
-                GUILayout.Label(Mathf.RoundToInt(opacity * 100f) + "%", GUILayout.Width(40));
+                GUILayout.Label(Mathf.RoundToInt(opacity * 100f) + "%", GUILayout.Width(44));
                 GUILayout.EndHorizontal();
                 if (Mathf.Abs(opacity - canvas.GridOpacity) > 0.001f) { canvas.GridOpacity = opacity; canvasDirty = true; }
             }

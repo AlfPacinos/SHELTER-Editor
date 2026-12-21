@@ -64,7 +64,8 @@ namespace OFFalloutEditor
             if (data == null) throw new InvalidDataException("The map file is empty.");
             FalloutMap loaded = FalloutMapIO.ReadBytes(data, SubtypeResolver);
             map = loaded;
-            currentPath = sourcePath;
+            // A .SAV belongs to a saved game: Save asks for a new file instead of writing over it.
+            currentPath = sourcePath != null && sourcePath.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase) ? null : sourcePath;
             dirty = false;
             activeElevation = map.HasElevation(0) ? 0 : map.PresentElevations().FirstOrDefault();
             selectedObject = null;
@@ -85,6 +86,7 @@ namespace OFFalloutEditor
                     catch (Exception ex) { edgNote = " The .edg file could not be read: " + ex.Message; }
                 }
                 PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(sourcePath) ?? "");
+                RememberMap(sourcePath);
             }
             pendingCommit = false;
             history.Reset(map, edges);
@@ -204,83 +206,6 @@ namespace OFFalloutEditor
             PlayerPrefs.SetInt(PrefGame, newVersion == 19 ? 19 : 20);
             MarkDirty();
             statusMessage = "Map format changed to " + (newGame == FalloutGame.Fallout1 ? "Fallout 1 (version 19)" : "Fallout 2 (version 20)") + ". Check the game-specific fields.";
-        }
-
-        private void SaveCurrent()
-        {
-            if (map == null) return;
-            if (moduleEdit != null) { SaveModule(false); return; }
-            RefreshValidation();
-            var errors = lastIssues.Where(i => i.Severity == IssueSeverity.Error).ToList();
-            if (errors.Count > 0)
-            {
-                pendingTab = SideTab.Check;
-                hasPendingTab = true;
-                string text = string.Join("\n", errors.Take(8).Select(e => "- " + e.Message).ToArray());
-                if (errors.Count > 8) text += "\n... and " + (errors.Count - 8) + " more.";
-                ShowMessage("Map has errors", "The map was not saved because it has " + errors.Count + " error(s):\n\n" + text);
-                return;
-            }
-            if (string.IsNullOrEmpty(currentPath)) { SaveAs(); return; }
-            WriteCurrent(currentPath);
-        }
-
-        private void SaveAs()
-        {
-            if (map == null) return;
-            if (moduleEdit != null) { SaveModule(false); return; }
-            if (HasValidationErrors())
-            {
-                pendingTab = SideTab.Check;
-                hasPendingTab = true;
-                ShowMessage("Map has errors", "Fix the errors shown in the Check tab before saving.");
-                return;
-            }
-            StartSavePicker(PickerMode.SaveMap, "Save Fallout map", DefaultMapDir(), MapNaming.BaseName(map.Name).ToLowerInvariant() + ".map", path =>
-            {
-                if (!path.EndsWith(".map", StringComparison.OrdinalIgnoreCase)) path += ".map";
-                string fileName = Path.GetFileName(path);
-                string nameError;
-                if (!MapNaming.IsValidMapName(fileName, out nameError))
-                {
-                    ShowMessage("Invalid map file name", nameError + "\n\nUse a DOS 8.3 name, for example NEWTOWN.MAP.");
-                    return;
-                }
-                map.Name = MapNaming.Normalize(fileName);
-                currentPath = path;
-                PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(path) ?? "");
-                WriteCurrent(path);
-            });
-        }
-
-        private void WriteCurrent(string path)
-        {
-            try
-            {
-                MapEdgeFile.EnsureBlocks(edges, map);
-                RefreshValidation();
-                var errors = lastIssues.Where(i => i.Severity == IssueSeverity.Error).ToList();
-                if (errors.Count > 0)
-                {
-                    pendingTab = SideTab.Check;
-                hasPendingTab = true;
-                    ShowMessage("Map has errors", "The map was not saved because it has " + errors.Count + " error(s). Open the Check tab for details.");
-                    return;
-                }
-                byte[] data = FalloutMapIO.WriteBytes(map, SubtypeResolver);
-                // Writing over another file (not the one this map came from) keeps its old copy once as .bak.
-                bool other = !string.Equals(path, currentPath, StringComparison.OrdinalIgnoreCase);
-                SafeFile.Write(path, data, other);
-                if ((compat & CompatibilityOptions.HiResPatch) != 0) SafeFile.Write(MapEdgeFile.GetEdgePath(path), MapEdgeFile.Write(edges, map), other);
-                dirty = false;
-                currentPath = path;
-                statusMessage = "Saved " + Path.GetFileName(path) + " (" + data.Length + " bytes)." + ((compat & CompatibilityOptions.HiResPatch) != 0 ? " Also wrote the .edg file." : "");
-                RefreshValidation();
-            }
-            catch (Exception ex)
-            {
-                ShowMessage("Could not save map", ex.Message);
-            }
         }
 
         // ---------- GUI helpers ----------

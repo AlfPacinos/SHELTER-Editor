@@ -31,6 +31,7 @@ namespace OFFalloutEditor
 
         private void StartModuleEdit(FalloutMap module, CaveModuleLibrary.Entry entry, string title)
         {
+            if (moduleEdit != null) return; // the stored map is the user's; never replace it with a module
             CommitPendingEdit();
             moduleEdit = new ModuleEdit { Entry = entry, Title = title, Map = map, Edges = edges, Path = currentPath, Dirty = dirty, Elevation = activeElevation, History = history, Zoom = canvas.Zoom, Pan = canvas.Pan };
             history = new MapHistory();
@@ -116,12 +117,12 @@ namespace OFFalloutEditor
             }
             Divider();
             GUI.enabled = history.CanUndo || pendingCommit;
-            if (GUILayout.Button(Tip("Undo"), GUILayout.Width(50))) UndoEdit(false);
+            if (GUILayout.Button(Tip("Undo"), GUILayout.Width(55))) UndoEdit(false);
             GUI.enabled = history.CanRedo;
-            if (GUILayout.Button(Tip("Redo"), GUILayout.Width(50))) UndoEdit(true);
+            if (GUILayout.Button(Tip("Redo"), GUILayout.Width(55))) UndoEdit(true);
             GUI.enabled = true;
             Divider();
-            if (GUILayout.Button(Tip("Help (F1)"), GUILayout.Width(78))) OpenHelp("cavemodules");
+            if (GUILayout.Button(Tip("Help (F1)"), GUILayout.Width(86))) OpenHelp("cavemodules");
             GUILayout.FlexibleSpace();
             GUILayout.Label("Cave module: " + moduleEdit.Title, boldStyle);
             GUILayout.Label(dirty ? "unsaved" : "saved", dirty ? accentStyle : miniStyle);

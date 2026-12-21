@@ -19,6 +19,9 @@ namespace OFFalloutEditor
         private GUIStyle accentStyle, panelStyle, tabStyle, accentStyleButton, miniWrap;
         private readonly List<Texture2D> themeTextures = new List<Texture2D>();
 
+        /// <summary>Unity darkens IMGUI text colours in linear colour space; this makes them show as written.</summary>
+        private static Color Ink(Color c) { return QualitySettings.activeColorSpace == ColorSpace.Linear ? c.gamma : c; }
+
         /// <summary>A small framed texture: fill with a one-pixel edge, for 9-slice backgrounds.</summary>
         private Texture2D Frame(Color fill, Color edge)
         {
@@ -35,8 +38,8 @@ namespace OFFalloutEditor
         {
             s.normal.background = normal; s.hover.background = hover; s.active.background = active; s.focused.background = hover;
             s.onNormal.background = on; s.onHover.background = on; s.onActive.background = on; s.onFocused.background = on;
-            s.normal.textColor = s.hover.textColor = s.active.textColor = s.focused.textColor = text;
-            s.onNormal.textColor = s.onHover.textColor = s.onActive.textColor = s.onFocused.textColor = onText;
+            s.normal.textColor = s.hover.textColor = s.active.textColor = s.focused.textColor = Ink(text);
+            s.onNormal.textColor = s.onHover.textColor = s.onActive.textColor = s.onFocused.textColor = Ink(onText);
             s.border = new RectOffset(1, 1, 1, 1);
         }
 
@@ -50,7 +53,7 @@ namespace OFFalloutEditor
             Texture2D panel = Frame(ThemePanel, ThemeEdge), field = Frame(ThemeBg, ThemeEdge), fieldFocus = Frame(ThemeBg, ThemeAccent);
 
             SetStates(theme.button, raised, hover, pressed, accent, ThemeText, ThemeBg);
-            theme.button.fontSize = 12;
+            theme.button.fontSize = 13;
             theme.button.padding = new RectOffset(8, 8, 4, 4);
             theme.button.margin = new RectOffset(2, 2, 2, 2);
             SetStates(theme.box, panel, panel, panel, panel, ThemeText, ThemeText);
@@ -58,14 +61,14 @@ namespace OFFalloutEditor
             theme.textField.focused.background = fieldFocus;
             theme.textField.padding = new RectOffset(5, 5, 3, 3);
             theme.textArea.normal.background = field; theme.textArea.focused.background = fieldFocus;
-            theme.textArea.normal.textColor = theme.textArea.focused.textColor = ThemeText;
+            theme.textArea.normal.textColor = theme.textArea.focused.textColor = Ink(ThemeText);
             theme.textArea.hover.background = field;
             theme.textArea.border = theme.textField.border = new RectOffset(1, 1, 1, 1);
             theme.textArea.padding = new RectOffset(5, 5, 4, 4);
-            theme.label.normal.textColor = ThemeText;
-            theme.label.fontSize = 12;
+            theme.label.normal.textColor = Ink(ThemeText);
+            theme.label.fontSize = theme.textField.fontSize = theme.textArea.fontSize = theme.toggle.fontSize = theme.box.fontSize = 13;
             foreach (GUIStyle s in new[] { theme.toggle })
-                s.normal.textColor = s.hover.textColor = s.active.textColor = s.onNormal.textColor = s.onHover.textColor = s.onActive.textColor = ThemeText;
+                s.normal.textColor = s.hover.textColor = s.active.textColor = s.onNormal.textColor = s.onHover.textColor = s.onActive.textColor = Ink(ThemeText);
             // Plain flat scrollbars: a 1-pixel border so the small textures stretch cleanly.
             Texture2D track = Frame(ThemeBg, ThemeBg), thumb = Frame(ThemeHover, ThemeBg), thumbHot = Frame(ThemeAccent, ThemeBg);
             foreach (GUIStyle s in new[] { theme.verticalScrollbar, theme.horizontalScrollbar })
@@ -94,13 +97,13 @@ namespace OFFalloutEditor
             theme.settings.selectionColor = new Color(ThemeAccent.r, ThemeAccent.g, ThemeAccent.b, 0.35f);
 
             accentStyle = new GUIStyle(theme.label) { fontStyle = FontStyle.Bold };
-            accentStyle.normal.textColor = ThemeAccent;
+            accentStyle.normal.textColor = Ink(ThemeAccent);
             panelStyle = new GUIStyle(theme.box) { padding = new RectOffset(8, 8, 6, 6), margin = new RectOffset(0, 0, 0, 0) };
-            tabStyle = new GUIStyle(theme.button) { fontSize = 11, padding = new RectOffset(4, 4, 4, 4) };
+            tabStyle = new GUIStyle(theme.button) { fontSize = 12, padding = new RectOffset(4, 4, 4, 4) };
             accentStyleButton = new GUIStyle(theme.button);
             SetStates(accentStyleButton, accent, accent, pressed, accent, ThemeBg, ThemeBg);
-            miniWrap = new GUIStyle(theme.label) { fontSize = 11, wordWrap = true, clipping = TextClipping.Clip };
-            miniWrap.normal.textColor = ThemeDim;
+            miniWrap = new GUIStyle(theme.label) { fontSize = 12, wordWrap = true, clipping = TextClipping.Clip };
+            miniWrap.normal.textColor = Ink(ThemeDim);
         }
 
         /// <summary>Fills the screen with the background colour, so no camera colour shows between panels.</summary>

@@ -91,7 +91,7 @@ namespace OFFalloutEditor
             DrawWorldUndoButtons();
             Divider();
             if (GUILayout.Button(Tip("Save to game folder"))) SaveWorldLocations();
-            if (GUILayout.Button(Tip("Reload"))) { worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; }
+            if (GUILayout.Button(Tip("Reload"))) ConfirmLose(worldDirty, "world map has", () => { worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; });
             GUILayout.FlexibleSpace();
             GUILayout.Label(worldLocations.Locations.Count + " locations", accentStyle);
             if (worldDirty) GUILayout.Label("unsaved", miniStyle);
