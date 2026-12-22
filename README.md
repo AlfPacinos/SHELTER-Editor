@@ -2,6 +2,20 @@
 
 **Version 0.6.1**
 
+## About
+
+**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
+
+Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
+
+> **Work in progress:** all drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves, and tilesets) are still being worked on. They are usable, but can leave odd seams or misplaced pieces: check what they draw. Undo takes any of it back.
+
+> Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods: it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
+
+## Download
+
+Windows: get **SHELTER-0.6.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+
 ## What's new in 0.6.1
 
 **New**
@@ -23,20 +37,6 @@
 - The settings of the picked tool are right under its own group in the **Build** tab, such as the ruin pictures under **Cave planner...**, and no longer below all the tools.
 
 Everything the editor does is in the full list under **Features** below.
-
-## About
-
-**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
-
-Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
-
-> **Work in progress:** all drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves, and tilesets) are still being worked on. They are usable, but can leave odd seams or misplaced pieces: check what they draw. Undo takes any of it back.
-
-> Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods: it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
-
-## Download
-
-Windows: get **SHELTER-0.6.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
 ## Features
 
