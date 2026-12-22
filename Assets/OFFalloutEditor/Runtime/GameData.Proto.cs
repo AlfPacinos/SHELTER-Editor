@@ -10,13 +10,14 @@ namespace OFFalloutEditor
 {
     public sealed class ProtoInfo
     {
-        public int Pid;
+        /// <summary>Type and list line, as the game counts. FilePid is the number written in the file, which is wrong in some mods.</summary>
+        public int Pid, FilePid;
         public int MessageId;
         public int Fid;
         public int Flags;
         public int Sid = -1;
         public int? Subtype;
-        public string Name = "";
+        public string Name = "", Description = "";
         public string FileName = "";
         public string TypeName = "";
         public string SubtypeName = "";
@@ -100,7 +101,10 @@ namespace OFFalloutEditor
                     {
                         var info = Parse(raw, def.TypeName, file, isFallout1);
                         if (info.Pid == 0) continue;
+                        info.FilePid = info.Pid;
+                        info.Pid = PidUtil.TypeOf(info.Pid) << 24 | (line + 1);
                         if (messages.TryGetValue(info.MessageId, out string name)) info.Name = name;
+                        if (messages.TryGetValue(info.MessageId + 1, out string about)) info.Description = about;
                         if (string.IsNullOrEmpty(info.Name)) info.Name = System.IO.Path.GetFileNameWithoutExtension(file);
                         db.ByPid[info.Pid] = info;
                         db.Catalog.Add(info);
@@ -127,7 +131,7 @@ namespace OFFalloutEditor
             db.Catalog.Add(info);
         }
 
-        private void LoadScriptList(GameFileSystem vfs)
+        internal void LoadScriptList(GameFileSystem vfs)
         {
             byte[] bytes = vfs.ReadFile("scripts/scripts.lst");
             if (bytes == null) return;

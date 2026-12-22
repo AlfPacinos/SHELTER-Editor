@@ -1,12 +1,33 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace OFFalloutEditor
 {
     /// <summary>Self tests for the dialogue designer (model, simulator, script export) and the quest list.</summary>
     public static partial class FalloutMapSelfTest
     {
+        /// <summary>Compiles as the editor does. An older sslc knows no options and no #define: it gets the script in simpler words.</summary>
+        private static string Compile(string sslc, string dir, string name, string source, out bool ok)
+        {
+            string ssl = Path.Combine(dir, name + ".ssl"), made = Path.Combine(dir, name + ".int");
+            if (File.Exists(made)) File.Delete(made);
+            File.WriteAllText(ssl, source, Encoding.GetEncoding(28591));
+            string log = DialogueExport.RunCompiler(sslc, ssl, made, out ok);
+            if (ok || !log.Contains("Unknown option")) return log;
+            if (File.Exists(made)) File.Delete(made);
+            File.WriteAllText(ssl, ScriptStandIns.ForOldCompiler(source), Encoding.GetEncoding(28591));
+            using (Process p = Process.Start(new ProcessStartInfo(sslc, "\"" + ssl + "\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, WorkingDirectory = dir }))
+            {
+                log = p.StandardOutput.ReadToEnd();
+                p.WaitForExit(20000);
+            }
+            ok = File.Exists(made);
+            return log.Trim();
+        }
+
         private static void TestDialogueDesigner(string root)
         {
             // A guard that lets you in with Speech 60 or a pass, takes 100 caps as a bribe, and sets a quest.
@@ -62,7 +83,7 @@ namespace OFFalloutEditor
 
             string ssl = DialogueExport.WriteSsl(g);
             Check(ssl.Contains("procedure talk_p_proc") && ssl.Contains("giQ_Option(-3, NAME") && ssl.Contains("(obj_is_carrying_obj_pid(dude_obj, 41) >= 100)")
-                && ssl.Contains("is_success(roll_vs_skill(dude_obj, 14, 0))") && ssl.Contains("set_global_var(9, 2);") && ssl.Contains("(global_var(0) < -100)"),
+                && ssl.Contains("is_success(roll_vs_skill(dude_obj, 14, 0))") && ssl.Contains("set_global_var(9, 2);") && ssl.Contains("(global_var(0) < (-100))"),
                 "The exported script has the talk procedure, the dumb reply, the item check, the Speech roll, the quest stage and the karma rule");
             DialogueDocument msg = DialogueExport.WriteMsg(g);
             Check(msg.Entries.Any(e => e.Id == DialogueExport.RefuseMsg) && msg.Entries.Any(e => e.Id == DialogueExport.ReplyMsg(g, hello, 1) && e.Text == "Here, 100 caps."), "The exported .MSG has the refusal line and each reply at its number");
@@ -72,8 +93,7 @@ namespace OFFalloutEditor
             {
                 string dir = Path.Combine(Path.GetTempPath(), "of_sslc_test");
                 Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, "tstguard.ssl"), ssl);
-                string log = DialogueExport.RunCompiler(sslc, Path.Combine(dir, "tstguard.ssl"), Path.Combine(dir, "tstguard.int"), out bool ok);
+                string log = Compile(sslc, dir, "tstguard", ssl, out bool ok);
                 Check(ok, "sslc compiles the exported script: " + log);
             }
             else Lines.Add("INFO set OF_SSLC to sfall's sslc.exe to also compile the exported script");

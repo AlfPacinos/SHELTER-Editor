@@ -10,6 +10,7 @@ namespace OFFalloutEditor
     public static class WallBlockers
     {
         public const int NoBlockFlag = 0x10;
+        private const int NoLightPid = 0x02000080;
         private const int ShootThruFlag = unchecked((int)0x80000000);
         private const int ColumnStep = 4;
         /// <summary>How far above the bottom of the sprite the wall base is sampled.</summary>
@@ -23,6 +24,8 @@ namespace OFFalloutEditor
         public static ProtoInfo FindBlockerProto(ProtoDatabase db)
         {
             if (db == null) return null;
+            // By number first, so a new name does not hide it. Fallout 1 has it without a name and does not use it.
+            if (BuildingTemplate.IsBlocker(db, NoLightPid) && db.ByPid[NoLightPid].Name != System.IO.Path.GetFileNameWithoutExtension(db.ByPid[NoLightPid].FileName)) return db.ByPid[NoLightPid];
             ProtoInfo fallback = null;
             foreach (ProtoInfo p in db.Catalog)
             {

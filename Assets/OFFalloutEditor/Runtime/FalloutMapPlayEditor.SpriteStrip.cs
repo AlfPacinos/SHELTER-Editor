@@ -50,6 +50,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Rotate (R): " + placeRotation, "Rotate (R)"), GUILayout.Width(110))) RotatePlacement();
             autoWallBlockers = GUILayout.Toggle(autoWallBlockers, Tip("Wall blockers"), GUILayout.Width(110));
             if (GUILayout.Button(Tip(stripRows == 1 ? "2 rows" : "1 row"), GUILayout.Width(66))) { stripRows = stripRows == 1 ? 2 : 1; PlayerPrefs.SetInt(PrefStripRows, stripRows); stripPage = 0; }
+            if (stripCategory == StripCategory.Critters && GUILayout.Button(Tip("New character..."), GUILayout.Width(118))) { OpenCharacters(); GUIUtility.ExitGUI(); }
             GUILayout.FlexibleSpace();
             GUILayout.Label(stripHoverLabel, miniStyle, GUILayout.Height(21));
             GUILayout.EndHorizontal();
@@ -220,6 +221,7 @@ namespace OFFalloutEditor
             if (Event.current.type != EventType.Repaint || tool != ToolMode.Object || selectedProto == null || hoverTile < 0) return;
             FrmFrame frame = PlacementFrame();
             canvas.DrawGhost(canvasRect, hoverTile, frame, thumbs.ForObject(canvas.Art, selectedProto.Fid, placeRotation), new Color(1f, 1f, 1f, 0.6f));
+            if (DrawSceneryGhost(canvasRect)) return;
             if (!autoWallBlockers || !WallBlockers.WantsBlockers(selectedProto) || !map.HasElevation(activeElevation)) return;
             var marks = WallBlockers.CoveredHexes(frame, hoverTile).Where(h => h != hoverTile && !WallBlockers.IsBlocked(map, activeElevation, h));
             canvas.DrawHexMarks(canvasRect, marks, new Color(1f, 0.55f, 0.15f, 0.9f));

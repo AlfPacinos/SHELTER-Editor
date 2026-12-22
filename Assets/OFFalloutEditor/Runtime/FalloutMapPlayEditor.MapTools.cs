@@ -29,6 +29,7 @@ namespace OFFalloutEditor
         {
             if (tileBlend != null || gameFs == null || protos == null) return;
             tileBlend = TileBlend.Learn(gameFs, protos);
+            ApplyRoadTilesets();
             roadFamilies = tileBlend.BrushFamilies();
             if (!roadFamilies.Contains(roadFamily)) roadFamily = roadFamilies.Contains("road") ? "road" : roadFamilies.FirstOrDefault() ?? "";
         }
@@ -51,7 +52,7 @@ namespace OFFalloutEditor
             {
                 if (!canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _)) return true;
                 toolStartHex = toolEndHex = tile;
-                if (tool == ToolMode.Blocker) AddBlocker(tile);
+                if (tool == ToolMode.Blocker) BlockerStroke(tile);
 
             }
             mapToolDragging = true;
@@ -70,7 +71,7 @@ namespace OFFalloutEditor
             else if (IsHexTool && canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _))
             {
                 toolEndHex = tile;
-                if (tool == ToolMode.Blocker) AddBlocker(tile);
+                if (tool == ToolMode.Blocker) BlockerStroke(tile);
 
             }
         }
@@ -127,9 +128,9 @@ namespace OFFalloutEditor
             Func<int, int> idAt = s => (int)(roof ? (tiles[s] >> 16) & 0x0FFF : tiles[s] & 0x0FFF);
             int start = sy * 100 + sx, old = idAt(start);
             bool lined = LinesUpSand(roof);
-            if (old == brushArtId && !lined) { statusMessage = "That area already has tile " + brushArtId + "."; return; }
-            // Sand is many tiles that make one ground: filling it covers all of them.
-            bool Same(int id) { return id == old || (lined && tileBlend.Sand.IsSand(old) && tileBlend.Sand.IsSand(id)); }
+            if (old == brushArtId && !lined && ActivePattern == null) { statusMessage = "That area already has tile " + brushArtId + "."; return; }
+            // Sand is many tiles that make one ground: filling it covers all of them. A pattern covers any such ground.
+            bool Same(int id) { return id == old || (lined && tileBlend.Sand.IsSand(old) && tileBlend.Sand.IsSand(id)) || (ActivePattern != null && OneGround(old, id)); }
             var queue = new Queue<int>();
             var seen = new HashSet<int> { start };
             queue.Enqueue(start);
@@ -144,7 +145,7 @@ namespace OFFalloutEditor
                     if (n >= 0 && !seen.Contains(n) && Same(idAt(n))) { seen.Add(n); queue.Enqueue(n); }
             }
             MarkDirty();
-            statusMessage = "Filled " + filled + " " + (roof ? "roof" : "floor") + " square(s) with " + (sandPlace.HasValue ? "sand, lined up with the desert floor." : "tile " + brushArtId + ".");
+            statusMessage = "Filled " + filled + " " + (roof ? "roof" : "floor") + " square(s) with " + BrushName + ".";
         }
 
         private void FillRect(int a, int b)
@@ -155,17 +156,7 @@ namespace OFFalloutEditor
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++) map.SetTileArtId(activeElevation, y * 100 + x, toolOnRoof, BrushTileAt(y * 100 + x, toolOnRoof), brushFlags, keepTileFlags);
             MarkDirty();
-            statusMessage = "Filled " + (x1 - x0 + 1) * (y1 - y0 + 1) + " " + (toolOnRoof ? "roof" : "floor") + " square(s) with " + (sandPlace.HasValue ? "sand, lined up with the desert floor." : "tile " + brushArtId + ".");
-        }
-
-        private void AddBlocker(int tile)
-        {
-            ProtoInfo blocker = WallBlockers.FindBlockerProto(protos);
-            if (blocker == null) { statusMessage = "No Blocking Hex prototype in the game data."; return; }
-            if (map.Objects[activeElevation].Any(o => o.Tile == tile && o.Pid == blocker.Pid)) return;
-            map.Objects[activeElevation].Add(MapObjectFactory.CreateFromProto(map, blocker, tile, activeElevation, 0, true));
-            MarkDirty();
-            statusMessage = "Added a wall blocker at hex " + tile + ".";
+            statusMessage = "Filled " + (x1 - x0 + 1) * (y1 - y0 + 1) + " " + (toolOnRoof ? "roof" : "floor") + " square(s) with " + BrushName + ".";
         }
 
         /// <summary>A straight line of hexes along a row or a column, one hex wide.</summary>
@@ -217,6 +208,7 @@ namespace OFFalloutEditor
                 }
             }
             DrawTerrainSettings();
+            if (tool == ToolMode.Blocker) DrawBlockerSettings();
             if (tool == ToolMode.ExitGrid)
             {
                 Mini("Drag along a row or column of hexes. Each exit grid leads to:");
@@ -235,7 +227,7 @@ namespace OFFalloutEditor
                 case ToolMode.FillRect: return "Drag a rectangle of squares: it gets the brush tile.";
                 case ToolMode.Erase: return "Drag over squares to clear their floor or roof.";
                 case ToolMode.Road: return "Drag to paint a road; its edges blend into the ground around it.";
-                case ToolMode.Blocker: return "Click or drag over hexes to add invisible wall blockers.";
+                case ToolMode.Blocker: return blockerRemove ? "Click or drag over orange hexes to remove their blockers." : "Click or drag over hexes to add invisible blockers.";
                 case ToolMode.ExitGrid: return "Drag a line of hexes to place exit grids.";
                 case ToolMode.Street: return "Drag along a row or column of squares to draw a street with curbs.";
                 case ToolMode.Ruin: return "Click the map to place the picked ruin from the city maps.";

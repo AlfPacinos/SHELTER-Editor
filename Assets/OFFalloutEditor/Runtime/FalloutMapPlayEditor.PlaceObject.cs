@@ -23,11 +23,12 @@ namespace OFFalloutEditor
                 MapObject obj = MapObjectFactory.CreateFromProto(map, proto, tile, activeElevation, 0, true);
                 obj.InventoryCapacity = Math.Max(obj.InventoryCapacity, 10);
                 map.Objects[activeElevation].Add(obj);
+                int blockers = AddBlockersFor(obj);
                 selectedObject = obj;
                 scriptIndexInput = obj.ScriptIndex.ToString();
                 tool = ToolMode.Select;
                 MarkDirty();
-                statusMessage = "Added storage container " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ". Select it on the map to add items.";
+                statusMessage = "Added storage container " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ". Select it on the map to add items." + AddedBlockers(blockers);
             }
             catch (Exception ex)
             {
@@ -39,7 +40,8 @@ namespace OFFalloutEditor
         {
             int hx = map.EnteringTile % MapConstants.HexWidth;
             int hy = map.EnteringTile / MapConstants.HexWidth;
-            for (int radius = 0; radius <= 12; radius++)
+            // Not right beside the start: its blockers would crowd the player.
+            for (int radius = 3; radius <= 12; radius++)
             {
                 for (int dy = -radius; dy <= radius; dy++)
                 {
@@ -75,12 +77,13 @@ namespace OFFalloutEditor
             {
                 MapObject obj = MapObjectFactory.CreateFromProto(map, selectedProto, tile, activeElevation, placeRotation, true);
                 map.Objects[activeElevation].Add(obj);
-                int blockers = AddWallBlockers(obj);
+                int blockers = AddBlockersFor(obj);
                 selectedObject = obj;
                 scriptIndexInput = obj.ScriptIndex.ToString();
                 MarkDirty();
+                canvas.Idle.PlayNow(obj);
                 statusMessage = "Placed " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ", rotation " + placeRotation + "."
-                    + (blockers > 0 ? " Added " + blockers + " blocking hex(es)." : blockers < 0 ? " No blocking hex prototype in this game." : "");
+                    + AddedBlockers(blockers);
             }
             catch (Exception ex)
             {

@@ -22,7 +22,7 @@ namespace OFFalloutEditor
 
         private void DrawGui()
         {
-            if (Event.current.type == EventType.MouseDown) { lastMouseDown = Event.current.mousePosition * uiScale; mouseDowns++; }
+            if (Event.current.type == EventType.MouseDown) { lastMouseDown = Event.current.mousePosition * uiScale; mouseDowns++; CommitTileText(); }
             if (Event.current.type == EventType.Layout) ApplyPendingState();
             EnsureTheme();
             GUI.skin = theme;
@@ -36,6 +36,9 @@ namespace OFFalloutEditor
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
+            if (tilesetsOpen) { DrawTilesets(); return; }
+            if (protoEditorOpen) { DrawProtoEditor(); return; }
+            if (charactersOpen) { DrawCharacters(); return; }
             if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }
             if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
             HandleUndoKeys();
@@ -63,7 +66,7 @@ namespace OFFalloutEditor
         {
             if (moduleEdit != null) { DrawModuleBar(); return; }
             GUILayout.BeginHorizontal(panelStyle);
-            if (GUILayout.Button(Tip("New"), GUILayout.Width(55))) ConfirmDiscardThen(() => CreateMap(newMapGame));
+            if (GUILayout.Button(Tip("New"), GUILayout.Width(55))) ConfirmDiscardThen(() => { CreateMap(newMapGame); OfferGround(); });
             if (GUILayout.Button(Tip("Open Map..."), GUILayout.Width(99)))
                 OpenMapDialog();
             if (GUILayout.Button(Tip("Open from Game..."), GUILayout.Width(134))) OpenGameMaps();

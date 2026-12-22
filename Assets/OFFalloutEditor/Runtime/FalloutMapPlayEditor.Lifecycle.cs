@@ -28,6 +28,7 @@ namespace OFFalloutEditor
             uiSize = Mathf.Clamp(PlayerPrefs.GetInt(PrefUiSize, UiSizeDefault), UiSizeMin, UiSizeMax);
             sidePanelWidth = PlayerPrefs.GetFloat(PrefSideWidth, 330f);
             stripRows = Mathf.Clamp(PlayerPrefs.GetInt(PrefStripRows, 1), 1, 2);
+            LoadIdleChoice();
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
             {
                 string[] guesses =
@@ -212,6 +213,8 @@ namespace OFFalloutEditor
             DisposeTheme();
             ClearMapPreview();
             ResetWorldMap();
+            ForgetHeadPictures();
+            DropCharacterPictures();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
             if (gameFs != null)
             {

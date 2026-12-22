@@ -86,16 +86,16 @@ namespace OFFalloutEditor
             return true;
         }
 
-        /// <summary>A message can be wrapped over several lines; the game joins them.</summary>
+        /// <summary>
+        /// A message can be wrapped over several lines; the game joins them. Spaces at its ends stay:
+        /// scripts put lines together, as in "My name is " and the player's name.
+        /// </summary>
         private static string JoinLines(string text)
         {
-            var parts = new List<string>();
-            foreach (string line in text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
-            {
-                string part = line.Trim();
-                if (part.Length > 0) parts.Add(part);
-            }
-            return string.Join(" ", parts.ToArray());
+            if (text.IndexOf('\n') < 0 && text.IndexOf('\r') < 0) return text;
+            string joined = System.Text.RegularExpressions.Regex.Replace(text, @"[ \t]*[\r\n]+[ \t]*", " ");
+            if (text[0] == '\r' || text[0] == '\n') joined = joined.TrimStart();
+            return text[text.Length - 1] == '\r' || text[text.Length - 1] == '\n' ? joined.TrimEnd() : joined;
         }
 
         public byte[] WriteBytes()
@@ -110,7 +110,7 @@ namespace OFFalloutEditor
                     sb.Append(entry.Raw);
                     continue;
                 }
-                string body = NoBraces(OneLine(entry.Text));
+                string body = NoBraces((entry.Text ?? "").Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' '));
                 string sound = NoBraces(OneLine(entry.Sound));
                 sb.Append('{').Append(entry.Id).Append("}{").Append(sound).Append("}{").Append(body).Append('}');
             }

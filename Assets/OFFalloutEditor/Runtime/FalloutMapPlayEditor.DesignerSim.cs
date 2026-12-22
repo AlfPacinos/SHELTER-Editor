@@ -24,15 +24,29 @@ namespace OFFalloutEditor
         {
             sim = new DialogueSim(graph, testCharacter.Clone()) { Names = gameNames, Protos = protos, Quests = questBook, Rolls = sim?.Rolls ?? RollMode.Roll };
             sim.Start();
+            ShowSimNode();
+        }
+
+        private void TestFrom(DialogueNode n)
+        {
+            RestartSim();
+            sim.StartAt(n);
+            ShowSimNode();
+        }
+
+        /// <summary>Marks the node the test is at, and moves the graph to it.</summary>
+        private void ShowSimNode()
+        {
             selNode = sim.Current != null ? sim.Current.Id : -1;
             selReply = -1;
+            ShowNode(sim.Current);
         }
 
         private void DrawSimPanel()
         {
             simScroll = GUILayout.BeginScrollView(simScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
             GUILayout.BeginHorizontal();
-            Bold("Test / Simulate");
+            OneLine("Test / Simulate", boldStyle);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(Tip("Restart"))) RestartSim();
             GUILayout.EndHorizontal();
@@ -45,8 +59,12 @@ namespace OFFalloutEditor
 
             GUILayout.Space(8);
             Bold("Conversation");
-            foreach (string line in sim.Transcript.Skip(Mathf.Max(0, sim.Transcript.Count - 40)))
-                GUILayout.Label(line, line.StartsWith("You:") ? accentStyle : line.StartsWith("   [") || line.StartsWith("--") ? miniStyle : wrapStyle);
+            for (int i = Mathf.Max(0, sim.Transcript.Count - 40); i < sim.Transcript.Count; i++)
+            {
+                string line = sim.Transcript[i];
+                GUIStyle style = line.StartsWith("   [") || line.StartsWith("--") ? miniStyle : wrapStyle;
+                GUILayout.Label(line, sim.Said.TryGetValue(i, out Reaction mood) ? Mood(new GUIStyle(wrapStyle), mood) : style);
+            }
             if (sim.Current != null)
             {
                 GUILayout.Space(4);
@@ -55,12 +73,14 @@ namespace OFFalloutEditor
                     if (o.Visible)
                     {
                         string tag = o.Reply.Check != CheckKind.None ? "  [" + sim.CheckText(o.Reply) + "]" : "";
-                        if (GUILayout.Button((o.Index + 1) + ". " + o.Reply.Text + tag)) { sim.Choose(o.Index); selNode = sim.Current != null ? sim.Current.Id : -1; selReply = -1; }
+                        if (GUILayout.Button((o.Index + 1) + ". " + DialogueTexts.Shown(o.Reply.Text, graph) + tag, Mood(new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = true }, o.Reply.Reaction))) { sim.Choose(o.Index); ShowSimNode(); }
                     }
-                    else if (showHiddenReplies) GUILayout.Label("(hidden) " + o.Reply.Text + " - " + o.Reason, miniWrap);
+                    else if (showHiddenReplies) GUILayout.Label("(hidden) " + DialogueTexts.Shown(o.Reply.Text, graph) + " - " + o.Reason, miniWrap);
                 }
                 if (!sim.Options().Any(o => o.Visible)) Mini("No reply is shown to this character: the player is stuck here in the game.");
             }
+            DrawSimOutside();
+            DrawSimTests();
             GUILayout.Space(8);
             Bold("Character now");
             Mini(StateSummary(sim.Player));
@@ -80,18 +100,12 @@ namespace OFFalloutEditor
             testCharacter.Skills[skill] = IntSlider(GameNames.Skills[skill], testCharacter.Skills[skill], 0, 300);
             Bold("Items, variables, perks");
             Mini("Everything the dialogue checks, with the test character's value. Change a value and click Restart.");
-            foreach (DialogueCondition c in AllConditions().GroupBy(c => c.Kind + ":" + c.Ref).Select(g => g.First()))
-                EditTestValue(c);
+            foreach (DialogueCondition c in graph.AllConditionLists().SelectMany(l => l).Where(c => c.Kind >= CondKind.Item && c.Kind != CondKind.Karma && c.Kind != CondKind.Script).GroupBy(c => c.Kind + ":" + c.Ref + ":" + (c.Kind == CondKind.Variable ? c.Text : c.Kind > CondKind.Script ? c.Extra.ToString() : "")).Select(g => g.First()).Take(80))
+                if (c.Kind > CondKind.Script) EditTestTerm(c); else EditTestValue(c);
             GUILayout.EndVertical();
         }
 
         private int simSkill = 14;
-
-        private IEnumerable<DialogueCondition> AllConditions()
-        {
-            foreach (DialogueStart s in graph.Starts) foreach (DialogueCondition c in s.Conditions) yield return c;
-            foreach (DialogueNode n in graph.Nodes) foreach (DialogueReply r in n.Replies) foreach (DialogueCondition c in r.Conditions) yield return c;
-        }
 
         private void EditTestValue(DialogueCondition c)
         {
@@ -114,6 +128,7 @@ namespace OFFalloutEditor
             parts.AddRange(p.Items.Where(kv => kv.Value > 0).Select(kv => kv.Value + " x " + DialogueRules.ItemName(kv.Key, protos)));
             parts.AddRange(p.Globals.Select(kv => (gameNames != null ? gameNames.Global(kv.Key) : "GVAR " + kv.Key) + " = " + kv.Value));
             parts.AddRange(p.Locals.Select(kv => "local " + kv.Key + " = " + kv.Value));
+            parts.AddRange(p.Other.Where(kv => DialogueAction.IsName(kv.Key)).Select(kv => kv.Key + " = " + kv.Value));
             return string.Join(", ", parts);
         }
     }

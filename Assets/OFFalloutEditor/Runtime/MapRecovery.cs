@@ -77,13 +77,15 @@ namespace OFFalloutEditor
                 if (File.Exists(Path.Combine(dir, name))) File.Move(Path.Combine(dir, name), Path.Combine(to, name));
         }
 
+        /// <summary>Removes the copy. A second editor may hold the files at that moment; then they stay for the next start.</summary>
         public static void Clear(string dir)
         {
             if (string.IsNullOrEmpty(dir)) return;
             foreach (string name in new[] { MapFile, EdgeFile, InfoFile })
             {
                 string path = Path.Combine(dir, name);
-                if (File.Exists(path)) File.Delete(path);
+                try { if (File.Exists(path)) File.Delete(path); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { UnityEngine.Debug.LogWarning("S.H.E.L.T.E.R.: could not remove " + path + ": " + ex.Message); }
             }
         }
     }

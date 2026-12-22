@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -15,21 +16,39 @@ namespace OFFalloutEditor
         private bool LinesUpSand(bool roof)
         {
             sandPlace = null;
-            if (roof || !lineUpSand || !BrushIsSand) return false;
+            if (!roof && ActivePattern != null && ActivePattern.OnDesert)
+            {
+                EnsureTileBlend();
+                if (tileBlend != null) floorPattern.Move = GroundLibrary.PlaceOf(tileBlend.Sand, map.Tiles[activeElevation], out _, out _);
+            }
+            if (roof || ActivePattern != null || !lineUpSand || !BrushIsSand) return false;
             EnsureTileBlend();
             if (tileBlend == null || !tileBlend.Sand.Ready || !tileBlend.Sand.IsSand(brushArtId)) return false;
-            sandPlace = tileBlend.Sand.OffsetOf(map.Tiles[activeElevation], out _);
+            sandPlace = GroundLibrary.PlaceOf(tileBlend.Sand, map.Tiles[activeElevation], out _, out _);
             return true;
+        }
+
+        /// <summary>What the brush lays, for the status line.</summary>
+        private string BrushName { get { return sandPlace.HasValue ? "sand, lined up with the desert floor" : ActivePattern != null ? ActivePattern.Name : "tile " + brushArtId; } }
+
+        /// <summary>True when both tiles belong to one ground that is made of several: sand, a ready-made floor or the pattern in use.</summary>
+        private bool OneGround(int a, int b)
+        {
+            if (a <= MapConstants.NoTile || b <= MapConstants.NoTile || Names == null) return false;
+            return (Names.OfTile(a).StartsWith("edg500") && Names.OfTile(b).StartsWith("edg500")) || (ActivePattern.Has(a) && ActivePattern.Has(b)) || GamePatterns.Any(p => p.Has(a) && p.Has(b));
         }
 
         private int BrushTileAt(int square, bool roof)
         {
+            FloorPattern pattern = ActivePattern;
+            if (pattern != null) return pattern.At(square);
             return sandPlace.HasValue && !roof ? tileBlend.Sand.TileAt(square, sandPlace.Value) : brushArtId;
         }
 
         private void DrawSandSwitch()
         {
-            if (BrushIsSand) lineUpSand = GUILayout.Toggle(lineUpSand, Tip(" Line up desert sand"));
+            DrawPatternPick();
+            if (BrushIsSand && ActivePattern == null) lineUpSand = GUILayout.Toggle(lineUpSand, Tip(" Line up desert sand"));
         }
     }
 }

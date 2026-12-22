@@ -1,0 +1,93 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace OFFalloutEditor
+{
+    /// <summary>Items and scenery screen: the right side with the pictures and what can be done, and the buttons that open the screen.</summary>
+    public sealed partial class FalloutMapPlayEditor : MonoBehaviour
+    {
+        private void DrawProtoSide(float width)
+        {
+            protoSideScroll = GUILayout.BeginScrollView(protoSideScroll);
+            Section(protoDraft.Name.Length > 0 ? protoDraft.Name : "(no name)");
+            bool item = protoDraft.Type == (int)ObjectType.Item;
+            Rect r = GUILayoutUtility.GetRect(width - 20f, 150f, GUILayout.ExpandWidth(true));
+            if (Event.current.type == EventType.Repaint)
+            {
+                DrawRect(r, new Color(0f, 0f, 0f, 0.35f));
+                float half = item ? r.width * 0.45f : r.width;
+                DrawSprite(new Rect(r.x + 4f, r.y + 4f, half - 8f, r.height - 8f), ProtoPicture(protoDraft.Get("Picture")));
+                if (item) DrawSprite(new Rect(r.x + half + 4f, r.y + 4f, r.width - half - 8f, r.height - 8f), ProtoPicture(protoDraft.Get("Inventory picture")));
+            }
+            // Always the same number of lines: a value can change between Layout and the click that changed it.
+            Wrap(protoDraft.Description.Length > 0 ? protoDraft.Description : "(no description)");
+            DrawProtoMapUse();
+            Section("Good to know");
+            foreach (string note in ProtoNotesNow()) Wrap(note);
+            Wrap("The kind cannot change. To get " + (item ? "a drug, duplicate a drug." : "a door, duplicate a door."));
+            Wrap("People and walls are not on this screen.");
+            GUILayout.Space(6);
+            Mini("Number 0x" + ((uint)protoInfo.Pid).ToString("X8") + ", texts " + protoInfo.MessageId);
+            Mini(ProtoWriter.FileOf(protoInfo));
+            Mini(protoOriginal == null ? "Made here: there is no original of it." : gameFs.InDataFolder(ProtoWriter.FileOf(protoInfo)) ? "Your copy in the data folder is used." : "From the game or a mod.");
+            GUILayout.EndScrollView();
+        }
+
+        /// <summary>The notes go over all prototypes, so they are made again only when the name changes.</summary>
+        private List<string> ProtoNotesNow()
+        {
+            if (protoNotesFor == protoDraft.Name) return protoNotes;
+            // Not between Layout and Repaint: the number of lines must stay the same.
+            if (Event.current.type != EventType.Layout) return protoNotes;
+            protoNotesFor = protoDraft.Name;
+            protoNotes = ProtoCheck.Notes(protos, protoInfo, protoDraft, protoSaved, false);
+            if (ProtoCheck.TravelsWithSaves(gameFs, protoInfo.Pid)) protoNotes.Insert(0, "Saved games keep their own copy of this one, because it travels with the player. It cannot be changed, only duplicated.");
+            return protoNotes;
+        }
+
+        private void DrawProtoMapUse()
+        {
+            Section("On this map");
+            if (map == null) return;
+            Mini(protoOnMap == 0 ? "None on this map." : protoOnMap + " on this map, those carried included.");
+            Mini(ProtoDirty ? "Save first: maps use what is in the game." : "Maps use what is saved in the game.");
+            GUI.enabled = !ProtoDirty;
+            if (GUILayout.Button(Tip("Place on map"))) { PlaceProto(); GUIUtility.ExitGUI(); }
+            if (protoDraft.Type == (int)ObjectType.Item)
+            {
+                MapObject holder = ProtoHolder;
+                GUILayout.BeginHorizontal();
+                GUI.enabled = !ProtoDirty && holder != null;
+                if (GUILayout.Button(Tip("Put in the selected container"))) { PutProtoInHolder(); GUIUtility.ExitGUI(); }
+                GUILayout.Label("x", GUILayout.Width(12f));
+                protoPutCount = Mathf.Clamp(IntBox(protoPutCount), 1, 99999);
+                GUILayout.EndHorizontal();
+                Mini(holder == null ? "Select a container or a critter on the map first." : "Goes into " + ObjectName(holder) + ".");
+            }
+            GUI.enabled = !ProtoDirty && protoOutdated > 0;
+            if (GUILayout.Button(Tip("Update the objects on this map (" + protoOutdated + ")", "Update the objects on this map"))) { UpdateProtoOnMap(); GUIUtility.ExitGUI(); }
+            GUI.enabled = true;
+        }
+
+        /// <summary>The buttons of the Objects tab. Without a prototype it opens the screen on its list.</summary>
+        private void DrawProtoButtons(ProtoInfo p)
+        {
+            if (p == null) { if (GUILayout.Button(Tip("Items and scenery..."))) { OpenProtoEditor(null); GUIUtility.ExitGUI(); } return; }
+            if (!ProtoWriter.CanEdit(p.Pid)) return;
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Tip("Edit...", "Edit prototype"))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Duplicate...", "Duplicate prototype"))) { AskOpenProto(p, true); GUIUtility.ExitGUI(); }
+            GUILayout.EndHorizontal();
+        }
+
+        private void AskOpenProto(ProtoInfo p, bool copy) { ConfirmLose(ProtoDirty && protoInfo != p, protoInfo?.Name + " has", () => OpenProtoEditor(p, copy)); }
+
+        /// <summary>In the object inspector: from an object on the map to the prototype behind it.</summary>
+        private void DrawProtoOfObject(MapObject o)
+        {
+            if (protos == null || !ProtoWriter.CanEdit(o.Pid) || !protos.TryGet(o.Pid, out ProtoInfo p)) return;
+            if (GUILayout.Button(Tip("Edit its prototype..."))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }
+        }
+    }
+}

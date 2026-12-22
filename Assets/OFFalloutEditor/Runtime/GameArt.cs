@@ -23,7 +23,7 @@ namespace OFFalloutEditor
     public sealed partial class GameArt
     {
         private readonly GameFileSystem vfs;
-        private readonly List<string>[] lists = new List<string>[6];
+        private readonly List<string>[] lists = new List<string>[8];
         private readonly Dictionary<int, string> tilePathCache = new Dictionary<int, string>();
         private readonly Dictionary<int, string> objectPathCache = new Dictionary<int, string>();
         private readonly Dictionary<string, FrmFrame> frameCache = new Dictionary<string, FrmFrame>(StringComparer.OrdinalIgnoreCase);
@@ -92,7 +92,7 @@ namespace OFFalloutEditor
             if (objectPathCache.TryGetValue(fid, out cached)) return string.IsNullOrEmpty(cached) ? null : cached;
             int type = (fid >> 24) & 0x0F;
             int index = fid & 0x0FFF;
-            if (type < 0 || type > 5 || index < 0)
+            if (type < 0 || type > 5 && type != InventoryArt || index < 0)
             {
                 objectPathCache[fid] = "";
                 return null;

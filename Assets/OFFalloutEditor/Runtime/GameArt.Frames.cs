@@ -190,6 +190,7 @@ namespace OFFalloutEditor
             {
                 lists[i] = ReadList("art/" + folders[i] + "/" + folders[i] + ".lst");
             }
+            lists[InventoryArt] = ReadList("art/inven/inven.lst");
         }
 
         private List<string> ReadList(string path)
@@ -223,6 +224,7 @@ namespace OFFalloutEditor
                 case 3: return "walls";
                 case 4: return "tiles";
                 case 5: return "misc";
+                case InventoryArt: return "inven";
                 default: return "items";
             }
         }

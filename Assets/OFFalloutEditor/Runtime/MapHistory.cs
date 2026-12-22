@@ -78,6 +78,16 @@ namespace OFFalloutEditor
             groupBroken = false;
         }
 
+        /// <summary>The state after the last edit; another object after every edit, undo or new map.</summary>
+        public object State { get { return baseline; } }
+
+        /// <summary>Records the map as the new outcome of the last step, without another step.</summary>
+        public void Amend(FalloutMap current, IList<EdgeBlock> edges = null)
+        {
+            redo.Clear();
+            baseline = Snap(current, edges);
+        }
+
         /// <summary>Returns the map before the last step, or null when there is nothing to undo.</summary>
         public FalloutMap Undo()
         {

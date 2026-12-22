@@ -11,6 +11,8 @@ namespace OFFalloutEditor
     {
         /// <summary>Screen offsets of the 6 neighbours, then the 12 hexes two steps away, in a fixed order.</summary>
         public static readonly Vector2Int[] Offsets;
+        /// <summary>Columns and rows Step can cross at once: enough for the widest scenery.</summary>
+        private const int Reach = 16;
         private static readonly Dictionary<Vector2Int, Vector2Int>[] steps = { new Dictionary<Vector2Int, Vector2Int>(), new Dictionary<Vector2Int, Vector2Int>() };
 
         static HexLattice()
@@ -19,8 +21,8 @@ namespace OFFalloutEditor
             {
                 int hx = 100 + parity, hy = 100;
                 Center(BuildingGeometry.Tile(hx, hy), out Vector2Int c);
-                for (int dy = -4; dy <= 4; dy++)
-                    for (int dx = -4; dx <= 4; dx++)
+                for (int dy = -Reach; dy <= Reach; dy++)
+                    for (int dx = -Reach; dx <= Reach; dx++)
                     {
                         Center(BuildingGeometry.Tile(hx + dx, hy + dy), out Vector2Int n);
                         steps[parity][n - c] = new Vector2Int(dx, dy);

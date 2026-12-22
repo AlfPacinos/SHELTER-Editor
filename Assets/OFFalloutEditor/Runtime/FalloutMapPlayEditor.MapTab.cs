@@ -101,6 +101,7 @@ namespace OFFalloutEditor
             canvas.ShowWallBlockers = ViewCheck(canvas.ShowWallBlockers, " Show wall blockers", false);
             canvas.ShowExitGrids = ViewCheck(canvas.ShowExitGrids, " Show exit grids", false);
             canvas.ShowLights = ViewCheck(canvas.ShowLights, " Show lights", false);
+            SetIdle(ViewCheck(canvas.ShowIdle, " Show idle animation", false));
 
             if ((compat & CompatibilityOptions.HiResPatch) != 0)
             {

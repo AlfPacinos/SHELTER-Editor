@@ -21,6 +21,8 @@ namespace OFFalloutEditor
         /// <summary>Global variable names from vault13.gam, by number, with their start values.</summary>
         public readonly List<string> Globals = new List<string>();
         public readonly List<int> GlobalStarts = new List<int>();
+        /// <summary>Places on the world map, by number.</summary>
+        public readonly SortedDictionary<int, string> Areas = new SortedDictionary<int, string>();
 
         public static GameNames Load(GameFileSystem vfs)
         {
@@ -28,6 +30,7 @@ namespace OFFalloutEditor
             if (vfs == null) return names;
             ReadMsg(vfs, "text/english/game/perk.msg", 101, 200, names.Perks);
             ReadMsg(vfs, "text/english/game/trait.msg", 100, 120, names.Traits);
+            ReadMsg(vfs, "text/english/game/map.msg", 1500, 1600, names.Areas);
             byte[] gam = vfs.ReadFile("data/vault13.gam");
             if (gam != null) names.ReadGlobals(Encoding.GetEncoding(28591).GetString(gam));
             return names;

@@ -98,6 +98,26 @@ namespace OFFalloutEditor
             if (edgNote != null) statusMessage += edgNote;
         }
 
+        private bool keepGameEdits;
+
+        /// <summary>Reads the same folder again after new files were written. Unsaved world map and quest edits stay.</summary>
+        private void ReloadGameFolder()
+        {
+            keepGameEdits = true;
+            try { TryLoadGameFolder(gameFolder, false); }
+            finally { keepGameEdits = false; }
+        }
+
+        private void ForgetGameEdits()
+        {
+            ResetWorldMap();
+            gameNames = null;
+            questBook = null;
+            selQuest = -1;
+            questsDirty = false;
+            addedGlobals.Clear();
+        }
+
         private void TryLoadGameFolder(string folder, bool showResult)
         {
             GameFileSystem vfs = null;
@@ -112,13 +132,12 @@ namespace OFFalloutEditor
                 gameFs = vfs;
                 DialogueFit.UseFont(gameFs.FileExists("font1.aaf") ? gameFs.ReadFile("font1.aaf") : null);
                 mapIndexLookup = null;
-                ResetWorldMap();
+                if (!keepGameEdits) ForgetGameEdits();
                 vfs = null;
                 protos = db;
                 thumbs.Clear();
                 ResetBuildingStyles();
-                gameNames = null;
-                questBook = null;
+                protoPickKey = null;
                 blockerProtoSearched = false;
                 stripCacheKey = null;
                 canvas.Art = new GameArt(gameFs);

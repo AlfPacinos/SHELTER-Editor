@@ -30,7 +30,18 @@ namespace OFFalloutEditor
             public readonly Dictionary<(int, int), int> At = new Dictionary<(int, int), int>();
             /// <summary>The dark rock tops (black002, black003) that draw the near edges of the rock. They only fit where the rock around them is the same as in the original.</summary>
             public readonly HashSet<int> DarkPids = new HashSet<int>();
-            public string Label { get { return string.Join(", ", Maps) + " (" + Family + ")"; } }
+            /// <summary>Made by the user, and the name it then has in lists.</summary>
+            public bool Mine;
+            public string Title;
+            public string Label { get { return Title ?? string.Join(", ", Maps) + " (" + Family + ")"; } }
+
+            internal void Add(SquareSample sample)
+            {
+                At[(sample.Source, sample.Square)] = Samples.Count;
+                if (!ByKey.TryGetValue(sample.Key, out List<int> keyed)) ByKey[sample.Key] = keyed = new List<int>();
+                keyed.Add(Samples.Count);
+                Samples.Add(sample);
+            }
         }
 
         public readonly List<Style> Styles = new List<Style>();
@@ -80,20 +91,6 @@ namespace OFFalloutEditor
             return key;
         }
 
-        /// <summary>Squares within the margin of the open squares: the ones a cave changes.</summary>
-        public static HashSet<int> Around(IEnumerable<int> open, int margin)
-        {
-            var set = new HashSet<int>();
-            foreach (int s in open)
-                for (int dy = -margin; dy <= margin; dy++)
-                    for (int dx = -margin; dx <= margin; dx++)
-                    {
-                        int x = s % 100 + dx, y = s / 100 + dy;
-                        if (x >= 0 && y >= 0 && x < 100 && y < 100) set.Add(y * 100 + x);
-                    }
-            return set;
-        }
-
         private static readonly string[] RockArt = { "rock", "rok", "stal", "boul", "rubl", "stone", "pebl", "cav" };
 
         /// <summary>Cliff pieces, blockers and loose rocks: what a cave square is made of (no barrels, beams or black fillers).</summary>
@@ -106,7 +103,7 @@ namespace OFFalloutEditor
             return RockArt.Any(a.StartsWith);
         }
 
-        internal static bool Removable(ProtoDatabase db, MapObject o)
+        public static bool Removable(ProtoDatabase db, MapObject o)
         {
             if (o.Tile < 0 || PidUtil.IsExitGrid(o.Pid) || o.Pid == 0x0500000C) return false;
             return o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid) || (o.ObjectType == ObjectType.Scenery && o.Sid < 0);
@@ -197,10 +194,7 @@ namespace OFFalloutEditor
                 if (open.Contains(s) && IsOutdoor(db, floor)) { style.Outdoor++; continue; }
                 var sample = new SquareSample { Source = source, Square = s, Key = KeyOf(s, q => !open.Contains(q)), Floor = floor };
                 if (objectsOn.TryGetValue(s, out var on)) foreach (MapObject o in on) sample.Objects.Add(o.Clone());
-                style.At[(source, s)] = style.Samples.Count;
-                if (!style.ByKey.TryGetValue(sample.Key, out var keyed)) style.ByKey[sample.Key] = keyed = new List<int>();
-                keyed.Add(style.Samples.Count);
-                style.Samples.Add(sample);
+                style.Add(sample);
             }
             return true;
         }

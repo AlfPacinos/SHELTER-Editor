@@ -39,7 +39,9 @@ namespace OFFalloutEditor
             RuinFragments.Fragment f = CurrentRuin();
             if (f == null) { statusMessage = "No ruins were found in the game's city maps."; return; }
             int w = f.Hx1 - f.Hx0, h = f.Hy1 - f.Hy0;
+            var before = new HashSet<MapObject>(map.Objects[activeElevation]);
             BuildingEdit result = ruins.Place(map, activeElevation, f, BuildingGeometry.Hx(tile) - w / 2, BuildingGeometry.Hy(tile) - h / 2);
+            BlockRuinEdge(f, tile, before);
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();
             statusMessage = result.Message;

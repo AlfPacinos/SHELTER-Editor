@@ -19,11 +19,13 @@ namespace OFFalloutEditor
         {
             if (caveBrushData != null || gameFs == null || protos == null || canvas.Art == null) return;
             caveBrushData = CaveBrush.Learn(gameFs, protos, canvas.Art);
+            ApplyCaveTilesets();
         }
 
         private void ResetTerrainKits()
         {
             ResetRuins();
+            ResetGround();
             caveBrushData = null;
             ResetCaveModules();
             ClearMouthPreviews();
@@ -48,7 +50,9 @@ namespace OFFalloutEditor
             CaveBrush.Style style = caveBrushData.Styles[Mathf.Clamp(caveStyleIndex, 0, caveBrushData.Styles.Count - 1)];
             if (!caveOpen.TryGetValue(activeElevation, out HashSet<int> open)) caveOpen[activeElevation] = open = new HashSet<int>();
             open.UnionWith(caveStroke);
+            List<MapObject> staying = SceneryBlockers.Staying(map, activeElevation, protos, canvas.Art);
             int pieces = caveBrushData.Paint(map, activeElevation, protos, style, open, toolRandom);
+            SceneryBlockers.BlockAgain(map, staying, protos, canvas.Art);
             caveStroke.Clear();
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();

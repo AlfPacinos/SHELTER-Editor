@@ -4,71 +4,60 @@ using System.Linq;
 
 namespace OFFalloutEditor
 {
-    /// <summary>One wall, door or blocking hex object of a template cell.</summary>
+    /// <summary>One wall, door or blocking hex object of a building cell.</summary>
     public struct TemplatePiece
     {
         public int Pid, Rotation, Flags;
         public bool IsDoor;
+        /// <summary>For Flags: use what the prototype says.</summary>
+        public const int ProtoFlags = -1;
     }
 
-    /// <summary>A door or window cut from an original house: the cells around it on one edge, frame included.</summary>
-    public sealed class EdgeStamp
+    /// <summary>A door or window of an original building, cut whole: from its first hex along the wall to its last.</summary>
+    public sealed class WallOpening
     {
-        public int Edge;          // 0 top, 1 bottom, 2 left, 3 right
-        public int Parity;        // parity of the absolute hex of the centre, along the edge
-        public int Radius;
-        /// <summary>The smallest width that still holds the whole opening.</summary>
-        public int MinRadius;
-        public string Family = "";
+        public int Side;
+        /// <summary>Whether the first hex is odd or even. Sprites in a row only line up on the same kind of hex; -1 in a column, where any hex fits.</summary>
+        public int Parity;
+        public int Length;
         public bool IsDoor;
-        /// <summary>Only the opening, without the wall around it.</summary>
-        public bool Core;
-        /// <summary>A window made of wall pieces, found by piece counts rather than by name.</summary>
-        public bool IsFeature;
+        public int Count;
         public string Source = "";
-        /// <summary>Key: (offset along the edge from the centre, depth from the outer side).</summary>
+        /// <summary>A window beside the door was left out, so any wall may follow on that end.</summary>
+        internal bool CutStart, CutEnd;
+        /// <summary>The plain wall pieces seen before and after it in the game; 0 is any piece.</summary>
+        public readonly HashSet<(int, int)> Ends = new HashSet<(int, int)>();
+        /// <summary>Key: (hexes from the start along the wall, rows or columns away from the wall line).</summary>
         public readonly Dictionary<(int, int), List<TemplatePiece>> Cells = new Dictionary<(int, int), List<TemplatePiece>>();
     }
 
     /// <summary>
-    /// A real house from an original map. Its walls lie in two-hex bands along the four edges of a box.
-    /// Stretching keeps the corners as they are and chains wall columns that stand side by side in the original,
-    /// so corners, zig-zag walls, blocking hexes, floor and roof all match the original.
+    /// A building style: the sprites of its kit, the doors and windows cut from the game's maps, and the floor and roof of a real
+    /// house of that style. A tent is a style too, copied whole at its one size.
     /// </summary>
     public sealed partial class BuildingTemplate
     {
-        public const int Band = 2;
+        /// <summary>How many hexes from a corner keep the floor and roof of the original corner.</summary>
         public const int Corner = 4;
-        public const int MinSize = 2 * Corner;
+        public const int MinSize = 9;
 
+        public BuildingKit Kit;
         public string Family = "";
         public string Label = "";
         public string SourceMap = "";
-        public int SampleFid = -1;
-        /// <summary>Wall pieces you can see; invisible blocking walls are left out of column signatures.</summary>
-        public readonly HashSet<int> VisiblePids = new HashSet<int>();
-        public int X0, Y0, W, H, Elevation;
+        /// <summary>The original house, from wall line to wall line. Both lines stand on odd hexes.</summary>
+        public int X0 = 91, Y0 = 91, W = 17, H = 15, Elevation;
         public int Uses;
-        /// <summary>Wall columns taken by doors and windows in the original.</summary>
-        public int Doorish;
-        /// <summary>Per edge (top, bottom, left, right): the pieces of each band column; null for doors and windows.</summary>
-        public readonly string[][] Sig = new string[4][];
-        public int MidX, MidY;
+        /// <summary>Pieces of a tent.</summary>
         public readonly Dictionary<(int, int), List<TemplatePiece>> Cells = new Dictionary<(int, int), List<TemplatePiece>>();
-        /// <summary>Squares of the original, by absolute square index, and which of them are inside.</summary>
-        public readonly Dictionary<int, uint> Squares = new Dictionary<int, uint>();
-        public readonly HashSet<int> InsideSquares = new HashSet<int>();
-        public readonly List<EdgeStamp> Doors = new List<EdgeStamp>();
-        public readonly List<EdgeStamp> Windows = new List<EdgeStamp>();
+        /// <summary>Roof squares of the original house, by square index.</summary>
+        public readonly Dictionary<int, uint> Roof = new Dictionary<int, uint>();
+        /// <summary>Floor tiles, repeated over 2 x 2 squares.</summary>
+        public readonly uint[] Floor = { MapConstants.NoTile, MapConstants.NoTile, MapConstants.NoTile, MapConstants.NoTile };
+        public readonly List<WallOpening> Doors = new List<WallOpening>();
+        public readonly List<WallOpening> Windows = new List<WallOpening>();
 
-        public const int StepX = 2, StepY = 2;
-
-        /// <summary>Wall sprites line up only on hexes of the same parity as in the original.</summary>
-        public static int ParityKey(int edge, int along) { return along & 1; }
-
-        public static bool InBand(int x, int y, int w, int h) { return x < Band || y < Band || x >= w - Band || y >= h - Band; }
-
-        /// <summary>Maps a coordinate of a stretched size n to the template size t: ends copied, middle repeated.</summary>
+        /// <summary>Maps a coordinate of a stretched size n to the original size t: ends copied, middle repeated.</summary>
         public static int MapAxis(int v, int n, int t, int mid, int period)
         {
             if (v < Corner) return v;
@@ -76,50 +65,60 @@ namespace OFFalloutEditor
             return mid + (v - Corner) % period;
         }
 
-        /// <summary>Template cell for a band cell of a stretched building of size w x h.</summary>
-        public (int, int) Source(int x, int y, int w, int h)
-        {
-            if (IsTent) return (x, y);
-            if (y < Band) return (EdgePath(0, w)[x], y);
-            if (y >= h - Band) return (EdgePath(1, w)[x], H - (h - y));
-            if (x < Band) return (x, EdgePath(2, h)[y]);
-            return (W - (w - x), EdgePath(3, h)[y]);
-        }
-
-        /// <summary>Snaps a dragged box so hex parity and the wall patterns match the template.</summary>
+        /// <summary>Snaps a dragged box: walls stand on odd hexes, so the size is odd too.</summary>
         public void Snap(int ax, int ay, int bx, int by, out int x0, out int y0, out int w, out int h)
         {
             x0 = Math.Min(ax, bx); y0 = Math.Min(ay, by);
-            w = IsTent ? W : Fit(Math.Abs(bx - ax) + 1, W, StepX, MinW);
-            h = IsTent ? H : Fit(Math.Abs(by - ay) + 1, H, StepY, MinH);
+            w = IsTent ? W : Math.Max(MinSize, Math.Abs(bx - ax) + 1);
+            h = IsTent ? H : Math.Max(MinSize, Math.Abs(by - ay) + 1);
+            if (!IsTent) { w |= 1; h |= 1; }
+            w = Math.Min(w, MapConstants.HexWidth - 3); h = Math.Min(h, MapConstants.HexHeight - 3);
             if (((x0 - X0) & 1) != 0) x0--;
             if (((y0 - Y0) & 1) != 0) y0--;
-            x0 = Math.Max(0, Math.Min(x0, MapConstants.HexWidth - w));
-            y0 = Math.Max(0, Math.Min(y0, MapConstants.HexHeight - h));
-            // Fix the parity again without leaving the map: step back when stepping on would.
-            if (((x0 - X0) & 1) != 0) x0 += x0 + w < MapConstants.HexWidth ? 1 : -1;
-            if (((y0 - Y0) & 1) != 0) y0 += y0 + h < MapConstants.HexHeight ? 1 : -1;
+            // Stay on the map, with a free row in front for pieces that stand one row out.
+            while (x0 + w > MapConstants.HexWidth - 1) x0 -= 2;
+            while (y0 + h > MapConstants.HexHeight - 1) y0 -= 2;
+            while (x0 < 0) x0 += 2;
+            while (y0 < 0) y0 += 2;
         }
 
-        /// <summary>The nearest size to n that is t plus a whole number of pattern steps, and at least MinSize.</summary>
-        private static int Fit(int n, int t, int step, int min)
+        /// <summary>Every wall piece of a house of this size, by hex from its back left corner. "" is an invisible blocking wall.</summary>
+        public Dictionary<(int, int), string> Layout(int x0, int y0, int w, int h)
         {
-            int k = (int)Math.Round((n - t) / (double)step);
-            int size = t + k * step;
-            while (size < min) size += step;
-            return size;
+            var cells = new Dictionary<(int, int), string>();
+            BuildingKit k = Kit;
+            for (int x = 1; x < w - 1; x++)
+            {
+                cells[(x, 0)] = k.WallAt(BuildingKit.Back, x0 + x, x0);
+                bool narrow = ((x0 + x) & 1) == 0;
+                // Adobe: narrow pieces stand one row out, and the rounded corner covers the last wide one.
+                if (k.Adobe && narrow) { cells[(x, h - 1)] = ""; cells[(x, h)] = k.WallAt(BuildingKit.Front, x0 + x, x0); }
+                else cells[(x, h - 1)] = k.WallAt(BuildingKit.Front, x0 + x, x0);
+            }
+            for (int y = 1; y < h - 1; y++)
+            {
+                cells[(0, y)] = y < k.LeftStart ? "" : k.WallAt(BuildingKit.Left, y, k.LeftStart);
+                cells[(w - 1, y)] = y < k.RightStart ? "" : k.WallAt(BuildingKit.Right, y, k.RightStart);
+            }
+            if (k.FrontFirst != null) cells[(1, h - 1)] = k.FrontFirst;
+            cells[(0, 0)] = k.Corners[0]; cells[(w - 1, 0)] = k.Corners[1];
+            cells[(0, h - 1)] = k.Corners[2]; cells[(w - 1, h - 1)] = k.Corners[3];
+            if (k.Adobe)
+            {
+                cells[(0, 0)] = ""; cells[(0, 1)] = k.Corners[0];
+                cells[(w - 2, 0)] = "";
+                cells[(w - 1, h - 2)] = ""; cells[(w - 1, h - 1)] = "";
+                cells[(w - 3, h - 1)] = ""; cells[(w - 2, h)] = k.Corners[3];
+            }
+            return cells;
         }
 
-        /// <summary>The wall hexes a building of this template would use, for the drag preview.</summary>
+        /// <summary>The wall hexes a building of this style would use, for the drag preview.</summary>
         public List<int> Outline(int ax, int ay, int bx, int by)
         {
             Snap(ax, ay, bx, by, out int x0, out int y0, out int w, out int h);
-            var hexes = new List<int>();
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                    if (InBand(x, y, w, h) && Cells.ContainsKey(Source(x, y, w, h)) && BuildingGeometry.Inside(x0 + x, y0 + y))
-                        hexes.Add(BuildingGeometry.Tile(x0 + x, y0 + y));
-            return hexes;
+            IEnumerable<(int, int)> cells = IsTent ? Cells.Keys : (IEnumerable<(int, int)>)Layout(x0, y0, w, h).Keys;
+            return cells.Where(c => BuildingGeometry.Inside(x0 + c.Item1, y0 + c.Item2)).Select(c => BuildingGeometry.Tile(x0 + c.Item1, y0 + c.Item2)).ToList();
         }
     }
 }

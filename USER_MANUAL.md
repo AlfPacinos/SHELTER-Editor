@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.5.2**. All drawing features (**Road brush**, **Draw building**, **Draw wall**, **Add door**, **Add window**, **Draw street**, **Print ruin**, **Cave planner** and **Cave modules**) are still work in progress: they are usable, but check what they draw.
+This is the manual of version **0.6**. All drawing features (**Road brush**, **Draw building**, **Draw wall**, **Add door**, **Add window**, **Draw street**, **Print ruin**, **Cave planner** and **Cave modules**) are still work in progress: they are usable, but check what they draw.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -128,7 +128,7 @@ Tools (Build tab), in groups: **Basics** (**Select**, **Place object**, **Delete
 - **Map index (maps.txt)** — map index in the game map list.
 - **Darkness** — map darkness value.
 - **Elevations** — **Elevation 0/1/2 present** toggles. Each present elevation holds 10000 floor/roof squares and up to 40000 object hexes. Removing an elevation with objects asks first and deletes those objects.
-- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Grid opacity** slider sets how strongly the grid lines show (5% to 100%, 10% at start).
+- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Grid opacity** slider sets how strongly the grid lines show (5% to 100%, 10% at start). **Show idle animation** lets critters move while they stand (see section 18).
 - **Hi-Res Patch map edges (.edg)** — the four edge hex values (West, North, East, South) for each elevation, and **Reset edges to full map**. This section is shown when Hi-Res Patch is on.
 
 The saved-game flag of a loaded file is cleared when the map is saved.
@@ -139,6 +139,7 @@ The saved-game flag of a loaded file is cleared when the map is saved.
 - The tools are in five groups (see section 4). Under them, one panel shows the active tool: what it does and its settings.
 - **Floor** and **Roof** brushes: **Tile art ID (0-4095)**, **Tile flags (0-15)**, **Keep existing flags**, quick buttons **ID - 1**, **ID + 1** and **No tile (1)**. Tile art ID 1 means no tile.
 - Click or drag on the canvas to paint the floor or roof.
+- **Fill the ground...** — lay a whole floor from a template: desert, grass, vault floor, the ground of a game map or your own. See section 18.
 - **Fill floor**, **Fill roof** — fill the whole active elevation with the brush. The editor asks first. Use **Undo** to take a fill back.
 - **Clear tiles** — reset floor and roof squares on the active elevation. It does nothing on an elevation that is not present.
 - **Clear objects** — delete all objects on the active elevation.
@@ -163,20 +164,38 @@ Fallout 1 stairs store the destination map first and the destination tile second
 When you select an object on the canvas with **Select** (or a storage container from the list), the top of the Objects tab shows:
 
 - **Selected: name**, **Object ID / PID**
-- **Tile**, **Rotation**, **Frame**
+- **Tile**, **Rotation**, **Frame**. The object moves to a new **Tile** when you press Enter or click somewhere else. Its blockers go along.
 - **Flags (hex)**, **Art FID (hex)**
 - **Light distance**, **Light intensity**
 - **Type data** — the data words for the object type (for example door open flags, stairs destination, critter HP and AI packet, ammo count)
+- **Talking head** (critters with a script that opens the dialogue window) — the head and background the NPC talks with. **Choose head...** shows the heads with pictures. **Save head to the script** writes a changed copy of the compiled script to `<game>\data\scripts`, after asking. The head belongs to the script, so every NPC with that script gets it. If you later export or compile that script again, its own head counts. Scripts that only float text have no dialogue window, so they cannot have a head.
 - **Script** — **scripts.lst line**, **Apply script**, **Remove script**, and the script SID
 - **Inventory** — see below
 - **Delete selected object**
+
+### Items and scenery
+
+**Items and scenery...** in the Objects tab opens a screen with all values of every item and every piece of scenery. **Edit...** and **Duplicate...** open it for the prototype you picked, and **Edit its prototype...** for the selected object.
+
+- The list on the left has **Items** and **Scenery**, a search and a filter by kind. "changed" marks files that are in your `data` folder. "same as no. 11" marks numbers that share one file.
+- The middle shows the values in groups. Values with a star (*) only count for new objects. **Raw values** holds the ones without a name.
+- **Choose...** opens a list on the right: pictures, scripts, ammo or shots.
+- **Save to game...** writes the prototype to `data\proto` and its name and description to `data\text\english\game`. It asks first and names the files. Close the game before you save. A file that was already in `data` is kept as `.bak`.
+- **Duplicate...** makes a new prototype of the same kind. Its number goes at the end of the game's list, so no old number moves. The kind cannot change: to get a drug, duplicate a drug.
+- **Undo**, **Redo**, **Back to saved** and **Restore the original** work on the values in the screen. Restoring only counts after you save.
+- **Place on map** picks the prototype for **Place object**. **Put in the selected container** adds it to the container or critter you selected.
+- **Update the objects on this map** gives the objects of this map the new picture, light and flags. A picture or light you set by hand stays. Ammo, locks and where stairs lead are never changed. It is one **Undo** step.
+- New names: if several prototypes share a name, a new name only changes the one you edit. Names have up to 60 letters, descriptions up to 850.
+- Items that travel with saved games (the car's trunk) can only be duplicated.
+- Item files are written read-only, because the game deletes the others when it starts. To share them, put them inside a `.dat` in the `mods` folder.
+- Fallout 1: you can look at everything, but not save.
 
 ### Storage containers
 
 A storage container is a Fallout container prototype (an Item prototype with subtype Container). It holds items in its inventory. The game opens it as a normal lootable container.
 
 1. In the **Storage container asset** section, pick a prototype in **Storage prototype**. Fallout 2 has 115 container prototypes; **Footlocker** is the default.
-2. Click **Add storage container to map**. The container goes on the active elevation near the entering point and becomes selected. A new storage container gets an inventory capacity of at least 10.
+2. Click **Add storage container to map**. The container goes on the active elevation near the entering point (at least 3 hexes away) and becomes selected. It gets its invisible blockers when **Wall blockers** is on. A new storage container gets an inventory capacity of at least 10.
 3. To place it by hand instead, click **Pick for placing** and click the canvas.
 4. **Storage containers on elevation N** lists the containers on the active elevation. Click one to select it.
 
@@ -229,32 +248,66 @@ The Dialogue tab is about conversations with NPCs. In the Play mode editor it st
 A dialogue is what an NPC says, the replies the player can pick, what each reply needs and what it does. The designer shows it as a graph on its own screen.
 
 - **Nodes** are boxes: the title, what the NPC says, and the player replies under it. The node that opens the talk is green and marked **START**.
-- **Arrows** go from a reply to the node it leads to. A reply with a roll also has a red dot: its red arrow is where a failed roll goes. A reply with no arrow ends the dialogue (**[end]**).
+- **Arrows** go from a reply to the node it leads to. A reply with a roll also has a red dot: its red arrow is where a failed roll goes. A reply with no arrow ends the dialogue (**[end]**) or goes back (**[back]**).
 - In the reply rows, **?** means the reply has conditions, **%** a roll and **!** results.
 - Drag a node by its title. Drag from a reply's dot to a node to link the reply to it; drop on empty space to make a new node there. Right or middle drag moves the view. Double-click empty space to add a node.
-- **Add node** and **Delete node** in the bar. **Save** and **Save As...** keep the dialogue as a `.json` file (in `<game>\scripts_src` by default); **Open...** reads one back.
+- To delete a node, click the **x** on its title, press **Delete**, or use **Delete node** in the bar or the side panel. Replies that led to it now end the dialogue. If a reply is marked, **Delete** removes only that reply.
+- To change the order of the replies, drag a reply up or down inside its box, or use **Up** and **Down** beside it in the side panel.
+- **Undo** and **Redo** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo changes to the dialogue, up to 60 steps.
+- **Add node** in the bar. **Save** and **Save As...** keep the dialogue as a `.json` file (in `<game>\scripts_src` by default); **Open...** reads one back.
 
-Click empty space to edit the **Dialogue** settings: the script name (up to 8 letters), the NPC name, the **scripts.lst line** of the NPC's script (the game finds the text by it; the editor offers the line when the script name is already listed), and the line the NPC floats when it will not talk. **When the NPC talks** lists the start rules: the first rule whose conditions all pass picks the opening node.
+Click empty space to edit the **Dialogue** settings: the script name (up to 8 letters), the NPC name, **In the game** (whether the game knows this script; see **A new dialogue** below), and the line the NPC floats when it will not talk. **When the NPC talks** lists the start rules: the first rule whose conditions all pass picks the opening node.
+
+**Talking head** in the same settings gives the NPC one of the game's talking heads: **Choose head...** shows them with pictures, **Background** picks what is behind the head, **No head** takes it away. Heads without pictures in your game folder are not listed. The head is silent: it moves, but has no recorded speech.
+
+**When the NPC stops talking for good** sets what ends all talk with this NPC: **The player attacks them**, **The player is caught stealing from them**, or a list of conditions that is checked when the player tries to talk (for example karma or a quest stage). A reply can do it too: tick **The NPC never talks to the player again** on it, and the graph shows **[never again]** before its text. For what the NPC says, add the result **Stop talking for good**. The NPC then floats the line written there, at once and each time the player tries to talk again. An empty line floats nothing. The script remembers it in a local variable that the editor picks; the panel shows its number.
 
 Click a node to edit its title, what the NPC says, the results **When the NPC says it**, and its replies. Click a reply to edit:
 
 - its text, and which Intelligence sees it: **Any**, **Normal (4+)**, **Smart (7+)** or **Dumb only (3 or less)**,
-- the NPC's reaction (good, neutral, bad) and where it **Goes to**,
+- **NPC mood after this reply**: **Happier**, **No change** or **Angrier**. Replies show in the colours of the Empathy perk: blue, green and red, in the graph, the list and the test. In the game the player sees them only with that perk. On its own the mood only moves the talking head; to make it matter, add a result (for example a local variable) and use it in a condition,
+- where it **Goes to**: a node, **[End dialogue]** or **[Go back]**,
 - **Shown only when** — conditions. Each is one of: a **Skill**, a **SPECIAL stat**, **Level**, **Gender**, an **Item carried** (and how many), a **Global variable**, a **Local variable**, **Karma**, a **Perk**, a **Trait**, or a **Quest stage**, compared with **at least**, **at most**, **is**, **is not**, **more than** or **less than** a number. Items, variables and quests have a **Find** box: type part of the name and click the match.
-- **When chosen** — results: **Give item**, **Take item**, **Set global**, **Add to global**, **Set local**, **Add to local**, **Karma**, **Give XP**, **Set quest stage**, **Open barter**, **Start combat**.
+- **When chosen** — results: **Give item**, **Take item**, **Set global**, **Add to global**, **Set local**, **Add to local**, **Karma**, **Give XP**, **Set quest stage**, **Open barter**, **Start combat**, **Stop talking for good**, **Run script**.
 - **Roll** — a **Skill roll** or **SPECIAL roll** with a modifier, and where to go **If the roll fails**.
 
-**Test / Simulate** plays the dialogue as the game would. Set up the test character on the right: SPECIAL, level, karma, gender, any skill, and every item, variable, perk and trait the dialogue checks. Click **Restart** to start again with the new values. Click a reply to pick it. Rolls can be real dice, **always pass** or **always fail**. With **Show hidden replies and why** on, replies the character cannot see are listed with the reason (for example "needs: Carries at least 1 x Bottle Caps (has 0)"). Results show in the conversation as they happen, and **Character now** shows the items and variables after them. The current node is selected in the graph.
+**Run script** runs your own lines of Fallout script (SSL) when the reply is chosen, before the talk goes on. Type them in the box, or click **Load from file...** to copy them from an `.ssl` file. Write only the lines to run, without `procedure`; `self_obj` is the NPC and `dude_obj` the player. The lines may have variables of their own. Use built-in commands and numbers: names from header files do not work. A mistake the editor can see (an open quote or bracket, a `begin` with no `end`, a missing `;`) is shown in red and stops the export; the compiler finds the rest. **Test / Simulate** says where the script runs but cannot play it.
+
+**Go back** returns to the node the player came from, up to 8 steps. The results under **When the NPC says it** do not happen again on the way back. With nothing to go back to, the dialogue ends. **Add go back reply** adds such a reply.
+
+**Test / Simulate** plays the dialogue as the game would. Set up the test character on the right: SPECIAL, level, karma, gender, any skill, and every item, variable, perk and trait the dialogue checks. Click **Restart** to start again with the new values. Click a reply to pick it. Rolls can be real dice, **always pass** or **always fail**. With **Show hidden replies and why** on, replies the character cannot see are listed with the reason (for example "needs: Carries at least 1 x Bottle Caps (has 0)"). Results show in the conversation as they happen, and **Character now** shows the items and variables after them. The current node is selected in the graph. **Attack the NPC** and **Get caught stealing** test what ends all talk, when it is set; **Talk again** talks to the NPC once more with everything that has happened.
 
 **Export to game** checks the dialogue, then asks if it would replace files it did not write itself (each old file is kept once as `.bak`), and writes:
 
 - `<game>\scripts_src\<name>.ssl` — the script source. It uses only built-in script commands, so it needs no header files.
-- `<game>\data\text\english\dialog\<NAME>.MSG` — the text: the refusal line is 100, each node's NPC line is 200, 220, 240 and so on, and its replies follow it (201, 202, ...).
+- `<game>\data\text\english\dialog\<NAME>.MSG` — the text: the refusal line is 100, the line for when the NPC stopped talking is 101, each node's NPC line is 200, 220, 240 and so on, and its replies follow it (201, 202, ...).
 - With **sslc.exe** set (sfall's script compiler, under **Export** in the dialogue settings), it also compiles `<game>\data\scripts\<name>.int`. Without it, compile the `.ssl` yourself.
-- The settings panel lists problems that block export, and warnings. One warning: a dialogue that uses local variables needs `# local_vars=N` (or more) on its line in `scripts.lst`; export checks the game's `scripts.lst` and says when the number is too low.
+- The settings panel lists problems that block export, and warnings. One warning: a dialogue that uses local variables needs `# local_vars=N` (or more) on its line in `scripts.lst`; the export raises the number for you.
 - **Test**: like in the game, ranks of the Smooth Talker perk count as extra Intelligence when the simulator decides which replies show.
 
-The NPC's script must be the line set in **scripts.lst line**, and that line needs enough local variables for the local variables the dialogue uses.
+**A new dialogue** needs one more step, once: the game finds a script by its line in `scripts.lst`, so a new script needs a line there. **In the game**, in the dialogue settings, says whether the game knows the script:
+
+- **Add to the game...** (for a new script) exports the dialogue, adds its line at the end of `data\scripts\scripts.lst` and gives the script to the critter selected on the map. It needs **sslc.exe**, says first what it will change, and adds nothing when the script does not compile. The old list is kept once as `.bak`. Save the map after it.
+- After that, **Export to game** is all you need after each change. When the NPC has to remember more, it also raises `# local_vars=` on the script's line.
+- **Give it to** gives the script to another critter selected on the map. The script it had is taken off, with all it did.
+- **Use line** links the dialogue to a script of the same name that the game already has. **scripts.lst line** sets the line by hand.
+- A dialogue opened with **From game...** is already known to the game: just export it.
+- Close the game before adding a script. An NPC added to a map does not show in saves that already visited it.
+- When you share the mod, include `scripts.lst`.
+
+**From game...** opens a dialogue of the game: a list of every script that talks in the dialogue window, with a **Find dialogue** box. For a critter on the map, the **Objects** tab has **Open its dialogue**.
+
+- The script's own start rules stay, and so does all the script does outside the talk. Green boxes can open the talk. Blue boxes say nothing and decide where the talk goes on. Brown boxes do something the designer has no words for: they are kept as the game has them, and only their texts can be changed. A text with **~** before it comes from the script or another text file.
+- **Export to game** needs sfall's **sslc.exe** to compile the script again. The compiled script and the text are written as loose files; files that were there are kept once as `.bak`.
+- Characters that only float text over their head have no dialogue window and are not opened.
+
+**More conditions and results.** The lists have everything the game's own dialogues use often: caps, items worn or held, party members and party size, time, day and month, health and poison, map, town and known places, flags and parts of variables, map variables, and what the NPC has, is, sees and does; and results that heal, hurt, move or kill, pass time, mark places on the world map, change the party, float or log a message, change barter prices and more. Hold the mouse over one, or read the grey text beside it, to see what it does.
+
+- **and / or**: the button between two conditions joins them. Conditions joined with **or** make a group; one of the group must pass.
+- **Only when...** gives a result its own conditions.
+- **Remember an answer**, **Remember a roll** and **Number by chance** keep a value in a variable of the script. The condition **Variable of the script** reads it.
+- **Add another wording** gives a reply more wordings; the game picks one by chance.
+- **Test from here** starts the test at the node you clicked. The mouse wheel zooms, **Fit** shows the whole graph.
 
 ### Quest editor (Play mode)
 
@@ -425,32 +478,86 @@ The Play mode editor has a **sprite strip** under the map. It shows the real gam
 - Press **R**, or click **Rotate (R)**, to turn the object before you place it (directions 0 to 5). R does nothing while you type in a text field.
 - Click **2 rows** to show two rows of sprites (the button then says **1 row**). The choice is remembered.
 
-**Wall blockers.** In the original maps each wall object stands on one hex. When a wall sprite is wider than one hex, the other hexes under it are blocked with invisible **Blocking Hex** scenery objects. With **Wall blockers** on (the default), the editor does this for you: when you place a wall, it adds a Blocking Hex on each other hex under the bottom of the sprite that is not blocked yet. Orange hex outlines show these hexes before you click.
+**Wall blockers** (for scenery and containers: work in progress). In the original maps each wall object stands on one hex. When a wall sprite is wider than one hex, the other hexes under it are blocked with invisible **Blocking Hex** scenery objects. With **Wall blockers** on (the default), the editor does this for you: when you place a wall, it adds a Blocking Hex on each other hex under the bottom of the sprite that is not blocked yet. Orange hex outlines show these hexes before you click.
 
 - The blocker prototype is the game's **Blocking Hex** that also stops shots (Fallout 2: **Blocking Hex (NoLight)**). In Fallout 1 it is **Secret Blocking Hex**.
 - Doorways, door frames, archways, entrances, gates and pipes get no blockers, so you can still walk through or under them.
 - Narrow wall pieces (most walls) cover only their own hex, so they add no blockers.
-- Blockers are normal map objects. Delete them with **Delete object**, or press **Undo**: one Undo removes the wall and its blockers. Deleting a wall does not delete its blockers.
-- Turn **Wall blockers** off to place walls the way they are, with no extra objects.
+- Blockers are normal map objects. Delete them with **Delete object**, or press **Undo**: one Undo removes the object and its blockers.
+- Turn **Wall blockers** off to place, move and delete objects the way they are, with no change to blockers.
+
+**Blockers of scenery and containers.** The game blocks only the one hex that a table, a bed or a car stands on. It never blocks a container (locker, desk, bookcase, fridge). The original maps lay invisible blockers under the rest, and with **Wall blockers** on the editor does the same.
+
+- The kind used is **Secret Blocking Hex**. Nobody can walk on it, but light, sight and shots pass. Walls keep the kind described above.
+- Where they go comes from the 155 original maps: a table of 298 pictures of scenery and containers. Other pictures are judged by their shape. That is right less often, so look at the orange hexes before you click.
+- Trees, street lights, columns, signs, arches, force fields and the like get none.
+- Blockers never go on the player start, doors, stairs, ladders, elevators, exit grids, critters, items or the hex of a script. They never take the last free hex on one side of those.
+- **Delete** removes the blockers that only this object needs. **Tile** and **Rotation** in the **Objects** tab move them along, as one Undo step. The line under the map says how many.
+- For a picture judged by its shape, and for a wall, only the blockers placed together with the object go. Others may close a gap, so they stay, and the line under the map says so.
+- A click with **Select** or **Delete object** finds the object, not the invisible blocker on the same hex.
 
 ### Buildings
 
-The Play mode editor draws houses copied from the game's own maps. The first time you open **Buildings** in the sprite strip, the editor looks through the game's maps for houses that stand on their own (a closed box of walls) and keeps the best one of each wall style as a template. This takes a few seconds. Each strip entry shows a small picture of that house with its roof, for example **adb (redment)** (adobe, from REDMENT.MAP) or **nec (sfchina)** (brick).
+The Play mode editor draws houses in 16 styles. Each style is a set of the game's own wall, corner, door and window sprites that belong together. The first time you open **Buildings** in the sprite strip, the editor reads the game's maps for a few seconds to learn which doors, windows, floors and roofs each style has there. Each strip entry shows a small picture of a house with its roof. The styles are: Brick house, Worn brick house, Plaster house, Dark panel house, Dark metal house, Shack, Patched shack, Adobe house, Warehouse, Vault and Navarro, Old vault (Gecko, Vault 15), Military base, Enclave, Rusty ship, Ribbed steel and Stone temple.
 
 1. Click **Buildings** in the sprite strip and click a house. The editor switches to **Draw building**.
-2. **Draw building**: press the mouse on one corner, drag to the opposite corner and release. A yellow outline shows the walls while you drag. The house is stretched to that size: its corners stay exactly as in the original, and each wall is lengthened with plain wall pieces that stand side by side in the original map. Walls, invisible blocking hexes, windows, floor and roof all come from the original house.
+2. **Draw building**: press the mouse on one corner, drag to the opposite corner and release. A yellow outline shows the walls while you drag. The house gets that size, with the corners, walls, floor and roof of the style and invisible blocking hexes where wide walls need them. It starts without doors and windows.
 3. **Draw wall**: drag to draw one straight wall at a time, in the chosen style. When your walls close a box, the box is redrawn as a whole house with corners, floor and roof.
-4. **Add door**: click a straight part of a wall. The editor copies a door together with its doorframe and the wall pieces around it from an original house of the same style. Doors are collected from every building of that style in the game's maps, so every wall (back, front, left and right) can get one. When no building of the style has a door on that side, the editor uses the door of the opposite side, and as a last resort a door and frame from another style.
-5. **Add window**: click a straight part of a wall. The editor copies a whole window from an original house of the same style. This includes windows made of wall pieces, such as the adobe arches and portholes. The status line says when a style has no windows on that wall. A window never brings a door with it and never covers a door that is already there; too close to a door, the editor says so.
+4. **Add door**: click a straight part of a wall. The editor copies a whole door with its doorframe from a building of the same style in the game's maps, and picks the kind that fits the wall pieces beside it. A door from another style is never used: when the game has no door of this style for that side, the status line says so.
+5. **Add window**: click a straight part of a wall. The editor copies a whole window from a building of the same style in the game's maps. This includes windows made of wall pieces, such as the adobe arches and portholes. The status line says when a style has no windows on that wall. A window never brings a door with it and never covers a door that is already there; too close to a door, the editor says so.
+
+**Merge overlapping buildings** (on the **Draw building** panel, work in progress): a box drawn over part of another building joins it. The walls between them go, the outline gets the right corners, and floor and roof run on. Doors and windows that stay whole are kept. A box wholly inside a building stays a room of it. Turn it off to draw buildings over each other as before.
 
 **Tents (test).** The last pictures in **Buildings** are tents: **Hide tent 1** and **2** (Arroyo and other tribes) and **Rag tent 1** and **2** (the Vault 15 town, the camps). The number tells on which side the door is. Click a tent, then click the map: the click is its corner. Tents are always 8 x 10 hexes in the game, so they are copied whole and never stretched. The copy holds what most tents of that kind share in the game's maps: walls, poles, blocking hexes and roof. Furniture and ground are yours. **Draw wall**, **Add door** and **Add window** do not work on tents.
 
 Rules the editor follows:
 
-- A house cannot be smaller than its original corners, and its size grows in steps of two hexes, so the drawn box may be a little bigger than your drag.
-- Windows, doors and decorations are never cut in half: a stretched wall repeats only plain wall, and doors and windows are copied whole.
+- The size of a house grows in steps of two hexes, so the drawn box may be a little bigger than your drag.
+- Doors and windows are never cut in half, and the wall beside them must be plain.
 - One **Undo** removes one drawing step (a house, a wall, a door or a window).
 - Roofs are drawn over walls and objects, as in the game. Turn off **Show roofs** in the **Map** tab to see and edit the inside of buildings.
+
+### Tilesets
+
+**Work in progress.** **Tilesets...** in the **Build** tab opens a screen for your own choice of sprites. There are four kinds: **Building**, **Floor**, **Road** and **Cave**.
+
+- Click a slot, then a sprite in the list. The picture follows every change. **Not ready yet** lists what is missing.
+- **Copy this style** and **Copy this street** fill the slots from the game, to change from there.
+- A cave tileset swaps sprites of one of the game's caves, or learns the cave on the open map (**Use the cave on the open map**).
+- **Save tileset** puts it in the drawing tools, with a star before its name. **Draw with it** also picks it. Tilesets are kept for all your maps.
+- **Save a copy...** and **Load a file...** share tilesets as `.tileset` files.
+- **New pictures...** adds PNG or FRM walls and tiles to the game folder: the art goes to `data\art`, the prototypes to `data\proto`, and the new names go at the end of the game's lists. The old lists are kept as `.bak`. It asks before it writes. Players of your map need the same files. Doors must be FRM.
+
+### New characters
+
+**Work in progress.** **New character...** (in the **Objects** tab, and in the sprite strip under **Critters**) opens a screen that adds your own critter to Fallout 2.
+
+- **From sprite sheets...** starts with a PNG of the standing pose; **From FRM files...** starts with a set of ready files (`<name>AA.FRM`, `AB` and so on, also `.FR0` to `.FR5`), which are copied unchanged, weapon moves included.
+- **Sheet settings:** which row is which direction (6, 3, 1, 4 or 8 rows, or each row by hand and **mirrored**), frames, cell size, margins, gaps, scale, background colour, frames a second and the foot point (drag the cross). **Fit cells to the picture** works out the cell size.
+- **Moves:** each one is **yours**, **made** (the editor makes what the game needs from the standing pose), **borrowed** (from a critter you choose) or **MISSING**. The game needs: stand, walk, dodge, get hit, punch, fall back, get up from the back, their dead bodies, and using and picking up things. A run, a kick, a fall forward, bloody deaths and weapon moves are up to you.
+- **Preview:** plays the move beside a critter of the game. **Walk on hexes** moves it as the game does; change **Step length** until the feet stop sliding.
+- **Who it is:** name, description, the critter it **fights and behaves like** (its prototype is copied, without its script unless you tick **Keep its script too**), and the file name: exactly 6 letters or digits. **Man** (`nm`) and **Woman** (`nf`) use the shared fighting sounds of the game; **Creature** (`ma`) is silent.
+- Without weapon pictures a character fights with bare hands: the game refuses to put a weapon in its hand.
+- **Limits:** a frame is at most 250 x 250 pixels, a move at most 30 frames and 3 MB, a sheet at most 4096 x 4096 pixels.
+- **Add to the game...** asks first. It writes the pictures to `data\art\critters`, a read-only prototype to `data\proto\critters` (the game deletes others when it starts), the name to `pro_crit.msg`, and one line at the end of both `critters.lst` files. Old copies are kept as `.bak`. Close the game first. If it stops half way, try again: it goes on with what is there. Then the character is picked, ready to place.
+- **Update in the game...** writes later changes over the same character. Its numbers stay, so maps that use it stay right. A prototype you changed is kept, unless you choose another critter to copy.
+- A character cannot be taken out of the game here. The critter lists in `data` hide those of a mod you add later.
+- **Save character** keeps it, with its pictures, in `Characters` in the editor's data folder. **Save a copy...** makes a `.character` file for other people. Borrowed pictures are art of the game: think of that before you share files made with them.
+
+### Fill the ground
+
+**Work in progress.** **Fill the ground...** in the **Build** tab (under the **Ground** tools) lays the floor of the whole active elevation. After **New** the panel is open already; nothing is filled until you click **Fill**.
+
+- **Ground template**: what to lay.
+  - **Desert with rough patches**: desert sand that follows the game's 10 x 10 picture, with patches of rough ground. Each patch is copied whole from an original map and moves only by steps of 10 squares, so all its edges and corners fit. **Ground seed** and **New seed** put the patches in other places; the same seed gives the same ground. **Rough patches, %** (0 to 35) sets how much. If the map has a desert already, the new sand goes on with it, also when that desert is moved.
+  - **Rough ground**, **Grass**, **Farm field**, **Asphalt**, **Sidewalk**, **Cave floor**, **Dark rock**, **Vault floor**, **Metal plates**, **Brown tiles**, **Black tiles**: one floor that repeats as in the game. They are also in the **Pattern** list of Paint floor, Fill and Fill selection. A floor whose tiles are missing in your game folder is not listed.
+  - **Copy the ground of a game map...**: the floor of one elevation of any map, each square in its own place.
+  - Your own templates, with a star before their name.
+- **Only where there is no floor**: on, your floor stays. Off, all floor is replaced; the editor asks first. No rough patch touches a floor that was there.
+- **Fill**: the map itself is the preview. Right after a fill, a new seed, amount or template takes the place of that fill. All of it is one **Undo** step. Any other edit ends that.
+- **Save this ground as a template**: keeps the floor of the active elevation under the **Template name**, for any map. Tiles are kept by name. The files (`.ground`) are in the `Grounds` folder of the editor's data folder. **Rename template** and **Delete template** show when one of yours is picked.
+
+Roofs, walls, objects and critters are never changed. All 10,000 squares get a floor; the game's own maps leave some empty at the outer corners. The patches are learned from the maps in the game's archives (`.dat`), the first time you fill with desert or rough ground. Maps in `data\maps` are not used, because they can be your own.
 
 ### Map tools
 
@@ -460,7 +567,8 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 - **Fill selection**: drag a rectangle of squares. It all gets the brush tile, on the floor or the roof.
 - **Erase**: drag over squares to clear their floor or roof. **Brush size** sets how many squares wide the brush is.
 - **Road brush**: drag to paint a road or path. The first time, click **Learn road edges from the game maps**: the editor reads every map and learns, for each kind of tile, which edge tiles the game puts beside it. Pick the kind of tile in the list (for example **road** or **edg**). The squares around your stroke get the edge tile the original maps use for that pattern and for the ground there, so the road's edges blend into the ground instead of ending in a hard line.
-- **Wall blocker**: click or drag over hexes to add invisible **Blocking Hex** objects, for example to close a gap that a critter could walk through.
+- **Wall blocker**: **Add** and **Remove** choose what a click or drag over hexes does. **Add** puts an invisible **Secret Blocking Hex** there, for example to close a gap that a critter could walk through. Light, sight and shots pass it. (Before version 0.6 this tool used the kind that also stops light.) **Remove** takes away every blocker on the hex. The tool shows all blockers in orange.
+  - **Block all scenery here** adds the missing blockers under all wide scenery and containers of the open elevation. It counts first and asks. It leaves an object open when its blockers would cut a room, a door, stairs, an exit grid, a critter or an item off from the rest, and says how many. It works on every elevation, also one without the player start. It does not know scripts, locked doors or critters that are wider than one hex. One Undo takes it all back.
 - **Exit grids**: drag along a row or a column of hexes to place exit grids. Set where they lead before you drag: **Map** (-2 is the world map), **Hex**, **Elevation** and **Rotation**. Change one exit grid later in the **Objects** tab.
 - **Draw street**: drag along a row or a column of squares. The editor draws a street centred on your drag, as the game's maps lay them out: road tiles with lane marks and cracks, and curb (sidewalk) tiles on both sides, for example New Reno's 2 curb + 5 road + 2 curb. The first time, click **Learn streets from the game maps**. Pick the kind of street in the list (the road and side tiles, and how wide). Where a street crosses another of the same kind, the road goes on and the curbs stop, so they join into a crossing. A yellow outline shows the street while you drag.
 - **Print ruin**: places a piece of a ruined building copied from the city encounter maps (CITY1 to CITY8): its broken walls, blockers, weeds and junk, and the sidewalks and rubble floor around it. The first time, click **Learn ruins from the city maps**. Click a picture in the list, then click the map: the ruin is centred on that hex. A yellow outline under the mouse shows where its walls go. Turn on **Random piece after each click** to get a different ruin each time.
@@ -470,5 +578,7 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 **Exit grids lead somewhere:** double click a green exit grid on the map to open the map it leads to, at its destination hex and elevation (it asks first if you have unsaved changes). An exit grid to the world map only says so in the status line.
 
 **Show:** switches on the map bar (also in the **Map** tab of the Play mode editor, as **Show walls**, **Show hex grid** and so on) show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, in the grid colour and **Grid opacity**), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
+
+**Idle** (map bar, and **Show idle animation** in the **Map** tab): critters on the map play their standing animation. Each one starts again 2 to 5 seconds after its last start, and a critter you just placed moves at once. Walls, roofs, the grid and the yellow outline stay in front. Dead critters, critters fully hidden by a roof or a wall, and art with one picture stand still. Everything stands still while you move the map, zoom or draw, and under 30% zoom. The switch is on at first and the editor remembers it. It never changes the map, **Undo** or the saved file. The game moves one critter at a time, so there a critter waits longer. Scenery and the pictures in lists do not move.
 
 The editor code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`); it runs only in Play mode and does not use `UnityEditor`. The batch self test and the GUI test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`), which references the runtime assembly.

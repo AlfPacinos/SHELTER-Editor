@@ -43,7 +43,7 @@ namespace OFFalloutEditor
             ["Tool:Set entrance"] = "Click a hex: the player starts the map there.",
             ["Tool:Draw building"] = "Drag a box: a whole house of the chosen style is drawn, with floor and roof. (Work in progress: check the result.)",
             ["Tool:Draw wall"] = "Drag a straight wall of the chosen style. Closing a box makes a house. (Work in progress: check the result.)",
-            ["Tool:Add door"] = "Click a straight part of a house wall to put a door with its frame there. (Work in progress: check the result.)",
+            ["Tool:Add door"] = "Click a straight part of a house wall to put a door of the same style there. (Work in progress: check the result.)",
             ["Tool:Add window"] = "Click a straight part of a house wall to put a window there. It never adds a door or covers one. (Work in progress: check the result.)",
             ["Tool:Fill"] = "Click a square: the area of the same tile around it gets the brush tile.",
             ["Tool:Fill selection"] = "Drag a rectangle: all of it gets the brush tile.",
@@ -76,8 +76,9 @@ namespace OFFalloutEditor
             ["Pick:start"] = "The node the talk starts on when the conditions below are true.",
             ["Pick:wm"] = "The map this entrance opens.",
             ["Pick:iq"] = "The Intelligence the player needs to see this reply.",
-            ["Pick:reaction"] = "How the NPC takes this reply.",
             ["Pick:target"] = "Where the talk goes after this reply.",
+            ["Pick:graphback"] = "The picture behind the talking head.",
+            ["Pick:critterback"] = "The picture behind the talking head.",
             ["Pick:check"] = "Roll a skill or a stat when the player picks this reply.",
             ["Pick:checkref"] = "The skill or stat that is rolled.",
             ["Pick:fail"] = "Where the talk goes when the roll fails.",
@@ -136,7 +137,7 @@ namespace OFFalloutEditor
             ["Strip:Critters"] = "Critter sprites.",
             ["Strip:Floors"] = "Floor tiles: click one to paint it.",
             ["Strip:Roofs"] = "Roof tiles: click one to paint it.",
-            ["Strip:Buildings"] = "Whole houses and tents (test) copied from the game's maps: click one, then drag on the map. A tent needs only a click.",
+            ["Strip:Buildings"] = "Houses in 16 styles of the game, and tents (test): click one, then drag on the map. A tent needs only a click.",
             ["2 rows"] = "Show two rows of sprites.",
             ["1 row"] = "Show one row of sprites.",
             ["Wall blockers"] = "Add invisible blocking hexes under wide walls when you place them.",
@@ -223,6 +224,12 @@ namespace OFFalloutEditor
         static UiTips()
         {
             foreach (KeyValuePair<string, string> tip in UiTipsEditors.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsTilesets.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsBlockers.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsProtos.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsIdle.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsCharacters.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsGround.Text) Text[tip.Key] = tip.Value;
         }
 
         /// <summary>The control's label with its tooltip. Key is the label, or a key like "Hide:Walls".</summary>

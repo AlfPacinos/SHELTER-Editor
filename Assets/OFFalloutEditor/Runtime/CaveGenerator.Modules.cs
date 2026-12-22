@@ -14,9 +14,9 @@ namespace OFFalloutEditor
         /// </summary>
         public static Kit PrepareModules(CaveBrush brush, CaveBrush.Style style, ProtoDatabase db, CaveModuleLibrary library = null)
         {
-            var family = new CaveBrush.Style { Family = style.Family };
+            var family = new CaveBrush.Style { Family = style.Family, Title = style.Title };
             var names = new Dictionary<int, string>();
-            foreach (CaveBrush.Style s in brush.Styles.Where(s => s.Family == style.Family))
+            foreach (CaveBrush.Style s in brush.Styles.Concat(brush.Relatives).Where(s => s.Family == style.Family))
             {
                 family.Samples.AddRange(s.Samples);
                 foreach (string m in s.Maps) family.Maps.Add(m);

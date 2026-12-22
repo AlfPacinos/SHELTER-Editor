@@ -19,6 +19,7 @@ namespace OFFalloutEditor
                 Box("Load the Fallout game folder to list real prototypes and their names.");
                 return;
             }
+            DrawProtoButtons(null);
             GUILayout.Space(4);
             Section("Storage container asset");
             Box("A storage container is a Fallout container prototype (Item, subtype Container). It holds items in its inventory. Add one here, or use Pick for placing and click the map.");
@@ -33,10 +34,8 @@ namespace OFFalloutEditor
                 string[] containerLabels = containerProtos.Select(c => c.DisplayLabel).ToArray();
                 storageProtoIndex = Choice("storageproto", "Storage prototype", storageProtoIndex, containerLabels);
                 ProtoInfo chosenContainer = containerProtos[Mathf.Clamp(storageProtoIndex, 0, containerProtos.Count - 1)];
-                GUILayout.BeginHorizontal();
                 if (GUILayout.Button(Tip("Add storage container to map"))) AddStorageContainer(chosenContainer);
-                if (GUILayout.Button(Tip("Pick for placing"), GUILayout.Width(132))) { selectedProto = chosenContainer; tool = ToolMode.Object; }
-                GUILayout.EndHorizontal();
+                if (GUILayout.Button(Tip("Pick for placing"))) { selectedProto = chosenContainer; tool = ToolMode.Object; }
                 var storages = map.Objects[activeElevation].Where(o => InventorySorter.IsStorage(o, protos)).ToList();
                 if (storages.Count > 0)
                 {
@@ -45,7 +44,7 @@ namespace OFFalloutEditor
                     MapObject pick = null;
                     foreach (var s in storages)
                     {
-                        if (GUILayout.Button(ObjectName(s) + " (id " + s.Id + ", " + s.Inventory.Count + " item(s))")) pick = s;
+                        if (GUILayout.Button(ObjectName(s) + " (id " + s.Id + ", " + s.Inventory.Count + " item(s))", GUILayout.MinWidth(60f))) pick = s;
                     }
                     GUILayout.EndScrollView();
                     if (pick != null)
@@ -98,7 +97,9 @@ namespace OFFalloutEditor
                 Box("Selected for placement: " + selectedProto.DisplayLabel + "\nFID 0x" + ((uint)selectedProto.Fid).ToString("X8") + ", size " + ProtosSizeText(selectedProto));
                 Mini("Placement tool: " + (tool == ToolMode.Object ? "Place object" : ToolNames[(int)tool]));
                 if (GUILayout.Button(Tip("Use Place object tool"))) tool = ToolMode.Object;
+                DrawProtoButtons(selectedProto);
             }
+            if (GUILayout.Button(Tip("New character..."))) { OpenCharacters(); GUIUtility.ExitGUI(); }
         }
 
         private string ProtosSizeText(ProtoInfo info)

@@ -22,6 +22,7 @@ namespace OFFalloutEditor
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 TileBlend blend = TileBlend.Learn(vfs, db);
                 TestGameRules(vfs, db, blend);
+                TestGround(vfs, db, art);
                 var families = blend.BrushFamilies();
                 Check(blend.MapsRead > 100 && families.Count > 5, "Tile families with edges are learned from " + blend.MapsRead + " maps in " + watch.ElapsedMilliseconds + " ms: " + string.Join(", ", families.Take(12)));
 

@@ -12,11 +12,18 @@ namespace OFFalloutEditor
         public bool Male = true;
         public int Karma;
         public int Xp;
+        /// <summary>The NPC does not talk to the player any more.</summary>
+        public bool NpcQuiet;
         public readonly Dictionary<int, int> Items = new Dictionary<int, int>();
         public readonly Dictionary<int, int> Globals = new Dictionary<int, int>();
         public readonly Dictionary<int, int> Locals = new Dictionary<int, int>();
         public readonly HashSet<int> Perks = new HashSet<int>();
         public readonly HashSet<int> Traits = new HashSet<int>();
+        /// <summary>Script conditions that count as true.</summary>
+        public readonly HashSet<string> Tests = new HashSet<string>();
+        /// <summary>Everything else the dialogue asks: variables of the script, the time, who is in the party.</summary>
+        public readonly Dictionary<string, int> Other = new Dictionary<string, int>();
+        public void Add(string key, int more) { Other.TryGetValue(key, out int n); Other[key] = n + more; }
 
         public int Item(int pid) { return Items.TryGetValue(pid, out int n) ? n : 0; }
         public int Global(int i) { return Globals.TryGetValue(i, out int n) ? n : 0; }
@@ -24,18 +31,20 @@ namespace OFFalloutEditor
 
         public TestCharacter Clone()
         {
-            var c = new TestCharacter { Special = (int[])Special.Clone(), Skills = (int[])Skills.Clone(), Level = Level, Male = Male, Karma = Karma, Xp = Xp };
+            var c = new TestCharacter { Special = (int[])Special.Clone(), Skills = (int[])Skills.Clone(), Level = Level, Male = Male, Karma = Karma, Xp = Xp, NpcQuiet = NpcQuiet };
             foreach (var kv in Items) c.Items[kv.Key] = kv.Value;
             foreach (var kv in Globals) c.Globals[kv.Key] = kv.Value;
             foreach (var kv in Locals) c.Locals[kv.Key] = kv.Value;
+            foreach (var kv in Other) c.Other[kv.Key] = kv.Value;
             c.Perks.UnionWith(Perks);
             c.Traits.UnionWith(Traits);
+            c.Tests.UnionWith(Tests);
             return c;
         }
     }
 
     /// <summary>Reads, checks and applies dialogue conditions and actions, and says them in plain words.</summary>
-    public static class DialogueRules
+    public static partial class DialogueRules
     {
         public static readonly string[] OpWords = { "at least", "at most", "is", "is not", "more than", "less than" };
         public const int SmoothTalkerPerk = 49;
@@ -57,8 +66,9 @@ namespace OFFalloutEditor
                 case CondKind.Karma: return p.Karma;
                 case CondKind.Perk: return PerkRank(p, c.Ref);
                 case CondKind.Trait: return p.Traits.Contains(c.Ref) ? 1 : 0;
+                case CondKind.Script: return p.Tests.Contains(c.Text) ? 1 : 0;
             }
-            return 0;
+            return ActualTerm(c, p);
         }
 
         public static bool Compare(int a, CondOp op, int b)
@@ -74,13 +84,8 @@ namespace OFFalloutEditor
             }
         }
 
-        public static bool Passes(DialogueCondition c, TestCharacter p) { return Compare(Actual(c, p), c.Op, c.Value); }
+        public static bool Passes(DialogueCondition c, TestCharacter p) { return c.Kind == CondKind.Script ? p.Tests.Contains(c.Text) : Compare(Actual(c, p), c.Op, c.Value); }
 
-        /// <summary>The first condition that fails, or null when all pass.</summary>
-        public static DialogueCondition FirstFailing(IEnumerable<DialogueCondition> list, TestCharacter p)
-        {
-            return list.FirstOrDefault(c => !Passes(c, p));
-        }
 
         public static string RefName(CondKind kind, int r, GameNames names, ProtoDatabase protos, QuestBook quests)
         {
@@ -105,9 +110,11 @@ namespace OFFalloutEditor
 
         public static string Describe(DialogueCondition c, GameNames names, ProtoDatabase protos, QuestBook quests)
         {
+            if (DescribeTerm(c, names, protos) is string term) return term;
             string op = OpWords[(int)c.Op];
             switch (c.Kind)
             {
+                case CondKind.Script: return "Script: " + DialogueScript.FirstLine(c.Text);
                 case CondKind.Level: return "Level " + op + " " + c.Value;
                 case CondKind.Gender: return (c.Op == CondOp.NotEqual) == (c.Value == 0) ? "Player is female" : "Player is male";
                 case CondKind.Karma: return "Karma " + op + " " + c.Value;
@@ -124,6 +131,7 @@ namespace OFFalloutEditor
 
         public static string Describe(DialogueAction a, GameNames names, ProtoDatabase protos, QuestBook quests)
         {
+            if (DescribeTerm(a, names, protos, quests) is string term) return term;
             switch (a.Kind)
             {
                 case ActionKind.GiveItem: return "Give " + a.Value + " x " + ItemName(a.Ref, protos);
@@ -136,6 +144,8 @@ namespace OFFalloutEditor
                 case ActionKind.GiveXp: return "Give " + a.Value + " XP";
                 case ActionKind.SetQuest: return "Quest " + (quests != null ? quests.NameOf(a.Ref, names) : "quest " + a.Ref) + " to stage " + a.Value;
                 case ActionKind.Barter: return "Open barter";
+                case ActionKind.StopTalking: return "The NPC stops talking to the player";
+                case ActionKind.RunScript: return "Run script: " + DialogueScript.FirstLine(a.Text);
                 default: return "Start combat";
             }
         }
@@ -155,8 +165,10 @@ namespace OFFalloutEditor
                 case ActionKind.GiveXp: p.Xp += a.Value; break;
                 case ActionKind.Barter: return "(The barter screen opens here.)";
                 case ActionKind.Combat: return "(Combat starts when the dialogue ends.)";
+                case ActionKind.StopTalking: p.NpcQuiet = true; break;
+                case ActionKind.RunScript: return "(Your script runs here in the game; the test cannot play it.)";
             }
-            return null;
+            return ApplyTerm(a, p);
         }
     }
 }

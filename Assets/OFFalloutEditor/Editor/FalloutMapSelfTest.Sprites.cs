@@ -14,6 +14,7 @@ namespace OFFalloutEditor
             TestWallBlockerRules();
             TestThumbnails();
             TestSpritesWithGameData(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
+            TestBlockers(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
         }
 
         /// <summary>Fit must frame the shown elevation's tiles, centered, and ignore other elevations and markers.</summary>

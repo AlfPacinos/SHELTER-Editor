@@ -13,7 +13,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.5.2**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
+This is version **0.6**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
 
 Start with **Load the game folder**, then **The screen at a glance**.
 
@@ -67,6 +67,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 1. On the line under the top bar, pick the game for new maps (**Fallout 1** or **Fallout 2**).
 2. Click **New**. You get an empty map with elevation 0.
 3. Give it a name in the **Map** tab (**Map name**, up to 8 letters and `.MAP`).
+4. The **Build** tab opens with **Fill the ground**. Pick a ground and click **Fill**, or start drawing.
 
 ## Open a map from the game {opengame}
 1. Click **Open from Game...**.
@@ -114,11 +115,32 @@ When you are done testing, click **Restore game files (undo Test in Game)** in t
 - **No tile (1)** clears a square.
 - Roofs hide what is under them, as in the game. Use **Hide: Roofs** on the map bar to see inside.
 
+## Fill the ground {groundfill}
+**Work in progress:** this tool still changes. Check the result; **Undo** takes it back.
+
+Lays the floor of a whole elevation at once, so you do not start on an empty map. It is in the **Build** tab, under the **Ground** tools. After **New** it is open already.
+1. Click **Fill the ground...** and pick a **Ground template**.
+2. Click **Fill**.
+3. Not what you want? Click **New seed**, move **Rough patches, %** or pick another template. The map changes at once. All of it is one **Undo** step. Any other change to the map ends this.
+
+The templates:
+- **Desert with rough patches**: lined-up sand with patches of stony ground, copied whole from the game's maps. The first time, the editor reads the game's maps (a few seconds). The same seed always gives the same ground.
+- **Rough ground**, **Grass**, **Farm field**, **Asphalt**, **Sidewalk**, **Cave floor**, **Dark rock**, **Vault floor**, **Metal plates**, **Brown tiles**, **Black tiles**: one kind of floor everywhere.
+- **Copy the ground of a game map...**: click a map in the list. You get its floor, each square in its own place, and nothing else.
+- Your own have a star before their name. Type a **Template name** and click **Save this ground as a template** to keep the floor of the open map. **Rename template** and **Delete template** show when you pick it.
+
+**Only where there is no floor** keeps the floor you have. Switch it off to replace all floor; the editor asks first. Roofs, walls, objects and people always stay.
+
+- The fill makes no edges where it meets a floor you laid before. Use the **Road brush** there.
+- The ready-made floors are also in the **Pattern** list of **Paint floor**, **Fill** and **Fill selection**, for a room or a yard.
+- For a vault or a cave, fill with **Dark rock** first. Then lay the floor in the rooms.
+
 ## Fill, Fill selection and Erase {fill}
 These are in the **Build** tab. Choose **Floor** or **Roof** under the tool list.
 - **Fill**: click a square; the area of the same tile around it gets the brush tile.
 - **Fill selection**: drag a rectangle; all of it gets the brush tile.
 - **Erase**: drag to clear squares. **Brush size** sets how wide the brush is.
+- **Pattern**: lay a whole kind of floor, such as **Grass** or **Vault floor**, or a pattern of your own from **Tilesets...**. It always lines up.
 
 Desert sand (tiles `edg5000` to `edg5007`) is one picture of 10 x 10 squares that repeats. With **Line up desert sand** on, painting and filling give each square the sand tile that belongs there, so no seams show. On a map whose picture is moved, the editor goes on with that place.
 
@@ -153,17 +175,27 @@ The strip under the map shows the game's real sprites.
 2. Press **R** (or **Rotate (R)**) to turn it.
 3. Click a hex to place it. Keep clicking to place more.
 
-Walls get invisible blockers on the other hexes they cover by themselves (see **Wall blockers**).
+Walls, wide scenery and containers get invisible blockers on the hexes they cover (see **Wall blockers**). Orange hexes under the mouse show where.
 
 ## Select and change an object {select}
 - **Right click** (without dragging) switches to **Select**. Right click again to go back to your tool.
 - Click an object to select it. The **Objects** tab shows it: hex, direction, frame, light, script, the data of its type, and what it carries.
-- Change any value there; the map changes at once.
+- Change any value there; the map changes at once. Only **Tile** waits: type the hex and press **Enter**, or click somewhere else.
+- Moving an object takes its blockers along.
+
+## Moving critters {idle}
+A critter on the map plays its standing animation every 2 to 5 seconds. A critter you just placed moves at once.
+- Turn it off or on with **Idle** on the map bar, or **Show idle animation** in the **Map** tab. The editor remembers your choice.
+- It is only for the eye: the map, **Undo** and the saved file do not change.
+- These stand still: dead critters, critters fully hidden by a roof or a wall, and the few whose art has one picture.
+- All critters stand still while you move the map, zoom or draw, and when the zoom is under 30%.
+- The game moves one critter at a time, so there a critter waits longer.
+- Scenery (fire, water, flags) and the small pictures in lists stay still.
 
 ## Delete objects {delete}
 - Select an object and press **Delete** (with the mouse over the map), or click **Delete selected object** in the **Objects** tab.
 - Or pick the **Delete object** tool and click objects.
-- Deleting an object also deletes its script record and the items it carries.
+- Deleting an object also deletes its script record, the items it carries and its invisible blockers.
 
 ## Containers and what is inside {containers}
 Lockers, chests, desks and other containers hold items. Critters carry items too. In Fallout 2 this is all the loot there is: there are no separate loot tables.
@@ -174,17 +206,47 @@ Lockers, chests, desks and other containers hold items. Critters carry items too
 
 To add a new container: **Objects** tab, **Storage container asset**, pick one and click **Add storage container to map**.
 
+## Items and scenery of your own {protos}
+Change anything about an item or a piece of scenery: name, description, pictures, price, damage, armor, light and more. Or make a new one from it.
+
+To open the screen, use one of these in the **Objects** tab:
+- Click a prototype in the list, then **Edit...** or **Duplicate...**.
+- Select an object on the map, then **Edit its prototype...**.
+- **Items and scenery...** opens the screen with its own list.
+
+**Make a new one**
+1. Click the thing that is most like it, then **Duplicate...**. To get a drug, duplicate a drug: the kind cannot change.
+2. Give it a name and a description. Click **Make the copy...**.
+3. The copy opens. Change its values, then click **Save to game...**.
+4. Click **Place on map**. Or select a container on the map first and use **Put in the selected container**.
+
+**Change one that exists**
+- This changes it in the whole game. Click **Save to game...** when you are done. It asks first and names the files.
+- Hold the mouse over a value to read what it does. **Choose...** opens a list on the right, for example with pictures.
+- **Undo** and **Redo** work inside the screen. **Back to saved** drops your changes. **Restore the original** brings back the values of the game or the mod; save to write them.
+- Objects on maps keep their own picture, light and flags. **Update the objects on this map** gives them the new ones. Pictures and light you set by hand stay. One **Undo** on the map takes it back.
+
+**Good to know**
+- Close the game before you save.
+- The files go to your `data` folder, and old files there are kept as `.bak`. The game uses them before the ones of a mod, also when a later version of that mod has newer ones.
+- Players of your map need these files too. Put them inside a `.dat` in the `mods` folder: the game deletes loose item files that are not read-only.
+- The game knows some things by their number, for example the Stimpak or the car's trunk. A copy does not get what only that number does.
+- **Raw values** holds the numbers without a name. They stay as they are unless you change them.
+- Fallout 1: you can look at everything, but not save.
+
 # Buildings, ruins and caves
 
 ## Draw a building {building}
 **Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
 
-The editor copies houses from the game's own maps, so corners, windows, floor and roof look right.
+There are 16 styles, from shacks and adobe houses to vaults, Navarro, military bases and the Enclave. Each uses only the game's own pieces for that style.
 1. In the sprite strip click **Buildings** (the first time it reads the game's maps for a few seconds).
 2. Click a house style. The editor switches to **Draw building**.
 3. Press on one corner of the map, drag to the opposite corner and let go.
 
-The house stretches to your box. It grows in steps of two hexes and cannot be smaller than its original corners.
+The house gets the size of your box, in steps of two hexes, with floor and roof. It starts without doors and windows: add them with **Add door** and **Add window**.
+
+**Join two buildings:** with **Merge overlapping buildings** on, draw a box over part of another building. The walls between them go, and floor and roof run on. A box drawn wholly inside a building stays a room of it.
 
 **Tents (test):** the last pictures in **Buildings** are tents from the game: **Hide tent** (Arroyo) and **Rag tent** (the Vault 15 town and the camps). 1 and 2 have the door on another side. Click a tent, then click the map. A tent has one size, keeps your ground, and has no doors or windows to add.
 
@@ -200,15 +262,67 @@ The house stretches to your box. It grows in steps of two hexes and cannot be sm
 ## Add doors and windows {doors}
 **Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
 
-- **Add door**: click a straight part of a house wall. A door with its frame is copied from a real house of the same style.
+- **Add door**: click a straight part of a house wall. A door with its frame is copied from a building of the same style in the game, never from another style.
 - **Add window**: click a straight part of a wall. A whole window is copied. It never adds a door, and it never covers a door; click further from a door if the editor says it is too close.
 - The status line tells you when a style has no door or window for that side.
 
+## Your own tilesets {tilesets}
+**Work in progress:** this tool still changes. Check the result; **Undo** takes it back.
+
+A tileset is your own choice of sprites for a drawing tool. In the **Build** tab click **Tilesets...**, then make a new one:
+- **Building**: walls, corners, doors, windows, floor and roof. Start with **Copy this style** and change what you want.
+- **Floor**: a block of floor or roof tiles that repeats.
+- **Road**: a road with its curbs. Start with **Copy this street**.
+- **Cave**: a cave of the game with other sprites, or the cave on your open map.
+
+1. Click a slot, then click a sprite in the list on the right. The picture shows the result at once.
+2. Click **Draw with it**. It saves the tileset and picks it in its tool. Your tilesets have a star before their name.
+3. **Save a copy...** makes a `.tileset` file for other people. They use **Load a file...**.
+
+**New pictures:** **New pictures...** adds PNG or FRM pictures that the game does not have. Give each a name and pick a sprite it works like, then click **Add them to the game...**. It writes into your game folder and keeps the old lists as `.bak`. Players of your map need these files too.
+
+## New characters {characters}
+**Work in progress:** this tool still changes. Check the result in the game.
+
+Adds your own critter to the game, with your own pictures. In the **Objects** tab, or in the sprite strip under **Critters**, click **New character...**. Then choose how to start:
+- **From sprite sheets...**: a PNG with the standing pose. This is the only move you must have.
+- **From FRM files...**: a folder with ready files. Choose the one that ends with **AA.FRM**; the others beside it come along, with weapons too.
+
+**1. Cut the sheet.** Choose which row shows which direction. Set the number of **Frames** and click **Fit cells to the picture**. Then drag the red cross to the ground between the feet: that point stands on the middle of the hex. People of the game are about 65 pixels high; change the **Scale** if yours is not.
+
+**2. Add more moves.** Click **PNG...** beside a move. The list says what each move is:
+- **yours**: your pictures.
+- **made**: the editor made it from your standing pose, because the game needs it. For example, a fall is the figure tipping over.
+- **borrowed**: pictures of a critter of the game. Choose it with **Borrow from**, then tick **borrow**.
+- **MISSING**: you must add it.
+
+**3. Look at it.** The preview shows the move as in the game, beside a critter of the game. For walking, turn on **Walk on hexes** and change **Step length** until the feet stop sliding.
+
+**4. Say who it is.** Give it a name and choose the critter it **fights and behaves like**. It gets the same strength, skills and team. It has no script, unless you tick **Keep its script too**. **Man** and **Woman** get the fighting sounds of the game; a **Creature** is silent.
+
+**5. Put it in the game.** Close the game, then click **Add to the game...**. It says what it writes and asks first. Then the character is picked: click the map to place it.
+
+**Good to know:**
+- Without weapon pictures a character fights with bare hands. The game does not let it take out a weapon.
+- Change it later and click **Update in the game...**. Maps that use it stay right.
+- It cannot be taken out of the game here. Its old lists are kept as `.bak`.
+- Players of your map need its files too. The message at the end lists them.
+- **Save a copy...** makes a `.character` file with the pictures, for other people.
+
 ## Wall blockers {blockers}
-In the game, a wall stands on one hex. Wide wall sprites cover more hexes, and those need invisible **Blocking Hex** objects, or critters walk through the wall.
-- With **Wall blockers** on (in the sprite strip), the editor adds them when you place a wall.
-- The **Wall blocker** tool adds them by hand, for example to close a gap.
-- **Show: Wall blockers** on the map bar shows them in orange.
+**Work in progress:** check the result; **Undo** takes it back.
+
+In the game, a wall, a table or a car blocks only one hex, however wide its picture is. A container (locker, desk, bookcase) blocks none. The other hexes need invisible blockers, or people walk through.
+- With **Wall blockers** on (in the sprite strip), the editor adds them when you place a wall, wide scenery or a container. Orange hexes show them before you click.
+- The places come from the original maps. For pictures those maps hardly use, the editor looks at the shape of the picture. Things the game leaves open, like trees, street lights and columns, get none.
+- Blockers never go on the start hex, doors, stairs, exit grids, people or items, and never close the last way to them.
+- Moving or deleting an object takes its blockers along. The line under the map says how many. A blocker that another object needs stays.
+- Sometimes it says that it **left** some blockers. They were there before the object and may close a gap. Remove them by hand if you do not need them.
+- **Show: Wall blockers** on the map bar shows all of them in orange.
+
+**By hand:** pick the **Wall blocker** tool in the **Build** tab. **Add** blocks hexes, **Remove** frees them. Click or drag.
+
+**A whole map:** with the **Wall blocker** tool, click **Block all scenery here**. It adds the missing blockers on the open elevation and asks first. Objects whose blockers would cut off a part of the map stay open; the question says how many. The game leaves some furniture open on purpose, so walk through the map after this.
 
 ## Print ruin {ruin}
 **Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
@@ -282,20 +396,83 @@ Write a conversation with an NPC as a graph.
 3. Click a reply to set **Shown only when** (skills, stats, items, perks, variables, quests...), **When chosen** (give items, set variables, give XP, barter, combat...) and a **Roll**.
 4. **Save** keeps it as a file you can open again.
 
+- **Delete a box**: click the **x** on its title, or click it and press **Delete**.
+- **Change the order of replies**: drag a reply up or down in its box, or use **Up** and **Down** in the side panel.
+- **Undo** and **Redo** (**Ctrl+Z**, **Ctrl+Y**) take back and redo changes.
+- **Happier or angrier**: click a reply and choose how the NPC takes it. Blue replies make the NPC happier, green ones change nothing, red ones make the NPC angrier, as the Empathy perk shows them in the game.
+- **Run script**: click a reply, then **Add result** under **When chosen**, and pick **Run script**. Type your own script lines or load them from a file. Red text says what is wrong in them.
+- **Go back**: set **Goes to** to **[Go back]**, or click **Add go back reply**. The reply returns to what the NPC said before.
+
 The dialogue window of the game holds nine lines of replies, or eight short replies. The editor measures them with the game's own font and warns when one does not fit: the player could never pick it. It also warns about a node with no reply for Intelligence 3 or less, because the talk ends there for that player.
+
+**More that a dialogue can do**
+- **Or**: the button between two conditions is **and** or **or**. Click it to change it.
+- **Only when...** under a result gives that result its own conditions.
+- **Add another wording** gives a reply several wordings. The game picks one by chance.
+- **Remember an answer** and **Number by chance** keep a value in a variable, for conditions further on in the talk.
+- The mouse wheel zooms the graph. **Fit** shows all of it. **Test from here** starts the test at the box you clicked.
+
+## Change a dialogue of the game {gamedialogue}
+You can open the talk of any character in the game and change it.
+1. In the dialogue designer click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
+2. Change it like your own dialogues.
+3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and the first old copy of each file is kept as `.bak`.
+
+- **Green boxes** can open the talk. The game's script decides which one does.
+- **Blue boxes** say nothing: they decide where the talk goes on.
+- **Brown boxes** do something the designer has no words for. They stay as the game has them. You can change what is said, not how it goes.
+- Text with **~** before it comes from the script or from another text file, and cannot be changed there.
+- Characters that only float text over their head have no dialogue window. Change those with **Text lines (.MSG files)**.
+
+The game keeps the words in `text\english\dialog` and the flow in compiled scripts in `scripts`, inside `master.dat`. Your version goes beside them as loose files, which the game reads first.
+
+## Make an NPC stop talking {quiet}
+An NPC can refuse to talk to the player for good, and float a line instead.
+1. In the dialogue designer, click empty space to see the dialogue's settings.
+2. Under **When the NPC stops talking for good**, tick **The player attacks them** or **The player is caught stealing from them**, or add conditions.
+3. To do it from a reply, click the reply and tick **The NPC never talks to the player again**. The box shows **[never again]** before that reply.
+4. Write the line it floats. It shows at once, and each time the player tries to talk again.
+
+The script needs one local variable for this. The settings show its number, and a warning says what the script's line in `scripts.lst` needs.
+
+## Give an NPC a talking head {heads}
+**An NPC on the map:** select the critter, open the **Objects** tab and find **Talking head**. Click **Choose head...**, click a picture, pick a **Background**, then **Save head to the script**. The head belongs to the script, so every NPC that uses it gets the same head. It works for NPCs that open the dialogue window, not for those that only float text.
+
+**A dialogue you make:** in the dialogue designer, click empty space and use **Talking head** in the settings. The head is written when you export.
+
+Heads move, but stay silent: they have no recorded speech.
 
 ## Test a dialogue {simulate}
 In the designer, **Test / Simulate** plays the dialogue like the game.
 - Set up the test character on the right: stats, skills, items, variables, perks.
 - Click replies to talk. Rolls can be real dice, always pass or always fail.
 - **Show hidden replies and why** lists the replies the character cannot see, and the reason.
+- **Attack the NPC** and **Get caught stealing** test an NPC that stops talking. **Talk again** talks to it once more.
 
 ## Put a dialogue in the game {export}
-**Export to game** writes the script source (`.ssl`) and the text (`.MSG`). With sfall's **sslc.exe** set in the dialogue settings it also compiles the script. The NPC's script line in `scripts.lst` must match the one in the dialogue settings. If files with that name are already there and the editor did not write them, it asks first and keeps each old file once as `.bak`.
+**A new dialogue: once**
+1. Set **sslc.exe**, sfall's script compiler, in the dialogue settings (click empty space in the graph). You do this once for all dialogues.
+2. Give the dialogue its own **Script name**.
+3. Select the NPC on the map, go back to the designer and click **Add to the game...** in the settings, under **In the game**.
+4. Save the map, so the NPC keeps the script. Save the dialogue too.
+
+**After every change:** only **Export to game**. You do not add it again.
+
+**A dialogue the game already has:** only **Export to game**, also the first time.
+
+**The same dialogue for another NPC:** select the NPC on the map, click **Give it to** in the settings, and save the map.
+
+**Why once?** The game finds a script by its line in a list, `scripts.lst`. A new script needs a line there, and the editor adds it at the end. If the NPC later has to remember more, **Export to game** changes the number on that line by itself.
+
+- Close the game before you add a new dialogue: it reads the list when it starts.
+- An NPC you add to a map does not show in an old save that has already visited that map.
+- An NPC has one script. A new one takes the place of the old one, with all the old one did, such as fighting or trading.
+- If files with that name are already there and the editor did not write them, it asks first and keeps each old file once as `.bak`.
 
 - The script goes to `scripts_src`, the text to `data\text\english\dialog`, and the compiled script (with sslc) to `data\scripts`.
-- Without sslc, compile the `.ssl` yourself with sfall's compiler.
-- Give the NPC on the map that script (**Objects** tab, **Script**), then test with **Test in Game**.
+- Without sslc a new dialogue cannot be added, because the game needs the compiled script. For a script the game already knows, you can compile the `.ssl` yourself.
+- To share your mod, include these files and `data\scripts\scripts.lst`.
+- Test it with **Test in Game**.
 
 ## Quest editor {quests}
 Edit the Pip-Boy quest list.
@@ -329,8 +506,8 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **Right click**: switch to **Select** and back.
 - **Right drag**, **middle drag**, **Alt + left drag**: move the view. **Wheel**: zoom.
 - **R**: turn the object you are placing.
-- **Delete**: delete the selected object.
-- **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo. They work on the map, the cave plan, a cave module or the world map: whatever is open.
+- **Delete**: delete the selected object, or the selected box or reply in the dialogue designer.
+- **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo. They work on the map, the cave plan, a cave module, the world map or the dialogue: whatever is open.
 - **Double click** a cave module: edit it.
 - **F1**: open this help at the page for what you are doing.
 
@@ -338,6 +515,7 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **Zoom -**, **Zoom +**, **Fit**.
 - **Hide:** **Walls**, **Roofs**, **Objects**, **Critters** hide a layer in the editor only (the map keeps it). A lit switch means hidden.
 - **Show:** **Hex grid**, **Scroll blockers**, **Wall blockers**, **Exit grids**, **Lights** show things the game does not draw. The status line says how many there are.
+- **Show: Idle**: critters on the map move now and then while they stand (see **Moving critters**).
 - The same switches are in the **Map** tab, with **Grid opacity**.
 
 ## The tabs {tabs}
@@ -368,6 +546,7 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **The game starts on my test map**: click **Restore game files** in the **Check** tab.
 - **I cannot see inside a house**: **Hide: Roofs** on the map bar.
 - **A click picks the wrong thing**: right click to switch to **Select**, or check the tool in the top left hint.
+- **My tileset is not in the list**: open **Tilesets...** and look under **Not ready yet**: it says which sprites are missing.
 - **Generate cave will not start**: the **Check** list in the cave planner says what is missing (floor, or an entrance).
 - **A piece of my cave looks wrong**: try another **Seed**, or click **Cave modules...** and edit that piece or click **Do not use**, then generate again.
 - **I see "Not usable yet" while editing a cave module**: the line says why. Its floor must be one piece and reach the yellow frame with one opening, 3 squares or wider, on a side.

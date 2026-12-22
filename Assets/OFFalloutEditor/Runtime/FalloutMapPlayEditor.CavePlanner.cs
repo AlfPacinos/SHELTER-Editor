@@ -44,6 +44,7 @@ namespace OFFalloutEditor
             GUI.enabled = true;
             Divider();
             if (GUILayout.Button(Tip("Cave modules..."))) { caveModulesOpen = true; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Tilesets..."))) { OpenTilesets(); GUIUtility.ExitGUI(); }
             Divider();
             GUI.enabled = planUndo.CanUndo;
             if (GUILayout.Button(Tip("Undo plan"))) UndoPlan(false);
@@ -157,7 +158,9 @@ namespace OFFalloutEditor
             if (problems.Count > 0) { ShowMessage("The cave cannot be generated yet", string.Join("\n", problems)); return; }
             if (caveBrushData == null || caveBrushData.Styles.Count == 0) { ShowMessage("No cave styles", "Load the game folder first: caves are copied from the game's cave maps."); return; }
             CaveGenerator.Kit kit = CaveKit();
+            List<MapObject> staying = SceneryBlockers.Staying(map, activeElevation, protos, canvas.Art);
             string report = CaveGenerator.Generate(map, activeElevation, protos, kit, cavePlan, cavePlanSeed, null, out int start, canvas.Art);
+            SceneryBlockers.BlockAgain(map, staying, protos, canvas.Art);
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();
             cavePlannerOpen = false;

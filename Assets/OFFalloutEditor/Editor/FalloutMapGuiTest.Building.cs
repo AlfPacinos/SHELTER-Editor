@@ -18,7 +18,7 @@ namespace OFFalloutEditor
             Check(styles != null && styles.Count >= 5, "The Buildings strip finds house styles in the game maps (" + (styles == null ? 0 : styles.Count) + ")");
             if (styles == null || styles.Count == 0) return;
             Call(play, "CreateMap", FalloutGame.Fallout2);
-            BuildingTemplate style = styles.FirstOrDefault(s => s.Family == "adb" && s.Doors.Any(d => d.Edge == 1)) ?? styles.FirstOrDefault(s => s.Doors.Any(d => d.Edge == 1)) ?? styles[0];
+            BuildingTemplate style = styles.FirstOrDefault(s => s.Family == "adobe" && s.Doors.Any(d => d.Side == 1)) ?? styles.FirstOrDefault(s => s.Doors.Any(d => d.Side == 1)) ?? styles[0];
             Call(play, "PickBuildingStyle", style);
             Check(Get(play, "tool").ToString() == "Building", "Picking a style selects the Draw building tool");
             Call(play, "BeginBuildDrag", BuildingGeometry.Tile(90, 92));

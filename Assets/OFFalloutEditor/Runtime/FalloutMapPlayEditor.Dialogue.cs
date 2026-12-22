@@ -69,7 +69,7 @@ namespace OFFalloutEditor
                 GUILayout.EndHorizontal();
                 entry.Sound = TextField("Sound", entry.Sound);
                 GUILayout.Label("Text");
-                entry.Text = GUILayout.TextArea(entry.Text ?? "", GUILayout.MinHeight(48));
+                entry.Text = TextBox("message", entry.Text, 48f);
                 if (GUILayout.Button(Tip("Remove line"), GUILayout.Width(99))) removeIndex = i;
                 GUILayout.EndVertical();
                 if (removeIndex >= 0) { dialogueDoc.Entries.RemoveAt(removeIndex); GUIUtility.ExitGUI(); break; }

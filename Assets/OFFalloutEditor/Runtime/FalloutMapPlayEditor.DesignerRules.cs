@@ -9,9 +9,7 @@ namespace OFFalloutEditor
     /// <summary>Rows that edit dialogue conditions and results, with pickers for skills, items, perks, variables and quests.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        private static readonly string[] CondNames = { "Skill", "SPECIAL stat", "Level", "Gender", "Item carried", "Global variable", "Local variable", "Karma", "Perk", "Trait", "Quest stage" };
         private static readonly string[] OpNames = { "at least", "at most", "is", "is not", "more than", "less than" };
-        private static readonly string[] ActionNames = { "Give item", "Take item", "Set global", "Add to global", "Set local", "Add to local", "Karma", "Give XP", "Set quest stage", "Open barter", "Start combat" };
         private readonly Dictionary<string, string> ruleSearch = new Dictionary<string, string>();
 
         /// <summary>A compact drop-down: a button showing the choice that opens a list under it. Width 0 fills the row.</summary>
@@ -19,12 +17,23 @@ namespace OFFalloutEditor
         {
             if (options == null || options.Length == 0) { GUILayout.Label("(none)", miniStyle); return index; }
             index = Mathf.Clamp(index, 0, options.Length - 1);
-            GUIContent shown = Tip(options[index], "Pick:" + (key.StartsWith("start") ? "start" : key.StartsWith("wm") ? "wm" : key));
+            GUIContent shown = Tip(options[index], "Pick:" + (key.StartsWith("start") ? "start" : key.StartsWith("route") ? "route" : key.StartsWith("wm") ? "wm" : key));
             bool clicked = width > 0 ? GUILayout.Button(shown, GUILayout.Width(width)) : GUILayout.Button(shown);
             if (clicked) openChoiceKey = openChoiceKey == key ? null : key;
+            return PickList(key, index, options);
+        }
+
+        /// <summary>The first half of Pick, for a button in a narrow place: PickList draws its list on a row of its own.</summary>
+        private void PickButton(string key, int index, string[] options, float width)
+        {
+            if (GUILayout.Button(options[Mathf.Clamp(index, 0, options.Length - 1)], GUILayout.Width(width))) openChoiceKey = openChoiceKey == key ? null : key;
+        }
+
+        private int PickList(string key, int index, string[] options)
+        {
             if (openChoiceKey != key) return index;
             GUILayout.BeginVertical(boxStyle);
-            ruleChoiceScroll = GUILayout.BeginScrollView(ruleChoiceScroll, GUILayout.Height(Mathf.Min(200f, options.Length * 25f + 6f)));
+            ruleChoiceScroll = GUILayout.BeginScrollView(ruleChoiceScroll, GUILayout.Height(Mathf.Min(options.Length > 24 ? 320f : 200f, options.Length * 25f + 6f)));
             for (int i = 0; i < options.Length; i++)
                 if (GUILayout.Button((i == index ? "> " : "") + options[i])) { index = i; openChoiceKey = null; }
             GUILayout.EndScrollView();
@@ -40,12 +49,16 @@ namespace OFFalloutEditor
                 string k = key + "c" + i;
                 GUILayout.BeginVertical(boxStyle);
                 GUILayout.BeginHorizontal();
-                int kind = Pick(k + "kind", (int)c.Kind, CondNames, 130);
-                if (kind != (int)c.Kind) { c.Kind = (CondKind)kind; c.Ref = 0; c.Value = DefaultValue(c.Kind); graphDirty = true; }
+                int was = Array.IndexOf(DialogueKinds.CondOrder, c.Kind);
+                PickButton(k + "kind", was, DialogueKinds.CondChoices, 190);
                 GUILayout.Label(DialogueRules.Describe(c, gameNames, protos, questBook), miniWrap);
                 if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();
-                if (c.Kind == CondKind.Gender)
+                int kind = PickList(k + "kind", was, DialogueKinds.CondChoices);
+                if (kind != was) { c.Kind = DialogueKinds.CondOrder[kind]; c.Ref = 0; c.Extra = c.Kind == CondKind.Wears || c.Kind == CondKind.HoldsWeapon ? 0 : 1; c.Value = DefaultValue(c.Kind); if (c.Kind == CondKind.Variable && !DialogueAction.IsName(c.Text)) c.Text = "my_value"; c.Op = c.Kind == CondKind.Script || c.Kind == CondKind.Variable || DialogueTerms.Conditions.TryGetValue(c.Kind, out DialogueTerm t) && t.YesNo ? CondOp.NotEqual : CondOp.AtLeast; if (c.Kind == CondKind.Script && c.Text.Length == 0) c.Text = "local_var(0) == 1"; graphDirty = true; GUIUtility.ExitGUI(); }
+                if (DrawTerm(c, k)) { }
+                else if (c.Kind == CondKind.Script) DrawScriptCondition(c, k + "script");
+                else if (c.Kind == CondKind.Gender)
                 {
                     int g = Pick(k + "g", c.Value == 1 ? 1 : 0, new[] { "Male", "Female" }, 0);
                     if (g != c.Value || c.Op != CondOp.Equal) { c.Value = g; c.Op = CondOp.Equal; graphDirty = true; }
@@ -73,6 +86,7 @@ namespace OFFalloutEditor
                     GUILayout.EndHorizontal();
                 }
                 GUILayout.EndVertical();
+                DrawJoin(c, i == list.Count - 1);
             }
             if (GUILayout.Button(Tip("Add condition"))) { list.Add(new DialogueCondition { Kind = CondKind.Skill, Ref = 14, Value = 50 }); graphDirty = true; }
         }
@@ -87,21 +101,27 @@ namespace OFFalloutEditor
                 string k = key + "a" + i;
                 GUILayout.BeginVertical(boxStyle);
                 GUILayout.BeginHorizontal();
-                int kind = Pick(k + "kind", (int)a.Kind, ActionNames, 130);
-                if (kind != (int)a.Kind) { a.Kind = (ActionKind)kind; a.Ref = 0; a.Value = 1; graphDirty = true; }
+                int was = Array.IndexOf(DialogueKinds.ActionOrder, a.Kind);
+                PickButton(k + "kind", was, DialogueKinds.ActionChoices, 190);
                 GUILayout.Label(DialogueRules.Describe(a, gameNames, protos, questBook), miniWrap);
                 if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { list.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();
+                int kind = PickList(k + "kind", was, DialogueKinds.ActionChoices);
+                if (kind != was) { list[i] = NewResult(DialogueKinds.ActionOrder[kind], a.When); graphDirty = true; GUIUtility.ExitGUI(); }
                 CondKind refKind = a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? CondKind.Item
                     : a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal ? CondKind.GlobalVar
                     : a.Kind == ActionKind.SetLocal || a.Kind == ActionKind.AddLocal ? CondKind.LocalVar
                     : a.Kind == ActionKind.SetQuest ? CondKind.Quest : CondKind.Level;
+                bool drawn = DrawTerm(a, k);
                 if (refKind != CondKind.Level)
                 {
                     int r = RefEditor(refKind, a.Ref, k);
                     if (r != a.Ref) { a.Ref = r; graphDirty = true; }
                 }
-                if (a.Kind != ActionKind.Barter && a.Kind != ActionKind.Combat)
+                if (drawn) { }
+                else if (a.Kind == ActionKind.RunScript) DrawScriptResult(a);
+                else if (a.Script.Length > 0) Words(k + "value", ref a.Script);
+                else if (a.Kind != ActionKind.Barter && a.Kind != ActionKind.Combat && a.Kind != ActionKind.StopTalking)
                 {
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? "How many" : a.Kind == ActionKind.SetQuest ? "Stage" : "Value", GUILayout.Width(88));
@@ -110,9 +130,23 @@ namespace OFFalloutEditor
                     if (a.Kind == ActionKind.SetQuest) QuestStageHint(a.Ref);
                     GUILayout.EndHorizontal();
                 }
+                DrawWhen(a, k);
                 GUILayout.EndVertical();
             }
             if (GUILayout.Button(Tip("Add result"))) { list.Add(new DialogueAction { Kind = ActionKind.GiveXp, Value = 100 }); graphDirty = true; }
+        }
+
+        private static DialogueAction NewResult(ActionKind kind, List<DialogueCondition> when)
+        {
+            var a = new DialogueAction { Kind = kind, When = when };
+            if (kind == ActionKind.RunScript) a.Text = DialogueScript.Example;
+            else if (a.HasWords) { a.Text = "..."; a.Value = kind == ActionKind.SayAndWait ? 50 : 0; }
+            else if (a.HasVariable) a.Text = "my_value";
+            else if (kind == ActionKind.DebugNote) a.Script = "\"Hello\"";
+            else if (kind == ActionKind.FadeIn || kind == ActionKind.FadeOut) a.Value = 600;
+            else if (kind == ActionKind.PassTime) a.Value = 60;
+            if (DialogueTerms.Actions.TryGetValue(kind, out DialogueTerm t) && t.Extra == "Flag") a.Extra = 1;
+            return a;
         }
 
         private static int IntBox(int value)
@@ -141,6 +175,7 @@ namespace OFFalloutEditor
                 {
                     SortedDictionary<int, string> names = kind == CondKind.Perk ? gameNames?.Perks : gameNames?.Traits;
                     if (names == null || names.Count == 0) { GUILayout.BeginHorizontal(); GUILayout.Label(kind + " number", GUILayout.Width(110)); value = IntBox(value); GUILayout.EndHorizontal(); return value; }
+                    if (!names.ContainsKey(value)) names[value] = kind + " " + value;
                     int[] ids = names.Keys.ToArray();
                     int at = Pick(key + "ref", Math.Max(0, Array.IndexOf(ids, value)), names.Values.ToArray(), 0);
                     return ids[at];

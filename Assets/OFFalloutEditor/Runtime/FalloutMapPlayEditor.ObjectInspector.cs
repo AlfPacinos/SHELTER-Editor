@@ -20,26 +20,15 @@ namespace OFFalloutEditor
 
             Section("Selected: " + ObjectName(selectedObject));
             Mini("Object ID / PID: " + selectedObject.Id + " / 0x" + ((uint)selectedObject.Pid).ToString("X8"));
-            int newTile = IntField("Tile", selectedObject.Tile);
-            if (newTile != selectedObject.Tile) { selectedObject.Tile = Mathf.Clamp(newTile, 0, MapConstants.HexCount - 1); MarkDirty(); }
+            DrawProtoOfObject(selectedObject);
+            DrawTypedField(TypedTile, "Tile", "Object tile", selectedObject.Tile.ToString(System.Globalization.CultureInfo.InvariantCulture));
             int newRotation = Choice("objrot", "Rotation", Mathf.Clamp(selectedObject.Rotation, 0, 5), MapConstants.RotationNames);
-            if (newRotation != selectedObject.Rotation) { selectedObject.Rotation = newRotation; MarkDirty(); }
+            if (newRotation != selectedObject.Rotation) ChangeWithBlockers(selectedObject, () => selectedObject.Rotation = newRotation);
             int newFrame = IntField("Frame", selectedObject.Frame);
             if (newFrame != selectedObject.Frame) { selectedObject.Frame = newFrame; MarkDirty(); }
 
-            string flagsHex = TextField("Flags (hex)", "0x" + ((uint)selectedObject.Flags).ToString("X8"));
-            uint parsed;
-            if (TryParseHex(flagsHex, out parsed) && unchecked((int)parsed) != selectedObject.Flags)
-            {
-                selectedObject.Flags = unchecked((int)parsed);
-                MarkDirty();
-            }
-            string fidHex = TextField("Art FID (hex)", "0x" + ((uint)selectedObject.Fid).ToString("X8"));
-            if (TryParseHex(fidHex, out parsed) && unchecked((int)parsed) != selectedObject.Fid)
-            {
-                selectedObject.Fid = unchecked((int)parsed);
-                MarkDirty();
-            }
+            DrawTypedField(TypedFlags, "Flags (hex)", "Flags (hex)", "0x" + ((uint)selectedObject.Flags).ToString("X8"));
+            DrawTypedField(TypedArt, "Art FID (hex)", "Art FID (hex)", "0x" + ((uint)selectedObject.Fid).ToString("X8"));
             int newLightDist = IntField("Light distance", selectedObject.LightDistance);
             if (newLightDist != selectedObject.LightDistance) { selectedObject.LightDistance = Mathf.Clamp(newLightDist, 0, 8); MarkDirty(); }
             int newLightInt = IntField("Light intensity", selectedObject.LightIntensity);
@@ -84,6 +73,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Remove script"))) { SetObjectScript(selectedObject, -1); scriptIndexInput = "-1"; }
             GUILayout.EndHorizontal();
             Mini("Script SID: " + (selectedObject.Sid == -1 ? "none" : "0x" + ((uint)selectedObject.Sid).ToString("X8")));
+            if (selectedObject.ObjectType == ObjectType.Critter) DrawCritterHead(selectedObject);
 
             GUILayout.Space(6);
             bool holder = InventorySorter.CanHold(selectedObject, protos);
@@ -225,9 +215,10 @@ namespace OFFalloutEditor
             if (selectedObject == null) return;
             MapObject victim = selectedObject;
             selectedObject = null;
+            string blockers = RemoveBlockersOf(victim);
             map.RemoveObject(victim);
             MarkDirty();
-            statusMessage = "Object " + victim.Id + " deleted.";
+            statusMessage = "Object " + victim.Id + " deleted." + blockers;
         }
 
         private string ObjectName(MapObject obj)

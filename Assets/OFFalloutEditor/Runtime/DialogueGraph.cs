@@ -5,9 +5,14 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    public enum CondKind { Skill, Stat, Level, Gender, Item, GlobalVar, LocalVar, Karma, Perk, Trait, Quest }
+    public enum CondKind { Skill, Stat, Level, Gender, Item, GlobalVar, LocalVar, Karma, Perk, Trait, Quest, Script,
+        Caps, GlobalFlag, LocalFlag, MapVar, InParty, PartySize, Wears, HoldsWeapon, Hour, Days, Month, MonthDay, OnMap, InTown, AreaKnown, FirstVisit, NpcItem, NpcCaps, Health, Poisoned, SeesPlayer, Variable,
+        GlobalPart, HasItem, NpcHasItem, NpcIsHurt, PlayerIsHurt, NpcState, NpcIs, NpcKind, NpcOnHex, NpcInParty, NpcTeam, NpcSeesMember, LineExists, OtherStat }
     public enum CondOp { AtLeast, AtMost, Equal, NotEqual, MoreThan, LessThan }
-    public enum ActionKind { GiveItem, TakeItem, SetGlobal, AddGlobal, SetLocal, AddLocal, Karma, GiveXp, SetQuest, Barter, Combat }
+    public enum ActionKind { GiveItem, TakeItem, SetGlobal, AddGlobal, SetLocal, AddLocal, Karma, GiveXp, SetQuest, Barter, Combat, StopTalking, RunScript,
+        GlobalFlagOn, GlobalFlagOff, LocalFlagOn, LocalFlagOff, SetMapVar, AddMapVar, Caps, NpcCaps, FadeOut, FadeIn, PassTime, MarkArea, Heal, Poison, RadiationUp, RadiationDown, TrainSkill,
+        JoinParty, LeaveParty, NpcHides, NpcShows, NpcDies, MoveNpc, MovePlayer, GoToMap, WorldMap, PlaySound, BarterWith, BarterPrices,
+        Message, FloatLine, SetVariable, AddVariable, Remember, RandomVariable, RollVariable, CallPart, DebugNote, SayAndWait, SayLine, GivePerk, NpcTeam, NpcFights, CurePoison }
     public enum CheckKind { None, SkillRoll, StatRoll }
     public enum Reaction { Good, Neutral, Bad }
 
@@ -19,33 +24,49 @@ namespace OFFalloutEditor
         public int Ref;          // skill, stat, item PID, variable, perk, trait or quest variable
         public CondOp Op = CondOp.AtLeast;
         public int Value;
-    }
+        /// <summary>A second number: the flag, or the slot.</summary>
+        public int Extra;
+        /// <summary>The test of "Script condition", or the name of a variable.</summary>
+        public string Text = "";
+        /// <summary>This one or the next: one of them is enough.</summary>
+        public bool Or;
 
-    /// <summary>Something that happens: give or take items, set a variable, karma, XP, quest stage, barter, combat.</summary>
-    [Serializable]
-    public sealed class DialogueAction
-    {
-        public ActionKind Kind;
-        public int Ref;
-        public int Value = 1;
+        public DialogueCondition Copy() { return (DialogueCondition)MemberwiseClone(); }
     }
 
     [Serializable]
     public sealed class DialogueReply
     {
+        /// <summary>Its number in the .MSG file it came from, 0 for a new line.</summary>
+        public int Msg;
+        /// <summary>Target that returns to the node shown before this one.</summary>
+        public const int GoBack = -2;
         public string Text = "";
         /// <summary>Lowest Intelligence that sees the reply; -3 means only Intelligence 3 or less (dumb replies).</summary>
         public int MinIq = 4;
+        /// <summary>The Intelligence it needs, worked out in script; used in place of MinIq.</summary>
+        public string IqScript = "";
+        /// <summary>Other wordings: the game picks one by chance each time.</summary>
+        public List<DialogueLine> Others = new List<DialogueLine>();
         public Reaction Reaction = Reaction.Neutral;
         public List<DialogueCondition> Conditions = new List<DialogueCondition>();
         public List<DialogueAction> Actions = new List<DialogueAction>();
-        /// <summary>Next node, or -1 to end the dialogue.</summary>
+        /// <summary>Next node, -1 to end the dialogue, or GoBack.</summary>
         public int Target = -1;
         public CheckKind Check;
         public int CheckRef;
         public int CheckMod;
-        /// <summary>Node when the roll fails, or -1 to end.</summary>
+        /// <summary>Node when the roll fails, -1 to end, or GoBack.</summary>
         public int FailTarget = -1;
+    }
+
+    /// <summary>Something else the NPC says in a node when its conditions pass.</summary>
+    [Serializable]
+    public sealed class DialogueLine
+    {
+        public string Text = "";
+        public int Msg;
+        public List<DialogueCondition> Conditions = new List<DialogueCondition>();
     }
 
     [Serializable]
@@ -54,9 +75,26 @@ namespace OFFalloutEditor
         public int Id;
         public string Title = "";
         public string NpcText = "";
+        public int Msg;
+        /// <summary>Lines said in place of NpcText: the first whose conditions pass, or any of them when AnyLine is on.</summary>
+        public List<DialogueLine> Lines = new List<DialogueLine>();
+        public bool AnyLine;
+        /// <summary>Without replies of its own the line still waits for some: another part of the script offers them.</summary>
+        public bool LineOnly;
+        /// <summary>Checked before the NPC speaks: the first that passes goes on to another node at once.</summary>
+        public List<DialogueStart> Routes = new List<DialogueStart>();
+        /// <summary>Happens after the line and the replies are chosen, so they still see the old values.</summary>
+        public List<DialogueAction> Later = new List<DialogueAction>();
+        /// <summary>The procedure of the game script this node was read from.</summary>
+        public string Procedure = "";
+        /// <summary>The whole procedure, when the game does something here that a node cannot say. Only the words can be changed.</summary>
+        public string Code = "";
         public float X, Y;
         public List<DialogueAction> OnEnter = new List<DialogueAction>();
         public List<DialogueReply> Replies = new List<DialogueReply>();
+
+        /// <summary>A node that says nothing: it only decides where the talk goes on.</summary>
+        public bool IsSilent { get { return Routes.Count > 0 && Replies.Count == 0 && Lines.Count == 0 && string.IsNullOrWhiteSpace(NpcText); } }
     }
 
     /// <summary>Which node starts the talk; the first rule whose conditions all pass wins.</summary>
@@ -69,7 +107,7 @@ namespace OFFalloutEditor
 
     /// <summary>A whole dialogue for one NPC script: nodes, start rules and the line it floats when it will not talk.</summary>
     [Serializable]
-    public sealed class DialogueGraph
+    public sealed partial class DialogueGraph
     {
         public string ScriptName = "NEWNPC";
         public string NpcName = "Stranger";
@@ -89,6 +127,9 @@ namespace OFFalloutEditor
             g.Starts.Add(new DialogueStart { Node = first.Id });
             return g;
         }
+
+        /// <summary>Every result of the dialogue, wherever it stands.</summary>
+        public IEnumerable<DialogueAction> AllActions() { return Nodes.SelectMany(n => n.AllActions()); }
 
         public DialogueNode Find(int id) { return Nodes.FirstOrDefault(n => n.Id == id); }
 
@@ -111,6 +152,7 @@ namespace OFFalloutEditor
                     if (r.FailTarget == id) r.FailTarget = -1;
                 }
             Starts.RemoveAll(s => s.Node == id);
+            foreach (DialogueNode n in Nodes) n.Routes.RemoveAll(s => s.Node == id);
         }
 
         public string ToJson() { return JsonUtility.ToJson(this, true); }
@@ -119,6 +161,7 @@ namespace OFFalloutEditor
         {
             DialogueGraph g = JsonUtility.FromJson<DialogueGraph>(json);
             if (g == null || g.Nodes == null) throw new FormatException("This is not a dialogue file.");
+            g.ScriptName = (g.ScriptName ?? "").Trim();
             return g;
         }
 
@@ -128,19 +171,24 @@ namespace OFFalloutEditor
             var issues = new List<string>();
             if (!DialogueDocument.IsValidName(ScriptName + ".MSG", out string nameError)) issues.Add("Script name: " + nameError);
             if (Nodes.Count == 0) issues.Add("The dialogue has no nodes.");
-            if (Starts.Count == 0) issues.Add("No start rule: the NPC never talks.");
+            if (Starts.Count == 0 && !IsFromGame) issues.Add("No start rule: the NPC never talks.");
             foreach (DialogueStart s in Starts) if (Find(s.Node) == null) issues.Add("A start rule points at a missing node.");
             foreach (DialogueNode n in Nodes)
             {
-                if (string.IsNullOrWhiteSpace(n.NpcText)) issues.Add(n.Title + ": the NPC line is empty.");
-                if (n.Replies.Count == 0) issues.Add(n.Title + ": no replies, so the player cannot leave it.");
-                if (n.Replies.Count > 19) issues.Add(n.Title + ": more than 19 replies.");
+                if (string.IsNullOrWhiteSpace(n.NpcText) && !n.IsSilent && n.Msg == 0 && n.Lines.Count == 0 && n.Procedure.Length == 0) issues.Add(n.Title + ": the NPC line is empty.");
+                if (n.Replies.Count == 0 && !n.IsSilent && !IsFromGame) issues.Add(n.Title + ": no replies, so the player cannot leave it.");
+                if (n.Routes.Any(s => Find(s.Node) == null)) issues.Add(n.Title + ": a rule that goes on points at a missing node.");
+                if (n.Replies.Count > 19 && n.Code.Length == 0) issues.Add(n.Title + ": more than 19 replies.");
                 foreach (DialogueReply r in n.Replies)
                 {
                     if (r.Target >= 0 && Find(r.Target) == null) issues.Add(n.Title + ": a reply points at a missing node.");
                     if (r.Check != CheckKind.None && r.FailTarget >= 0 && Find(r.FailTarget) == null) issues.Add(n.Title + ": a failed check points at a missing node.");
                 }
             }
+            if (AllConditionLists().SelectMany(l => l).Where(c => c.Kind == CondKind.Script).Select(c => DialogueScript.TestProblem(c.Text)).FirstOrDefault(p => p != null) is string bad) issues.Add("A script condition cannot run: " + bad + ".");
+            CheckActions(issues);
+            foreach (var p in DialogueScript.All(this))
+                if (DialogueScript.Problem(p.Value.Text) is string wrong) issues.Add(p.Key.Title + ": the script cannot run: " + wrong + ".");
             return issues;
         }
 
@@ -160,31 +208,24 @@ namespace OFFalloutEditor
                 if (hidden > 0) warnings.Add(n.Title + ": when all replies show, " + hidden + " do(es) not fit the dialogue window and cannot be picked. It holds nine lines, or eight short replies. Shorten them or split the node.");
                 if (n.Replies.Count > 0 && !DialogueFit.LowIntCanAnswer(n)) warnings.Add(n.Title + ": a player with Intelligence 3 or less has no reply, so the talk ends here for them. Add a dumb reply.");
             }
+            if (DialogueScript.All(this).Any(p => DialogueScript.NamesLocal(p.Value.Text))) warnings.Add("A script names a local variable. Use its number, so the editor can count it and does not use the same one.");
             CheckLocalVars(warnings, scriptsLst);
             return warnings;
         }
 
-        /// <summary>How many local variables the script needs: the highest local variable number used, plus one.</summary>
-        public int LocalVarCount()
-        {
-            var conds = Starts.SelectMany(s => s.Conditions).Concat(Nodes.SelectMany(n => n.Replies.SelectMany(r => r.Conditions)));
-            var acts = Nodes.SelectMany(n => n.OnEnter.Concat(n.Replies.SelectMany(r => r.Actions)));
-            int max = -1;
-            foreach (DialogueCondition c in conds) if (c.Kind == CondKind.LocalVar) max = Math.Max(max, c.Ref);
-            foreach (DialogueAction a in acts) if (a.Kind == ActionKind.SetLocal || a.Kind == ActionKind.AddLocal) max = Math.Max(max, a.Ref);
-            return max + 1;
-        }
 
         private void CheckLocalVars(List<string> issues, string scriptsLst)
         {
             int need = LocalVarCount();
-            if (need <= 0) return;
+            if (need <= 0 || need <= GameLocals) return;
             string advice = "The dialogue uses " + need + " local variable" + (need == 1 ? "" : "s") + ". The script's line in scripts.lst must have \"# local_vars=" + need + "\" (or more), or the game cannot keep them.";
             string[] lines = scriptsLst?.Replace("\r", "").Split('\n');
-            if (lines == null || ScriptIndex < 0 || ScriptIndex >= lines.Length) { issues.Add(advice); return; }
+            // A script the list does not have yet gets its line, with the right number, when it is added.
+            if (lines != null && !DialogueSetup.IsLineOf(lines, ScriptIndex, ScriptName)) return;
+            if (lines == null) { issues.Add(advice); return; }
             var m = System.Text.RegularExpressions.Regex.Match(lines[ScriptIndex], @"local_vars\s*=\s*(\d+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
             int have = m.Success ? int.Parse(m.Groups[1].Value) : 0;
-            if (have < need) issues.Add(advice + " Now it says " + have + ".");
+            if (have < need) issues.Add(advice + " Now it says " + have + ". Export to game changes it for you.");
         }
     }
 }

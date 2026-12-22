@@ -23,7 +23,9 @@ namespace OFFalloutEditor
             int at = Array.IndexOf(tools, tool);
             int picked = GUILayout.SelectionGrid(at, UiTips.Tips(names, "Tool:"), 2);
             if (picked != at && picked >= 0) { tool = tools[picked]; canvasDirty = true; GUIUtility.ExitGUI(); }
+            if (title == "Ground") DrawGroundPanel();
             GUI.enabled = moduleEdit == null;
+            if (title == "Buildings" && GUILayout.Button(Tip("Tilesets..."))) { OpenTilesets(); GUIUtility.ExitGUI(); }
             if (tools.Contains(ToolMode.Ruin) && GUILayout.Button(Tip("Cave planner..."))) { OpenCavePlanner(); GUIUtility.ExitGUI(); }
             GUI.enabled = true;
             GUILayout.Space(5);

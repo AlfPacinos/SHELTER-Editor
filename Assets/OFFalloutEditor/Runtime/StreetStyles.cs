@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// Streets as the game's maps lay them out: a band of road tiles with a band of curb (sidewalk) tiles on each side,
     /// such as New Reno's 2 curb + 5 road + 2 curb. Learned per direction, so each curb tile faces the road the right way.
     /// </summary>
-    public sealed class StreetStyles
+    public sealed partial class StreetStyles
     {
         public sealed class Profile
         {
@@ -16,8 +16,12 @@ namespace OFFalloutEditor
             public int Dir, Left, Width, Right, Count;
             /// <summary>Per cross offset and along parity: tile -> count.</summary>
             public Dictionary<int, int>[,] Tiles;
+            /// <summary>For roads of the user: the tile of each place, "Repeat" rows of Span tiles, and which tiles are road.</summary>
+            public int[] Fixed;
+            public int Repeat = 1;
+            public readonly HashSet<int> RoadTiles = new HashSet<int>();
             public int Span { get { return Left + Width + Right; } }
-            public string Label { get { return Road + " with " + Side + " (" + Width + " wide)"; } }
+            public string Label { get { return Fixed != null ? "* " + Side : Road + " with " + Side + " (" + Width + " wide)"; } }
         }
 
         private readonly TileBlend blend;
@@ -98,13 +102,14 @@ namespace OFFalloutEditor
         /// <summary>Street kinds (road and side families) seen often enough in both directions, most used first.</summary>
         public List<string> Kinds()
         {
-            return profiles.Values.GroupBy(p => p.Road + "|" + p.Side)
+            return OwnKinds.Concat(profiles.Values.GroupBy(p => p.Road + "|" + p.Side)
                 .Where(g => g.Any(p => p.Dir == 0 && p.Count >= 8) && g.Any(p => p.Dir == 1 && p.Count >= 8))
-                .OrderBy(g => g.First().Road.Contains("road") ? 0 : 1).ThenByDescending(g => g.Sum(p => p.Count)).Select(g => g.Key).ToList();
+                .OrderBy(g => g.First().Road.Contains("road") ? 0 : 1).ThenByDescending(g => g.Sum(p => p.Count)).Select(g => g.Key)).ToList();
         }
 
         public Profile Best(string kind, int dir)
         {
+            if (own.TryGetValue(kind ?? "", out Profile[] mine)) return mine[dir];
             return profiles.Values.Where(p => p.Road + "|" + p.Side == kind && p.Dir == dir && p.Left > 0 && p.Right > 0)
                 .OrderByDescending(p => p.Count).FirstOrDefault();
         }
@@ -157,8 +162,8 @@ namespace OFFalloutEditor
                     if (c < 0 || c >= 100) continue;
                     int s = Sq(dir, a, c);
                     bool roadPart = i >= p.Left && i < p.Left + p.Width;
-                    if (!roadPart && Fam(tiles, s) == p.Road) continue;
-                    int tile = Pick(p.Tiles[i, a & 1], random, roadPart);
+                    if (!roadPart && (p.Fixed != null ? p.RoadTiles.Contains((int)(tiles[s] & 0x0FFF)) : Fam(tiles, s) == p.Road)) continue;
+                    int tile = p.Fixed != null ? p.Fixed[a % p.Repeat * p.Span + i] : Pick(p.Tiles[i, a & 1], random, roadPart);
                     if (tile <= 1) continue;
                     map.SetTileArtId(elevation, s, false, tile, 0, true);
                     changed++;

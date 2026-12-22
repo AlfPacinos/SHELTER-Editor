@@ -91,7 +91,7 @@ namespace OFFalloutEditor
             Quest q = questBook.Quests[selQuest];
             Bold("Quest");
             GUILayout.Label("Pip-Boy text");
-            string d = GUILayout.TextArea(q.Description ?? "", GUILayout.MinHeight(54));
+            string d = TextBox("quest", q.Description, 54f);
             if (d != q.Description) { q.Description = d; questsDirty = true; }
             int[] places = questBook.Places.Keys.ToArray();
             GUILayout.BeginHorizontal();

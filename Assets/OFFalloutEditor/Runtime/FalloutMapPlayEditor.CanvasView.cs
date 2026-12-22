@@ -56,6 +56,7 @@ namespace OFFalloutEditor
             canvas.ShowWallBlockers = ShowToggle(canvas.ShowWallBlockers, "Wall blockers", false);
             canvas.ShowExitGrids = ShowToggle(canvas.ShowExitGrids, "Exit grids", false);
             canvas.ShowLights = ShowToggle(canvas.ShowLights, "Lights", false);
+            SetIdle(ShowToggle(canvas.ShowIdle, "Idle", false));
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
@@ -168,6 +169,7 @@ namespace OFFalloutEditor
                 canvasDirty = false;
             }
             if (canvas.Texture != null) GUI.DrawTexture(canvasRect, canvas.Texture, ScaleMode.StretchToFill, false);
+            DrawIdleCritters(canvasRect);
             canvas.DrawMarkers(canvasRect, map, activeElevation, protos);
             canvas.DrawHoverOverlay(canvasRect, hoverTile);
             DrawPlacementGhost(canvasRect);
@@ -175,6 +177,7 @@ namespace OFFalloutEditor
             DrawMapToolPreview(canvasRect);
             DrawModuleFrame(canvasRect);
             DrawRuinGhost(canvasRect);
+            DrawBlockerMarks(canvasRect);
 
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
             DrawRect(new Rect(canvasRect.x, canvasRect.yMax - 1, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
@@ -228,7 +231,7 @@ namespace OFFalloutEditor
                     break;
                 case ToolMode.Select:
                     {
-                        MapObject hit = map.FindObjectByTile(activeElevation, tile);
+                        MapObject hit = ObjectAt(tile);
                         selectedObject = hit;
                         scriptIndexInput = hit != null ? hit.ScriptIndex.ToString() : "-1";
                         canvasDirty = true;
@@ -238,12 +241,13 @@ namespace OFFalloutEditor
                     }
                 case ToolMode.Delete:
                     {
-                        MapObject hit = map.FindObjectByTile(activeElevation, tile);
+                        MapObject hit = ObjectAt(tile);
                         if (hit == null) { statusMessage = "No object on hex " + tile + " to delete."; break; }
+                        string blockers = RemoveBlockersOf(hit);
                         map.RemoveObject(hit);
                         if (selectedObject == hit) selectedObject = null;
                         MarkDirty();
-                        statusMessage = "Deleted " + ObjectName(hit) + " (id " + hit.Id + ") from hex " + tile + ".";
+                        statusMessage = "Deleted " + ObjectName(hit) + " (id " + hit.Id + ") from hex " + tile + "." + blockers;
                         break;
                     }
                 case ToolMode.Entrance:

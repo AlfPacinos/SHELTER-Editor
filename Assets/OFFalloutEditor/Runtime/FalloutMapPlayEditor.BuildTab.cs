@@ -35,7 +35,7 @@ namespace OFFalloutEditor
                 brushArtId = Mathf.Clamp(IntField("Tile art ID (0-4095)", brushArtId), 0, 4095);
                 brushFlags = Mathf.Clamp(IntField("Tile flags (0-15)", brushFlags), 0, 15);
                 keepTileFlags = GUILayout.Toggle(keepTileFlags, Tip("Keep existing flags"));
-                if (tool == ToolMode.Floor) DrawSandSwitch();
+                DrawSandSwitch();
                 string tileName = protos == null ? null : protos.TileName(brushArtId);
                 Mini("tiles.lst: " + (tileName ?? "unknown (load game folder for names)") + ". ID 1 means no tile.");
                 GUILayout.BeginHorizontal();
@@ -64,6 +64,7 @@ namespace OFFalloutEditor
             {
                 GUILayout.Space(6);
                 Bold("Buildings");
+                if (tool == ToolMode.Building) mergeBuildings = GUILayout.Toggle(mergeBuildings, Tip(" Merge overlapping buildings"));
                 Box(selectedStyle == null ? "Pick a house style in the strip under the map (Buildings). Each style is a real house from the game's maps." : selectedStyle.IsTent ? "Style: " + selectedStyle.Label + " (test). Click the map to put it up whole. Tents have one size and no doors or windows to add." : "Style: " + selectedStyle.Label + " (" + selectedStyle.Doors.Count + " doors, " + selectedStyle.Windows.Count + " windows to copy)");
                 Wrap("Draw building: drag a rectangle; the house is stretched to fit, with its corners, floor and roof. Draw wall: drag one wall at a time; when the walls close a box it becomes a whole house. Add door and Add window: click a straight part of a wall. Undo removes the last step.");
             }
@@ -135,7 +136,7 @@ namespace OFFalloutEditor
                 map.SetTileArtId(activeElevation, i, roof, BrushTileAt(i, roof), brushFlags, keepTileFlags);
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();
-            statusMessage = (roof ? "Roof" : "Floor") + " filled on elevation " + activeElevation + " with " + (sandPlace.HasValue ? "lined-up desert sand." : "tile " + brushArtId + ".");
+            statusMessage = (roof ? "Roof" : "Floor") + " filled on elevation " + activeElevation + " with " + (ActivePattern != null ? "the pattern " + ActivePattern.Name + "." : sandPlace.HasValue ? "lined-up desert sand." : "tile " + brushArtId + ".");
         }
 
         private void ClearTilesNow()

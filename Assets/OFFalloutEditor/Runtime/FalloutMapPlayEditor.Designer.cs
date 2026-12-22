@@ -37,31 +37,36 @@ namespace OFFalloutEditor
 
         private void DrawDesigner()
         {
+            HandleDesignerKeys();
+            TrackGraphChanges(false);
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to map"))) designerOpen = false;
             Divider();
-            if (GUILayout.Button(Tip("New"))) ConfirmLose(graphDirty, "dialogue has", () => { graph = DialogueGraph.CreateNew("NEWNPC"); graphPath = ""; graphDirty = false; selNode = selReply = -1; sim = null; });
-            if (GUILayout.Button(Tip("Open..."))) ConfirmLose(graphDirty, "dialogue has", () => StartPicker(PickerMode.OpenFile, "Open dialogue (.json)", DesignerDir(), "", LoadGraph));
+            if (GUILayout.Button(Tip("New"))) ConfirmLose(graphDirty, "dialogue has", () => { graph = DialogueGraph.CreateNew("NEWNPC"); gameDialogues = null; graphZoom = 1f; graphPan = new Vector2(20, 20); graphPath = ""; graphDirty = false; selNode = selReply = -1; sim = null; });
+            if (GUILayout.Button(Tip("Open..."))) ConfirmLose(graphDirty, "dialogue has", () => { pickerExt = ".JSON"; StartPicker(PickerMode.OpenFile, "Open dialogue (.json)", DesignerDir(), "", LoadGraph); });
+            if (GUILayout.Button(Tip("From game..."))) OpenGameDialogues();
             if (GUILayout.Button(Tip("Save"))) SaveGraph(graphPath);
             if (GUILayout.Button(Tip("Save As..."))) SaveGraph(null);
             Divider();
-            if (GUILayout.Button(Tip("Add node"))) AddNodeAt(new Vector2(graphArea.width * 0.4f, graphArea.height * 0.3f));
+            if (GUILayout.Button(Tip("Add node"))) AddNodeAt(new Vector2(graphArea.width * 0.4f, graphArea.height * 0.3f) / graphZoom);
             GUI.enabled = graph.Find(selNode) != null;
-            if (GUILayout.Button(Tip("Delete node"))) { graph.RemoveNode(selNode); selNode = selReply = -1; graphDirty = true; }
+            if (GUILayout.Button(Tip("Delete node"))) DeleteNode(selNode);
             GUI.enabled = true;
+            DrawGraphUndoButtons();
+            if (GUILayout.Button(Tip("Fit", "Fit dialogue"))) FitGraph();
             Divider();
             if (GUILayout.Button(sim == null ? "Test / Simulate" : "Stop test", sim == null ? GUI.skin.button : accentStyleButton)) ToggleSim();
-            if (GUILayout.Button(Tip("Export to game"))) ExportGraph();
+            if (GUILayout.Button(Tip("Export to game"))) ExportGraph(false);
             GUILayout.FlexibleSpace();
-            GUILayout.Label(graph.ScriptName.ToUpperInvariant() + " - " + graph.NpcName, accentStyle);
+            OneLine(graph.ScriptName.ToUpperInvariant() + " - " + graph.NpcName, accentStyle);
             if (graphDirty) GUILayout.Label("unsaved", miniStyle);
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
             float top = TopBarHeight - 24f, inspectorW = Mathf.Clamp(UiWidth * 0.32f, 320f, 460f);
             graphArea = new Rect(0, top, UiWidth - inspectorW - 4f, UiHeight - top);
-            DrawGraph(graphArea);
+            if (gameDialogues != null) DrawGameDialogues(graphArea); else DrawGraph(graphArea);
             GUILayout.BeginArea(new Rect(UiWidth - inspectorW, top, inspectorW, UiHeight - top));
             if (sim != null) DrawSimPanel(); else DrawInspector();
             KeepTip(); GUILayout.EndArea();
@@ -78,6 +83,7 @@ namespace OFFalloutEditor
             try
             {
                 graph = DialogueGraph.FromJson(File.ReadAllText(path));
+                gameDialogues = null;
                 graphPath = path;
                 graphDirty = false;
                 selNode = selReply = -1;
@@ -105,21 +111,6 @@ namespace OFFalloutEditor
             catch (Exception ex) { ShowMessage("Could not save dialogue", ex.Message); }
         }
 
-        private void ExportGraph()
-        {
-            var issues = graph.Validate();
-            if (string.IsNullOrEmpty(gameFolder)) { ShowMessage("Export to game", "Load the game folder first."); return; }
-            if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues)); return; }
-            var old = DialogueExport.WouldReplace(graph, gameFolder, compilerPath);
-            if (old.Count == 0) { WriteExport(); return; }
-            ShowConfirm("Replace these files?", string.Join("\n", old) + "\n\nThey are already there. Each old file is kept once as .bak; a .bak that is already there stays as it is.", WriteExport);
-        }
-
-        private void WriteExport()
-        {
-            try { ShowMessage("Exported", DialogueExport.Export(graph, gameFolder, compilerPath)); }
-            catch (Exception ex) { ShowMessage("Could not export", ex.Message); }
-        }
 
         private DialogueNode AddNodeAt(Vector2 graphPoint)
         {
@@ -139,16 +130,21 @@ namespace OFFalloutEditor
             return new Vector2(r.xMax + (fail ? 10f : 0f), r.y + NodeHead + NodeText + reply * ReplyRow + ReplyRow * 0.5f);
         }
 
+        private static Rect DeleteRect(Rect node) { return new Rect(node.xMax - 20f, node.y + 1f, 18f, NodeHead - 2f); }
         private DialogueNode NodeAt(Vector2 p) { return graph.Nodes.LastOrDefault(n => NodeRect(n).Contains(p)); }
 
         private void DrawGraph(Rect area)
         {
             Event e = Event.current;
             if (e.type == EventType.Repaint) DrawRect(area, ThemeBg);
-            GUI.BeginGroup(area);
+            Matrix4x4 plain = GUI.matrix;
+            GUI.matrix = plain * Matrix4x4.Scale(new Vector3(graphZoom, graphZoom, 1f));
+            GUI.BeginGroup(new Rect(area.x / graphZoom, area.y / graphZoom, area.width / graphZoom, area.height / graphZoom));
             Vector2 m = e.mousePosition;
-            bool inside = new Rect(0, 0, area.width, area.height).Contains(m);
+            var view = new Rect(0, 0, area.width / graphZoom, area.height / graphZoom);
+            bool inside = view.Contains(m);
             // Arrows first, so the boxes cover their ends.
+            DrawRoutes();
             foreach (DialogueNode n in graph.Nodes)
                 for (int i = 0; i < n.Replies.Count; i++)
                 {
@@ -159,10 +155,18 @@ namespace OFFalloutEditor
                     if (f != null) DrawArrow(PortOf(n, i, true), new Vector2(f.X + graphPan.x, f.Y + graphPan.y + NodeHead), new Color(0.85f, 0.3f, 0.25f));
                 }
             if (linkNode >= 0 && graph.Find(linkNode) != null) DrawArrow(PortOf(graph.Find(linkNode), linkReply, linkFail), m, Color.white);
-            foreach (DialogueNode n in graph.Nodes) DrawNodeBox(n);
-            if (graph.Nodes.Count == 0) GUI.Label(new Rect(20, 20, 400, 22), "Double-click to add a node.", miniStyle);
-            GUI.Label(new Rect(8, area.height - 22, area.width - 16, 20), "Drag a title to move a node. Drag a reply's dot to a node to link it, or to empty space for a new node. Right drag pans. Double-click adds a node.", miniStyle);
+            foreach (DialogueNode n in graph.Nodes) if (NodeRect(n).Overlaps(view)) DrawNodeBox(n);
             HandleGraphInput(e, m, inside);
+            GUI.EndGroup();
+            GUI.matrix = plain;
+            GUI.BeginGroup(area);
+            DrawRect(new Rect(0, 0, area.width, 28f), new Color(0.07f, 0.07f, 0.09f, 0.9f));
+            DrawMoodLegend();
+            if (graph.Nodes.Count == 0) GUI.Label(new Rect(20, 20, 400, 22), "Double-click to add a node.", miniStyle);
+            const string hint = "Wheel zooms, right drag pans. Drag a title to move a node, its x or Delete removes it. Drag a reply up or down to reorder. Drag its dot to a node to link it, or to empty space for a new node. Double-click adds.";
+            float hintHeight = miniWrap.CalcHeight(new GUIContent(hint), area.width - 16f);
+            DrawRect(new Rect(0, area.height - hintHeight - 8f, area.width, hintHeight + 8f), new Color(0.07f, 0.07f, 0.09f, 0.9f));
+            GUI.Label(new Rect(8, area.height - hintHeight - 4f, area.width - 16, hintHeight), hint, miniWrap);
             GUI.EndGroup();
         }
 
@@ -175,18 +179,19 @@ namespace OFFalloutEditor
             {
                 DrawRect(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), selected ? ThemeAccent : ThemeEdge);
                 DrawRect(r, ThemePanel);
-                DrawRect(new Rect(r.x, r.y, r.width, NodeHead), start ? new Color32(70, 92, 60, 255) : ThemeRaised);
+                DrawRect(new Rect(r.x, r.y, r.width, NodeHead), start ? new Color32(70, 92, 60, 255) : n.Code.Length > 0 ? new Color32(92, 74, 48, 255) : n.IsSilent ? new Color32(58, 70, 92, 255) : ThemeRaised);
             }
-            GUI.Label(new Rect(r.x + 6, r.y + 2, r.width - 12, NodeHead - 2), (start ? "START  " : "") + n.Title, boldStyle);
-            GUI.Label(new Rect(r.x + 6, r.y + NodeHead + 2, r.width - 12, NodeText - 4), n.NpcText, miniWrap);
-            if (n.Replies.Count == 0) GUI.Label(new Rect(r.x + 6, r.y + NodeHead + NodeText, r.width - 12, ReplyRow), "(no replies)", miniStyle);
+            GUI.Label(new Rect(r.x + 6, r.y + 2, r.width - 30, NodeHead - 2), (start ? "START  " : "") + n.Title, boldStyle);
+            GUI.Label(DeleteRect(r), Tip("x", "Delete node"), boldStyle);
+            GUI.Label(new Rect(r.x + 6, r.y + NodeHead + 2, r.width - 12, NodeText - 4), NodeWords(n), miniWrap);
+            if (n.Replies.Count == 0) GUI.Label(new Rect(r.x + 6, r.y + NodeHead + NodeText, r.width - 12, ReplyRow), n.IsSilent ? "(goes on at once)" : "(no replies)", miniStyle);
             for (int i = 0; i < n.Replies.Count; i++)
             {
                 DialogueReply rep = n.Replies[i];
                 Rect row = new Rect(r.x, r.y + NodeHead + NodeText + i * ReplyRow, r.width, ReplyRow);
                 if (Event.current.type == EventType.Repaint && selected && i == selReply) DrawRect(row, ThemeHover);
-                string tags = (rep.Conditions.Count > 0 ? "? " : "") + (rep.Check != CheckKind.None ? "% " : "") + (rep.Actions.Count > 0 ? "! " : "");
-                GUI.Label(new Rect(row.x + 6, row.y + 2, row.width - 20, row.height), tags + (rep.Target < 0 && rep.Check == CheckKind.None ? "[end] " : "") + rep.Text, miniStyle);
+                string tags = (DialogueGraph.StopsTalk(rep) ? "[never again] " : "") + (rep.Conditions.Count > 0 ? "? " : "") + (rep.Check != CheckKind.None ? "% " : "") + (rep.Actions.Count > 0 ? "! " : "");
+                GUI.Label(new Rect(row.x + 6, row.y + 2, row.width - 20, row.height), tags + (rep.Target == DialogueReply.GoBack ? "[back] " : rep.Target < 0 && rep.Check == CheckKind.None ? "[end] " : "") + DialogueTexts.Shown(rep.Text, graph), GraphReplyStyle(rep.Reaction));
                 if (Event.current.type == EventType.Repaint)
                 {
                     DrawRect(new Rect(row.xMax - 6, row.y + 6, 8, 8), ThemeAccent);
@@ -197,7 +202,8 @@ namespace OFFalloutEditor
 
         private void HandleGraphInput(Event e, Vector2 m, bool inside)
         {
-            if (e.type == EventType.MouseDown && inside)
+            if (e.type == EventType.ScrollWheel && inside) ZoomGraph(e, m);
+            else if (e.type == EventType.MouseDown && inside)
             {
                 if (e.button == 1 || e.button == 2) { graphPanning = true; e.Use(); return; }
                 if (e.button != 0) return;
@@ -213,7 +219,9 @@ namespace OFFalloutEditor
                     selNode = n.Id;
                     float y = m.y - r.y - NodeHead - NodeText;
                     selReply = y >= 0 ? Mathf.Min(n.Replies.Count - 1, (int)(y / ReplyRow)) : -1;
+                    if (DeleteRect(r).Contains(m)) { DeleteNode(n.Id); e.Use(); return; }
                     if (m.y < r.y + NodeHead) dragNode = n.Id;
+                    else if (selReply >= 0) dragReplyNode = n.Id;
                     GUIUtility.keyboardControl = 0;
                     e.Use();
                     return;
@@ -226,6 +234,7 @@ namespace OFFalloutEditor
             {
                 if (graphPanning) { graphPan += e.delta; e.Use(); }
                 else if (dragNode >= 0 && graph.Find(dragNode) is DialogueNode d) { d.X += e.delta.x; d.Y += e.delta.y; graphDirty = true; e.Use(); }
+                else if (dragReplyNode >= 0 && graph.Find(dragReplyNode) is DialogueNode o) { MoveReplyTo(o, selReply, Mathf.FloorToInt((m.y - NodeRect(o).y - NodeHead - NodeText) / ReplyRow)); e.Use(); }
                 else if (linkNode >= 0) e.Use();
             }
             else if (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp)
@@ -241,40 +250,8 @@ namespace OFFalloutEditor
                     }
                 }
                 graphPanning = false;
-                dragNode = linkNode = -1;
+                dragNode = linkNode = dragReplyNode = -1;
             }
-        }
-
-        /// <summary>A straight line with a small head, drawn with rotated rectangles (no line drawing in Play mode IMGUI).</summary>
-        private void DrawArrow(Vector2 a, Vector2 b, Color color)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            Vector2 d = b - a;
-            float len = d.magnitude;
-            if (len < 1f) return;
-            float angle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-            Matrix4x4 old = GUI.matrix;
-            // In short pieces: a long turned rectangle is cut where it would leave the graph before turning.
-            const float piece = 24f;
-            for (float at = 0f; at < len; at += piece)
-            {
-                Vector2 p = a + d * (at / len);
-                Turn(old, angle, p);
-                DrawRect(new Rect(p.x, p.y - 1f, Mathf.Min(piece, len - at), 2f), color);
-                GUI.matrix = old;
-            }
-            GUI.matrix = old;
-            Turn(old, angle, b);
-            DrawRect(new Rect(b.x - 8f, b.y - 4f, 8f, 8f), color);
-            GUI.matrix = old;
-        }
-
-        /// <summary>Turns what is drawn next around a point, inside the interface scale.</summary>
-        private static void Turn(Matrix4x4 scale, float angle, Vector2 pivot)
-        {
-            GUI.matrix = Matrix4x4.identity;
-            GUIUtility.RotateAroundPivot(angle, pivot);
-            GUI.matrix = scale * GUI.matrix;
         }
     }
 }

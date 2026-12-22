@@ -35,6 +35,18 @@ namespace OFFalloutEditor
             if (Event.current.type == EventType.Repaint) DrawRect(line, new Color(0.87f, 0.62f, 0.2f, 0.35f));
             GUILayout.Space(4);
         }
+        private readonly System.Collections.Generic.Dictionary<string, float> textBoxWidths = new System.Collections.Generic.Dictionary<string, float>();
+
+        /// <summary>A text box that grows with its text. The key names the box; its width comes from the last time it was drawn.</summary>
+        private string TextBox(string key, string text, float least)
+        {
+            if (!textBoxWidths.TryGetValue(key, out float width)) width = 300f;
+            float height = GUI.skin.textArea.CalcHeight(new GUIContent(text ?? ""), width);
+            string typed = GUILayout.TextArea(text ?? "", GUILayout.Height(Mathf.Max(least, height)));
+            if (Event.current.type == EventType.Repaint) textBoxWidths[key] = GUILayoutUtility.GetLastRect().width;
+            return typed;
+        }
+
         /// <summary>A label as wide as its text, so it never wraps inside a bar.</summary>
         private static void OneLine(string text, GUIStyle style)
         {
@@ -74,7 +86,7 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
-            value = GUILayout.TextField(value ?? "", GUILayout.ExpandWidth(true));
+            value = GUILayout.TextField(value ?? "", GUILayout.MinWidth(50), GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
             return value;
         }
@@ -106,7 +118,7 @@ namespace OFFalloutEditor
             index = Mathf.Clamp(index, 0, options.Length - 1);
             GUILayout.BeginHorizontal();
             GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
-            if (GUILayout.Button(options[index], GUILayout.ExpandWidth(true)))
+            if (GUILayout.Button(options[index], GUILayout.MinWidth(60f), GUILayout.ExpandWidth(true)))
                 openChoiceKey = openChoiceKey == key ? null : key;
             GUILayout.EndHorizontal();
             if (openChoiceKey == key)

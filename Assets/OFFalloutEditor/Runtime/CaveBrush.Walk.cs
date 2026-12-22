@@ -5,6 +5,20 @@ namespace OFFalloutEditor
 {
     public sealed partial class CaveBrush
     {
+        /// <summary>Squares within the margin of the open squares: the ones a cave changes.</summary>
+        public static HashSet<int> Around(IEnumerable<int> open, int margin)
+        {
+            var set = new HashSet<int>();
+            foreach (int s in open)
+                for (int dy = -margin; dy <= margin; dy++)
+                    for (int dx = -margin; dx <= margin; dx++)
+                    {
+                        int x = s % 100 + dx, y = s / 100 + dy;
+                        if (x >= 0 && y >= 0 && x < 100 && y < 100) set.Add(y * 100 + x);
+                    }
+            return set;
+        }
+
         /// <summary>
         /// The squares a critter can really walk on in an original cave: hexes reached from the start, the exit grids and
         /// the critters, around boulders and cliffs. A square counts when at least two of its four hexes are reached.

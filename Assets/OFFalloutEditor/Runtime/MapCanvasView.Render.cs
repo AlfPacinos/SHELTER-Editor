@@ -45,8 +45,9 @@ namespace OFFalloutEditor
 
             RedrawsDone++;
             int tileSprites, objectSprites;
-            MapScenePainter.Render(sceneBuffer, texW, texH, map, elevation, Art, Zoom, viewCenterX, viewCenterY, out tileSprites, out objectSprites, ShowRoofs, ShowWalls, ShowObjects, ShowCritters);
+            MapScenePainter.Render(sceneBuffer, texW, texH, map, elevation, Art, Zoom, viewCenterX, viewCenterY, out tileSprites, out objectSprites, ShowRoofs, ShowWalls, ShowObjects, ShowCritters, scene);
             LastSpriteCount = tileSprites + objectSprites;
+            idleSceneNew = true;
 
             for (int y = 0; y < texH; y++)
             {
@@ -208,6 +209,9 @@ namespace OFFalloutEditor
         {
             if (x < 0 || y < 0 || x >= texW || y >= texH) return;
             int i = (texH - 1 - y) * texW + x;
+            // The top byte of the picture keeps how much of the map shows through here, for the moving critters.
+            ref uint under = ref sceneBuffer[y * texW + x];
+            under = (under & 0xFFFFFFu) | (under >> 24) * (255u - color.a) / 255u << 24;
             // See-through colours (the grid) are mixed with what is already drawn.
             pixels[i] = color.a == 255 ? color : (Color32)Color.Lerp(pixels[i], color, color.a / 255f);
             if (color.a != 255) pixels[i].a = 255;
@@ -220,6 +224,7 @@ namespace OFFalloutEditor
             pixels = null;
             sceneBuffer = null;
             DisposeHover();
+            DisposeIdle();
         }
     }
 }
