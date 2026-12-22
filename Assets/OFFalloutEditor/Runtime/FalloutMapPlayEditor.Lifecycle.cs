@@ -41,7 +41,7 @@ namespace OFFalloutEditor
                 gameFolder = "";
                 foreach (string guess in guesses)
                 {
-                    if (File.Exists(Path.Combine(guess, "master.dat")))
+                    if (FolderArchive.HasMaster(guess))
                     {
                         gameFolder = guess;
                         break;
@@ -258,6 +258,7 @@ namespace OFFalloutEditor
         private void CreateMap(FalloutGame game)
         {
             map = FalloutMap.CreateNew("NEWMAP.MAP", game);
+            mapsMade++;
             newMapGame = game;
             currentPath = null;
             dirty = false;

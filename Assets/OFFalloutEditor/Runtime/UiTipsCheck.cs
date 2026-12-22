@@ -42,6 +42,7 @@ namespace OFFalloutEditor
             ["Check:fixMapNumber"] = "Give the map the number it has in the game's maps.txt.",
             ["Check:fixEdges"] = "Set the missing or wrong edges to the full map.",
             ["Check:fixBlockers"] = "Add blockers under wide scenery and containers on all elevations. Nothing gets cut off from the rest of the map.",
+            ["Check:fixBackFloor"] = "Lay the floor of each house on under its back wall, on all elevations. One Undo takes it back.",
             ["Check:music"] = "Open the Map tab, where the music of the map is chosen.",
             ["Check:entrance"] = "Take the Set entrance tool. Then click the hex where the player starts.",
             ["Check:exits"] = "Take the Exit grids tool to draw a way off the map.",

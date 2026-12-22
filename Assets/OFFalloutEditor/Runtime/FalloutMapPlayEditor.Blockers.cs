@@ -87,7 +87,7 @@ namespace OFFalloutEditor
             Event e = Event.current;
             bool typing = tileTextFor != null && tileTextKind == kind;
             string control = TileControl + kind;
-            if (typing && (tileTextFor != selectedObject || (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)))) { CommitTileText(); typing = false; GUIUtility.ExitGUI(); }
+            if (typing && (tileTextFor != selectedObject || (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)))) { CommitTileText(); typing = false; if (e.type == EventType.KeyDown) GUIUtility.keyboardControl = 0; GUIUtility.ExitGUI(); }
             string shown = typing ? tileText : value;
             GUILayout.BeginHorizontal();
             GUILayout.Label(Tip(label, tip), GUILayout.Width(fieldLabelWidth));

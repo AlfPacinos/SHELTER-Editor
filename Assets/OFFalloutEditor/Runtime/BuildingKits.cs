@@ -62,7 +62,7 @@ namespace OFFalloutEditor
                 if (k.Key == "panel") k.FrontFirst = "nec002";
                 if (k.Key == "dark") k.FrontFirst = "nec041";
                 if (k.Key == "shack" || k.Key == "patched") k.RightStart = 1;
-                if (k.Key == "adobe") { k.Adobe = true; k.LeftStart = 3; k.RightStart = 1; }
+                if (k.Key == "adobe") { k.Adobe = true; k.LeftStart = 3; k.RightStart = 1; k.InnerCorners = new[] { "adb1033", "adb1034", "adb1032", "adb1035" }; }
             }
             return kits;
         }

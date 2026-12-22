@@ -79,7 +79,7 @@ namespace OFFalloutEditor
 
         private static bool HoldsGame(string dir, int deep)
         {
-            try { return Directory.Exists(dir) && (File.Exists(Path.Combine(dir, "master.dat")) || (deep > 0 && Directory.GetDirectories(dir).Any(d => HoldsGame(d, deep - 1)))); }
+            try { return Directory.Exists(dir) && (FolderArchive.HasMaster(dir) || (deep > 0 && Directory.GetDirectories(dir).Any(d => HoldsGame(d, deep - 1)))); }
             catch (UnauthorizedAccessException) { return false; }
         }
 

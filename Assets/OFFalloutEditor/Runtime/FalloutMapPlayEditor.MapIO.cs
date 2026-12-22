@@ -66,11 +66,17 @@ namespace OFFalloutEditor
             }
         }
 
+        /// <summary>The name of the map being opened from the game's archives.</summary>
+        private string openingName;
+
         private void LoadMapData(byte[] data, string sourcePath)
         {
             if (moduleEdit != null) throw new InvalidOperationException("A cave module is open. Save it or go back to the modules first.");
             if (data == null) throw new InvalidDataException("The map file is empty.");
             FalloutMap loaded = FalloutMapIO.ReadBytes(data, SubtypeResolver);
+            // Some mods have another name inside the map than the file has, too long to be saved. The game goes by the file.
+            string fileName = sourcePath != null ? Path.GetFileNameWithoutExtension(sourcePath) + ".MAP" : openingName;
+            if (!MapNaming.IsValidMapName(loaded.Name, out _) && MapNaming.IsValidMapName(fileName, out _)) loaded.Name = MapNaming.Normalize(fileName);
             map = loaded;
             // A .SAV belongs to a saved game: Save asks for a new file instead of writing over it.
             currentPath = sourcePath != null && sourcePath.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase) ? null : sourcePath;
@@ -172,7 +178,7 @@ namespace OFFalloutEditor
                 gameStatus = "Game data: " + protos.LoadedFileCount + " prototypes, " + protos.ScriptNames.Length + " scripts, " + protos.TileNames.Length + " tile names (" + gameFs.ArchiveSummary + ")." + (gameFs.ModNames.Count > 0 ? " Mods: " + gameFs.ModSummary + "." : "");
                 canvasDirty = true;
                 if (showResult)
-                    ShowMessage("Game data loaded", protos.LoadedFileCount + " prototypes were loaded from:\n" + gameFolder + "\n\n" + (gameFs.ModNames.Count > 0 ? "Mods loaded from mods\\" + ModOrder.FileName(gameFolder) + ": " + gameFs.ModSummary + "\n\n" : "") + "You can now open maps from the game and place real objects.");
+                    ShowMessage("Game data loaded", protos.LoadedFileCount + " prototypes were loaded from:\n" + gameFolder + "\n\n" + (gameFs.ModNames.Count > 0 ? "Mods loaded from mods\\" + ModOrder.FileName(gameFolder) + ": " + gameFs.ModSummary + "\n\n" : "") + (gameFs.HasCritters ? "" : "This folder has no critter.dat, so many people have no picture. The game needs that file too: copy it from Fallout 2.\n\n") + "You can now open maps from the game and place real objects.");
             }
             catch (Exception ex)
             {
@@ -194,7 +200,8 @@ namespace OFFalloutEditor
             {
                 byte[] data = gameFs.ReadMapForEdit(mapName);
                 if (data == null) throw new FileNotFoundException("Map " + mapName + " was not found in the game folder or archives.");
-                LoadMapData(data, null);
+                openingName = mapName;
+                try { LoadMapData(data, null); } finally { openingName = null; }
                 statusMessage = "Loaded " + map.Name + " from the game data. Save As writes your edited copy.";
                 pendingShowGameMapPicker = false;
                 hasPendingShowGameMapPicker = true;

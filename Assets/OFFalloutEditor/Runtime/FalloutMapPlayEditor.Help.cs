@@ -60,6 +60,7 @@ namespace OFFalloutEditor
         /// <summary>The page about what the user is doing now, for F1.</summary>
         private string HelpContext()
         {
+            if (tutorialOpen) return "tutorial";
             if (introOpen) return "start";
             if (modsOpen) return "mods";
             if (fixboyOpen) return "fixboy";
@@ -76,7 +77,6 @@ namespace OFFalloutEditor
             if (linkPickOpen) return "connect";
             if (designerOpen) return "dialogue";
             if (questEditorOpen) return "quests";
-            if (guide != null) return "firstmap";
             if (groundOpen && tab == SideTab.Build && tool == ToolMode.Select) return "groundfill";
             switch (tool)
             {
@@ -137,6 +137,7 @@ namespace OFFalloutEditor
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
             if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
+            if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();
             GUI.enabled = true;
             Divider();
             List<HelpBook.Page> all = helpBook.Pages.ToList();

@@ -16,7 +16,9 @@ namespace OFFalloutEditor
         private void OnGUI()
         {
             ApplyUiSize();
+            MakeRoomForStrip();
             DrawGui();
+            DrawLessonStrip();
             DrawTooltip();
         }
 
@@ -34,6 +36,7 @@ namespace OFFalloutEditor
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
             HandleCloseKey();
             if (introOpen) { DrawIntro(); return; }
+            if (tutorialOpen) { DrawTutorialMenu(); return; }
             if (modsOpen) { DrawMods(); return; }
             if (modExportOpen) { DrawModExport(); return; }
             if (modCheckOpen) { DrawModCheck(); return; }
@@ -65,9 +68,7 @@ namespace OFFalloutEditor
             if (dayOpen && (dayMap != map || uses == null)) dayOpen = dayPicking = false;
             if (dayOpen) DrawDay(); else DrawSideTabs();
             KeepTip(); GUILayout.EndArea();
-            float guideHeight = guide != null && moduleEdit == null ? GuideHeight : 0f;
-            if (guideHeight > 0f) DrawGuide(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 8f, guideHeight - 4f));
-            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight + guideHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight - guideHeight));
+            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
             DrawCanvasArea();
             KeepTip(); GUILayout.EndArea();
         }

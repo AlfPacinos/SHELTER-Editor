@@ -5,7 +5,7 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>The repairs the Check tab can do, in the order they are done. None: a person has to decide.</summary>
-    public enum MapFix { None, Level, Start, StartTurn, Place, Id, Name, Turn, Stored, Pointer, Broken, Quantity, Script, MapScript, MapNumber, Edges, Blockers }
+    public enum MapFix { None, Level, Start, StartTurn, Place, Id, Name, Turn, Stored, Pointer, Broken, Quantity, Script, MapScript, MapNumber, Edges, Blockers, BackFloor }
 
     /// <summary>The place in the editor where a person can do something about an issue.</summary>
     public enum MapHelp { None, Music, Entrance, Exits, Floor, WorldMap }

@@ -15,9 +15,9 @@ namespace OFFalloutEditor
         /// <summary>Where "leave the loop" and "next round" jump to.</summary>
         private struct Loop { public int Start, End; }
 
-        private void ReadProcedure(ScriptProcedure p)
+        private void ReadProcedure(ScriptProcedure p, int end)
         {
-            int at = p.Body, end = p.End;
+            int at = p.Body;
             while (Op(at) == PushBase || Op(at) == CriticalStart) at += 2;
             // The end of every procedure: clean up and go back.
             foreach (int op in new[] { PopReturn, CriticalDone, PopBase, PopToBase }) if (end - 2 >= at && Op(end - 2) == op) end -= 2;
@@ -114,6 +114,7 @@ namespace OFFalloutEditor
                     case Jump:
                     {
                         int to = Address(Is(Mark.Address, Take(stack, here)), here);
+                        if (to == 0) throw Bad("A broken jump to the start of the file", here);
                         if (loop.End == 0 || (to != loop.End && to != loop.Start)) throw Bad("A jump that is not part of a loop", here);
                         steps.Add(new ScriptStep { Kind = to == loop.End ? StepKind.Break : StepKind.Continue });
                         break;
@@ -172,6 +173,7 @@ namespace OFFalloutEditor
         {
             ScriptExpr test = Take(stack, here);
             int no = Address(Is(Mark.Address, Take(stack, here)), here), after = no, yesEnd = no;
+            if (no == 0) throw Bad("A broken jump to the start of the file", here);
             if (no > end || no < at) throw Bad("A test that jumps out of its place", here);
             if (no - 8 >= at && Op(no - 2) == Jump && IsPush(Op(no - 8)))
             {

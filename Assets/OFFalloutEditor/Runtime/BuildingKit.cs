@@ -20,6 +20,8 @@ namespace OFFalloutEditor
         public readonly string[][] Walls = new string[4][];
         /// <summary>Corner art: back left, back right, front left, front right.</summary>
         public string[] Corners = new string[4];
+        /// <summary>Adobe corners that point into the house, where two buildings are joined; the same order. Null for other styles.</summary>
+        public string[] InnerCorners;
         /// <summary>The narrow piece right after the front left corner, when the style has its own.</summary>
         public string FrontFirst;
         /// <summary>Other straight wall art of the style, never drawn but accepted beside a door or window.</summary>
@@ -74,6 +76,7 @@ namespace OFFalloutEditor
             if (needed.Any(n => !byArt.ContainsKey(n))) return false;
             foreach (string n in needed.Concat(Extra).Concat(Openings).Concat(Doors).Concat(Joints == null ? new string[0] : Joints.Names).Distinct())
                 if (byArt.TryGetValue(n, out ProtoInfo p)) { Protos[n] = p; all.Add(p.Pid); }
+            if (InnerCorners != null) foreach (string n in InnerCorners) if (byArt.TryGetValue(n, out ProtoInfo p)) { Protos[n] = p; all.Add(p.Pid); drawn.Add(p.Pid); }
             if (Joints != null) foreach (string n in BuildingGlass.Panes) if (byArt.TryGetValue(n, out ProtoInfo p)) { Protos[n] = p; all.Add(p.Pid); }
             foreach (string n in Openings) if (Protos.TryGetValue(n, out ProtoInfo p)) openings.Add(p.Pid);
             foreach (string n in Doors) if (Protos.TryGetValue(n, out ProtoInfo p)) doors.Add(p.Pid);

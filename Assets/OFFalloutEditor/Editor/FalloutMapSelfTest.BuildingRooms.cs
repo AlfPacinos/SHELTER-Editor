@@ -63,7 +63,6 @@ namespace OFFalloutEditor
                     t.Stamp(map, 0, db, 91, 81, 107, 99);
                     BuildingEdit door = BuildingTemplates.AddOpening(map, 0, db, styles, BHex(91, 90), true);
                     int doors = map.Objects[0].Count(o => BuildingTemplate.IsDoor(db, o.Pid));
-                    string before = Picture(map);
                     BuildingEdit e;
                     if (lines)
                     {
@@ -73,7 +72,6 @@ namespace OFFalloutEditor
                         e = BuildingTemplates.DrawWall(map, 0, db, t, BHex(81, 97), BHex(90, 97), styles);
                     }
                     else e = BuildingRooms.Box(map, 0, db, styles, t, 81, 83, 91, 97)?.Draw() ?? new BuildingEdit { Message = "no plan" };
-                    if (t.Kit.Adobe) { Want(e.Message.Contains("Adobe walls are rounded") && (lines || Picture(map) == before), which + "adobe was not refused: " + e.Message); continue; }
                     Want(e.Done && e.Message.Contains("shares a wall"), which + e.Message);
                     Want(door.Done && map.Objects[0].Count(o => BuildingTemplate.IsDoor(db, o.Pid)) == doors, which + "the door is gone");
                     Want(!Reaches(map, db, true, 40, 40, 86, 90) && Reaches(map, db, true, 86, 90, 99, 90) && !Reaches(map, db, false, 86, 90, 99, 90), which + "the door does not join the two");
@@ -92,7 +90,7 @@ namespace OFFalloutEditor
                     BuildingEdit e = BuildingTemplates.DrawWall(blocked, 0, db, t, BHex(83, y), BHex(109, y), styles);
                     Want(!e.Done && e.Message.Contains("door or window") && Picture(blocked) == before, "wall on a door: " + e.Message);
                 }
-                Check(problems.Count == 0, t.Label + ": inner walls, rooms and " + (t.Kit.Adobe ? "the refusal of a shared wall" : "shared walls") + " are closed, whole and joined by doors" + (problems.Count > 0 ? ": " + problems.Count + " PROBLEMS " + string.Join("; ", problems.Take(8)) : ""));
+                Check(problems.Count == 0, t.Label + ": inner walls, rooms and " + "shared walls" + " are closed, whole and joined by doors" + (problems.Count > 0 ? ": " + problems.Count + " PROBLEMS " + string.Join("; ", problems.Take(8)) : ""));
             }
             TestBuildingDrags(db, art, styles);
             TestBuildingsInCaves(db, art, styles);
@@ -132,9 +130,8 @@ namespace OFFalloutEditor
                 Check(all && undone && last.Contains("shares a wall"), "A house, an inner wall, a room and a house next door take one Undo each: " + last);
 
                 Drag("adobe", "Building", 81, 81, 101, 101);
-                hand.Set("dirty", false);
-                bool changed = Drag("adobe", "Building", 101, 85, 115, 95);
-                Check(!changed && !hand.Get<bool>("dirty") && hand.Status.Contains("Adobe"), "A house that cannot stand there changes nothing and says why: " + hand.Status);
+                bool shared = Drag("adobe", "Building", 101, 85, 115, 95) && hand.Status.Contains("shares a wall");
+                Check(shared && Drag("brick", "Building", 91, 91, 121, 121) && hand.Status.Contains("Merged"), "An adobe house takes a neighbour at its wall, and a brick house merges with both: " + hand.Status);
             }
         }
     }

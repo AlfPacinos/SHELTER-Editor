@@ -154,6 +154,7 @@ namespace OFFalloutEditor
                 statusMessage = "New exit grids lead" + LinkWords(to).Substring("Leads".Length) + " Drag on the map to place them.";
                 return;
             }
+            linksSet++;
             StartMapStep();
             foreach (MapObject o in all) to.Write(o, map.Version);
             string back = goBack ? " " + MakeWayBack(from, all, to) : "";

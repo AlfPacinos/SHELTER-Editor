@@ -58,7 +58,10 @@ namespace OFFalloutEditor
             foreach (ScriptProcedure p in Procedures.Where(p => p.HasBody))
             {
                 p.End = starts.First(s => s > p.Body);
-                try { ReadProcedure(p); }
+                // Some files have a few loose bytes behind the last procedure.
+                int last = p.End;
+                if (last == d.Length) for (int end = p.Body + (last - p.Body) / 2 * 2; end > p.Body + 2; end -= 2) if (Op(end - 2) == PopReturn) { last = end; break; }
+                try { ReadProcedure(p, last); }
                 catch (Exception ex) when (ex is NotSupportedException || ex is IndexOutOfRangeException || ex is ArgumentException || ex is InvalidOperationException) { p.Problem = ex.Message; p.Steps.Clear(); p.Locals.Clear(); }
             }
         }

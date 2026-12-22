@@ -100,7 +100,12 @@ namespace OFFalloutEditor
                 sum += count;
                 for (int i = 0; i < count; i++)
                 {
-                    var obj = ReadObject(r, map, e, subtypeResolver);
+                    MapObject obj;
+                    try { obj = ReadObject(r, map, e, subtypeResolver); }
+                    catch (InvalidDataException ex) when (map.Objects[e].Count > 0 && map.Objects[e][map.Objects[e].Count - 1] is MapObject last)
+                    {
+                        throw new InvalidDataException(ex.Message + "\n\nReading went wrong after object " + last.Id + " (PID 0x" + ((uint)last.Pid).ToString("X8") + ", hex " + last.Tile + ", elevation " + e + "). The map is damaged, or an item in it was of another kind when the map was saved. The game reads maps by the same rule.", ex);
+                    }
                     map.Objects[e].Add(obj);
                 }
             }

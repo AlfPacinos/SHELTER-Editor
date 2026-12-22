@@ -33,12 +33,13 @@ namespace OFFalloutEditor
             checkWarnings = lastIssues.Count(i => i.Severity == IssueSeverity.Warning);
             ValidationIssue open = OpenScenery();
             if (open != null) hints.Add(open);
+            hints.AddRange(BareBackWalls());
             checkGroups = IssueGroup.Make(lastIssues);
             missingGroups = IssueGroup.Make(hints);
         }
 
-        /// <summary>Blockers are left out of "Fix all": nearly every map of the game leaves some scenery open on purpose.</summary>
-        private static bool IsSimple(ValidationIssue i) { return i.Fix != MapFix.None && i.Fix != MapFix.Blockers; }
+        /// <summary>Blockers and floors under back walls are left out of "Fix all": maps of the game leave some of them open on purpose.</summary>
+        private static bool IsSimple(ValidationIssue i) { return i.Fix != MapFix.None && i.Fix != MapFix.Blockers && i.Fix != MapFix.BackFloor; }
 
         private bool HasMapList { get { return gameFs != null && !gameFs.IsFallout1 && map.Game == FalloutGame.Fallout2; } }
 
@@ -110,6 +111,7 @@ namespace OFFalloutEditor
         {
             CommitPendingEdit();
             if (fix == MapFix.Blockers) { FixBlockers(); return; }
+            if (fix == MapFix.BackFloor) { FixBackFloors(); return; }
             string said = ApplyFix(fix, SimpleIssues(), true);
             FinishFix(said == null ? new List<string>() : new List<string> { said });
             if (said == null || fix != MapFix.Start) return;

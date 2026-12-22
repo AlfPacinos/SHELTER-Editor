@@ -141,7 +141,6 @@ namespace OFFalloutEditor
                 var kept = new HashSet<int>(map.Objects[elevation].Where(o => o != null && o.Tile >= 0 && o.Pid == SceneryBlockers.SeeThroughPid && !walls.Contains(o.Tile)).Select(o => o.Tile));
                 box.RemoveAll(h => kept.Contains(h) && BuildingGeometry.Hx(h) > x0 && BuildingGeometry.Hx(h) < x1 && BuildingGeometry.Hy(h) > y0 && BuildingGeometry.Hy(h) < y1);
                 HashSet<int> shared = SharedWalls(map, elevation, building, box, walls, x0, y0, x1, y1);
-                if (shared.Count >= 5 && t.Kit.Adobe) return new BuildingEdit { Message = BuildingRooms.AdobeAlone };
                 box.RemoveAll(shared.Contains);
                 BuildingTemplate.ClearCells(map, elevation, new HashSet<int>(box), db);
                 BuildingRooms beside = shared.Count < 5 ? null : BuildingRooms.Box(map, elevation, db, styles, t, x0, y0, x1, y1);

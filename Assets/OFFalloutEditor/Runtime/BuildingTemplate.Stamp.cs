@@ -117,8 +117,9 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Lays the floor between the walls, and the roof of the style stretched to the new size. The eaves can give way to the roof next door.</summary>
-        internal int PaintSquares(FalloutMap map, int elevation, int x0, int y0, int w, int h, bool besideOthers = false)
+        internal int PaintSquares(FalloutMap map, int elevation, int x0, int y0, int w, int h, System.Func<int, int, bool> otherRoom = null)
         {
+            bool besideOthers = otherRoom != null;
             int painted = 0;
             for (int y = -RoofMargin; y < h + RoofMargin; y++)
                 for (int x = -RoofMargin; x < w + RoofMargin; x++)
@@ -128,7 +129,10 @@ namespace OFFalloutEditor
                     int sq = BuildingGeometry.SquareOf(hx, hy);
                     uint value = map.Tiles[elevation][sq];
                     uint floor = FloorAt(hx, hy);
-                    bool inside = x >= 0 && y >= 0 && x < w && y < h && floor > MapConstants.NoTile;
+                    // The back wall stands on the far half of its square. The room's floor runs on under it, or a strip of ground shows.
+                    // At the left end it would stick out past the corner, and the left wall hides that place.
+                    bool under = y == -1 && x > 2 && (otherRoom == null || !otherRoom(hx, hy));
+                    bool inside = x >= 0 && (y >= 0 || under) && x < w && y < h && floor > MapConstants.NoTile;
                     if (inside) value = (value & 0xFFFF0000u) | floor;
                     int cx = Math.Max(0, Math.Min(w - 1, x)), cy = Math.Max(0, Math.Min(h - 1, y));
                     uint roof = RoofFor(cx, w, x - cx, cy, h, y - cy);

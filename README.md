@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.6**
+**Version 0.6.7.5**
 
 ## About
 
@@ -12,39 +12,32 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.6-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.7.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.6
+## What's new in 0.6.7.5
 
 **New**
-- **Guided first map**: a strip over the map leads you from an empty map to a walk through it in the game, one step at a time.
-- **Test from here**: point at a hex and press **T** to start the game there. The player can start with items, skills, quest stages and experience of your choice.
-- **Check my mod**: check all your maps, scripts, dialogues and quests together, and find everything they use that is missing.
-- **Quest check**: see which scripts start, move and finish a quest, and whether it can be finished at all.
-- **Shops**: let an NPC sell goods, with its own money and a new stock every few days.
-- **Delivery quest in one step**: choose an item and a reward, and get the Pip-Boy quest and the talk for it.
-- **Random encounters**: choose whom the player can meet on each part of the world map, how often, and what they carry.
-- **A critter's day**: rounds, a daily plan and guard duty for any critter, without writing a script.
-- **Followers**: any NPC can join the player from its dialogue. It walks and runs after the player, waits where it is told, keeps the distance the player asks for, and leaves again. One click adds the whole conversation for it.
-- **Levels and combat for followers**: a companion gains strength with the player, fights the way you choose and says your lines in a fight.
-- **Use items on scenery**: a rope on a well, a crowbar on a crate, a tool on a machine. Choose the item and what happens, and the editor writes the script for you.
-- **Skills on scenery**: let the player use a skill on an object, such as Repair on a generator. An object with a script of its own can keep it.
-- **Cave brush**: paint a cave straight onto the map, and cliffs, boulders and blockers form round it.
-- **Move old work into a mod**: put maps and dialogues from the game's data folder into one of your mods.
+- **Tutorial**: a new button on the start screen. 13 short lessons teach the whole editor, from your first map to your own mod: houses, streets, caves, exits, dialogues from the first line to the finished script, quests, shops, daily plans, the world map and new art. A strip at the bottom of the screen lists every click of a step in order, opens the right tool for you, and sees when you have done it. A checklist at the top right ticks off your steps, like the objectives of a game.
 
 **Improved and fixed**
-- Caves built from **Cave modules** have one unbroken cliff all round, with no seams between the pieces.
+- **Undo after typing**: Ctrl+Z works right after you type a new Tile for an object and press Enter.
+- **Open a dialogue**: Open... starts in the folder where you last saved or opened one.
+- **Back walls**: no strip of bare ground shows any more between the back wall of a house and its floor. For houses you drew before, the Check tab lists them and Fix repairs them.
+- **Sprites** no longer lose their last line of pixels at some zoom levels, which showed as thin lines in walls and floors.
+- **Merging buildings** works with every style: adobe houses join with rounded corners as in the game and can share a wall, and tents open into the building they touch.
+- **Megamod**: a game whose master.dat is an unpacked folder can be opened. Scripts with loose bytes at the end open in the dialogue designer, and maps with a name inside that is too long can be saved.
+- **Damaged maps**: the message says after which object reading went wrong.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, and 6.6 is version 0.6.6. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, and 6.7 is version 0.6.7. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or choose the game folder. You can turn it off. (5.2)
-- **Guided first map**: learn the editor by making a small map. A strip over the map says what to do in nine steps: choose the game folder, make a map, fill the ground, draw a house, add a door, put a person on the map, set the player start, save, and test it in the game. **Show me** opens the right tool, and the next step comes by itself when the last one is done. (6.6)
+- **Tutorial**: learn the editor in 13 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing a talk, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, and your own mod. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
 - **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 

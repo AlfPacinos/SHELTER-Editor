@@ -72,8 +72,13 @@ namespace OFFalloutEditor
             KeepTip(); GUILayout.EndArea();
         }
 
+        /// <summary>The folder of the last dialogue file: exporting makes scripts_src, but the files stay where they were saved.</summary>
+        private const string PrefTalkDir = "OFFalloutEditor.Play.TalkDir";
+
         private string DesignerDir()
         {
+            string last = PlayerPrefs.GetString(PrefTalkDir, "");
+            if (last.Length > 0 && Directory.Exists(last)) return last;
             string dir = string.IsNullOrEmpty(gameFolder) ? "" : Path.Combine(gameFolder, "scripts_src");
             return Directory.Exists(dir) ? dir : DefaultMapDir();
         }
@@ -85,6 +90,7 @@ namespace OFFalloutEditor
                 graph = DialogueGraph.FromJson(File.ReadAllText(path));
                 gameDialogues = null;
                 graphPath = path;
+                PlayerPrefs.SetString(PrefTalkDir, Path.GetDirectoryName(path));
                 graphDirty = false;
                 selNode = selReply = -1;
                 sim = null;
@@ -105,6 +111,7 @@ namespace OFFalloutEditor
                 bool other = !string.Equals(path, graphPath, StringComparison.OrdinalIgnoreCase);
                 SafeFile.Write(path, new System.Text.UTF8Encoding(false).GetBytes(graph.ToJson()), other);
                 graphPath = path;
+                PlayerPrefs.SetString(PrefTalkDir, Path.GetDirectoryName(path));
                 graphDirty = false;
                 statusMessage = "Saved dialogue " + path;
             }

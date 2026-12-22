@@ -11,6 +11,7 @@ Every time you add a new feature, or change an editor behavior, a button, a fiel
 3. Update `README.md` if the summary, self test coverage or test status changes.
 4. Run the batch self test (see `USER_MANUAL.md`, section 16). It must end with `SELF TEST RESULT: ALL PASSED`.
 5. Update the in-tool help (`Assets/OFFalloutEditor/Help/HowToUse.md`) and the tooltips (`Assets/OFFalloutEditor/Runtime/UiTips.cs`) for any button, tool or screen you add or change. The self test checks that every tool, tab and map bar switch has a tooltip and every screen has a help page.
+6. Add every new feature to the in-app Tutorial: a step in a fitting lesson, or a new lesson (`TutorialLessons.cs`, `TutorialLessons.Talks.cs`, `TutorialLessons.Stories.cs`), with **Show me** and, where the editor can see it, automatic detection (`FalloutMapPlayEditor.TutorialLook.cs`). Every step says how it is done: one line on what it is for, then every click in order (`Do(...)`), with the names of buttons between stars. The last line is the one that ends the step. When you add a lesson, update the number of lessons in the README, the manual and the help. Fixes and small settings need no step.
 
 ## Keep scripts short
 

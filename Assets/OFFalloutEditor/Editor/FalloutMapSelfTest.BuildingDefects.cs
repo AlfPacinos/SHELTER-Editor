@@ -85,7 +85,10 @@ namespace OFFalloutEditor
                     uint tile = map.Tiles[0][BuildingGeometry.SquareOf(x, y)], floor = tile & 0x0FFF, roof = (tile >> 16) & 0x0FFF;
                     bool inside = x > r.X0 && x < x1 && y > r.Y0 && y < y1, outside = x < r.X0 || x > x1 || y < r.Y0 || y > y1;
                     if (inside && (floor <= MapConstants.NoTile || floor == PlainGround)) bare++;
-                    if (outside && floor != PlainGround) spill++;
+                    // The floor runs on under the back wall, but not past its left end.
+                    bool under = y == r.Y0 - 1 && x > r.X0 + 2 && x < x1;
+                    if (under && (floor <= MapConstants.NoTile || floor == PlainGround)) bare++;
+                    if (outside && !under && floor != PlainGround) spill++;
                     bool roofed = roof > MapConstants.NoTile;
                     if (inside && !roofed && t.Roof.Count > 0) open++;
                     if (roofed && (x < r.X0 - 2 || x > x1 + 2 || y < r.Y0 - 2 || y > y1 + 2)) far++;

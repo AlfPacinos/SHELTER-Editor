@@ -66,7 +66,7 @@ namespace OFFalloutEditor
             own = index + 1;
             graph = new DialogueGraph { ScriptIndex = index, RefuseText = "" };
             ScriptProcedure bad = code.Unread.FirstOrDefault();
-            if (bad != null) throw new InvalidDataException("The procedure " + bad.Name + " of this script cannot be read: " + bad.Problem + ".");
+            if (bad != null) throw new InvalidDataException("The procedure " + bad.Name + " of this script cannot be read: " + bad.Problem + ". The script is left as it is. You can still change its words in the Dialogue tab.");
             foreach (DialogueEntry e in words.Entries) if (!lines.ContainsKey(e.Id)) { lines[e.Id] = e; graph.Kept.Add(new DialogueKeptLine { Id = e.Id, Sound = e.Sound, Text = e.Text }); }
             effects = new ScriptEffects(code);
             text.OwnList = own;

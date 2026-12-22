@@ -65,7 +65,7 @@ namespace OFFalloutEditor
                 string dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(mapPath));
                 for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
                 {
-                    if (File.Exists(System.IO.Path.Combine(dir, "master.dat"))) return dir;
+                    if (FolderArchive.HasMaster(dir)) return dir;
                     dir = System.IO.Path.GetDirectoryName(dir);
                 }
             }
@@ -87,10 +87,10 @@ namespace OFFalloutEditor
                 throw new DirectoryNotFoundException("The game folder does not exist: " + folder);
             string full = System.IO.Path.GetFullPath(folder).TrimEnd('\\', '/');
             string root = full;
-            if (!File.Exists(System.IO.Path.Combine(root, "master.dat")))
+            if (!FolderArchive.HasMaster(root))
             {
                 string parent = System.IO.Path.GetDirectoryName(root);
-                if (!string.IsNullOrEmpty(parent) && File.Exists(System.IO.Path.Combine(parent, "master.dat"))) root = parent;
+                if (!string.IsNullOrEmpty(parent) && FolderArchive.HasMaster(parent)) root = parent;
             }
             var vfs = new GameFileSystem();
             vfs.GameRoot = root;
@@ -140,7 +140,8 @@ namespace OFFalloutEditor
             string f2ResDat = CfgValue(cfg, "f2_res_dat", "");
             if (f2ResDat.Length > 0) vfs.AddModEntry(root, f2ResDat, false, null);
             vfs.AddBase(root, cfg, "master_dat", "master.dat");
-            vfs.IsFallout1 = vfs.archives.Any(a => a is Dat1Archive);
+            // An unpacked master.dat has no header to tell the game by. Only Fallout 2 has a list of maps.
+            vfs.IsFallout1 = vfs.archives.Any(a => a is Dat1Archive) || vfs.archives.Any(a => a is FolderArchive) && !vfs.FileExists("data/maps.txt");
 
             // Loose files in the game root stay available (old behavior), below every archive.
             vfs.AddLooseDir(root);

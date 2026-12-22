@@ -105,7 +105,7 @@ namespace OFFalloutEditor
             Check(!MapValidator.Validate(map, CompatibilityOptions.None, null, edges).Any(i => i.Fix == MapFix.Start || i.Fix == MapFix.Place), "Check tab: without the game folder there is no Fix that needs to know the free ground");
             // The writer and the editor never see these numbers as they are here, so each repair is tried alone and then all in order.
             List<MapFix> asked = AllIssues(map, db, edges).Select(i => i.Fix).Where(f => f != MapFix.None).Distinct().OrderBy(f => f).ToList();
-            var all = Enum.GetValues(typeof(MapFix)).Cast<MapFix>().Where(f => f != MapFix.None && f != MapFix.Blockers && f != MapFix.MapNumber).ToList();
+            var all = Enum.GetValues(typeof(MapFix)).Cast<MapFix>().Where(f => f != MapFix.None && f != MapFix.Blockers && f != MapFix.BackFloor && f != MapFix.MapNumber).ToList();
             Check(asked.SequenceEqual(all), "Check tab: a broken map offers every kind of repair (missing: " + string.Join(", ", all.Except(asked)) + ")");
             var wrong = asked.Select(f => TryFix(map, f, db, edges)).Where(t => t != null).ToList();
             Check(wrong.Count == 0, "Check tab: each repair alone solves its problem and makes no new one" + (wrong.Count > 0 ? " WRONG: " + string.Join(" | ", wrong) : ""));

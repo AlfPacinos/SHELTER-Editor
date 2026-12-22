@@ -14,7 +14,7 @@ namespace OFFalloutEditor
         private static float uiScale = 1f;
 
         private static float UiWidth { get { return Screen.width / uiScale; } }
-        private static float UiHeight { get { return Screen.height / uiScale; } }
+        private static float UiHeight { get { return Screen.height / uiScale - stripHeight; } }
 
         /// <summary>The scale for a window: a small window gets a smaller one, so the bars still fit.</summary>
         public static float FitUiScale(int size, float width, float height)

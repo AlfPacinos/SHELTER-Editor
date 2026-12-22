@@ -30,7 +30,7 @@ namespace OFFalloutEditor
         {
             Event e = Event.current;
             if (e.type != EventType.KeyDown || e.keyCode != KeyCode.T || e.control || e.command || e.alt || GUIUtility.keyboardControl != 0 || map == null || moduleEdit != null) return;
-            if (hoverTile < 0 || !lastCanvasRect.Contains(e.mousePosition - new Vector2(Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) + 4f, TopBarHeight + (showGameDetails ? 64f : 0f) + (guide != null ? GuideHeight : 0f)))) return;
+            if (hoverTile < 0 || !lastCanvasRect.Contains(e.mousePosition - new Vector2(Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) + 4f, TopBarHeight + (showGameDetails ? 64f : 0f)))) return;
             e.Use();
             TestSetup.Hex = hoverTile;
             TestSetup.Level = activeElevation;

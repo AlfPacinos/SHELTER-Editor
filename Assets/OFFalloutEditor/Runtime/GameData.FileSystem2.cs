@@ -117,10 +117,10 @@ namespace OFFalloutEditor
 
         private void AddArchive(string path, string label)
         {
-            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+            if (string.IsNullOrEmpty(path) || !FolderArchive.IsArchive(path)) return;
             try
             {
-                IArchive archive = Dat1Archive.HasDat1Header(path) ? (IArchive)new Dat1Archive(path) : new DatArchive(path);
+                IArchive archive = Directory.Exists(path) ? new FolderArchive(path) : Dat1Archive.HasDat1Header(path) ? (IArchive)new Dat1Archive(path) : new DatArchive(path);
                 archives.Add(archive);
                 sources.Add(new ArchiveSource(archive, path));
                 if (label != null) ModNames.Add(label);
@@ -135,12 +135,16 @@ namespace OFFalloutEditor
         /// <summary>False for the folder of an add-on that was not installed into its game.</summary>
         public bool HasMaster { get; private set; }
 
+        /// <summary>False when the archive with the pictures of people is missing.</summary>
+        public bool HasCritters { get; private set; }
+
         /// <summary>A main archive under the name the game's settings give it, else under its usual name.</summary>
         private void AddBase(string root, Dictionary<string, string> cfg, string key, string usual)
         {
             string path = ResolvePath(root, CfgValue(cfg, key, usual));
-            if (!File.Exists(path)) path = System.IO.Path.Combine(root, usual);
-            if (key == "master_dat") HasMaster = File.Exists(path);
+            if (!FolderArchive.IsArchive(path)) path = System.IO.Path.Combine(root, usual);
+            if (key == "master_dat") HasMaster = FolderArchive.IsArchive(path);
+            else if (key == "critter_dat") HasCritters = FolderArchive.IsArchive(path);
             AddArchive(path, null);
         }
 

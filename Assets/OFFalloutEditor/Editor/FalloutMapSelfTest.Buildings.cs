@@ -34,6 +34,8 @@ namespace OFFalloutEditor
                 TestBuildingDefects(db, art, styles);
                 TestBuildingRooms(db, art, styles);
                 TestMerge(db, art, styles);
+                TestBackFloors(db, art, styles);
+                TestMergePairs(db, art, styles, tents.Styles());
                 TestBlockersKeep(db, art, styles);
                 TestTilesets(vfs, db, art, styles);
             }

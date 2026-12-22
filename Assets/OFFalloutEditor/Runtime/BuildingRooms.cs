@@ -10,12 +10,14 @@ namespace OFFalloutEditor
     /// </summary>
     public sealed class BuildingRooms
     {
-        internal const string AdobeAlone = "Adobe walls are rounded, so an adobe house cannot share a wall. Leave 2 hexes or more between the houses.";
         private readonly FalloutMap map;
         private readonly int elevation;
         private readonly ProtoDatabase db;
         private readonly BuildingTemplate style;
         private readonly List<BuildingKit> kits;
+        private readonly IList<BuildingTemplate> styles;
+        /// <summary>Adobe walls join in their own way.</summary>
+        private BuildingMerge beside;
         private readonly BuildingTemplates.WallMap walls;
         /// <summary>Hexes a person can stand on inside a building, those under furniture included.</summary>
         private readonly HashSet<(int, int)> inside = new HashSet<(int, int)>();
@@ -25,12 +27,12 @@ namespace OFFalloutEditor
         private readonly HashSet<(int, int)> doorways = new HashSet<(int, int)>();
         /// <summary>The new wall hexes, and the outer piece for each when the wall is one of a new building.</summary>
         private readonly Dictionary<(int, int), string> cells = new Dictionary<(int, int), string>();
-        private bool annex, refused;
+        private bool annex;
         private int x0, y0, w, h, startX, startY;
 
         private BuildingRooms(FalloutMap map, int elevation, ProtoDatabase db, IList<BuildingTemplate> styles, BuildingTemplate style)
         {
-            this.map = map; this.elevation = elevation; this.db = db; this.style = style;
+            this.map = map; this.elevation = elevation; this.db = db; this.style = style; this.styles = styles;
             kits = BuildingAreas.Kits(styles, style);
             walls = new BuildingTemplates.WallMap(map, elevation, db);
             solid.UnionWith(walls.At.Keys.Select(c => BuildingGeometry.Tile(c.Item1, c.Item2)));
@@ -100,7 +102,7 @@ namespace OFFalloutEditor
         {
             int x1 = x0 + w - 1, y1 = y0 + h - 1, shared = 0, foreign = 0, within = 0, floor = 0;
             for (int y = y0 + 1; y < y1; y++)
-                for (int x = x0 + 1; x < x1; x++) { floor++; if (inside.Contains((x, y)) || walls.At.ContainsKey((x, y))) within++; }
+                for (int x = x0 + 1; x < x1; x++) { floor++; if (inside.Contains((x, y)) || (walls.At.ContainsKey((x, y)) && !(y == y0 + 1 && (x & 1) == 0 && KitAt((x, y))?.Adobe == true))) within++; }
             annex = within == 0;
             if (!annex && within < floor) return false;
             Dictionary<(int, int), string> outer = annex ? style.Layout(x0, y0, w, h) : null;
@@ -113,7 +115,11 @@ namespace OFFalloutEditor
                     cells[(x, y)] = annex ? outer[(x - x0, y - y0)] : null;
                 }
             if (cells.Count == 0 || (annex && (shared < 5 || foreign * 2 > shared))) return false;
-            refused = annex && (style.Kit.Adobe || cells.Keys.SelectMany(c => Around(c)).Any(c => KitAt(c)?.Adobe == true));
+            if (annex && (style.Kit.Adobe || cells.Keys.SelectMany(c => Around(c)).Any(c => KitAt(c)?.Adobe == true)))
+            {
+                beside = BuildingMerge.Beside(map, elevation, db, styles, style, x0, y0, w, h);
+                return beside != null;
+            }
             if (annex) for (int y = y0 + 1; y < y1; y++) for (int x = x0 + 1; x < x1; x++) inside.Add((x, y));
             return true;
         }
@@ -132,7 +138,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The hexes that get a wall, for the preview.</summary>
-        public List<int> Outline() { return cells.Keys.Where(c => BuildingGeometry.Inside(c.Item1, c.Item2)).Select(c => BuildingGeometry.Tile(c.Item1, c.Item2)).ToList(); }
+        public List<int> Outline() { return beside != null ? beside.Outline() : cells.Keys.Where(c => BuildingGeometry.Inside(c.Item1, c.Item2)).Select(c => BuildingGeometry.Tile(c.Item1, c.Item2)).ToList(); }
 
         private bool Wall(int x, int y) { return walls.At.ContainsKey((x, y)) || cells.ContainsKey((x, y)); }
         private static int Arms(Func<int, int, bool> wall, int x, int y)
@@ -155,12 +161,8 @@ namespace OFFalloutEditor
         /// <summary>Draws the walls, the joints, and for a new building its floor and roof.</summary>
         public BuildingEdit Draw()
         {
+            if (beside != null) return beside.Draw();
             var result = new BuildingEdit { X0 = x0, Y0 = y0, W = w, H = h };
-            if (refused)
-            {
-                result.Message = AdobeAlone;
-                return result;
-            }
             List<(int, int)> joined = cells.Keys.SelectMany(c => Around(c)).Where(c => walls.At.ContainsKey(c) && !cells.ContainsKey(c)).Distinct().ToList();
             joined.RemoveAll(c => Straight(Arms(Wall, c.Item1, c.Item2)));
             if (joined.Any(InOpening) || cells.Keys.Any(c => Around(c).Any(doorways.Contains)))
@@ -180,7 +182,7 @@ namespace OFFalloutEditor
                 result.Objects += by.PlaceWall(map, elevation, db, joint ?? c.Value ?? Plain(by.Kit, x, y), BuildingGeometry.Tile(x, y));
             }
             Hide(hidden);
-            if (annex) result.Squares = style.PaintSquares(map, elevation, x0, y0, w, h, true);
+            if (annex) result.Squares = style.PaintSquares(map, elevation, x0, y0, w, h, (x, y) => inside.Contains((x, y)));
             result.Done = true;
             result.Message = annex ? "Built a " + w + " x " + h + " hex building that shares a wall with the one beside it (" + style.Label + ")."
                 : w > 0 ? "Drew a room of " + w + " x " + h + " hexes. Use Add door to open it." : "Drew an inner wall of " + cells.Count + " hexes. Use Add door to open it.";

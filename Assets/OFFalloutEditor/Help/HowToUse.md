@@ -14,15 +14,15 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.6**.
+This is version **0.6.7.5**.
 
-New here? Click **Guided first map** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
+New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
 ## The start screen {start}
 The editor opens with a start screen. It shows the version, the game folder in use, and the usual first steps:
 - **Back to** your map: shows when the editor brought back a map you had not saved.
 - **Continue**: open the map file you worked on last. It shows only when there is one.
-- **Guided first map**: make a small map step by step.
+- **Tutorial**: learn the editor in short lessons.
 - **New map**, **Open a map file...** and **Open one of the game's maps...**: the same as **New**, **Open Map...** and **Open from Game...** in the top bar.
 - **World map**: change the places on the world map.
 - **Choose the folder...** or **Change folder...**: pick the Fallout folder. The game's maps and the world map need it.
@@ -31,17 +31,23 @@ The editor opens with a start screen. It shows the version, the game folder in u
 
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
-## Guided first map {firstmap}
-Make a small map from nothing and walk through it in the game.
-1. On the start screen click **Guided first map**. A strip opens over the map.
-2. The strip says what to do now. **Show me** opens the tool or window for it; you do the step yourself.
-3. When a step is done, the next one comes by itself.
+## Tutorial {tutorial}
+Learn the editor in 13 short lessons. You work with the real editor, so what you make is yours to keep.
+1. Click **Tutorial** on the start screen, or press **F1** and click **Tutorial**.
+2. Click **Start** beside a lesson. The next one for you is lit up.
+3. A strip at the bottom says what the step is for and lists every click in order. The names of buttons, tabs and fields are in colour. **Show me** opens the tool or screen for it; you do the step yourself.
+4. When a step is done, the next one comes by itself. Steps that only explain something have **Next**.
+5. The **checklist** at the top right shows all steps of the lesson and ticks them off. Click a step to go to it. Drag its title to move the list, and click **-** to fold it.
 
-The steps: choose the Fallout folder, make a new map, fill the ground, draw a house, add a door, put a person on the map, say where the player starts, save, and test it in the game.
+**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write a talk, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod.
 
-- **Skip step** goes on without doing the step.
-- **Stop guide** closes the strip. Your map stays.
-- All other tools keep working, and **Undo** takes back what you did.
+- A house, door, person, exit or ladder that you make before its step comes counts too.
+- On screens that are full of lists the checklist is hidden; the strip stays.
+- **Skip** goes on without doing the step. **Step back** shows the one before.
+- **More about it** opens the help page of the lesson. **Lessons** goes back to the list.
+- **Stop** closes the strip. What you made stays, and **Undo** still works.
+- The list remembers which lessons you finished.
+- The game only changes when a step saves something, and you click that yourself. To practise without that, skip the step.
 
 ## Load the game folder {gamefolder}
 The editor needs the game's files to show the art and to know the objects.
@@ -52,7 +58,7 @@ The editor needs the game's files to show the art and to know the objects.
 
 The editor remembers the folder. On the first start it also tries the usual places by itself.
 - Mods in `mods\mods_order.txt` are loaded too, in the game's order.
-- Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection work too: choose the folder with their `master.dat`. An add-on without a `master.dat` must first be installed into the game it belongs to.
+- Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection and the Megamod work too: choose the folder with their `master.dat`. It can also be a folder with that name, with the unpacked files in it. An add-on without a `master.dat` must first be installed into the game it belongs to.
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
@@ -126,6 +132,8 @@ Open the **Check** tab. **Problems** lists what is wrong, as **Error**, **Warnin
 **What is missing** gives hints, not errors: no music, no way off the map, ladders that lead nowhere, no floor under the player start, people without a script, empty containers and more. A button opens the tab or takes the tool that helps.
 
 **Fix** on the hint about wide objects adds blockers on all elevations. **Fix all simple problems** leaves this out, because most maps of the game have some open scenery.
+
+**Fix** on the hint about a strip of bare ground lays the floor of a house on under its back wall. Houses drawn with version 0.6.7.2 or older need it. Some houses of the game have such a strip on purpose, so this is left out of **Fix all simple problems** too.
 
 It also walks the map from the player start, through doors, and warns when the start is blocked or no exit can be reached. Critters nobody can walk to are listed as a note: on many maps that is on purpose. Art past line 4096 of its list is a warning too, because maps cannot name it.
 
@@ -364,7 +372,7 @@ There are 16 styles, from shacks and adobe houses to vaults, Navarro, military b
 
 The house gets the size of your box, in steps of two hexes, with floor and roof. It starts without doors and windows: add them with **Add door** and **Add window**.
 
-**Join two buildings:** with **Merge overlapping buildings** on, draw a box over part of another building. The walls between them go, and floor and roof run on. In a yard closed by house walls, turn it off to draw a whole house instead of a room.
+**Join two buildings:** with **Merge overlapping buildings** on, draw a box over part of another building. The walls between them go, and floor and roof run on. This works with every style, also two different ones. A tent keeps its size and is opened where it meets the other building. In a yard closed by house walls, turn it off to draw a whole house instead of a room.
 **Rooms:** a box drawn wholly inside a building is a room of it, with indoor walls.
 
 **Houses side by side:** draw a box against the wall of a house and both share that wall. Its doors stay, and now lead from one to the other. Adobe houses have rounded walls and always stand alone.

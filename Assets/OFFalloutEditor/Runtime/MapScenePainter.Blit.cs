@@ -41,8 +41,8 @@ namespace OFFalloutEditor
             float screenLeft = part.ViewCenterX + (worldLeft - WorldCenterX) * zoom;
             float screenTop = part.ViewCenterY + (worldTop - WorldCenterY) * zoom;
             int x0 = (int)Math.Floor(screenLeft), y0 = (int)Math.Floor(screenTop);
-            int x1 = Math.Min(part.X + part.Width, x0 + Math.Max(1, (int)Math.Ceiling(frame.Width * zoom)));
-            int y1 = Math.Min(part.Y + part.Height, y0 + Math.Max(1, (int)Math.Ceiling(frame.Height * zoom)));
+            int x1 = Math.Min(part.X + part.Width, (int)Math.Ceiling(screenLeft + Math.Max(1f, frame.Width * zoom)));
+            int y1 = Math.Min(part.Y + part.Height, (int)Math.Ceiling(screenTop + Math.Max(1f, frame.Height * zoom)));
             x0 = Math.Max(part.X, x0);
             y0 = Math.Max(part.Y, y0);
             if (x0 >= x1 || y0 >= y1 || frame.Pixels == null) return;

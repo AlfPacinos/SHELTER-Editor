@@ -10,10 +10,10 @@ namespace OFFalloutEditor
         private int PaintFloor()
         {
             int painted = 0;
-            for (int y = Y0; y < Y0 + H; y++)
+            for (int y = Y0 - 1; y < Y0 + H; y++)
                 for (int x = X0; x < X0 + W; x++)
                 {
-                    if ((x & 1) != 0 || (y & 1) != 0 || !BuildingGeometry.Inside(x, y)) continue;
+                    if ((x & 1) != 0 || (y & 1) != 0 || !BuildingGeometry.Inside(x, y) || (y < Y0 && (x < X0 + 3 || Room(x, y)))) continue;
                     uint floor = style.FloorAt(x, y);
                     if (floor <= MapConstants.NoTile) continue;
                     int sq = BuildingGeometry.SquareOf(x, y);
@@ -72,7 +72,7 @@ namespace OFFalloutEditor
         /// <summary>The merged area and the rooms beside it whose roof runs on over the wall between. A house next door has roof edges there.</summary>
         private HashSet<(int, int)> UnderOneRoof()
         {
-            var all = new HashSet<(int, int)>(inside);
+            var all = new HashSet<(int, int)>(oldInside.Concat(newInside));
             var middle = new HashSet<uint>();
             foreach (var r in style.Roof)
             {
