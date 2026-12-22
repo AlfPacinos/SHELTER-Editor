@@ -16,10 +16,12 @@ namespace OFFalloutEditor
             if (graphDirty) list.Add("the dialogue");
             if (questsDirty) list.Add("the quests");
             if (worldDirty) list.Add("the world map");
+            if (encounterDirty) list.Add("the random encounters");
             if (chrDirty) list.Add("the character");
             if (tilesetDirty) list.Add("the tileset");
             if (ProtoDirty) list.Add("the item or scenery");
             if (fixDirty) list.Add("the Fix-Boy recipes");
+            if (usesDirty) list.Add(uses.Day.On ? "the day of " + uses.Title : "what items do on " + uses.Title);
             if (TextLinesUnsaved()) list.Add("the text lines");
             if (cavePlan.Entrances.Count + cavePlan.Count(CavePlan.Floor) > 0 && !cavePlan.SameAs(generatedPlan)) list.Add("the cave plan (not generated yet)");
             string unusable = moduleEdit != null && (dirty || pendingCommit) ? ModuleProblem() : null;

@@ -29,7 +29,10 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Start new mod..."), GUILayout.Height(26))) { OpenMods(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Mods..."), GUILayout.Height(26))) { OpenMods(); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Tip("Check my mod..."), GUILayout.Height(26))) { OpenModCheck(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Export as a mod..."), GUILayout.Height(26))) { OpenModExport(); GUIUtility.ExitGUI(); }
+            GUILayout.EndHorizontal();
         }
 
         private void OpenMods()
@@ -68,7 +71,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Quests and the world map are read again from the other mod, so unsaved changes in them would be lost.</summary>
-        private void WhenGameEditsMayGo(Action action) { ConfirmLose(questsDirty || worldDirty || fixDirty, "quests, the world map or the recipes have", action); }
+        private void WhenGameEditsMayGo(Action action) { ConfirmLose(questsDirty || worldDirty || encounterDirty || fixDirty || usesDirty, "quests, the world map, the recipes or the uses of an object have", action); }
 
         private void AskSwitchMod(string name) { WhenGameEditsMayGo(() => SwitchMod(name)); }
 

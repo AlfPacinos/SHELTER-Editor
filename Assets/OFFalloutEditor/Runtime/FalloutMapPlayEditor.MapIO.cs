@@ -125,6 +125,9 @@ namespace OFFalloutEditor
             questsDirty = false;
             fixBook = null;
             fixDirty = false;
+            ForgetQuestPaths();
+            uses = null;
+            usesOpen = usesDirty = dayOpen = dayPicking = false;
             addedGlobals.Clear();
         }
 

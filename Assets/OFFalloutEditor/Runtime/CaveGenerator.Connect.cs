@@ -23,12 +23,27 @@ namespace OFFalloutEditor
                 .Concat(Ladders(map, elevation, plan).SelectMany(o => HexLattice.Ring1(o.Tile)).Where(t => t >= 0 && t < MapConstants.HexCount)).ToList();
         }
 
+        /// <summary>Where walking starts: the ways in, or the painted floor when there is none yet.</summary>
+        private static IEnumerable<int> WalkStarts(FalloutMap map, int elevation, CavePlan plan)
+        {
+            List<int> ways = WaysIn(map, elevation, plan).ToList();
+            if (ways.Count > 0) return ways;
+            // The square furthest from any rock: the cliffs may take a little of the painted edge.
+            var left = new HashSet<int>(Enumerable.Range(0, 10000).Where(s => plan.Cells[s] == CavePlan.Floor));
+            while (true)
+            {
+                var inner = new HashSet<int>(left.Where(s => s % 100 > 0 && s % 100 < 99 && left.Contains(s - 1) && left.Contains(s + 1) && left.Contains(s - 100) && left.Contains(s + 100)));
+                if (inner.Count == 0) return left.Take(1).SelectMany(CaveBrush.HexesOfSquare);
+                left = inner;
+            }
+        }
+
         /// <summary>The biggest piece of floor that an exit grid or a ladder leads into. Other pieces, even with exit grids of their own, are not counted as reached.</summary>
         private static HashSet<int> MainPiece(FalloutMap map, int elevation, HashSet<int> blocked, CavePlan plan)
         {
             HashSet<int> best = new HashSet<int>();
             var seen = new HashSet<int>();
-            foreach (int t in WaysIn(map, elevation, plan))
+            foreach (int t in WalkStarts(map, elevation, plan))
             {
                 if (seen.Contains(t)) continue;
                 HashSet<int> piece = CaveCheck.Walk(t, blocked);
@@ -42,7 +57,7 @@ namespace OFFalloutEditor
         {
             var walk = new HashSet<int>();
             var queue = new Queue<int>();
-            foreach (int t in WaysIn(map, elevation, plan))
+            foreach (int t in WalkStarts(map, elevation, plan))
                 foreach (int s in HexLattice.Ring1(t).Append(t))
                     if (s >= 0 && s < MapConstants.HexCount && !blocked.Contains(s) && walk.Add(s)) queue.Enqueue(s);
             while (queue.Count > 0)

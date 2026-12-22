@@ -228,7 +228,7 @@ namespace OFFalloutEditor
 
         private void DrawCharacterList()
         {
-            Mini("NEW  (work in progress)");
+            Mini("NEW");
             if (GUILayout.Button(Tip("From sprite sheets..."))) { NewCharacterFromSheets(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("From FRM files..."))) { NewCharacterFromFrm(); GUIUtility.ExitGUI(); }
             GUILayout.Space(4);

@@ -61,7 +61,7 @@ namespace OFFalloutEditor
             foreach (string p in changed.Concat(gone)) if (old.Find(p) != null) link.Replace(p, p);
             // What happens around the talk is only taken when the dialogue needs it.
             bool head = g.Head != game.Head || g.Background != game.Background;
-            bool talk = g.UsesQuiet || g.UsesGoBack || g.Nodes.Where(n => changed.Contains(Proc(g, n.Id))).SelectMany(n => n.AllActions()).Any(a => a.Kind == ActionKind.Combat);
+            bool talk = g.UsesQuiet || g.UsesShop || g.UsesFollower || g.UsesGoBack || g.Nodes.Where(n => changed.Contains(Proc(g, n.Id))).SelectMany(n => n.AllActions()).Any(a => a.Kind == ActionKind.Combat);
             var opens = head ? old.Procedures.Where(p => DialogueImport.OpensWindow(p)).Select(p => p.Name).ToList() : new List<string>();
             foreach (string p in Wrapped)
             {

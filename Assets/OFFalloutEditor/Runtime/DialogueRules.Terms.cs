@@ -79,6 +79,10 @@ namespace OFFalloutEditor
                 case ActionKind.RollVariable: return a.Text + " remembers a roll on " + About(TermRef.Skill, a.Ref, names, protos) + (a.Extra == 0 ? "" : (a.Extra > 0 ? " +" : " ") + a.Extra);
                 case ActionKind.CallPart: return "Run the script's part " + a.Text;
                 case ActionKind.DebugNote: return "Note in the debug log";
+                case ActionKind.BecomeFollower: return "The NPC becomes your follower";
+                case ActionKind.FollowerLeaves: return "The NPC leaves you";
+                case ActionKind.FollowerWaits: return "The NPC waits here";
+                case ActionKind.FollowDistance: return "The NPC follows " + a.Value + " hexes behind you";
             }
             return DialogueTerms.Actions.TryGetValue(a.Kind, out DialogueTerm t) ? Say(t, a.Ref, a.Extra, a.Value, a.Text, names, protos) : null;
         }
@@ -100,12 +104,32 @@ namespace OFFalloutEditor
             {
                 case CondKind.Caps: return p.Item(ProtoCaps);
                 case CondKind.GlobalFlag: return (p.Global(c.Ref) & c.Extra) != 0 ? 1 : 0;
+                case CondKind.RoomForFollower: return HasRoom(p) ? 1 : 0;
                 case CondKind.LocalFlag: return (p.Local(c.Ref) & c.Extra) != 0 ? 1 : 0;
                 default: return p.Other.TryGetValue(Key(c), out int n) ? n : 0;
             }
         }
 
         public const int ProtoCaps = 41;
+        /// <summary>The name in the test character for an NPC that waits for the player.</summary>
+        private const string Waits = "follower waits";
+        private static readonly string Member = DialogueTerms.Conditions[CondKind.NpcInParty].Write(0, 0, 0), Members = DialogueTerms.Conditions[CondKind.PartySize].Write(0, 0, 0);
+
+        private static int Other(TestCharacter p, string key) { return p.Other.TryGetValue(key, out int n) ? n : 0; }
+        public static bool Follows(TestCharacter p) { return Other(p, Member) != 0; }
+        public static bool WaitsForPlayer(TestCharacter p) { return Other(p, Waits) != 0; }
+
+        /// <summary>As the game's companions count it: one for each two points of Charisma, one more with Magnetic Personality, five at most.</summary>
+        private static bool HasRoom(TestCharacter p) { return !Follows(p) && System.Math.Max(0, Other(p, Members) - 1) < System.Math.Min(5, p.Special[3] / 2 + PerkRank(p, 98)); }
+
+        private static void Follow(ActionKind kind, TestCharacter p)
+        {
+            bool joins = kind == ActionKind.BecomeFollower;
+            if (kind == ActionKind.FollowerWaits && !Follows(p)) return;
+            if (joins != Follows(p)) p.Other[Members] = System.Math.Max(1, Other(p, Members)) + (joins ? 1 : -1);
+            p.Other[Member] = joins ? 1 : 0;
+            p.Other[Waits] = kind == ActionKind.FollowerWaits ? 1 : 0;
+        }
 
         /// <summary>What a result changes in the test. A note tells what the test cannot show.</summary>
         private static string ApplyTerm(DialogueAction a, TestCharacter p)
@@ -113,6 +137,7 @@ namespace OFFalloutEditor
             string Of(CondKind kind) { return DialogueTerms.Conditions[kind].Write(a.Ref, a.Extra, 0); }
             switch (a.Kind)
             {
+                case ActionKind.BecomeFollower: case ActionKind.FollowerLeaves: case ActionKind.FollowerWaits: Follow(a.Kind, p); return null;
                 case ActionKind.GlobalFlagOn: p.Globals[a.Ref] = p.Global(a.Ref) | a.Extra; return null;
                 case ActionKind.GlobalFlagOff: p.Globals[a.Ref] = p.Global(a.Ref) & ~a.Extra; return null;
                 case ActionKind.LocalFlagOn: p.Locals[a.Ref] = p.Local(a.Ref) | a.Extra; return null;

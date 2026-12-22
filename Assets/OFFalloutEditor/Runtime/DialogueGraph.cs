@@ -7,12 +7,13 @@ namespace OFFalloutEditor
 {
     public enum CondKind { Skill, Stat, Level, Gender, Item, GlobalVar, LocalVar, Karma, Perk, Trait, Quest, Script,
         Caps, GlobalFlag, LocalFlag, MapVar, InParty, PartySize, Wears, HoldsWeapon, Hour, Days, Month, MonthDay, OnMap, InTown, AreaKnown, FirstVisit, NpcItem, NpcCaps, Health, Poisoned, SeesPlayer, Variable,
-        GlobalPart, HasItem, NpcHasItem, NpcIsHurt, PlayerIsHurt, NpcState, NpcIs, NpcKind, NpcOnHex, NpcInParty, NpcTeam, NpcSeesMember, LineExists, OtherStat }
+        GlobalPart, HasItem, NpcHasItem, NpcIsHurt, PlayerIsHurt, NpcState, NpcIs, NpcKind, NpcOnHex, NpcInParty, NpcTeam, NpcSeesMember, LineExists, OtherStat, RoomForFollower }
     public enum CondOp { AtLeast, AtMost, Equal, NotEqual, MoreThan, LessThan }
     public enum ActionKind { GiveItem, TakeItem, SetGlobal, AddGlobal, SetLocal, AddLocal, Karma, GiveXp, SetQuest, Barter, Combat, StopTalking, RunScript,
         GlobalFlagOn, GlobalFlagOff, LocalFlagOn, LocalFlagOff, SetMapVar, AddMapVar, Caps, NpcCaps, FadeOut, FadeIn, PassTime, MarkArea, Heal, Poison, RadiationUp, RadiationDown, TrainSkill,
         JoinParty, LeaveParty, NpcHides, NpcShows, NpcDies, MoveNpc, MovePlayer, GoToMap, WorldMap, PlaySound, BarterWith, BarterPrices,
-        Message, FloatLine, SetVariable, AddVariable, Remember, RandomVariable, RollVariable, CallPart, DebugNote, SayAndWait, SayLine, GivePerk, NpcTeam, NpcFights, CurePoison, HandOver, SharedValue }
+        Message, FloatLine, SetVariable, AddVariable, Remember, RandomVariable, RollVariable, CallPart, DebugNote, SayAndWait, SayLine, GivePerk, NpcTeam, NpcFights, CurePoison, HandOver, SharedValue,
+        BecomeFollower, FollowerLeaves, FollowerWaits, FollowDistance }
     public enum CheckKind { None, SkillRoll, StatRoll }
     public enum Reaction { Good, Neutral, Bad }
 
@@ -152,6 +153,8 @@ namespace OFFalloutEditor
                     if (r.FailTarget == id) r.FailTarget = -1;
                 }
             Starts.RemoveAll(s => s.Node == id);
+            if (FollowNode == id) FollowNode = -1;
+            if (WaitNode == id) WaitNode = -1;
             foreach (DialogueNode n in Nodes) n.Routes.RemoveAll(s => s.Node == id);
         }
 
@@ -187,6 +190,7 @@ namespace OFFalloutEditor
             }
             if (AllConditionLists().SelectMany(l => l).Where(c => c.Kind == CondKind.Script).Select(c => DialogueScript.TestProblem(c.Text)).FirstOrDefault(p => p != null) is string bad) issues.Add("A script condition cannot run: " + bad + ".");
             CheckActions(issues);
+            issues.AddRange(ShopProblems());
             foreach (var p in DialogueScript.All(this))
                 if (DialogueScript.Problem(p.Value.Text) is string wrong) issues.Add(p.Key.Title + ": the script cannot run: " + wrong + ".");
             return issues;

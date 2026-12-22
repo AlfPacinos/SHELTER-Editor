@@ -36,6 +36,7 @@ namespace OFFalloutEditor
             if (introOpen) { DrawIntro(); return; }
             if (modsOpen) { DrawMods(); return; }
             if (modExportOpen) { DrawModExport(); return; }
+            if (modCheckOpen) { DrawModCheck(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
@@ -43,12 +44,14 @@ namespace OFFalloutEditor
             if (protoEditorOpen) { DrawProtoEditor(); return; }
             if (charactersOpen) { DrawCharacters(); return; }
             if (fixboyOpen) { DrawFixboy(); return; }
+            if (usesOpen && map != null) { DrawUses(); return; }
             if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }
             if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
             if (linkPickOpen && map != null) { DrawLinkPick(); return; }
             HandleUndoKeys();
             HandleGroupKeys();
             HandleStripKeys();
+            HandleTestKey();
             // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
             float topHeight = TopBarHeight + (showGameDetails ? 64f : 0f);
             float sideWidth = Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f));
@@ -59,9 +62,12 @@ namespace OFFalloutEditor
             KeepTip(); GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(0, topHeight, sideWidth, UiHeight - topHeight));
             if (showGameMapPicker) DrawGameMapPicker();
-            DrawSideTabs();
+            if (dayOpen && (dayMap != map || uses == null)) dayOpen = dayPicking = false;
+            if (dayOpen) DrawDay(); else DrawSideTabs();
             KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
+            float guideHeight = guide != null && moduleEdit == null ? GuideHeight : 0f;
+            if (guideHeight > 0f) DrawGuide(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 8f, guideHeight - 4f));
+            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight + guideHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight - guideHeight));
             DrawCanvasArea();
             KeepTip(); GUILayout.EndArea();
         }

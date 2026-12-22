@@ -16,7 +16,7 @@ namespace OFFalloutEditor
     {
         public const int RefuseMsg = 100, QuietMsg = 101;
         /// <summary>Names the export uses itself in a script.</summary>
-        public const string OwnNames = @"(item_obj|item_count|fight_after|quiet_now|going_back|back_to|back_\d|line_pick|NAME|NodeEnd|GoBack|RememberNode|FloatQuiet|OwnScript\d+)";
+        public const string OwnNames = @"(item_obj|item_count|fight_after|quiet_now|going_back|back_to|back_\d|line_pick|NAME|NodeEnd|GoBack|RememberNode|FloatQuiet|follow_to|BecomeFollower|FollowerLeaves|FollowPlayer|FillShop|used_item|used_pid|OwnScript\d+)";
 
         public static int NodeMsg(DialogueGraph g, DialogueNode n) { return 200 + g.Nodes.IndexOf(n) * 20; }
         public static int ReplyMsg(DialogueGraph g, DialogueNode n, int i) { return NodeMsg(g, n) + 1 + i; }
@@ -94,10 +94,10 @@ namespace OFFalloutEditor
             try
             {
                 if (File.Exists(made)) File.Delete(made);
-                log = RunCompiler(compilerPath, ssl, made, out compiled);
+                log = RunCompiler(compilerPath, ssl, made, out compiled, 30000, g.Uses?.Base != null ? 0 : 2);
                 if (compiled)
                 {
-                    WriteOwn(output, File.ReadAllBytes(made));
+                    WriteOwn(output, g.Uses?.Base != null ? JoinScenery(g, File.ReadAllBytes(made)) : File.ReadAllBytes(made));
                     WriteText();
                 }
             }

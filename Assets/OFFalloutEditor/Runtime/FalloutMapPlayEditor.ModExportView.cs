@@ -19,11 +19,11 @@ namespace OFFalloutEditor
             if (Event.current.type == EventType.Layout) StepModScan(0.03f);
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("< Back"))) { modExportOpen = false; modScanRun = null; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("< Back"))) { LeaveModExport(); GUIUtility.ExitGUI(); }
             Divider();
             if (GUILayout.Button(Tip("Look again"))) { StartModScan(); GUIUtility.ExitGUI(); }
             GUI.enabled = modScan != null && modScan.Done;
-            if (GUILayout.Button(Tip("Write the mod..."), accentStyleButton)) { AskWriteMod(); GUIUtility.ExitGUI(); }
+            if (modMoveTo == null && GUILayout.Button(Tip("Write the mod..."), accentStyleButton)) { AskWriteMod(); GUIUtility.ExitGUI(); }
             GUI.enabled = true;
             if (modWritten.Length > 0 && GUILayout.Button(Tip("Show in Explorer"))) Application.OpenURL("file:///" + modWritten.Replace('\\', '/'));
             GUILayout.FlexibleSpace();
@@ -40,7 +40,7 @@ namespace OFFalloutEditor
             modFormScroll = GUILayout.BeginScrollView(modFormScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(formW - 34f));
             fieldLabelWidth = 90f;
-            DrawModForm();
+            if (modMoveTo != null) DrawModMoveForm(); else DrawModForm();
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
             KeepTip(); GUILayout.EndArea();

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -80,8 +81,10 @@ namespace OFFalloutEditor
                 var map = FalloutMap.CreateNew("CAVEMOD.MAP", FalloutGame.Fallout2);
                 string report = CaveGenerator.Generate(map, 0, db, mine, plan, 1, null, out int start, art, true);
                 int left = 5 * CaveModules.Size, top = 5 * CaveModules.Size;
-                bool same = Enumerable.Range(0, 100).All(i => (map.Tiles[0][(top + i / 10) * 100 + left + i % 10] & 0x0FFF) == (edited.Tiles[0][(CaveModuleLibrary.FrameY + i / 10) * 100 + CaveModuleLibrary.FrameX + i % 10] & 0x0FFF));
-                Check(same && start >= 0, "Cave modules: Generate cave builds with the user's module as it was saved. " + report);
+                HashSet<int> inRoom = start < 0 ? new HashSet<int>() : new HashSet<int>(CaveCheck.Walk(start, CaveCheck.Blocked(map, 0, db)).GroupBy(CaveBrush.SquareOf).Where(g => g.Count() == 4).Select(g => g.Key));
+                // The floor is the module's; the cliffs round it are made anew.
+                bool same = Enumerable.Range(0, 100).Where(i => inRoom.Contains((top + i / 10) * 100 + left + i % 10)).Count(i => (map.Tiles[0][(top + i / 10) * 100 + left + i % 10] & 0x0FFF) == (edited.Tiles[0][(CaveModuleLibrary.FrameY + i / 10) * 100 + CaveModuleLibrary.FrameX + i % 10] & 0x0FFF)) > 20;
+                Check(same && start >= 0, "Cave modules: Generate cave builds with the floor of the user's module. " + report);
 
                 TestModuleEditing(db, caves, mine, again, style);
                 again.Delete(again.Entries.Last());

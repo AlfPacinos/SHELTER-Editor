@@ -105,6 +105,7 @@ namespace OFFalloutEditor
                 case ActionKind.Barter: sb.Append(pad).Append("gdialog_mod_barter(0);\r\n"); break;
                 case ActionKind.Combat: sb.Append(pad).Append("fight_after := 1;\r\n"); break;
                 case ActionKind.StopTalking: sb.Append(pad).Append("set_local_var(").Append(g.QuietVar).Append(", 1);\r\n").Append(pad).Append("quiet_now := 1;\r\n"); break;
+                case ActionKind.BecomeFollower: case ActionKind.FollowerLeaves: case ActionKind.FollowerWaits: case ActionKind.FollowDistance: FollowerEffect(g, sb, pad, a); break;
                 case ActionKind.RunScript: sb.Append(pad).Append("call ").Append(DialogueScript.ProcedureName(g, a)).Append(";\r\n"); break;
                 case ActionKind.Message: sb.Append(pad).Append("display_msg(").Append(Words(t, a)).Append(");\r\n"); break;
                 case ActionKind.SayAndWait: sb.Append(pad).Append("gSay_Message(NAME, ").Append(t.Of(a)).Append(", ").Append(Num(a.Value)).Append(");\r\n"); break;

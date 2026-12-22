@@ -180,6 +180,7 @@ namespace OFFalloutEditor
             DrawModuleFrame(canvasRect);
             DrawRuinGhost(canvasRect);
             DrawBlockerMarks(canvasRect);
+            DrawDayMarks(canvasRect);
             DrawGroup(canvasRect);
             DrawIssueMark(canvasRect);
 
@@ -203,6 +204,7 @@ namespace OFFalloutEditor
         }
         private void HandleCanvasClick(Rect canvasRect, Vector2 mouse)
         {
+            if (PickDayHex(canvasRect, mouse)) return;
             if (HandleGroupDown(canvasRect, mouse) || HandleMapToolDown(canvasRect, mouse)) return;
             if (tool == ToolMode.Floor || tool == ToolMode.Roof)
             {

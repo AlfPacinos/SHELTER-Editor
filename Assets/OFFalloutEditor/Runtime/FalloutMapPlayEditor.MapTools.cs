@@ -91,7 +91,8 @@ namespace OFFalloutEditor
             var list = new HashSet<int>();
             int x0 = from % 100, y0 = from / 100, x1 = to % 100, y1 = to / 100;
             int steps = Math.Max(Math.Abs(x1 - x0), Math.Abs(y1 - y0));
-            int r = brushSize - 1;
+            // A cave passage narrower than 5 squares has no room for its cliffs.
+            int r = tool == ToolMode.Cave ? Math.Max(2, brushSize - 1) : brushSize - 1;
             for (int i = 0; i <= steps; i++)
             {
                 int x = steps == 0 ? x0 : Mathf.RoundToInt(Mathf.Lerp(x0, x1, i / (float)steps)), y = steps == 0 ? y0 : Mathf.RoundToInt(Mathf.Lerp(y0, y1, i / (float)steps));

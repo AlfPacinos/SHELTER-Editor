@@ -23,6 +23,7 @@ namespace OFFalloutEditor
         /// <summary>Forgets the world map of the last game folder.</summary>
         private void ResetWorldMap()
         {
+            ResetEncounters();
             worldLocations = null;
             worldMapNames = null;
             selLocation = -1;
@@ -82,19 +83,23 @@ namespace OFFalloutEditor
         {
             HandleWorldUndoKeys();
             TrackWorldChanges();
+            TrackEncounters(false);
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back"))) worldMapOpen = false;
             Divider();
+            DrawEncounterSwitch();
+            GUI.enabled = !encountersOpen;
             if (GUILayout.Button(Tip("New location"))) NewLocation();
+            GUI.enabled = true;
             Divider();
             DrawWorldUndoButtons();
             Divider();
             if (GUILayout.Button(Tip("Save to game folder"))) SaveWorldLocations();
-            if (GUILayout.Button(Tip("Reload"))) ConfirmLose(worldDirty, "world map has", () => { worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; });
+            if (GUILayout.Button(Tip("Reload"))) ConfirmLose(worldDirty || encounterDirty, "world map has", () => { if (encounters != null) LoadEncounters(); worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; });
             GUILayout.FlexibleSpace();
             GUILayout.Label(worldLocations.Locations.Count + " locations", accentStyle);
-            if (worldDirty) GUILayout.Label("unsaved", miniStyle);
+            if (worldDirty || encounterDirty) GUILayout.Label("unsaved", miniStyle);
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
@@ -102,7 +107,7 @@ namespace OFFalloutEditor
             Rect view = new Rect(0, top, UiWidth - sideW - 4f, UiHeight - top);
             DrawWorldView(view);
             GUILayout.BeginArea(new Rect(UiWidth - sideW, top, sideW, UiHeight - top));
-            DrawLocationPanel();
+            if (encountersOpen) DrawEncounterPanel(); else DrawLocationPanel();
             KeepTip(); GUILayout.EndArea();
         }
 
@@ -116,6 +121,7 @@ namespace OFFalloutEditor
             Rect local = new Rect(0, 0, view.width, view.height);
             if (worldMapTexture != null)
                 GUI.DrawTexture(new Rect(worldPan.x, worldPan.y, worldMapTexture.width * worldZoom, worldMapTexture.height * worldZoom), worldMapTexture);
+            if (encountersOpen) DrawSquares(local);
             for (int i = 0; i < worldLocations.Locations.Count; i++)
             {
                 WorldLocation l = worldLocations.Locations[i];
@@ -127,7 +133,7 @@ namespace OFFalloutEditor
                     GUI.Label(new Rect(c.x - 80f, c.y + r + 1f, 160f, 18f), l.Name, i == selLocation ? accentStyle : overlaySmallStyle);
             }
             GUI.EndClip();
-            GUI.Label(new Rect(view.x + 8f, view.yMax - 22f, view.width - 16f, 20f), "Click a circle to pick it, drag to move it. Right drag pans, wheel zooms. Green: known at start, grey: hidden at start.", overlaySmallStyle);
+            GUI.Label(new Rect(view.x + 8f, view.yMax - 22f, view.width - 16f, 20f), encountersOpen ? "Click a square to see whom one can meet there. Right drag pans, wheel zooms." : "Click a circle to pick it, drag to move it. Right drag pans, wheel zooms. Green: known at start, grey: hidden at start.", overlaySmallStyle);
             HandleWorldInput(view);
         }
 
@@ -144,6 +150,7 @@ namespace OFFalloutEditor
 
         private void HandleWorldInput(Rect view)
         {
+            if (encountersOpen && HandleSquareInput(view)) return;
             Event e = Event.current;
             bool inside = view.Contains(e.mousePosition);
             if (e.type == EventType.MouseDown && inside && e.button == 0)
@@ -192,6 +199,9 @@ namespace OFFalloutEditor
 
         private void SaveWorldLocations()
         {
+            bool both = encounterDirty;
+            if (!SaveEncounters()) return;
+            if (both && !worldDirty) { ShowMessage("Encounters saved", "Wrote data\\worldmap.txt in " + gameFs.WriteFolder + ". Start the game again to see the changes."); return; }
             // Some games ship places that look wrong here. Only new problems stop a save.
             var issues = worldLocations.Validate().Except(WorldLocations.Load(gameFs).Validate()).ToList();
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues.Take(20))); return; }

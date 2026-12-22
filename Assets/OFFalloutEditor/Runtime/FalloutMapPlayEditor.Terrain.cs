@@ -46,21 +46,36 @@ namespace OFFalloutEditor
             statusMessage = "Drew: " + tileBlend.Streets.Label(streetKind) + " (" + changed + " squares)." + (StreetStyles.IsOwn(streetKind) ? "" : " Where streets meet, their curbs turn round the corner. For a bend, start on the end of another street.");
         }
 
+        /// <summary>The cliffs of the picked cave style. Learning their order takes about a second, so it is kept.</summary>
+        private CaveGenerator.Kit CaveCliffs(CaveBrush.Style style)
+        {
+            if (caveCliffs == null || caveCliffsOf != style) { caveCliffs = CaveGenerator.PrepareModules(caveBrushData, style, protos); caveCliffsOf = style; }
+            return caveCliffs;
+        }
+
+        private CaveGenerator.Kit caveCliffs;
+        private CaveBrush.Style caveCliffsOf;
+        private readonly Dictionary<int, HashSet<int>> caveDrawn = new Dictionary<int, HashSet<int>>();
+
         private void DrawCaveStroke()
         {
             if (caveBrushData == null || caveBrushData.Styles.Count == 0) { statusMessage = "No caves were found in the game maps."; return; }
             CaveBrush.Style style = caveBrushData.Styles[Mathf.Clamp(caveStyleIndex, 0, caveBrushData.Styles.Count - 1)];
             if (!caveOpen.TryGetValue(activeElevation, out HashSet<int> open)) caveOpen[activeElevation] = open = new HashSet<int>();
             open.RemoveWhere(s => !caveFloor.TryGetValue((activeElevation, s), out uint floor) || (map.Tiles[activeElevation][s] & 0xFFFF) != floor);
+            // After Undo or Start a new cave there is nothing of the last cave to take away.
+            if (!caveDrawn.TryGetValue(activeElevation, out HashSet<int> drawn) || open.Count == 0) caveDrawn[activeElevation] = drawn = new HashSet<int>();
+            // Undo gave some squares back to the user: they are not the cave's any more.
+            drawn.RemoveWhere(s => !caveFloor.TryGetValue((activeElevation, s), out uint floor) || (map.Tiles[activeElevation][s] & 0xFFFF) != floor);
             open.UnionWith(caveStroke);
             List<MapObject> staying = SceneryBlockers.Staying(map, activeElevation, protos, canvas.Art);
-            int pieces = caveBrushData.Paint(map, activeElevation, protos, style, open, toolRandom);
-            foreach (int s in open) caveFloor[(activeElevation, s)] = map.Tiles[activeElevation][s] & 0xFFFF;
+            CaveGenerator.DrawFree(map, activeElevation, protos, CaveCliffs(style), open, drawn, 1 + activeElevation, canvas.Art, out _);
+            foreach (int s in open.Union(drawn)) caveFloor[(activeElevation, s)] = map.Tiles[activeElevation][s] & 0xFFFF;
             SceneryBlockers.BlockAgain(map, staying, protos, canvas.Art);
             caveStroke.Clear();
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();
-            statusMessage = "Cave of " + open.Count + " walkable squares, with " + pieces + " cliff pieces copied from " + style.Label + ". Paint again to widen it.";
+            statusMessage = "Cave of " + open.Count + " walkable squares, with the cliffs of " + style.Label + ". Paint again to widen it.";
         }
 
         private void DrawTerrainSettings()

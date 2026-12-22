@@ -63,8 +63,11 @@ namespace OFFalloutEditor
             if (introOpen) return "start";
             if (modsOpen) return "mods";
             if (fixboyOpen) return "fixboy";
-            if (modExportOpen) return "modexport";
-            if (worldMapOpen) return "worldmap";
+            if (usesOpen && map != null) return "useitem";
+            if (dayOpen) return "critterday";
+            if (modExportOpen) return modMoveTo != null ? "modmove" : "modexport";
+            if (modCheckOpen) return "modcheck";
+            if (worldMapOpen) return encountersOpen ? "encounters" : "worldmap";
             if (tilesetsOpen) return "tilesets";
             if (protoEditorOpen) return "protos";
             if (charactersOpen) return "characters";
@@ -73,6 +76,7 @@ namespace OFFalloutEditor
             if (linkPickOpen) return "connect";
             if (designerOpen) return "dialogue";
             if (questEditorOpen) return "quests";
+            if (guide != null) return "firstmap";
             if (groundOpen && tab == SideTab.Build && tool == ToolMode.Select) return "groundfill";
             switch (tool)
             {
@@ -90,7 +94,7 @@ namespace OFFalloutEditor
                 case ToolMode.ExitGrid: return "exits";
                 case ToolMode.Street: return "street";
                 case ToolMode.Ruin: return "ruin";
-                case ToolMode.Cave: return "caveplanner";
+                case ToolMode.Cave: return "cavebrush";
             }
             switch (tab)
             {
@@ -131,7 +135,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
-            if (modExportOpen || modsOpen || fixboyOpen) GUI.enabled = false;
+            if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             GUI.enabled = true;
             Divider();

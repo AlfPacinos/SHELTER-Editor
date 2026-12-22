@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["Tilesets..."] = "Choose your own sprites for buildings, floors, roads and caves, or load a tileset somebody shared. (Work in progress: check the result.)",
+            ["Tilesets..."] = "Choose your own sprites for buildings, floors, roads and caves, or load a tileset somebody shared.",
             ["Merge overlapping buildings"] = "A box drawn over part of another building joins it: the walls between them go, and floor and roof run on. A box wholly inside a building stays a room of its own. Off: the new building is drawn over the old one.",
             ["New tileset:Building"] = "Walls, corners, doors, windows, floor and roof for Draw building, Draw wall, Add door and Add window.",
             ["New tileset:Floor"] = "A block of floor or roof tiles that repeats, for Paint floor, Paint roof and Fill.",

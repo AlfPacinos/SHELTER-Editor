@@ -7,6 +7,14 @@ namespace OFFalloutEditor
 {
     public sealed partial class GameArt
     {
+        /// <summary>How many pictures the art of an object has in each direction.</summary>
+        public int FrameCount(int fid)
+        {
+            string path = ResolveObjectArt(fid);
+            byte[] d = path == null ? null : vfs.ReadFile(path);
+            return d == null || d.Length < 0x3E ? 0 : System.Math.Max(1, (int)ReadBe16(d, 0x08));
+        }
+
         public FrmFrame GetFrame(string path, int direction, int frameIndex)
         {
             if (string.IsNullOrEmpty(path)) return null;

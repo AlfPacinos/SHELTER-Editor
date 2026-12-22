@@ -15,7 +15,7 @@ namespace OFFalloutEditor
         private static readonly (string, ToolMode[])[] ToolGroups =
         {
             (BasicsGroup, new[] { ToolMode.Select, ToolMode.Area, ToolMode.Object, ToolMode.Delete }),
-            (BuildGroup, new[] { ToolMode.Floor, ToolMode.Building, ToolMode.WallLine, ToolMode.Door, ToolMode.Window }),
+            (BuildGroup, new[] { ToolMode.Floor, ToolMode.Building, ToolMode.WallLine, ToolMode.Door, ToolMode.Window, ToolMode.Cave }),
             (StartGroup, new[] { ToolMode.Entrance, ToolMode.ExitGrid })
         };
 
@@ -51,6 +51,7 @@ namespace OFFalloutEditor
                 case ToolMode.WallLine: return "Wall";
                 case ToolMode.Door: return "Door";
                 case ToolMode.Window: return "Window";
+                case ToolMode.Cave: return "Cave";
                 case ToolMode.Road: return "Road";
                 case ToolMode.Blocker: return "Blocker";
                 case ToolMode.ExitGrid: return "Exit grid";

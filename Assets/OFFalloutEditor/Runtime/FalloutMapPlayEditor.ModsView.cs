@@ -36,6 +36,7 @@ namespace OFFalloutEditor
             GUILayout.BeginVertical(GUILayout.Width(UiWidth - formW - 38f));
             DrawModList();
             DrawModHidden();
+            DrawModMoveButton();
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
             KeepTip(); GUILayout.EndArea();

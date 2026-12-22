@@ -138,7 +138,13 @@ namespace OFFalloutEditor
         {
             map.EnsureElevation(elevation);
             Kit line = kit.Line != null ? kit : kit.LineKit;
-            if (!modules && line != null) return GenerateLine(map, elevation, db, line, kit, plan, seed, out start);
+            if (line != null) return modules && kit.Modules != null ? GenerateRooms(map, elevation, db, line, kit, plan, seed, art, out start) : GenerateLine(map, elevation, db, line, kit, plan, seed, out start);
+            return GenerateBlocks(map, elevation, db, kit, plan, seed, mouths, out start, art);
+        }
+
+        /// <summary>Copies blocks of the original caves next to each other.</summary>
+        private static string GenerateBlocks(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, int seed, IList<CaveMouth> mouths, out int start, GameArt art)
+        {
             if (kit.Modules == null && kit.Small != null) kit = kit.Small;
             var random = new Random(seed);
             bool PlanCell(int gx, int gy)
@@ -259,26 +265,6 @@ namespace OFFalloutEditor
                     if (tx + x < 100 && ty + y < 100)
                         walls += CopySquare(map, elevation, db, kit, b.Source, (b.Y0 + y) * 100 + b.X0 + x, (ty + y) * 100 + tx + x, placedOpen, openSquares, dark, cliffs);
             return walls;
-        }
-
-        /// <summary>Dark rock tops whose surroundings (5 x 5 squares) are not open in the same places as in the original would cover floor: they go.</summary>
-        private static int RemoveMisfitDark(FalloutMap map, Kit kit, List<(MapObject o, int source, int from, int to)> dark, HashSet<int> open)
-        {
-            int removed = 0;
-            foreach (var d in dark)
-            {
-                bool fits = true;
-                for (int dy = -2; dy <= 2 && fits; dy++)
-                    for (int dx = -2; dx <= 2 && fits; dx++)
-                    {
-                        int fx = d.from % 100 + dx, fy = d.from / 100 + dy, tx = d.to % 100 + dx, ty = d.to / 100 + dy;
-                        if (tx < 0 || ty < 0 || tx >= 100 || ty >= 100) continue;
-                        bool was = fx >= 0 && fy >= 0 && fx < 100 && fy < 100 && kit.Sample.TryGetValue((d.source, fy * 100 + fx), out int i) && (kit.Style.Samples[i].Key & 256) == 0;
-                        fits = was == open.Contains(ty * 100 + tx);
-                    }
-                if (!fits) { map.RemoveObject(d.o); removed++; }
-            }
-            return removed;
         }
 
         /// <summary>Adds a copy of an object at a place on a square: rel is row * 200 + column inside the square.</summary>

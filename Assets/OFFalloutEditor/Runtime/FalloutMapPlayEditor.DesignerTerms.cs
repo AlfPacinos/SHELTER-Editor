@@ -127,6 +127,8 @@ namespace OFFalloutEditor
             if (a.Kind >= ActionKind.SetVariable && a.Kind <= ActionKind.RollVariable) DrawVariableName(ref a.Text, k);
             switch (a.Kind)
             {
+                case ActionKind.BecomeFollower: case ActionKind.FollowDistance: DrawDistance(a, k); return true;
+                case ActionKind.FollowerWaits: case ActionKind.FollowerLeaves: return true;
                 case ActionKind.SetVariable: if (a.Script.Length > 0) Words(k + "value", ref a.Script); else Number("Value", ref a.Value); return true;
                 case ActionKind.AddVariable: Number("Add", ref a.Value); return true;
                 case ActionKind.Remember: Mini("1 when these pass, 0 when not:"); DrawConditions(a.Tests, k + "t"); return true;

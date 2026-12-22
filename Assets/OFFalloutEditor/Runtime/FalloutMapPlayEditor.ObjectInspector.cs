@@ -76,6 +76,8 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             Mini("Script SID: " + (selectedObject.Sid == -1 ? "none" : "0x" + ((uint)selectedObject.Sid).ToString("X8")));
             if (selectedObject.ObjectType == ObjectType.Critter) DrawCritterHead(selectedObject);
+            DrawUsesButton(selectedObject);
+            DrawDayButton(selectedObject);
 
             GUILayout.Space(6);
             bool holder = InventorySorter.CanHold(selectedObject, protos);

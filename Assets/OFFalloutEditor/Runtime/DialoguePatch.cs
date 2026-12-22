@@ -81,6 +81,8 @@ namespace OFFalloutEditor
             list = list.Select(n => old.Contains(n) ? n : (g.Nodes.Find(x => DialogueExport.NodeName(g, x) == n)?.Title ?? n) + " (new)").Concat(gone.Select(n => n + " (deleted)")).ToList();
             if (g.Head != game.Head || g.Background != game.Background) list.Add("the talking head");
             if (g.UsesQuiet) list.Add("when the NPC stops talking");
+            if (g.UsesFollower) list.Add("following the player");
+            if (g.UsesShop) list.Add("what the NPC sells");
             return list;
         }
 

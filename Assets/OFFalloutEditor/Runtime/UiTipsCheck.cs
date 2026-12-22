@@ -7,6 +7,20 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
+            ["Start where the map starts"] = "Forget the hex you chose with T.",
+            ["Test equip"] = "Start the test with items, skills, quest stages and experience of your choice.",
+            ["Add item to the test"] = "One more item the player carries when the test starts.",
+            ["Add variable to the test"] = "Set a quest or another global variable for the test, such as a quest stage.",
+            ["Add skill to the test"] = "Set a skill for the test. A skill cannot go below what the character starts with.",
+            ["Add SPECIAL to the test"] = "Set Strength, Perception and so on for the test.",
+            ["Delete test row"] = "Take this out of the test.",
+            ["Check my mod..."] = "Check everything you changed together: maps, scripts, texts and quests, and that nothing they use is missing.",
+            ["Check again"] = "Read all files again and check them.",
+            ["Check whole game"] = "Check every map, script and quest of the game and its mods, also those that are not yours.",
+            ["Open checked map"] = "Open this map. Asks first when the map on screen is not saved.",
+            ["Show finding"] = "Open the map at this place.",
+            ["All findings"] = "Show or hide the rest of the list.",
+            ["Find who uses it"] = "Look through every script for the ones that move this quest or wait for it.",
             ["Pick:gameexe"] = "The .exe in your game folder that Test in Game starts. The editor remembers it for each game folder.",
             ["Check:show"] = "Go to the place on the map and select the object there.",
             ["Check:next"] = "Go to the next of these places. After the last one it starts again.",

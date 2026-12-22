@@ -60,6 +60,16 @@ namespace OFFalloutEditor
             }
         }
 
+        /// <summary>What is wrong with conditions, results and their scripts, wherever they stand.</summary>
+        internal List<string> ResultProblems()
+        {
+            var list = new List<string>();
+            if (AllConditionLists().SelectMany(l => l).Where(c => c.Kind == CondKind.Script).Select(c => DialogueScript.TestProblem(c.Text)).FirstOrDefault(p => p != null) is string bad) list.Add("A script condition cannot run: " + bad + ".");
+            CheckActions(list);
+            foreach (var p in DialogueScript.All(this)) if (DialogueScript.Problem(p.Value.Text) is string wrong) list.Add(p.Key.Title + ": the script cannot run: " + wrong + ".");
+            return list;
+        }
+
         private void CheckActions(List<string> issues)
         {
             foreach (string name in DialogueAction.VariablesOf(this))
@@ -85,8 +95,8 @@ namespace OFFalloutEditor
                 else if (c.Kind == CondKind.Script) max = Math.Max(max, DialogueScript.HighestLocal(c.Text));
             foreach (DialogueAction a in Nodes.SelectMany(n => n.AllActions())) if (a.Kind == ActionKind.SetLocal || a.Kind == ActionKind.AddLocal || a.Kind == ActionKind.LocalFlagOn || a.Kind == ActionKind.LocalFlagOff) max = Math.Max(max, a.Ref); else if (a.Script.Length > 0) max = Math.Max(max, DialogueScript.HighestLocal(a.Script));
             foreach (var p in DialogueScript.All(this)) max = Math.Max(max, DialogueScript.HighestLocal(p.Value.Text));
-            // The mark that the NPC stopped talking takes the first free one.
-            return max + (UsesQuiet ? 2 : 1);
+            // The mark that the NPC stopped talking takes the first free one, then come the two of a follower.
+            return max + 1 + (UsesQuiet ? 1 : 0) + (UsesFollower ? 2 : 0) + (Uses != null ? 1 : 0) + (UsesShop ? 1 : 0);
         }
 
         [NonSerialized] private string restRead;

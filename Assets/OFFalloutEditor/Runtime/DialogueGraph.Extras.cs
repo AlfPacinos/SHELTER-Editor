@@ -17,6 +17,11 @@ namespace OFFalloutEditor
         /// <summary>The NPC also stops talking once all of these pass. Empty: not used.</summary>
         public List<DialogueCondition> QuietConditions = new List<DialogueCondition>();
 
+        /// <summary>Set when this is not a talk but the script of an object that items are used on.</summary>
+        [System.NonSerialized] public SceneryScript Uses;
+        /// <summary>The local variable where such a script remembers what has happened.</summary>
+        public int DoneVar { get { return LocalVarCount() - 1; } }
+
         private IEnumerable<DialogueReply> AllReplies { get { return Nodes.SelectMany(n => n.Replies); } }
 
         /// <summary>True when something can make the NPC stop talking for good.</summary>
@@ -39,7 +44,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The local variable that remembers it.</summary>
-        public int QuietVar { get { return LocalVarCount() - 1; } }
+        public int QuietVar { get { return LocalVarCount() - (UsesFollower ? 3 : 1) - (UsesShop ? 1 : 0); } }
 
         public bool UsesGoBack { get { return AllReplies.Any(r => r.Target == DialogueReply.GoBack || (r.Check != CheckKind.None && r.FailTarget == DialogueReply.GoBack)); } }
 

@@ -22,6 +22,12 @@ namespace OFFalloutEditor
         /// <summary>Throws do not depend on each other, so each kind of throw is counted on its own: their order does not matter.</summary>
         private int Throw(string kind) { dice.TryGetValue(kind, out int n); dice[kind] = n + 1; return Hash("dice" + kind + ":" + n); }
 
+        /// <summary>A world of the test's own: gives the answer of a command, or null to leave it to this class.</summary>
+        public Func<string, List<object>, object> World;
+        public void Do(string procedure) { steps = 0; Run(procedure, new List<object>()); }
+        /// <summary>The player guesses variables that were never set. The game starts them at 0.</summary>
+        public void Set(string variable, object value) { values["v:" + variable] = value; }
+
         private sealed class Leave : Exception { public object Value; }
         private sealed class Stop : Exception { }
         private sealed class LoopJump : Exception { public bool Out; }
@@ -107,6 +113,7 @@ namespace OFFalloutEditor
         private object Command(string name, ScriptCommand c, List<object> a)
         {
             if (c.Infix || name == "not" || name == "-" || name == "bwnot" || name == "floor") return Work(name, a);
+            if (World?.Invoke(name, a) is object answer) return answer;
             string all = name + "(" + string.Join(",", a) + ")";
             switch (name)
             {

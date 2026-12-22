@@ -110,9 +110,8 @@ namespace OFFalloutEditor
             if (comment != q.Comment) { q.Comment = comment; questsDirty = true; }
             Mini("Text line " + q.DescriptionId + " in quests.msg.");
 
-            GUILayout.Space(8);
-            Bold("Dialogues that use this quest");
-            Mini(graph != null && UsesGvar(graph, q.Gvar) ? "The open dialogue (" + graph.ScriptName + ") checks or sets it." : "The open dialogue does not use it.");
+            DrawQuestPath(q);
+            if (graph != null) Mini(graph != null && UsesGvar(graph, q.Gvar) ? "The open dialogue (" + graph.ScriptName + ") checks or sets it." : "The open dialogue does not use it.");
             GUILayout.EndScrollView();
         }
 

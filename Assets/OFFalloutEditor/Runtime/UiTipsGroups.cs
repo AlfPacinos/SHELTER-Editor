@@ -8,7 +8,7 @@ namespace OFFalloutEditor
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
             ["More tools"] = "Roof, fill, erase, roads, streets, ruins, blockers, tilesets and Fill the ground. The editor remembers if this is open.",
-            ["Tool:Select area"] = "Drag a box to select a part of the map, for example a house. Then move, copy, turn or delete it. (Work in progress: check the result.)",
+            ["Tool:Select area"] = "Drag a box to select a part of the map, for example a house. Then move, copy, turn or delete it.",
             ["Area:Objects"] = "Take the walls, scenery, items, critters and exit grids along. Their blockers always go with them.",
             ["Area:Floor"] = "Take the floor along. Empty squares leave the ground at the new place as it is.",
             ["Area:Roof"] = "Take the roof along.",

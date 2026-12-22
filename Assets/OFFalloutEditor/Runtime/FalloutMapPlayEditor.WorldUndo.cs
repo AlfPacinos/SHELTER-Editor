@@ -26,9 +26,9 @@ namespace OFFalloutEditor
 
         private void DrawWorldUndoButtons()
         {
-            GUI.enabled = worldUndo.CanUndo;
+            GUI.enabled = encountersOpen ? encounterUndo.CanUndo || encounterChanged : worldUndo.CanUndo;
             if (GUILayout.Button(Tip("Undo world map"))) UndoWorld(false);
-            GUI.enabled = worldUndo.CanRedo;
+            GUI.enabled = encountersOpen ? encounterUndo.CanRedo : worldUndo.CanRedo;
             if (GUILayout.Button(Tip("Redo world map"))) UndoWorld(true);
             GUI.enabled = true;
         }
@@ -50,6 +50,7 @@ namespace OFFalloutEditor
         private void UndoWorld(bool redo)
         {
             if (worldLocations == null) return;
+            if (encountersOpen) { UndoEncounters(redo); return; }
             TrackWorldNow();
             List<WorldLocation> back = redo ? worldUndo.Redo(worldLocations.Locations) : worldUndo.Undo(worldLocations.Locations);
             if (back == null) return;

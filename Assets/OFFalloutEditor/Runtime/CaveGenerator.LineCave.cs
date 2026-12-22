@@ -35,6 +35,9 @@ namespace OFFalloutEditor
             // Rare tiles are parts of something bigger (a pool of blood) and look wrong alone.
             var common = plain.GroupBy(t => t).ToDictionary(g => g.Key, g => g.Count());
             if (common.Count > 0) { int most = common.Values.Max(); plain.RemoveAll(t => common[t] * 4 < most); }
+            // A tile that is also rock top would be closed off as rock.
+            var rockTiles = new HashSet<int>(look.RockTiles.Concat(kit.RockTiles));
+            if (plain.Any(t => !rockTiles.Contains(t))) plain.RemoveAll(rockTiles.Contains);
             plain = OneGround(plain, look.Art);
             if (plain.Count == 0) plain.Add(empty.Contains(look.FloorTile) ? kit.FloorTile : look.FloorTile);
             var squares = new HashSet<int>(FloorSquares(kit, floor, rows));
@@ -52,8 +55,16 @@ namespace OFFalloutEditor
             FreeTheWay(map, elevation, db, floor, boulders);
             int blockers = BlockRock(map, elevation, db, look, plan) + SealFloor(map, elevation, db, floor, plan);
             start = FindStart(map, elevation, db, squares, plan);
-            if (start >= 0) { map.EnteringTile = start; map.EnteringElevation = elevation; }
+            if (start >= 0) { map.EnteringTile = start; map.EnteringElevation = elevation; DropFloorOutside(map, elevation, db, look, plan, squares, start); }
             return "Generated the cave: " + floor.Count + " hexes of floor, " + report + ", " + boulders.Count + " boulders, " + mouths + " cave mouth(s), " + grids + " exit grids, " + blockers + " blockers.";
+        }
+
+        /// <summary>Floor tiles behind the walls, where nobody gets. Under cliffs a little of it is needed: it shows through their feet.</summary>
+        private static void DropFloorOutside(FalloutMap map, int elevation, ProtoDatabase db, Kit look, CavePlan plan, HashSet<int> squares, int start)
+        {
+            HashSet<int> keep = CaveBrush.Around(CaveCheck.Walk(start, CaveCheck.Blocked(map, elevation, db)).Select(CaveBrush.SquareOf).Distinct(), look.Style.Family == "temple" ? 1 : 3);
+            keep.UnionWith(CaveBrush.Around(plan.Entrances.SelectMany(e => e.Footprint()).Where(f => f.x >= 0 && f.y >= 0 && f.x < 100 && f.y < 100).Select(f => f.y * 100 + f.x), 3));
+            foreach (int s in squares.Where(s => !keep.Contains(s))) FillRock(map, elevation, look, s, null);
         }
 
         /// <summary>

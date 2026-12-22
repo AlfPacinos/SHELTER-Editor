@@ -9,18 +9,20 @@ You can:
 - edit those cave pieces, or make your own,
 - make a map playable: start point, exit grids, blockers,
 - write NPC dialogues and Pip-Boy quests, and edit the world map,
+- fill shops, plan random encounters, and give people a daily routine,
 - test your map in the game with one click.
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.4**. **Select area**, tilesets, new pictures, new characters, cave modules and the blockers of scenery are still work in progress.
+This is version **0.6.6**.
 
-Start with **Load the game folder**, then **The screen at a glance**.
+New here? Click **Guided first map** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
 ## The start screen {start}
 The editor opens with a start screen. It shows the version, the game folder in use, and the usual first steps:
 - **Back to** your map: shows when the editor brought back a map you had not saved.
 - **Continue**: open the map file you worked on last. It shows only when there is one.
+- **Guided first map**: make a small map step by step.
 - **New map**, **Open a map file...** and **Open one of the game's maps...**: the same as **New**, **Open Map...** and **Open from Game...** in the top bar.
 - **World map**: change the places on the world map.
 - **Choose the folder...** or **Change folder...**: pick the Fallout folder. The game's maps and the world map need it.
@@ -28,6 +30,18 @@ The editor opens with a start screen. It shows the version, the game folder in u
 - **Quit**: close the program.
 
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
+
+## Guided first map {firstmap}
+Make a small map from nothing and walk through it in the game.
+1. On the start screen click **Guided first map**. A strip opens over the map.
+2. The strip says what to do now. **Show me** opens the tool or window for it; you do the step yourself.
+3. When a step is done, the next one comes by itself.
+
+The steps: choose the Fallout folder, make a new map, fill the ground, draw a house, add a door, put a person on the map, say where the player starts, save, and test it in the game.
+
+- **Skip step** goes on without doing the step.
+- **Stop guide** closes the strip. Your map stays.
+- All other tools keep working, and **Undo** takes back what you did.
 
 ## Load the game folder {gamefolder}
 The editor needs the game's files to show the art and to know the objects.
@@ -52,7 +66,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 ## The Build tab {tools}
 What a first map needs stands in front:
 - **Basics**: **Select**, **Select area**, **Place object**, **Delete**.
-- **Build**: **Floor**, **Building**, **Wall**, **Door**, **Window** and the **Cave planner...**.
+- **Build**: **Floor**, **Building**, **Wall**, **Door**, **Window**, **Cave** and the **Cave planner...**.
 - **Start and exits**: **Entrance** (where the player starts) and **Exit grid** (the way out).
 
 Click **More tools** for the rest: **Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Street**, **Ruin**, **Blocker**, **Fill the ground...** and **Tilesets...**. The editor remembers if it is open. It opens by itself when you use a tool in it.
@@ -122,6 +136,10 @@ It also walks the map from the player start, through doors, and warns when the s
 2. Click **Test in Game**.
 3. The first time, the editor asks which program starts your game. Click it, such as `fallout2HR.exe`, and the test goes on. The editor remembers it for this game folder. You can change it in the **Check** tab, under **Test in Game**.
 4. In the game's main menu click **New Game**. Your map loads instead of the first map.
+
+**Start where you want.** Point at a hex on the map and press **T**: the game starts there. **Start where the map starts** in the **Check** tab forgets that hex.
+
+**Start with what you need.** In the **Check** tab, under **Test in Game**, tick **Give the player things for the test**. Add items, skills, SPECIAL, experience, and quest stages or other global variables. This needs sfall's script compiler `sslc.exe`. The player gets them when the new game has begun; what the map did while it opened, such as placing people by quest stage, was before that.
 
 When you are done testing, click **Restore game files (undo Test in Game)** in the **Check** tab. Until then the game starts on your map, also in a normal game. Maps you saved yourself after the test stay as you saved them.
 
@@ -207,8 +225,6 @@ Walls, wide scenery and containers get invisible blockers on the hexes they cove
 - Moving an object takes its blockers along.
 
 ## Select, move and copy an area {selectarea}
-**Work in progress:** check the result; **Undo** takes it back.
-
 Move or copy a whole house, or any part of a map.
 1. In the **Build** tab pick **Select area** and drag a box on the map. A yellow edge shows the box, blue hexes show what is in it.
 2. **Shift + drag** adds another box. **Ctrl + drag** takes one away. A click beside the box, or **Esc**, lets go of it.
@@ -281,6 +297,26 @@ To open the screen, use one of these in the **Objects** tab:
 - **Raw values** holds the numbers without a name. They stay as they are unless you change them.
 - Fallout 1: you can look at everything, but not save.
 
+## Use an item on scenery {useitem}
+Make something happen when the player uses an item on an object: a rope on a well, a crowbar on a crate.
+1. Select the object on the map. In the **Objects** tab click **Use an item on it...**.
+2. Type part of the item's name and click it. Tick **The item is used up** if the player loses it.
+3. Under **What happens** write what the player reads. Choose what the object does, where the player goes, and add more results under **Also**.
+4. Click **Put it in the game**, then go back and save the map. The first time, choose sfall's **sslc.exe** on the left.
+
+**A well to climb down**
+1. First use: the rope. "You tie the rope to the well." The object **Shows another picture**, if it has one with a rope.
+2. **Add a use**, choose **It with bare hands**, take the tick off **Works only once**, and pick **Only after: 1. Rope**.
+3. The player **Goes to another map**, or to a hex on this map.
+
+- Instead of an item you can choose a **skill**, such as Repair on a generator or Lockpick on a gate.
+- An object that has a script already can keep it: tick **Keep what it did before**. It gets a copy of that script with your uses in front.
+- **Only when** adds conditions, such as a quest stage. **Roll** adds a skill or SPECIAL roll; when it fails the item is kept.
+- The first use in the list that fits is the one that happens.
+- On another map the player arrives at its start.
+- Bare hands need an object that **Can be used**. The screen tells you when it cannot, and what to do.
+- To change it later, select the object and click **Use an item on it...** again.
+
 ## Fix-Boy recipes {fixboy}
 Change what the player can craft. This is only for a game with the EcCo mod: the Fix-Boy is its crafting window (Ctrl+C in the game). Without it you do not see the button.
 
@@ -304,6 +340,19 @@ Open the **Objects** tab and click **Fix-Boy recipes...**.
 - What you do not change stays as it is in the file, also the notes.
 - Start the game again, or load a saved game, to see the new recipes.
 - **Export as a mod...** takes the recipes along. Players need the EcCo mod too.
+
+## Give a critter its day {critterday}
+Say where a critter is at which hour, let it walk rounds, and let it guard a place. You write no script.
+1. Select the critter on the map. In the **Objects** tab click **Its day...**.
+2. Click a part of the day and choose what it does from that hour on: stand in a place, walk a round, wander about, or be away.
+3. Click **Choose on the map**, then click the hexes. A round takes every hex you click, in order; numbers show the way.
+4. **Add a part of the day** for the next hour, such as sleeping at home from 22:00.
+5. Tick **It guards a place** to let it warn the player who comes too near and attack after the last warning. Under it you can add conditions that let the player pass.
+6. Click **Put it in the game**, then save the map. The first time, choose sfall's **sslc.exe**.
+
+- A critter that has a script already keeps it: it gets a copy of that script with the day in front, so its dialogue stays.
+- If the old script also makes it walk about, tick **Leave out how it moved before**. That also leaves out all the script did all the time, such as attacking on sight.
+- To change it later, select the critter and click **Its day...** again.
 
 # Buildings, ruins and caves
 
@@ -339,8 +388,6 @@ The house gets the size of your box, in steps of two hexes, with floor and roof.
 - The game has no picture of some doors and windows. The ship and steel styles and the temple have no windows, and the temple has doors only on the left and right. The status line tells you, and which sides do have them.
 
 ## Your own tilesets {tilesets}
-**Work in progress:** this tool still changes. Check the result; **Undo** takes it back.
-
 A tileset is your own choice of sprites for a drawing tool. In the **Build** tab open **More tools**, click **Tilesets...**, then make a new one:
 - **Building**: walls, corners, doors, windows, floor and roof. Start with **Copy this style** and change what you want.
 - **Floor**: a block of floor or roof tiles that repeats.
@@ -354,8 +401,6 @@ A tileset is your own choice of sprites for a drawing tool. In the **Build** tab
 **New pictures:** **New pictures...** adds PNG or FRM pictures that the game does not have. Give each a name and pick a sprite it works like, then click **Add them to the game...**. It writes into your game folder and keeps the old lists as `.bak`. Players of your map need these files too.
 
 ## New characters {characters}
-**Work in progress:** this tool still changes. Check the result in the game.
-
 Adds your own critter to the game, with your own pictures. In the **Objects** tab, or in the sprite strip under **Critters**, click **New character...**. Then choose how to start:
 - **From sprite sheets...**: a PNG with the standing pose. This is the only move you must have.
 - **From FRM files...**: a folder with ready files. Choose the one that ends with **AA.FRM**; the others beside it come along, with weapons too.
@@ -382,8 +427,6 @@ Adds your own critter to the game, with your own pictures. In the **Objects** ta
 - **Save a copy...** makes a `.character` file with the pictures, for other people.
 
 ## Wall blockers {blockers}
-**Work in progress:** check the result; **Undo** takes it back.
-
 Every wall blocks its own hex, so a row of walls side by side needs no blockers. Pale orange hexes show this while you use the blocker tool or **Show: Wall blockers**. Wide walls also cover other hexes: the editor adds blockers there, and in a gap of one hex to the next wall.
 
 In the game, a wall, a table or a car blocks only one hex, however wide its picture is. A container (locker, desk, bookcase) blocks none. The other hexes need invisible blockers, or people walk through.
@@ -406,6 +449,18 @@ Places a piece of a ruined building copied from the city encounter maps: broken 
 
 Place ruins along a street: the sidewalks join. The ruin's own floor covers what is under it, also road. On grass and other floors it ends in a straight line. A ruin keeps its blockers. It never puts a wall on a wall, and near the edge of the map it moves inside.
 
+## Cave brush {cavebrush}
+Paint a cave straight onto the map. For a whole planned cave with entrances, use the **Cave planner**.
+1. In the **Build** tab, under **Build**, pick **Cave**. The first time, click **Learn caves from the game maps (a few seconds)**.
+2. Choose the cave style and the **Brush size**. The narrowest passage is 5 squares wide: less has no room for the cliffs.
+3. Drag on the map. When you let go, rock, cliffs, boulders and blockers form round the floor.
+4. Paint again to widen the cave. Strokes that touch become one cave.
+
+- The rest of the map stays as it is. Keep about 4 squares free round the cave for its rock.
+- **Start a new cave** makes the next stroke a cave of its own.
+- The brush makes no way out: add a ladder or an exit grid, and set the player start with **Entrance**.
+- Each stroke is one **Undo** step.
+
 ## Cave planner {caveplanner}
 Plan a cave from above, then let the editor build it in the style of a cave from the game (the caves under Arroyo, the cave encounters, the Abbey, the Vault 13 entrance and more).
 1. In the **Build** tab, click **Cave planner...** (under **Build**). A top view of the map opens. Each small grid cell is 5 x 5 floor squares; the stronger lines mark blocks of 2 x 2 cells.
@@ -416,9 +471,9 @@ Plan a cave from above, then let the editor build it in the style of a cave from
 
 **Cave walls** on the right says how:
 - **Cliff line** (the usual choice): one unbroken cliff goes round the floor. The editor learned from the original caves which cliff piece follows which, so there are no seams. Corners get round and the sides a little uneven. Boulders stand where the originals have them, and never close a way.
-- **Cave modules**: every block of 10 x 10 squares gets a piece cut from an original cave (see **Edit cave modules**). Use it when you made modules of your own.
+- **Cave modules**: every block of 10 x 10 squares gets the shape, the floor and the things of a piece cut from an original cave (see **Edit cave modules**). The cliffs round it are one line, as with **Cliff line**. Use it for more varied rooms, or for modules of your own.
 
-With **Cliff line**, every painted cell can be reached on foot. **Cave modules** builds in blocks of 10 x 10 squares, so cells at the edge of a room can stay rock. The player cannot walk into the rock. An entrance that does not touch the floor gets a passage to it. With **Cliff line**, the cliffs of an entrance are drawn with the rest of the cave, so it can look different from its picture; its exit grids stay in place. Caves have no sky.
+With **Cliff line**, every painted cell can be reached on foot. **Cave modules** follows the shape of its pieces, so the edge of a room can be a little inside or outside of what you painted. The player cannot walk into the rock. An entrance that does not touch the floor gets a passage to it. With **Cliff line**, the cliffs of an entrance are drawn with the rest of the cave, so it can look different from its picture; its exit grids stay in place. Caves have no sky.
 
 Entrances with **desert sand** bring their own passage: the green part of the preview. Place them beside your floor, on the side they open to. The rock round the passage stays rock, so floor you painted there goes. The sand ends inside the passage, at a clean edge of tiles from the game.
 
@@ -427,8 +482,6 @@ Exit grids lead to the world map until you change them. A ladder or stairs lead 
 **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back brush strokes, entrances and Clear plan. Critters and items on the elevation stay. After Generate, the map's **Undo** takes the whole cave back. The **Check** list on the right says what is missing, and warns about floor that cannot reach an entrance.
 
 ## Edit cave modules {cavemodules}
-**Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
-
 With **Cave walls** set to **Cave modules**, the pieces Generate cave builds from can be changed, hidden or added to.
 1. In the cave planner, click **Cave modules...**. Every module of the cave style is shown with a picture. **Show** picks a kind: rooms, tunnels, dead ends, junctions, your own (**Mine**) or hidden ones.
 2. Click a module, then **Edit module** (or double click it). It opens as a small map, and all the tools of the editor work on it. **Edit a copy** starts a new module from it, and **New module** starts from plain floor.
@@ -522,6 +575,14 @@ The dialogue window of the game holds nine lines of replies, or eight short repl
 
 ## A quest to bring an item {delivery}
 Someone asks for an item, and the player hands it over in the talk.
+
+**In one step**
+1. In the dialogue designer, click empty space to see the dialogue's settings. Under **Delivery quest** click **Make a quest to bring an item...**.
+2. Choose the item and how many, the reward, and the place in the Pip-Boy.
+3. Click **Make the quest**. The editor adds the quest, three boxes of talk, and the replies to take the job and to hand the item over. Change the words to fit your NPC.
+4. Click **Save quests**, then put the dialogue in the game as always.
+
+**By hand**
 1. In the dialogue designer, add a reply such as "Here is your water chip."
 2. Click the reply. Under **Shown only when** click **Add condition**, pick **Item carried** and choose the item. The number is how many the player needs. Without the item the reply does not show.
 3. Under **When chosen** click **Add result**, pick **Take item**, and choose the same item and number.
@@ -553,6 +614,31 @@ This is how it works when **Change only the nodes I edited** is ticked. Click em
 - Characters that only float text over their head have no dialogue window. Change those with **Text lines (.MSG files)**.
 
 The game keeps the words in `text\english\dialog` and the flow in compiled scripts in `scripts`, inside `master.dat`. Your version goes beside them as loose files, which the game reads first.
+
+## Make an NPC your follower {follower}
+The player can ask an NPC to come along, and tell it to wait, stay close or leave.
+1. In the dialogue designer, click empty space to see the dialogue's settings.
+2. Under **Follower**, click **Make this NPC a follower**. It adds the reply "Come with me." and the boxes for the follower's talk.
+3. Change the words to fit the NPC. To make the player earn it, click "Come with me." and add conditions, such as a quest stage or a Speech skill of 60.
+4. Click **Test / Simulate** to try it: after the NPC joins, click **Talk again** to see its new talk.
+5. Put the dialogue in the game as always.
+
+- There is room for one follower for each two points of Charisma, five at most. The game takes only one of each kind of critter. For a guard or another common NPC, that means one of them.
+- **Let the player give it fight orders...** lets the player say how it fights. Select the NPC on the map first. Older saved games stop loading after this, so do it before you play.
+- **Levels and combat...** lets the follower gain strength as the player gains levels, and sets how it fights: its mood, whom it attacks, how far it goes, when it flees, its weapon and its drugs. You can also write the lines it says when it is hurt or attacks. Select the NPC on the map first.
+- Without that, the follower keeps its strength and fights as its kind does.
+- To do it by hand, add the results **Becomes your follower**, **Follower waits here**, **Follower keeps a distance** and **Follower leaves you** to replies, and pick the boxes that open its talk in the settings.
+
+## Let an NPC sell things {shop}
+Turn an NPC into a trader.
+1. In the dialogue designer, click empty space to see the dialogue's settings. Under **Shop** click **Let this NPC sell things...**.
+2. **Add goods** for each kind of item: how many at least and at most, and the chance that it is there.
+3. Choose how much money the NPC has, and after how many days it is filled up again.
+4. Click **Add a reply to trade**. It adds the reply "Show me what you have.", which opens the trade screen.
+5. Select the NPC on the map. If its kind may not trade, the editor says so: click **Let this kind of critter trade...**.
+
+- The goods are in the NPC's pockets: the player can steal them, and finds them when the NPC dies.
+- For cheaper or dearer goods, add the result **Change barter prices** to a reply.
 
 ## Make an NPC stop talking {quiet}
 An NPC can refuse to talk to the player for good, and float a line instead.
@@ -610,6 +696,8 @@ Edit the Pip-Boy quest list.
 
 In dialogues, use **Quest stage** (condition) and **Set quest stage** (result) to move a quest on.
 
+**Find who uses it** looks through every script of the game for the ones that move the quest to each stage or wait for it. It warns when nothing starts the quest or nothing can finish it.
+
 ## Text lines (.MSG files) {msg}
 The **Dialogue** tab also edits message files line by line: each line has a number, an optional sound and the text. **Save to game folder** writes it where the game looks first.
 
@@ -626,6 +714,18 @@ Edit the places on the Fallout 2 world map.
 5. **Undo world map** and **Redo world map** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo changes, until you save or reload.
 
 The game's own places cannot be removed (scripts find them by number); untick **Known at the start of the game** to hide one.
+
+## Random encounters {encounters}
+Choose whom the player can meet on the way, where, and how often.
+1. In the **World Map** screen turn on **Encounters**. The map shows its squares.
+2. Click a square. On the right you see how often something happens there, and its table: the list of encounters.
+3. Click an encounter to change it: which groups, how many, how far away, what they do to each other, the chance, and when it can happen, such as the player's level or a quest stage. **Add encounter** adds one.
+4. Click **Edit...** beside a group to change who is in it, what they hold and what they carry. **New group...** makes one of your own.
+5. **Save to game folder**, then start a new game.
+
+- Many squares share one table: the screen says how many. **Give this square its own table** makes a copy to change.
+- **Paint this square onto others** gives its table to other squares: drag over the map.
+- An encounter that says more than the fields can show stays as text, in the words of the game's file.
 
 # Your mods
 ## Start a mod {mods}
@@ -644,8 +744,29 @@ The line at the top of the editor shows which mod you are saving into.
 
 **Good to know**
 - It needs sfall 4.4 or newer, or Fallout 2 CE. Fallout 1 has no mods folder.
-- What you saved before you started the mod stays in the data folder. Open such a map and save it: the editor asks for a place in the mod.
+- What you saved before you started the mod stays in the data folder, until you move it (see **Move old work into a mod**).
 - Music stays in `sound\music`, and script sources in `scripts_src`. **Export as a mod...** adds them.
+
+## Move old work into a mod {modmove}
+Put maps, dialogues and lists that you made before **Start new mod...** into a mod.
+1. Open **Mods...**. Open the mod that gets the work.
+2. Click **Move old work into ...**. The editor looks through the data folder and lists what is new or changed, with the reason.
+3. Tick your own work. Move the lists (`scripts.lst`, `maps.txt` and others) together with what they list.
+4. Click **Move the ticked files...** and confirm. The mod is open afterwards.
+
+- Nothing is deleted. Each file is copied and compared first. Then the old one stays in the data folder with `.aside` after its name, and **Put back** returns it.
+- A file that the mod already has in another version is not moved, and the editor tells you.
+- Music and script sources stay where they are: they do not work in a mod's folder.
+
+## Check a whole mod {modcheck}
+**Check my mod...** in the **Map** tab checks everything you changed together, not only the map on screen.
+1. Click it and wait a moment. The list shows errors first, then what may be wrong, by kind.
+2. **Show** opens the map at the place. **Open map** opens the map.
+3. Repair, save, and click **Check again**.
+
+It looks for maps that use scripts, art or items nobody has, scripts without their text, exits to maps that do not exist, dialogue lines that are missing, and quests that cannot start or end. **The whole game, not only my files** checks every map and script of the game too; the original game has some findings of its own.
+
+It does not play the game: try your work with **Test in Game** as well.
 
 # Share your work
 ## Export as a mod {modexport}

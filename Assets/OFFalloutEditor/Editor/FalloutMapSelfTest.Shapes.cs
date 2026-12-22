@@ -58,10 +58,12 @@ namespace OFFalloutEditor
                     room(44, 46, 5);
                     room(58, 54, 4);
                     for (int i = 0; i <= 14; i++) { open.Add((46 + i / 2) * 100 + 44 + i); open.Add((47 + i / 2) * 100 + 44 + i); }
-                    int pieces = caves.Paint(map, 0, db, style, open, random);
-                    var blockedNow = new HashSet<int>(map.Objects[0].Where(o => o.ObjectType == ObjectType.Wall || BuildingTemplate.IsBlocker(db, o.Pid)).Select(o => o.Tile));
-                    bool closed = open.SelectMany(CaveBrush.HexesOfSquare).SelectMany(HexLattice.Ring1).Where(t => !open.Contains(CaveBrush.SquareOf(t))).All(blockedNow.Contains);
-                    Check(pieces > 0 && closed, style.Label + ": the cave brush paints " + open.Count + " walkable squares with " + pieces + " cliff pieces, and every rock hex beside the floor blocks");
+                    CaveGenerator.DrawFree(map, 0, db, CaveGenerator.PrepareModules(caves, style, db), open, new HashSet<int>(), 1, art, out int begin);
+                    HashSet<int> walk = CaveCheck.Walk(begin, CaveCheck.Blocked(map, 0, db));
+                    int pieces = map.Objects[0].Count(o => o.ObjectType == ObjectType.Wall && !BuildingTemplate.IsBlocker(db, o.Pid));
+                    HashSet<int> near = CaveBrush.Around(open, 4);
+                    bool closed = walk.Count > open.Count * 2 && walk.All(h => near.Contains(CaveBrush.SquareOf(h)));
+                    Check(pieces > 0 && closed, style.Label + ": the cave brush paints " + open.Count + " walkable squares with " + pieces + " cliff pieces, and nobody can walk out of it");
                     SaveBuildingShot(map, art, "cave_" + style.Maps.First(), BuildingGeometry.Hx(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), BuildingGeometry.Hy(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), 0.55f, false);
                 }
 
@@ -75,6 +77,7 @@ namespace OFFalloutEditor
                 TestRandomCaves(db, art, caves);
                 TestCaveTilesets(vfs, db, art, caves);
                 TestCaveModules(db, art, caves);
+                TestCaveFree(db, art, caves);
 
                 foreach (string refMap in new[] { "V13ENT.MAP", "CAVE1.MAP", "CAVE6.MAP", "CAVE7.MAP", "ABBASEM.MAP" })
                 {

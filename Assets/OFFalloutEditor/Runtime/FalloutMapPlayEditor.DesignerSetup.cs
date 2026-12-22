@@ -126,6 +126,7 @@ namespace OFFalloutEditor
 
         private void ReloadScripts()
         {
+            ForgetQuestPaths();
             scriptLines = null;
             protoPickKey = null;
             talksFor = -1;

@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["New character..."] = "Add your own critter to the game, from sprite sheets or FRM files. (Work in progress: check the result.)",
+            ["New character..."] = "Add your own critter to the game, from sprite sheets or FRM files.",
             ["From sprite sheets..."] = "Start with a PNG that shows the standing pose. Add more moves later.",
             ["From FRM files..."] = "Start with a set of ready FRM files in one folder. Choose the one that ends with AA.FRM.",
             ["Load character"] = "Copy a .character file into your list.",

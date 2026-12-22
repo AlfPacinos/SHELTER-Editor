@@ -165,7 +165,7 @@ namespace OFFalloutEditor
                 return list;
             }
             List<string> front = Names("ToolGroups"), more = Names("MoreToolGroups");
-            Check(front.Concat(more).OrderBy(s => s).SequenceEqual(Enum.GetNames(tools).Where(n => n != "Cave").OrderBy(s => s)) && front.Contains("Area") && front.Contains("Entrance") && front.Contains("ExitGrid"), "Build tab: every tool stands in one group, " + front.Count + " in front and " + more.Count + " under More tools");
+            Check(front.Concat(more).OrderBy(s => s).SequenceEqual(Enum.GetNames(tools).OrderBy(s => s)) && front.Contains("Area") && front.Contains("Entrance") && front.Contains("ExitGrid"), "Build tab: every tool stands in one group, " + front.Count + " in front and " + more.Count + " under More tools");
             try
             {
                 using (var hand = new EditorHand(FalloutMap.CreateNew("TOOLS.MAP", FalloutGame.Fallout2), db, art))

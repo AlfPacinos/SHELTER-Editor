@@ -40,6 +40,7 @@ namespace OFFalloutEditor
             }
             if (modName.Length == 0) modName = map == null ? "mymod" : ModPackage.CleanName(MapNaming.BaseName(map.Name));
             modExportOpen = true;
+            modMoveTo = null;
             modWritten = "";
             StartModScan();
         }

@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.6.4";
+        public const string Version = "0.6.6";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
         private const float IntroButtonHeight = 32f;
@@ -52,7 +52,7 @@ namespace OFFalloutEditor
             Event e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { introOpen = false; e.Use(); return; }
             DrawIntroPattern();
-            float w = Mathf.Min(900f, UiWidth - 40f), h = Mathf.Min(516f, UiHeight - 40f), left = Mathf.Round(w * 0.46f);
+            float w = Mathf.Min(900f, UiWidth - 40f), h = Mathf.Min(554f, UiHeight - 40f), left = Mathf.Round(w * 0.46f);
             Rect box = new Rect(Mathf.Round((UiWidth - w) * 0.5f), Mathf.Round((UiHeight - h) * 0.5f), w, h);
             DrawRect(new Rect(box.x - 1f, box.y - 1f, box.width + 2f, box.height + 2f), ThemeAccent);
             DrawRect(box, ThemePanel);
@@ -76,6 +76,7 @@ namespace OFFalloutEditor
             GUILayout.Label("Start", accentStyle);
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
             if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) ConfirmDiscardThen(() => { introOpen = false; TryLoadMapFile(lastMapPath); });
+            if (IntroButton("Guided first map", "Guided first map", false)) StartFirstMap();
             if (IntroButton("New map", "New", !dirty && lastMapPath.Length == 0)) ConfirmDiscardThen(() => { introOpen = false; CreateMap(newMapGame); OfferGround(); });
             if (IntroButton("Open a map file...", "Open Map...", false)) OpenMapDialog();
             GUI.enabled = gameFs != null;

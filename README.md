@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.4**
+**Version 0.6.6**
 
 ## About
 
@@ -8,39 +8,43 @@
 
 Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
 
-> **Work in progress:** **Select area**, **Tilesets**, **New pictures**, **New character**, **Cave modules** and the blockers of scenery are still being worked on. They are usable, but check what they make. Undo takes back changes to the map.
-
 > Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods: it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
 
 ## Download
 
-Windows: get **SHELTER-0.6.4-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.6-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.4
+## What's new in 0.6.6
 
 **New**
-- **Fix-Boy recipes...**: if your game has the EcCo mod, change what the player can craft in its Fix-Boy, make new recipes, and let NPCs teach them.
-- **Change single nodes of a game or mod dialogue**: only the nodes you edit go into the NPC's script. The rest of the script stays as it is, and your replies can lead back into the old talk. When the mod gets a new version, your changes can be put into it.
+- **Guided first map**: a strip over the map leads you from an empty map to a walk through it in the game, one step at a time.
+- **Test from here**: point at a hex and press **T** to start the game there. The player can start with items, skills, quest stages and experience of your choice.
+- **Check my mod**: check all your maps, scripts, dialogues and quests together, and find everything they use that is missing.
+- **Quest check**: see which scripts start, move and finish a quest, and whether it can be finished at all.
+- **Shops**: let an NPC sell goods, with its own money and a new stock every few days.
+- **Delivery quest in one step**: choose an item and a reward, and get the Pip-Boy quest and the talk for it.
+- **Random encounters**: choose whom the player can meet on each part of the world map, how often, and what they carry.
+- **A critter's day**: rounds, a daily plan and guard duty for any critter, without writing a script.
+- **Followers**: any NPC can join the player from its dialogue. It walks and runs after the player, waits where it is told, keeps the distance the player asks for, and leaves again. One click adds the whole conversation for it.
+- **Levels and combat for followers**: a companion gains strength with the player, fights the way you choose and says your lines in a fight.
+- **Use items on scenery**: a rope on a well, a crowbar on a crate, a tool on a machine. Choose the item and what happens, and the editor writes the script for you.
+- **Skills on scenery**: let the player use a skill on an object, such as Repair on a generator. An object with a script of its own can keep it.
+- **Cave brush**: paint a cave straight onto the map, and cliffs, boulders and blockers form round it.
+- **Move old work into a mod**: put maps and dialogues from the game's data folder into one of your mods.
 
 **Improved and fixed**
-- Tested with the Restoration Project, Fallout Sonora, Fallout 1.5: Resurrection, Fallout Nevada (also with Nevada Mod Extended), Olympus 2207 and Story of the Jackal: all their maps open and save.
-- Mods that bring their own settings file, such as Nevada, Sonora and Resurrection, are read with those settings.
-- Dialogues of Nevada, Sonora and Resurrection that could not be opened now open.
-- The mod list of sfall 5 (`mods_order.ini`) is read, so the extra mods of Nevada, Sonora, Resurrection, Olympus 2207 and Story of the Jackal are loaded too.
-- The cave tools work in games with their own cave maps, such as Sonora.
-- Quests and the world map could not be saved in some mods, because of mistakes that were already in the mod. Now only mistakes you make yourself stop a save.
-- When you choose the folder of an add-on that needs another game, the editor says so.
-- **Test in Game** did not start the game until you had chosen its program in another tab. Now it shows the programs in your game folder: click yours once, and the test starts.
+- Caves built from **Cave modules** have one unbroken cliff all round, with no seams between the pieces.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, and 6.4 is version 0.6.4. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, and 6.6 is version 0.6.6. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or choose the game folder. You can turn it off. (5.2)
+- **Guided first map**: learn the editor by making a small map. A strip over the map says what to do in nine steps: choose the game folder, make a map, fill the ground, draw a house, add a door, put a person on the map, set the player start, save, and test it in the game. **Show me** opens the right tool, and the next step comes by itself when the last one is done. (6.6)
 - **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 
@@ -56,6 +60,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Clean saving**: the editor gives objects their own numbers, tidies the script data and checks the map before it writes the file. The map edges of the Hi-Res Patch are saved next to it.
 - **Unsaved work is kept**: if the editor closes before you saved, your map comes back the next time.
 - **Start new mod...**: keep your work apart from the game. Give your mod a name, an author and a few words, and the editor makes a folder for it in the game's `mods` folder and adds it to the game's list of mods. From then on maps, dialogues, quests, items, characters and pictures are saved in that folder, and the game plays them at once. You can have several mods, open the one you want to work on, and switch each of them on or off in the game with one click. If an old file in the game's data folder would hide a file of your mod, the editor tells you and can set it aside. Needs sfall or Fallout 2 CE. (6.3)
+- **Move old work into a mod**: put maps, dialogues and lists that you saved in the game's data folder into one of your mods. The editor lists what is new or changed, you tick what is yours, and each file is copied, compared and only then set aside. Nothing is deleted, and you can put it all back. (6.6)
 - **Export as a mod...**: turns your work into a mod you can share. The editor compares your files with the game, lists every map, dialogue, script, quest, item, picture and music file you added or changed, and says why each one is there. Tick what belongs to the mod, and it writes a folder, a `.zip` or both, for sfall's `mods` folder or as loose files, with a readme that tells players how to install and remove it. Then it reads the mod back to check it. (6.2)
 
 ### Map view
@@ -85,30 +90,36 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 ### Caves
 - **Cave planner**: paint the plan of your cave on a grid seen from above, add its entrances, choose a style and click **Generate cave**. The editor turns the elevation into rock with your cave cut into it: cliffs all round, boulders, floor, blockers, the player start and exit grids. Every part you painted can be reached, and nobody can walk into the rock.
+- **Cave brush**: drag on the map to paint a cave floor of any shape. Rock, cliffs, boulders and blockers form round it in the style you choose, strokes that touch become one cave, and the rest of your map stays. (6.6)
 - **Cave styles**: the look of the game's own caves, such as the cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and the temple under Arroyo.
 - **Cave entrances**: 20 to pick from, with pictures: 17 ways out from the original caves, towards every side, and a ladder up, a ladder down and stairs. Desert sand runs from the exit into the cave, as in the game.
-- **Cave modules** (work in progress): see every tunnel, bend, junction, dead end and room that caves can be built from. Edit them with all the editor's tools, copy or hide them, or make your own.
+- **Cave modules**: see every tunnel, bend, junction, dead end and room that caves can be built from. Edit them with all the editor's tools, copy or hide them, or make your own.
 
 ### Your own art
-- **Tilesets** (work in progress): make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
-- **New pictures** (work in progress): add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
-- **New character** (work in progress): add your own critter from sprite sheets or FRM files. One sheet with the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
+- **Tilesets**: make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
+- **New pictures**: add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
+- **New character**: add your own critter from sprite sheets or FRM files. One sheet with the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
 
 ### Objects, items and people
 - **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
 - **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
-- **Select area** (work in progress): drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
+- **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
 - **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
 - **Items and scenery...**: change every value of any item or piece of scenery, such as its name, description, pictures, price, damage, armor and light, all with plain names. **Duplicate...** makes a new one from an existing one, with its own name and description. **Restore the original** brings the old values back. (6.0)
-- **Blockers for walls and scenery** (scenery is work in progress): walls, tables, beds, cars and other wide things get the invisible blockers that keep the player from walking through them. Coloured hexes show what will be blocked before you click, and the blockers move and go with their object.
+- **Blockers for walls and scenery**: walls, tables, beds, cars and other wide things get the invisible blockers that keep the player from walking through them. Coloured hexes show what will be blocked before you click, and the blockers move and go with their object.
+- **A critter's day**: select a critter and say what it does at which hour: stand somewhere, walk a round, wander about or be away. Click the hexes of its way on the map. It can also guard a place: it warns the player who comes too near and attacks after the last warning, unless your conditions let the player pass. The editor writes the script, and the critter keeps the dialogue it had. (6.6)
 
 ### Make a map playable
 - **Player start and exits**: choose where the player arrives, and draw exit grids that lead to another map or to the world map.
+- **Use items on scenery**: select an object on the map and click **Use an item on it...**. Pick the item, or bare hands, and say what happens: the player reads a message, the item is used up, the object shows another picture, opens, is unlocked or is gone, the player climbs to another place or map, and any reward or quest step you like. Add conditions or a skill roll, let it work only once, or only after something else was done, such as climbing down a well once a rope is tied to it. The editor writes the script, compiles it and gives it to the object, and you can open it again to change it. (6.6)
+- **Skills on scenery**: the player can also use a skill on an object, such as Repair on a generator or Lockpick on a gate, with the same choice of what happens. An object that has a script already can keep it, with your uses added in front. (6.6)
 - **Connect by clicking**: select a ladder, stairs or an exit grid and click **Pick on the map...**. Choose the map, click the hex where the player arrives and turn the arrow. On the same map the editor can also make the way back: it puts the matching ladder, stairs or exit grids at the other end and links them. (6.2)
 - **Map music**: choose the music of the map from a list. The editor also adds a new map to the game's list of maps, which it needs for this (Fallout 2). (6.1)
 - **Map settings**: the map's script, its variables, how dark it is, and where the view stops with the Hi-Res Patch.
 - **Check tab**: looks for everything that could break the map: broken data, missing scripts, a blocked start, exits nobody can reach. **Show** takes you to the place and **Fix** repairs simple problems. **What is missing** gives friendly hints, such as no music or a ladder that leads nowhere.
+- **Check my mod...**: checks everything you changed together, not only the open map. It finds maps that use scripts, art or items nobody has, exits to maps that do not exist, dialogue lines without a text and quests that cannot start or end, and takes you to each place with one click. (6.6)
 - **Test in Game**: one click puts the map into your Fallout 2 folder and starts the game on it. You choose which program it starts, such as `fallout2.exe`, `fallout2HR.exe`, Fallout 2 CE or the one of your mod, and the editor remembers it for each game folder. **Restore game files** puts everything back afterwards.
+- **Test from here**: point at a hex and press **T** to start the game right there. Give the player what the test needs: items, skills, SPECIAL, experience, and quests at the stage you want to try. Your own map does not change. (6.6)
 
 ### Dialogue designer
 - **Conversations as a picture**: what the NPC says and what the player can answer are boxes joined by arrows. Drag the boxes, change the order of the replies, zoom out to see all of it.
@@ -118,6 +129,10 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Smart and dumb replies**: give different answers to clever and to slow characters, as the original games do.
 - **Several wordings**: write a reply in more than one way, and the game picks one by chance. (6.0)
 - **Go back**: a reply can return to what the NPC said before. (6.0)
+- **Followers**: turn any NPC into a companion from its dialogue, in your own conversations and in those of the game. **Make this NPC a follower** adds a reply that asks it to come along and a small talk to say "wait here", "stay close", "give me some space" and "we should go separate ways"; you can change every word. The NPC walks after the player, runs when it is far behind, waits where you leave it and gets its old team back when it goes. It only joins when the party has room, which depends on Charisma as with the game's own companions. You can also put it in the game's list of companions, so the player can tell it how to fight. (6.6)
+- **Levels and combat for followers**: let a companion gain hit points, skills and armor as the player gains levels. Choose how it fights: its mood, its weapons, how far it goes, whom it attacks, when it flees and which drugs it takes. Write the lines it says when it is hit, attacks or runs away. (6.6)
+- **Shops**: turn an NPC into a trader. Choose the goods with their numbers and chances, how much money it has, and after how many days it gets new stock. One click adds the reply that opens the trade screen. (6.6)
+- **Delivery quest in one step**: choose the item, the reward and the place in the Pip-Boy. The editor adds the quest and the whole talk for it: taking the job, handing over the item and getting paid. Then change the words. (6.6)
 - **NPCs that stop talking to you**: after a reply, an attack, a theft or anything else you choose, an NPC never talks to the player again and only shows a line over its head. (6.0)
 - **Empathy colours**: replies are blue when they please the NPC, green when they change nothing and red when they make it angry, like the Empathy perk in the game. (6.0)
 - **Talking heads**: give any critter that talks one of the game's animated heads, chosen from pictures, with a background. (6.0)
@@ -129,21 +144,22 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 ### Quest editor
 - **Pip-Boy quests**: add and edit the quests in the player's Pip-Boy: the place, the text, and the stages that show the quest and mark it as done. New quests get their own variable in the game's files.
+- **Find who uses it**: see which scripts of the game start a quest, move it on and finish it, and get a warning when a stage can never be reached. (6.6)
 
 ### World map editor
 - **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones.
+- **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
 ### Help and safety
-- **Help (F1)**: a manual inside the program, with an index of 9 chapters, over 40 how-to pages and a search. **F1** opens the page about the tool you are using.
+- **Help (F1)**: a manual inside the program, with an index of 10 chapters, over 60 how-to pages and a search. **F1** opens the page about the tool you are using.
 - **Tooltips**: hold the mouse over any button, tool, tab, switch or field to read what it does.
 - **Undo and redo**: take back your last 40 steps on the map. The cave planner, the world map editor and the dialogue designer have their own undo.
 - **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
 
 ### Not ready yet
-- **Select area**, tilesets, new pictures, new characters, cave modules, the free cave brush and the blockers of scenery are work in progress.
 - A map generator (desert encounters, towns and ruined cities) is in progress on the `feature/map-generator` branch.
 
 See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with the **User manual** button in the Check tab, or read the in-tool **Help (F1)**. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.

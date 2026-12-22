@@ -42,10 +42,13 @@ namespace OFFalloutEditor
             }
             try
             {
-                byte[] mapBytes = FalloutMapIO.WriteBytes(map, SubtypeResolver);
+                string bad = TestSetupProblem();
+                if (bad != null) { ShowMessage("The test is not set up yet", bad); return; }
+                byte[] mapBytes = TestSetup.MapFor(map, SubtypeResolver), script = TestSetup.GivesThings ? TestSetup.Compile(compilerPath) : null;
                 byte[] edgeBytes = (compat & CompatibilityOptions.HiResPatch) != 0 ? MapEdgeFile.Write(edges, map) : null;
                 if (gameFs != null) gameFs.NeedVisible("maps/" + MapNaming.Normalize(map.Name));
                 string written = GameTestRunner.WriteTestMap(gameFolder, map, mapBytes, edgeBytes, WriteFolder);
+                GameTestRunner.WriteTestFile(gameFolder, Path.Combine(WriteFolder ?? Path.Combine(gameFolder, "data"), "scripts", TestStart.ScriptName + ".int"), script);
                 string iniError;
                 if (!GameTestRunner.ApplyStartingMap(gameFolder, MapNaming.Normalize(map.Name), out iniError))
                 {
@@ -53,6 +56,7 @@ namespace OFFalloutEditor
                     return;
                 }
                 GameTestRunner.StartEngine(gameFolder, engine);
+                guideTested = true;
                 statusMessage = "Test map written to " + written + ". Started " + engine + ". Choose New Game in the game.";
                 string modsNote = gameFs != null && gameFs.ModNames.Count > 0 ? "The engine loads " + gameFs.ModNames.Count + " mod entries from mods\\" + ModOrder.FileName(gameFs.GameRoot) + " (" + gameFs.ModSummary + ").\n\n" : "";
                 ShowMessage("Map test started", "Wrote " + MapNaming.Normalize(map.Name) + " to the game folder and started " + engine + ".\n\n" + modsNote + "In the game main menu choose New Game. sfall StartingMap loads this map instead of the first map.\n\nThe editor keeps backups of ddraw.ini and of any game map file it replaced. Use Restore game files in the Check tab when you finish testing.");

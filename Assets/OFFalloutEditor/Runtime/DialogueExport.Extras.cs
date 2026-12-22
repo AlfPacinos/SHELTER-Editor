@@ -12,6 +12,7 @@ namespace OFFalloutEditor
             foreach (string v in DialogueAction.VariablesOf(g))
                 if (!Regex.IsMatch(g.Rest, @"^\s*(import |export )?variable " + Regex.Escape(v) + @"\b", RegexOptions.Multiline | RegexOptions.IgnoreCase)) sb.Append("variable ").Append(v).Append(";\r\n");
             if (g.UsesQuiet) sb.Append("variable quiet_now;\r\n");
+            if (g.UsesFollower) sb.Append("variable follow_to;\r\n");
             if (!g.UsesGoBack) return;
             sb.Append("variable going_back;\r\nvariable back_to;\r\n");
             for (int i = 1; i <= DialogueSim.BackSteps; i++) sb.Append("variable back_").Append(i).Append(";\r\n");
@@ -23,6 +24,8 @@ namespace OFFalloutEditor
             if (g.UsesQuiet) sb.Append("procedure " + Own(g, "FloatQuiet") + ";\r\n");
             if (g.QuietWhenAttacked && !g.IsFromGame) sb.Append("procedure damage_p_proc;\r\n");
             if (g.QuietWhenRobbed && !g.IsFromGame) sb.Append("procedure pickup_p_proc;\r\n");
+            FollowerProcedures(g, sb);
+            if (g.UsesShop) sb.Append("procedure " + Own(g, FillShop) + ";\r\n");
             if (g.UsesGoBack) sb.Append("procedure " + Own(g, "RememberNode") + ";\r\nprocedure " + Own(g, "GoBack") + ";\r\n");
         }
 
@@ -48,6 +51,7 @@ namespace OFFalloutEditor
         private static void ExtraBodies(DialogueGraph g, StringBuilder sb, DialogueTexts t)
         {
             DialogueScript.WriteBodies(g, sb);
+            ShopBody(g, sb);
             if (g.UsesQuiet)
             {
                 sb.Append("\r\n// The NPC does not talk to the player any more\r\nprocedure " + Own(g, "FloatQuiet") + " begin\r\n");
@@ -57,6 +61,7 @@ namespace OFFalloutEditor
             if (g.QuietWhenAttacked) Outside(g, sb, "damage_p_proc", "The player hits the NPC");
             // The game runs this one when the player is caught stealing, and also when the body is searched.
             if (g.QuietWhenRobbed) Outside(g, sb, "pickup_p_proc", "The player is caught stealing");
+            FollowerBodies(g, sb);
             if (!g.UsesGoBack) return;
             int steps = DialogueSim.BackSteps;
             sb.Append("\r\n// Keeps the last nodes, for Go back\r\nprocedure " + Own(g, "RememberNode") + " begin\r\n");

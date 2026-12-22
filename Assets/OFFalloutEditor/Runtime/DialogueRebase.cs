@@ -53,6 +53,9 @@ namespace OFFalloutEditor
             foreach (string p in gone) if (InNew(p) is DialogueNode n) g.RemoveNode(n.Id);
             if (mine.Head != was.Head) g.Head = mine.Head;
             if (mine.Background != was.Background) g.Background = mine.Background;
+            int Now(int id) { return place.TryGetValue(id, out int to) ? to : -1; }
+            g.FollowNode = Now(mine.FollowNode);
+            g.WaitNode = Now(mine.WaitNode);
             g.QuietText = mine.QuietText;
             g.QuietWhenAttacked = mine.QuietWhenAttacked;
             g.QuietWhenRobbed = mine.QuietWhenRobbed;

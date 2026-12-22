@@ -81,5 +81,25 @@ namespace OFFalloutEditor
                     }
             }
         }
+
+        /// <summary>Dark rock tops whose surroundings (5 x 5 squares) are not open in the same places as in the original would cover floor: they go.</summary>
+        private static int RemoveMisfitDark(FalloutMap map, Kit kit, List<(MapObject o, int source, int from, int to)> dark, HashSet<int> open)
+        {
+            int removed = 0;
+            foreach (var d in dark)
+            {
+                bool fits = true;
+                for (int dy = -2; dy <= 2 && fits; dy++)
+                    for (int dx = -2; dx <= 2 && fits; dx++)
+                    {
+                        int fx = d.from % 100 + dx, fy = d.from / 100 + dy, tx = d.to % 100 + dx, ty = d.to / 100 + dy;
+                        if (tx < 0 || ty < 0 || tx >= 100 || ty >= 100) continue;
+                        bool was = fx >= 0 && fy >= 0 && fx < 100 && fy < 100 && kit.Sample.TryGetValue((d.source, fy * 100 + fx), out int i) && (kit.Style.Samples[i].Key & 256) == 0;
+                        fits = was == open.Contains(ty * 100 + tx);
+                    }
+                if (!fits) { map.RemoveObject(d.o); removed++; }
+            }
+            return removed;
+        }
     }
 }

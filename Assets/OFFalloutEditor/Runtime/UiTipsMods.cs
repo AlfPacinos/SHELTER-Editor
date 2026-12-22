@@ -14,6 +14,8 @@ namespace OFFalloutEditor
             ["Close mod"] = "Save your work in the data folder again. The mod stays on in the game.",
             ["On in the game"] = "Ticked: the game loads this mod, after all others. Without the tick its files stay, but the game does not use them.",
             ["Set aside..."] = "Rename the copies in the data folder, so that the game uses the files of your mod.",
+            ["Move old work"] = "Choose files of your data folder and move them into this mod. The old ones are renamed, not deleted.",
+            ["Move the ticked files..."] = "Copy them into the mod, compare the copies, then set the old files aside. Asks first.",
             ["Put back"] = "Give these files of the data folder their names back. The game then reads them before your mod's files.",
         };
     }

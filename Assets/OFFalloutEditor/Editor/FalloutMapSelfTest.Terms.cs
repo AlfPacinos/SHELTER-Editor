@@ -88,9 +88,9 @@ namespace OFFalloutEditor
             DialogueGraph back = DialogueImport.Open(File.ReadAllBytes(Path.Combine(dir, "TERMTEST.int")), DialogueFiles(g), g.ScriptIndex, "TERMTEST.int ; test # local_vars=9", out _);
             HashSet<CondKind> found = new HashSet<CondKind>(back.AllConditionLists().SelectMany(l => l).Select(c => c.Kind));
             HashSet<ActionKind> made = new HashSet<ActionKind>(back.AllActions().Select(a => a.Kind));
-            // A quest is a global variable, and what the export does with flags of its own is seen as those.
-            List<string> lost = asks.Where(k => !found.Contains(k) && k != CondKind.Quest).Select(k => k.ToString())
-                .Concat(does.Where(k => !made.Contains(k) && k != ActionKind.SetQuest && k != ActionKind.Combat && k != ActionKind.StopTalking && k != ActionKind.TakeItem).Select(k => k.ToString())).ToList();
+            // Room for a follower comes back as the three questions it is made of. A quest is a global variable, and what the export does with flags of its own is seen as those.
+            List<string> lost = asks.Where(k => !found.Contains(k) && k != CondKind.Quest && k != CondKind.RoomForFollower).Select(k => k.ToString())
+                .Concat(does.Where(k => !made.Contains(k) && k != ActionKind.SetQuest && k != ActionKind.Combat && k != ActionKind.StopTalking && !DialogueGraph.IsFollowerResult(k) && k != ActionKind.TakeItem).Select(k => k.ToString())).ToList();
             Check(lost.Count == 0, "Every kind is found again in the compiled script" + (lost.Count == 0 ? "" : ", but not " + string.Join(", ", lost)));
         }
 

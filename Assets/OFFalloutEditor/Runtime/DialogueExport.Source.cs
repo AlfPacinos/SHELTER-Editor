@@ -10,15 +10,16 @@ namespace OFFalloutEditor
     public static partial class DialogueExport
     {
         // The game starts these itself. In a script of the game the export puts its own in front, and calls the old one from there.
-        private static readonly string[] Wrapped = { "talk_p_proc", "damage_p_proc", "pickup_p_proc" };
+        private static readonly string[] Wrapped = { "talk_p_proc", "damage_p_proc", "pickup_p_proc", "critter_p_proc" };
         private const string GamePrefix = "game_";
 
         internal static bool HasProcedure(DialogueGraph g, string name) { return Regex.IsMatch(g.Rest, @"^(critical )?procedure " + name + @" begin", RegexOptions.Multiline | RegexOptions.IgnoreCase); }
-        private static bool Wraps(DialogueGraph g, string name) { return g.IsFromGame && (name == "talk_p_proc" ? HasProcedure(g, name) : name == "damage_p_proc" ? g.QuietWhenAttacked : g.QuietWhenRobbed); }
+        private static bool Wraps(DialogueGraph g, string name) { return g.IsFromGame && (name == "talk_p_proc" ? HasProcedure(g, name) : name == "damage_p_proc" ? g.QuietWhenAttacked : name == "pickup_p_proc" ? g.QuietWhenRobbed : g.UsesFollower); }
         private static string WasGame(DialogueGraph g, string name) { return g.IsFromGame && HasProcedure(g, name) ? "   call " + Own(g, GamePrefix + name) + ";\r\n" : ""; }
 
         public static string WriteSsl(DialogueGraph g)
         {
+            if (g.Uses != null) return WriteScenery(g);
             var sb = new StringBuilder();
             var t = new DialogueTexts(g);
             sb.Append("/*\r\n   ").Append(g.ScriptName).Append(" - dialogue for ").Append(g.NpcName).Append("\r\n   Written by S.H.E.L.T.E.R.. Messages are in ").Append(g.ScriptName.ToUpperInvariant()).Append(".MSG.\r\n*/\r\n\r\n");
@@ -52,7 +53,8 @@ namespace OFFalloutEditor
         private static void WriteStart(DialogueGraph g, StringBuilder sb)
         {
             sb.Append("\r\nprocedure start begin\r\nend\r\n\r\nprocedure talk_p_proc begin\r\n   fight_after := 0;\r\n");
-            string keyword = StartQuiet(g, sb) ? "   end else if " : "   if ";
+            CallShop(g, sb);
+            string keyword = StartFollower(g, sb, StartQuiet(g, sb)) ? "   end else if " : "   if ";
             bool branch = keyword.StartsWith("   end");
             foreach (DialogueStart s in g.Starts)
             {
@@ -82,7 +84,8 @@ namespace OFFalloutEditor
             sb.Append("\r\n// ---- The rest of the script, as the game has it ----\r\n").Append(rest.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             if (!Wraps(g, "talk_p_proc")) return;
             sb.Append("\r\n// ---- The dialogue ----\r\nprocedure talk_p_proc begin\r\n   fight_after := 0;\r\n");
-            if (StartQuiet(g, sb)) sb.Append("   end else begin\r\n      call " + Own(g, GamePrefix + "talk_p_proc") + ";\r\n   end\r\n");
+            CallShop(g, sb);
+            if (StartFollower(g, sb, StartQuiet(g, sb))) sb.Append("   end else begin\r\n      call " + Own(g, GamePrefix + "talk_p_proc") + ";\r\n   end\r\n");
             else sb.Append("   call " + Own(g, GamePrefix + "talk_p_proc") + ";\r\n");
             EndStart(g, sb);
         }

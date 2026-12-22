@@ -87,7 +87,7 @@ namespace OFFalloutEditor
             ["Pick:gender"] = "The gender of the test character.",
             ["Pick:simskill"] = "The skill of the test character to change.",
             ["Pick:qplace"] = "The place this quest is listed under in the Pip-Boy.",
-            ["Cave modules..."] = "See the tunnels, bends, junctions and room pieces Generate cave builds from. Edit them, hide them or make your own. (Work in progress: check the result.)",
+            ["Cave modules..."] = "See the tunnels, bends, junctions and room pieces Generate cave builds from. Edit them, hide them or make your own.",
             ["Back to planner"] = "Go back to the cave plan.",
             ["New module"] = "Make a module from plain floor with rock around it.",
             ["Edit module"] = "Open this module as a small map. Your own map waits, unchanged, until you go back.",
@@ -119,7 +119,7 @@ namespace OFFalloutEditor
             ["Redo plan"] = "Do again what Undo plan took back (Ctrl+Y).",
             ["Generate cave"] = "Turn the active elevation into rock and build the planned cave: floor, cliffs, boulders, blockers and the entrances you placed. Undo takes it back.",
             ["Seed"] = "A different number gives a different cave from the same plan.",
-            ["Tool:Draw cave"] = "Paint the cave floor; rock, cliffs and boulders form around it. (Work in progress: check the result.)",
+            ["Tool:Draw cave"] = "Paint the cave floor; rock, cliffs and boulders form around it.",
             // Map bar
             ["Zoom -"] = "Zoom out (or turn the mouse wheel).",
             ["Zoom +"] = "Zoom in (or turn the mouse wheel).",
@@ -239,6 +239,9 @@ namespace OFFalloutEditor
             foreach (KeyValuePair<string, string> tip in UiTipsLinks.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsGroups.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsMods.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsGuide.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsUses.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsEncounters.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsFixboy.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsCheck.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsModExport.Text) Text[tip.Key] = tip.Value;

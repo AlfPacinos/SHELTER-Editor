@@ -40,6 +40,9 @@ namespace OFFalloutEditor
             if (refuse != graph.RefuseText) { graph.RefuseText = refuse; graphDirty = true; }
             DrawGraphHead();
             if (graph.IsFromGame) DrawGameNotes(); else DrawStarts();
+            DrawShop();
+            DrawDelivery();
+            DrawFollowerSettings();
             DrawQuietSettings();
             DrawExportSettings();
         }
@@ -65,16 +68,18 @@ namespace OFFalloutEditor
             if (graph.Nodes.Count > 0 && GUILayout.Button(Tip("Add start rule"))) { graph.Starts.Add(new DialogueStart { Node = graph.Nodes[0].Id }); graphDirty = true; }
         }
 
+        private void FindCompiler()
+        {
+            pickerExt = ".EXE";
+            StartPicker(PickerMode.OpenFile, "Find sfall's script compiler (sslc.exe)", DefaultMapDir(), "", p => { compilerPath = p; PlayerPrefs.SetString(PrefCompiler, p); });
+        }
+
         private void DrawExportSettings()
         {
             GUILayout.Space(8);
             Bold("Export");
             compilerPath = TextField("sslc.exe", compilerPath);
-            if (GUILayout.Button(Tip("Find sslc.exe...")))
-            {
-                pickerExt = ".EXE";
-                StartPicker(PickerMode.OpenFile, "Find sfall's script compiler (sslc.exe)", DefaultMapDir(), "", p => { compilerPath = p; PlayerPrefs.SetString(PrefCompiler, p); });
-            }
+            if (GUILayout.Button(Tip("Find sslc.exe..."))) FindCompiler();
             Mini("Export writes the script source (.ssl) to <game>\\scripts_src and the text (.MSG) to the game's dialog folder. With sslc set, it also compiles data\\scripts\\<name>.int, which a new dialogue needs.");
             FindGraphIssues();
             GUILayout.Space(6);

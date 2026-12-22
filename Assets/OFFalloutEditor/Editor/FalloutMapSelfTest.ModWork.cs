@@ -57,6 +57,7 @@ namespace OFFalloutEditor
                     bool closed = Now() == null && ModWork.IsOn(root, "mymod") && hand.Get<GameFileSystem>("gameFs").WriteFolder == data && hand.Get<string>("currentPath") == null;
                     hand.Call("SwitchMod", "my_mod");
                     bool other = Now() == "my_mod" && hand.Get<GameFileSystem>("gameFs").FileExists("maps/camp.map");
+                    TestModMove(hand, root, data);
                     foreach (ModWork m in ModWork.All(root)) hand.Call("AskSwitchOn", m, false);
                     Check(closed && other && Now() == null && File.ReadAllText(order) == first && !hand.Get<GameFileSystem>("gameFs").FileExists("maps/camp.map"), "Mods: open, close and switch off; mods_order.txt is as before (" + closed + " " + other + ")");
                 }

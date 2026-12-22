@@ -55,6 +55,8 @@ namespace OFFalloutEditor
                 Ended = true;
                 return;
             }
+            DialogueNode with = !Graph.UsesFollower ? null : DialogueRules.Follows(Player) ? Graph.Find(Graph.FollowNode) : DialogueRules.WaitsForPlayer(Player) ? Graph.Find(Graph.WaitNode) : null;
+            if (with != null) { Enter(with); return; }
             foreach (DialogueStart s in Graph.Starts)
             {
                 DialogueCondition failing = DialogueRules.FirstFailing(s.Conditions, Player);

@@ -51,6 +51,18 @@ namespace OFFalloutEditor
             return path;
         }
 
+        /// <summary>Writes, or with null takes away, another file that only the test needs. Restore undoes it.</summary>
+        public static void WriteTestFile(string gameFolder, string path, byte[] data)
+        {
+            if (data == null && !File.Exists(path)) return;
+            KeepOriginal(gameFolder, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            if (data != null) File.WriteAllBytes(path, data); else File.Delete(path);
+            var entries = ReadManifest(gameFolder);
+            entries[path].Hash = data != null ? HashOf(data) : RemovedHash;
+            WriteManifest(gameFolder, entries);
+        }
+
         private static void KeepOriginal(string gameFolder, string path)
         {
             var entries = ReadManifest(gameFolder);
@@ -196,7 +208,7 @@ namespace OFFalloutEditor
             List<string> changed;
             int maps = RestoreTestMaps(gameFolder, out changed);
             bool start = RestoreEngineStart(gameFolder);
-            string mapNote = (start ? " Restored the start map in data\\config\\game#patch.cfg." : "") + (maps > 0 ? " Restored " + maps + " map file(s) in data\\maps." : "");
+            string mapNote = (start ? " Restored the start map in data\\config\\game#patch.cfg." : "") + (maps > 0 ? " Restored " + maps + " map test file(s)." : "");
             if (changed.Count > 0)
                 mapNote += " Left " + changed.Count + " file(s) alone because they changed after the test: "
                     + string.Join(", ", changed.Select(Path.GetFileName).ToArray()) + ". Any saved original is still there as a " + BackupSuffix + " file.";

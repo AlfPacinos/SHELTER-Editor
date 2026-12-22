@@ -211,7 +211,7 @@ namespace OFFalloutEditor
 
         private void DrawTilesetList()
         {
-            Mini("NEW  (work in progress)");
+            Mini("NEW");
             int make = GUILayout.SelectionGrid(-1, UiTips.Tips(TilesetKindNames, "New tileset:"), 2);
             if (make >= 0) { picturesOpen = false; NewTileset((TilesetKind)make); GUIUtility.ExitGUI(); }
             GUILayout.Space(4);

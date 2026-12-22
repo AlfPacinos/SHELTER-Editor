@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.4**. **Select area**, **Tilesets**, **New pictures**, **New character...**, **Cave modules** and the blockers of scenery are still work in progress: they are usable, but check what they make.
+This is the manual of version **0.6.6**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -20,6 +20,7 @@ The editor opens with the **Start screen**: the program's name and version, the 
 
 - **Back to <map> (not saved)** — go on with a map that was not saved when the editor last closed. It shows only when there is one.
 - **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
+- **Guided first map** — a strip over the map leads through nine steps: game folder, new map, ground, house, door, a person, the player start, saving and a test in the game. **Show me** opens the tool for the step, **Skip step** goes on, **Stop guide** closes it. The guide looks at the map itself, so a step counts however you did it.
 - **New map**, **Open a map file...**, **Open one of the game's maps...**, **World map** and **How to use the editor** — the same as the toolbar buttons. The game's maps and the world map need a game folder.
 - **Choose the folder...** or **Change folder...** — the same as **Game Folder...**.
 - **Go to the editor**, or **Esc** — close the screen.
@@ -117,7 +118,7 @@ Canvas controls:
 
 **UI size** (**-** and **+**, right end of the line under the top bar) sets the size of all text, buttons and panels, from 100% to 160% (120% at first). The editor remembers it. A small window uses a smaller size so the bars fit. The map is drawn at the full resolution of the screen.
 
-Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place object**, **Delete**), **Build** (**Floor**, **Building**, **Wall**, **Door**, **Window**, and the **Cave planner...** button) and **Start and exits** (**Entrance**, **Exit grid**). These are what a first map needs. **More tools** opens the rest: **More ground** (**Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Fill the ground...**), **Streets and ruins** (**Street**, **Ruin**) and **Helpers** (**Blocker**, **Tilesets...**). The editor remembers if **More tools** is open, and opens it when the active tool is in it. Closing it puts that tool away. The buttons have short names; the full name (for example **Draw building** for **Building**), what the tool does and its settings are right under its group.
+Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place object**, **Delete**), **Build** (**Floor**, **Building**, **Wall**, **Door**, **Window**, **Cave**, and the **Cave planner...** button) and **Start and exits** (**Entrance**, **Exit grid**). These are what a first map needs. **More tools** opens the rest: **More ground** (**Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Fill the ground...**), **Streets and ruins** (**Street**, **Ruin**) and **Helpers** (**Blocker**, **Tilesets...**). The editor remembers if **More tools** is open, and opens it when the active tool is in it. Closing it puts that tool away. The buttons have short names; the full name (for example **Draw building** for **Building**), what the tool does and its settings are right under its group.
 
 ## 5. Map tab
 
@@ -190,6 +191,33 @@ When you select an object on the canvas with **Select** (or a storage container 
 - Items that travel with saved games (the car's trunk) can only be duplicated.
 - Item files are written read-only, because the game deletes the others when it starts. To share them, put them inside a `.dat` in the `mods` folder.
 - Fallout 1: you can look at everything, but not save.
+
+### Use an item on scenery
+
+Select a piece of scenery and click **Use an item on it...** in the Objects tab (Fallout 2). The left side lists what the player can do with the object; the first use that fits is the one that happens, and **Up** moves one forward. **Add a use** adds another. For the open one:
+
+- **The player uses**: **An item on it** (type part of the name and click the item) or **It with bare hands**. **The item is used up** takes it from the player when it works.
+- **Works only once**, and **Only after:** another use worked first. The object remembers both in saved games.
+- **Only when**: the conditions of the dialogue designer that make sense without an NPC.
+- **Roll**: a skill or SPECIAL roll. When it fails, the item is kept and the player can try again.
+- **What happens**: a message, the object (**Shows another picture**, **Opens**, **Is unlocked**, **Is unlocked and opens**, **Closes and is locked**, **Is gone**), the player (**Goes to a hex on this map** or **Goes to another map**), and under **Also** more results, such as experience, items, quest stages or your own script lines.
+
+**When the player looks at it** gives the object its own description.
+
+**Put it in the game** compiles the script (this needs sfall's `sslc.exe`, as dialogues do), adds it to `scripts.lst` once, and gives it to the object. Then save the map. An object that had another script loses what that one did; the editor asks first. The description of the uses is kept in `scripts_src`, so selecting the object later opens it again.
+
+Limits: on another map the player arrives at its start, because a script cannot choose the hex there. Bare hands only work on objects whose prototype has **Can be used** ticked; the screen tells you. When an object is gone, blockers you placed around it stay.
+
+**An object with a script of its own** can keep it: tick **Keep what its script does**. The object gets a copy of that script with your uses in front; what they do not handle goes on to the old code. A **skill** can be used as well as an item, such as Repair on a generator.
+
+### A critter's day
+
+Select a critter and click **Its day...** in the Objects tab (Fallout 2). The panel takes the place of the side tabs, and the hexes are clicked on the map.
+
+- Each part of the day starts at an hour and lasts until the next one: **Stands at a hex**, **Walks a round**, **Wanders about** or **Goes there and is gone**. With one part it is the same all day.
+- **It guards a place**: how near the player may come, the warnings, and the attack after the last one. Conditions say who may pass.
+- **Put it in the game** compiles the script and gives it to the critter. A critter with a script gets a copy of it with the day in front, so its dialogue stays. When you change the old script later, put the day in the game again.
+- **Leave out how it moved before** drops all that the old script did all the time, also attacking on sight.
 
 ### Storage containers
 
@@ -281,6 +309,12 @@ Click empty space to edit the **Dialogue** settings: the script name (up to 8 le
 
 **Talking head** in the same settings gives the NPC one of the game's talking heads: **Choose head...** shows them with pictures, **Background** picks what is behind the head, **No head** takes it away. Heads without pictures in your game folder are not listed. The head is silent: it moves, but has no recorded speech.
 
+**Follower** in the same settings lets the NPC join the player. **Make this NPC a follower** adds the reply "Come with me." and five nodes: it joins, the party is full, its talk while it follows, its talk while it waits, and goodbye. All of it can be changed. **While it follows you** and **While it waits for you** pick the node that opens the talk then; **[The usual talk]** opens it as always. The results are **Becomes your follower** and **Follower keeps a distance** (3, 6 or 9 hexes), **Follower waits here** and **Follower leaves you**. The condition **Room for a follower** passes when the party has a free place: one for each two points of Charisma, one more with Magnetic Personality, five at most. The game also takes only one follower of each kind of critter; another one of the same kind does not join. The script uses two local variables. While a game NPC follows, what its own script does all the time (walking about, going home, attacking) rests; it goes on after the NPC leaves. The older result **NPC joins, but does not follow** is what the game's own scripts use: those move the companion themselves.
+
+**Let the player give it fight orders...** (with the NPC selected on the map) adds its kind of critter to the game's list of companions, `data\party.txt`, so the combat control screen works for it. **Games saved before that do not load any more**, because a saved game counts the companions of that list. An NPC follows without this too.
+
+**Levels and combat...** (with the NPC selected) writes stronger versions of the critter that the follower turns into as the player gains levels: how many times, every how many levels, and the hit points, skills, armor class and melee damage each time. It also sets how the follower fights (mood, weapon, distance, whom it attacks, when it flees, drugs) and up to ten lines for each moment of a fight, such as when it is hit or flees. It uses the same list of companions, so older saved games do not load after it either.
+
 **When the NPC stops talking for good** sets what ends all talk with this NPC: **The player attacks them**, **The player is caught stealing from them**, or a list of conditions that is checked when the player tries to talk (for example karma or a quest stage). A reply can do it too: tick **The NPC never talks to the player again** on it, and the graph shows **[never again]** before its text. For what the NPC says, add the result **Stop talking for good**. The NPC then floats the line written there, at once and each time the player tries to talk again. An empty line floats nothing. The script remembers it in a local variable that the editor picks; the panel shows its number.
 
 Click a node to edit its title, what the NPC says, the results **When the NPC says it**, and its replies. Click a reply to edit:
@@ -338,6 +372,14 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 - **Add another wording** gives a reply more wordings; the game picks one by chance.
 - **Test from here** starts the test at the node you clicked. The mouse wheel zooms, **Fit** shows the whole graph.
 
+### Shops and delivery quests
+
+Both are in the dialogue's settings: click empty space in the dialogue designer.
+
+**Shop**: **Let this NPC sell things...** writes a stock into the NPC's script: kinds of goods with a least and a most number and a chance, the money, and after how many days it is filled up again. The goods are in the NPC's inventory, so they can be stolen or looted. **Add a reply to trade** opens the trade screen. The game only trades with critters whose prototype allows it: **Let this kind of critter trade...** changes that prototype, for all critters of the kind.
+
+**Delivery quest**: **Make a quest to bring an item...** adds a Pip-Boy quest with its variable, three nodes, and the replies to take the job and to hand the item over. The item is taken and the reward given in the same reply. **Save quests** writes the quest files.
+
 ### Quest editor (Play mode)
 
 Each Pip-Boy quest is a global variable that holds its stage. The Pip-Boy lists the quest under its place once the variable reaches the **shown** stage, and marks it done at the **done** stage. The quest editor reads the game's `data\quests.txt`, the quest texts in `quests.msg` and the place names in `map.msg`.
@@ -346,6 +388,7 @@ Each Pip-Boy quest is a global variable that holds its stage. The Pip-Boy lists 
 - **New quest** adds a quest with a new global variable, under the place of the selected quest. **Delete quest** removes it from the list.
 - **Save to game folder** writes `data\data\quests.txt` and `data\text\english\game\quests.msg` as loose files. New quests also add their variables to `data\data\vault13.gam`; saved games made before that will not have the new variables, so start a new game to test. Files that were already there are kept once as `.bak`.
 - In the dialogue designer, use the condition **Quest stage** and the result **Set quest stage** to move a quest on.
+- **Find who uses it** reads every compiled script once and lists who sets each stage and who waits for it. It says when nothing starts the quest or nothing can finish it.
 
 ### World map editor (Play mode, Fallout 2)
 
@@ -359,6 +402,16 @@ Click **World Map** in the top bar to edit the locations of the Fallout 2 world 
 - **Save to game folder** writes `data\data\city.txt` as a loose file (an existing one is kept as `city.txt.bak` the first time). **Reload** reads it again from the game data. Saved games keep world map state, so start a new game to see the changes.
 - A new map needs its own line in `data\maps.txt` before an entrance can use it.
 - **Undo world map** and **Redo world map** (or **Ctrl+Z** and **Ctrl+Y** when no text field has focus) take back and redo changes to the locations: moves, fields, entrances, new and removed locations. A change counts once it is finished (a drag ends or you leave a text field). The undo list is emptied when you reload.
+
+### Random encounters
+
+**Encounters** in the World Map screen shows and changes `data\worldmap.txt` (Fallout 2). The world map is cut into squares of 50 pixels. Each has a terrain, how often something happens in the morning, afternoon and at night, and a table.
+
+- A table holds up to 41 encounters. Each has a chance, conditions (player level, a variable, time), the groups with their numbers, and what the groups do to each other.
+- A group holds up to 10 kinds of critters, with what they hold and carry, whether they are dead, and a script.
+- Many squares share a table. **Give this square its own table** copies it; **Paint this square onto others** gives it to the squares you drag over.
+- Lines you do not change stay letter for letter. A line that says more than the fields can show is kept as text.
+- **Save to game folder** writes the file, with a `.bak` of the old one. Start a new game to see the change.
 
 ### Text lines (.MSG files)
 
@@ -395,6 +448,10 @@ Backups:
 - When the test replaces a map or `.edg` file that is already in `data\maps` (for example `ARTEMPLE.MAP`), the editor first keeps the original as `<NAME>.MAP.ofeditor.bak`. Later tests keep that same first backup.
 - The list of files the tests changed is in `<game>\ofeditor_test_files.txt`.
 - With Hi-Res Patch off, an old `.edg` file from an earlier test is removed, so it does not change the new map.
+
+**Start at a hex:** point at a hex and press **T**. The test map gets that hex as its start; your own map does not change. **Start where the map starts** forgets it.
+
+**Give the player things for the test** (Check tab): items, skills, SPECIAL, experience, and quests or other global variables. The editor compiles a small sfall script (`gl_shtst.int`; it needs `sslc.exe`) that gives them once, when the new game has begun. **Restore game files** takes the script out again.
 
 To undo the test, click **Restore game files (undo Test in Game)** in the Check tab. Map files you saved yourself after the test are left alone. The editor:
 
@@ -433,7 +490,13 @@ The editor writes clean maps: it clears the saved-game flag, pads script extents
 - **Test in Game** writes the test map into the open mod. **Restore game files** takes it out again, unless you saved the map.
 - Music (`sound\music`) and script sources (`scripts_src`) stay where they are, because the game does not read them from a mod's folder. **Export as a mod...** adds them.
 
+- **Move old work into <mod>...** — lists the new and changed files of the `data` folder, as **Export as a mod** does. Each ticked file is copied into the mod and compared; then the old one is renamed to `<name>.aside`. All copies are made before the first file is renamed. A file that the mod has in another version is not moved. **Put back** returns the old files. Music and script sources stay.
+
 It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods` folder.
+
+### Check my mod
+
+**Check my mod...** in the **Map** tab reads all files you added or changed: maps, scripts, texts and quests. It reports what they use and nobody has, exits to maps that are not there, dialogue lines without a text, and quests that nothing starts or finishes. **The whole game, not only my files** does it for everything; the original game has findings too. It does not play the game.
 
 ### Fix-Boy recipes
 
@@ -530,7 +593,7 @@ The Play mode editor uses its own file picker instead of the Unity file dialog:
 
 ### Help and tooltips
 
-- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 9 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Share your work, Reference). The index stays on the left; click a page to read it.
+- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 10 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Share your work, Reference). The index stays on the left; click a page to read it.
 - **Search** finds pages by words. **< Previous** and **Next >** go through the pages in order. **< Back to the map** closes the help.
 - Press **F1** anywhere in the Play mode editor to open the page about what you are doing (the active tool, the tab, the dialogue designer, the quest editor or the world map). Press F1 again to close it.
 - Hover a button, switch, tab, tool or field label to see a tooltip that says what it does.
@@ -547,7 +610,7 @@ The Play mode editor has a **sprite strip** under the map. It shows the real gam
 - Press **R**, or click **Rotate (R)**, to turn the object before you place it (directions 0 to 5). R does nothing while you type in a text field.
 - Click **2 rows** to show two rows of sprites (the button then says **1 row**). The choice is remembered.
 
-**Wall blockers** (for scenery and containers: work in progress). In the original maps each wall object stands on one hex. When a wall sprite is wider than one hex, the other hexes under it are blocked with invisible **Blocking Hex** scenery objects. With **Wall blockers** on (the default), the editor does this for you: when you place a wall, it adds a Blocking Hex on each other hex under the bottom of the sprite that is not blocked yet. Orange hex outlines show these hexes before you click.
+**Wall blockers**. In the original maps each wall object stands on one hex. When a wall sprite is wider than one hex, the other hexes under it are blocked with invisible **Blocking Hex** scenery objects. With **Wall blockers** on (the default), the editor does this for you: when you place a wall, it adds a Blocking Hex on each other hex under the bottom of the sprite that is not blocked yet. Orange hex outlines show these hexes before you click.
 
 - The blocker prototype is the game's **Blocking Hex** that also stops shots (Fallout 2: **Blocking Hex (NoLight)**). In Fallout 1 it is **Secret Blocking Hex**.
 - Doorways, door frames, archways, entrances, gates and pipes get no blockers, so you can still walk through or under them.
@@ -590,7 +653,7 @@ Rules the editor follows:
 
 ### Tilesets
 
-**Work in progress.** **Tilesets...** in the **Build** tab (under **More tools**) opens a screen for your own choice of sprites. There are four kinds: **Building**, **Floor**, **Road** and **Cave**.
+**Tilesets...** in the **Build** tab (under **More tools**) opens a screen for your own choice of sprites. There are four kinds: **Building**, **Floor**, **Road** and **Cave**.
 
 - Click a slot, then a sprite in the list. The picture follows every change. **Not ready yet** lists what is missing.
 - **Copy this style** and **Copy this street** fill the slots from the game, to change from there.
@@ -601,7 +664,7 @@ Rules the editor follows:
 
 ### New characters
 
-**Work in progress.** **New character...** (in the **Objects** tab, and in the sprite strip under **Critters**) opens a screen that adds your own critter to Fallout 2.
+**New character...** (in the **Objects** tab, and in the sprite strip under **Critters**) opens a screen that adds your own critter to Fallout 2.
 
 - **From sprite sheets...** starts with a PNG of the standing pose; **From FRM files...** starts with a set of ready files (`<name>AA.FRM`, `AB` and so on, also `.FR0` to `.FR5`), which are copied unchanged, weapon moves included.
 - **Sheet settings:** which row is which direction (6, 3, 1, 4 or 8 rows, or each row by hand and **mirrored**), frames, cell size, margins, gaps, scale, background colour, frames a second and the foot point (drag the cross). **Fit cells to the picture** works out the cell size.
@@ -632,7 +695,7 @@ Roofs, walls, objects and critters are never changed. All 10,000 squares get a f
 
 ### Select area
 
-**Work in progress.** **Select area** in the **Build** tab moves and copies a part of a map, for example a house. Every action is one **Undo** step, and Undo brings the selection back too.
+**Select area** in the **Build** tab moves and copies a part of a map, for example a house. Every action is one **Undo** step, and Undo brings the selection back too.
 
 - **Select**: drag a box. It covers whole floor squares. **Shift + drag** adds, **Ctrl + drag** takes away. Yellow marks the edge, blue what is in it. A click beside it, **Esc** or **Deselect** lets go.
 - **Objects**, **Floor**, **Roof** choose what goes along. Blockers always go with their objects, also when they lie just outside the box. A blocker that only an object outside needs stays there. Script areas, which the map does not show, go along with **Objects**.
@@ -659,7 +722,8 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 - **Exit grids**: drag along a row or a column of hexes to place exit grids. Set where they lead before you drag: click **Pick on the map...**, or type **Map** (-2 is the world map), **Hex**, **Elevation** and **Rotation**. Change one exit grid later in the **Objects** tab.
 - **Draw street**: drag along a row or a column of squares. The editor draws a street centred on your drag: road with a sidewalk of 2 squares on both sides, as in New Reno. The first time, click **Learn streets from the game maps**. Pick the kind of street in the list: 3, 5 or 7 squares wide, with or without a yellow line, new or worn by sand. Streets of any kind join where they cross or meet, also with streets of the game's maps: the curbs turn round the corner and the yellow line stops. For a bend, start the second street on the end of the first. An end in the desert gets a broken edge; on grass and other floors the edge is hard. A street covers the floor under it, also in a house; walls and objects stay. Your own roads from **Tilesets...** are laid tile by tile, without these edges, and join only with their own kind. A yellow outline shows the street while you drag.
 - **Print ruin**: places a piece of a ruined building copied from the city encounter maps (CITY1 to CITY8): its broken walls, blockers, weeds and junk, and the sidewalks and rubble floor around it. The floor gets broken edges where it meets desert or rough ground, and joins your streets. It covers the floor under it, also road; on grass and other floors it ends in a straight line. Pieces with a wall that the edge of their map cut off, and doubles, are not in the list. No wall or object is put on a hex that has a wall, and near the edge of the map the ruin moves inside. The first time, click **Learn ruins from the city maps**. Click a picture in the list, then click the map: the ruin is centred on that hex. A yellow outline under the mouse shows where its walls go. Turn on **Random piece after each click** to get a different ruin each time.
-- **Cave planner...** (button in the **Build** group): a full-screen top view of the map in grid cells of 5 x 5 floor squares (20 x 20 cells). The **Floor** brush fills whole cells (**Size** 1 to 4 cells, with a light preview square); right click erases. The **Entrance list** shows the 17 cave mouths found in the original caves (Broken Hills mine, Umbra cave, Vault 13 entrance, the cave encounters, Redding, Ghost Farm and more), each with a picture and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room; pick one, and a green preview follows the mouse on the grid; click to place it, and paint a tunnel from its opening. Right click on an entrance removes it. A cave needs floor and at least one entrance. Pick the **Cave style** (the original cave to copy; caves on every elevation of the game maps are read) and a **Seed**, then click **Generate cave** and confirm. The whole active elevation becomes rock and the painted floor opens. **Cave walls** has two ways. **Cliff line**: the editor learned from the original caves which wall piece follows which, and draws one closed line of pieces round the floor, with round corners, uneven sides and boulders. A style with too few cliffs of its own (V13ENT) uses the line of a cave with the same sprites. Entrances keep their exit grids, and their cliffs are drawn with the rest. Eleven of the 17 cave mouths lead out over desert sand: these keep the passage of the original too, so they need more room on the grid. Their sand runs from the way out to a straight edge made of the game's own edge tiles, and the cave floor starts behind it. The rock round such a passage stays rock: floor you painted there goes when you place the entrance. All exit grids lead to the world map until you change them. A ladder or stairs lead nowhere until you select them on the map and fill in **Leads to hex**, **Leads to level**, **Arrives facing** and **Destination map** in the Objects tab. **Cave modules**: every block of 10 x 10 squares gets a **cave module**, a piece cut from an original cave that opens towards the painted blocks around it, and entrances are copied as they are. With **Cliff line** every painted cell can be reached; with **Cave modules** cells at the edge of a room can stay rock. In both ways walkable hexes that lead into the rock are blocked, and the player starts near an entrance. Critters and items stay; walls, rocks, blockers and exit grids on the elevation are replaced; **Undo** takes it back. **Clear plan** erases the plan and its entrances, not the map. **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo brush strokes, placed or removed entrances and Clear plan. The panel warns about floor that cannot reach an entrance.
+- **Cave planner...** (button in the **Build** group): a full-screen top view of the map in grid cells of 5 x 5 floor squares (20 x 20 cells). The **Floor** brush fills whole cells (**Size** 1 to 4 cells, with a light preview square); right click erases. The **Entrance list** shows the 17 cave mouths found in the original caves (Broken Hills mine, Umbra cave, Vault 13 entrance, the cave encounters, Redding, Ghost Farm and more), each with a picture and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room; pick one, and a green preview follows the mouse on the grid; click to place it, and paint a tunnel from its opening. Right click on an entrance removes it. A cave needs floor and at least one entrance. Pick the **Cave style** (the original cave to copy; caves on every elevation of the game maps are read) and a **Seed**, then click **Generate cave** and confirm. The whole active elevation becomes rock and the painted floor opens. **Cave walls** has two ways. **Cliff line**: the editor learned from the original caves which wall piece follows which, and draws one closed line of pieces round the floor, with round corners, uneven sides and boulders. A style with too few cliffs of its own (V13ENT) uses the line of a cave with the same sprites. Entrances keep their exit grids, and their cliffs are drawn with the rest. Eleven of the 17 cave mouths lead out over desert sand: these keep the passage of the original too, so they need more room on the grid. Their sand runs from the way out to a straight edge made of the game's own edge tiles, and the cave floor starts behind it. The rock round such a passage stays rock: floor you painted there goes when you place the entrance. All exit grids lead to the world map until you change them. A ladder or stairs lead nowhere until you select them on the map and fill in **Leads to hex**, **Leads to level**, **Arrives facing** and **Destination map** in the Objects tab. **Cave modules**: every block of 10 x 10 squares gets the shape, the floor and the things of a **cave module**, a piece cut from an original cave that opens towards the painted blocks around it. One cliff line goes round the whole, as in the other way. With **Cliff line** every painted cell can be reached; with **Cave modules** the edge of a room follows its pieces. In both ways walkable hexes that lead into the rock are blocked, and the player starts near an entrance. Critters and items stay; walls, rocks, blockers and exit grids on the elevation are replaced; **Undo** takes it back. **Clear plan** erases the plan and its entrances, not the map. **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo brush strokes, placed or removed entrances and Clear plan. The panel warns about floor that cannot reach an entrance.
+- **Cave** (Draw cave): the free cave brush. Pick the cave style and the **Brush size** (at least 5 squares wide) and drag. The editor makes the same cliff line as the cave planner round all strokes that belong together, and changes only the squares within 4 of the floor. **Start a new cave** begins another one. It makes no entrance and does not move the player start.
 - **Cave modules...** (button in the cave planner): every module of the cave style with a picture, by kind (**All**, **Rooms**, **Tunnels**, **Dead ends**, **Junctions**, **Mine**, **Hidden**). **Edit module** (or a double click) opens it as a small map in the normal editor, with a yellow frame around its 10 x 10 squares; **Edit a copy** and **New module** make new ones. A line under the top bar says what the module is right now, or why it cannot be used: the floor must be one piece, reach the frame on at least one side, and have one opening at least 3 squares wide per side. **Save module** keeps it and **Back to modules** gives your own map back, with its undo steps. **Do not use** hides a module, **Restore original** or **Delete module** removes your version. Walls, scenery and floor are copied with a module; people, items and exit grids are not. Modules are kept per game folder in `CaveModules` in the editor's data folder; game files never change.
 
 **Connect ladders, stairs and exits:** select one and click **Pick on the map...** in the **Objects** tab (also in the settings of the **Exit grids** tool). A full-screen view opens:

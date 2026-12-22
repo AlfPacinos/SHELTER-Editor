@@ -101,6 +101,14 @@ namespace OFFalloutEditor
             GUI.color = old;
         }
 
+        /// <summary>Writes 1, 2, 3... on the hexes, in their order.</summary>
+        public void DrawHexNumbers(Rect rect, IList<int> tiles, GUIStyle style)
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            for (int i = 0; i < tiles.Count; i++)
+                if (HexToGui(rect, tiles[i], out Vector2 c, out _)) GUI.Label(new Rect(c.x - 6f, c.y - 10f, 30f, 20f), (i + 1).ToString(), style);
+        }
+
         private void EnsureHoverTexture()
         {
             if (hoverTexture != null) return;
