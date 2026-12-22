@@ -130,6 +130,7 @@ namespace OFFalloutEditor
                     TestModWrite(fs, real, at, outside);
                 }
                 TestModScreen(root, outside);
+                TestModWork(Path.Combine(at, "game2"), real);
                 var after = ModPackage.ReadFolder(root);
                 Check(before.Count == after.Count && before.All(f => after.TryGetValue(f.Key, out byte[] now) && now.SequenceEqual(f.Value)), "Export as a mod changes nothing in the game folder (" + before.Count + " files)");
             }

@@ -11,23 +11,7 @@ namespace OFFalloutEditor
     /// <summary>Writes a map into the Fallout folder and starts the game on that map with sfall StartingMap.</summary>
     public static partial class GameTestRunner
     {
-        private static readonly string[] EngineNames = { "fallout2.exe", "fallout2-ce.exe", "fallout2HR.exe", "falloutw.exe", "fallout.exe" };
         public const string BackupSuffix = ".ofeditor.bak";
-
-        public static string FindEngine(string gameFolder)
-        {
-            if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder)) return null;
-            foreach (string name in EngineNames)
-            {
-                if (File.Exists(Path.Combine(gameFolder, name))) return name;
-            }
-            return null;
-        }
-
-        public static bool IsFallout2Engine(string engineName)
-        {
-            return engineName != null && engineName.StartsWith("fallout2", StringComparison.OrdinalIgnoreCase);
-        }
 
         /// <summary>
         /// Lists the map files a test wrote: "path|1|hash" when the editor made a backup of an existing file,
@@ -45,13 +29,13 @@ namespace OFFalloutEditor
         private const string RemovedHash = "-";
 
         /// <summary>
-        /// Writes the map (and edges when given) to data/maps and returns the map path.
+        /// Writes the map (and edges when given) to data/maps, or to maps in the folder given as data, and returns the map path.
         /// A map or .edg file that is already there is kept as a backup the first time, so
         /// Restore can put the game back as it was.
         /// </summary>
-        public static string WriteTestMap(string gameFolder, FalloutMap map, byte[] mapBytes, byte[] edgeBytes)
+        public static string WriteTestMap(string gameFolder, FalloutMap map, byte[] mapBytes, byte[] edgeBytes, string data = null)
         {
-            string mapsDir = Path.Combine(gameFolder, "data", "maps");
+            string mapsDir = Path.Combine(data ?? Path.Combine(gameFolder, "data"), "maps");
             Directory.CreateDirectory(mapsDir);
             string path = Path.Combine(mapsDir, MapNaming.Normalize(map.Name));
             string edgPath = MapEdgeFile.GetEdgePath(path);

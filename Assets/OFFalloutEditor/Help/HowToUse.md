@@ -13,7 +13,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.2**. **Select area**, tilesets, new pictures, new characters, cave modules and the blockers of scenery are still work in progress.
+This is version **0.6.3**. **Select area**, tilesets, new pictures, new characters, cave modules and the blockers of scenery are still work in progress.
 
 Start with **Load the game folder**, then **The screen at a glance**.
 
@@ -117,9 +117,10 @@ It also walks the map from the player start, through doors, and warns when the s
 ## Test your map in the game {testgame}
 **Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall.
 
-1. Fix all errors in the **Check** tab.
-2. Click **Test in Game**.
-3. In the game's main menu click **New Game**. Your map loads instead of the first map.
+1. In the **Check** tab, under **Test in Game**, choose the **program that starts your game**, such as `fallout2HR.exe`. You do this once: the editor remembers it for this game folder. If you skip it, **Test in Game** asks you.
+2. Fix all errors in the **Check** tab.
+3. Click **Test in Game**.
+4. In the game's main menu click **New Game**. Your map loads instead of the first map.
 
 When you are done testing, click **Restore game files (undo Test in Game)** in the **Check** tab. Until then the game starts on your map, also in a normal game. Maps you saved yourself after the test stay as you saved them.
 
@@ -494,6 +495,17 @@ The dialogue window of the game holds nine lines of replies, or eight short repl
 - **Remember an answer** and **Number by chance** keep a value in a variable, for conditions further on in the talk.
 - The mouse wheel zooms the graph. **Fit** shows all of it. **Test from here** starts the test at the box you clicked.
 
+## A quest to bring an item {delivery}
+Someone asks for an item, and the player hands it over in the talk.
+1. In the dialogue designer, add a reply such as "Here is your water chip."
+2. Click the reply. Under **Shown only when** click **Add condition**, pick **Item carried** and choose the item. The number is how many the player needs. Without the item the reply does not show.
+3. Under **When chosen** click **Add result**, pick **Take item**, and choose the same item and number.
+4. Add more results for the reward: **Give XP**, **Give item**, **Karma**, or **Set quest stage** to finish the quest in the Pip-Boy.
+5. Drag from the reply's dot to a box with the NPC's thanks.
+6. Click **Test / Simulate** and give the test player the item to see both ways.
+
+The item is gone after that: the NPC does not carry it. To let the NPC have it, add **Run script** with your own lines.
+
 ## Change a dialogue of the game {gamedialogue}
 You can open the talk of any character in the game and change it.
 1. In the dialogue designer click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
@@ -581,17 +593,37 @@ Edit the places on the Fallout 2 world map.
 
 The game's own places cannot be removed (scripts find them by number); untick **Known at the start of the game** to hide one.
 
+# Your mods
+## Start a mod {mods}
+A mod keeps your work apart from the game. It has a folder of its own, and you can switch it on and off.
+1. Click **Start new mod...** in the **Map** tab or on the start screen.
+2. Give it a name. The author and the few words about it can stay empty.
+3. Click **Start the mod**. The editor makes `mods\your_mod` and adds its name as the last line of `mods\mods_order.txt`.
+4. Save your map. From now on maps, dialogues, quests, items, new pictures and lists go into the folder of the mod.
+5. Click **Test in Game** to try it. The game loads the mod at once.
+
+The line at the top of the editor shows which mod you are saving into.
+
+**Several mods.** Click **Mods...** to see them all. **Open mod** saves your work into another one from then on. **Close mod** saves in the data folder again. **On in the game** adds or takes away the line in `mods_order.txt`; the files stay. A mod that you switch on goes last, so it wins over the others.
+
+**A file in the way.** The game reads its data folder before any mod. If that folder already has the file you want to save, the editor tells you, and puts a copy into your mod. Open **Mods...**, click **Set aside...**, and save again. The old file stays there with `.aside` after its name. **Put back** gives it its name again.
+
+**Good to know**
+- It needs sfall 4.4 or newer, or Fallout 2 CE. Fallout 1 has no mods folder.
+- What you saved before you started the mod stays in the data folder. Open such a map and save it: the editor asks for a place in the mod.
+- Music stays in `sound\music`, and script sources in `scripts_src`. **Export as a mod...** adds them.
+
 # Share your work
 ## Export as a mod {modexport}
 Puts everything you changed into one folder, one `.zip`, or both, ready to share. Your game does not change.
-1. Save your map in the game's `data\maps` folder. Save dialogues, quests and the world map to the game.
+1. Open your mod with **Mods...**, or save your map in the game's `data\maps` folder. Save dialogues, quests and the world map to the game.
 2. Click **Export as a mod...** in the **Map** tab, the **Dialogue** tab or the quest editor.
 3. Give the mod a name. The author can stay empty. Write a few words about it if you like.
 4. Look through the ticks on the right. Under each file you see why it is there.
 5. Read **Good to know** on the left.
 6. Click **Write the mod...** and choose a folder outside the game.
 
-**What it finds:** every file in the game's data folder that is new, or not the same as the one in the game. Files that did not change stay out. Saved games, backups (`.bak`), settings and `.dat` files never go in.
+**What it finds:** with a mod open, the files in its folder. Without one, every file in the game's data folder that is new, or not the same as the one in the game. Files that did not change stay out. Saved games, backups (`.bak`), settings and `.dat` files never go in.
 
 **What has no tick at first**
 - Files of installed mods. Other people made them: ask before you share them, or tell players which mod they need.

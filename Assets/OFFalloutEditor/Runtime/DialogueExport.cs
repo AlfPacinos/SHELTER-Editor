@@ -32,8 +32,8 @@ namespace OFFalloutEditor
         public static DialogueDocument WriteMsg(DialogueGraph g) { return new DialogueTexts(g).Doc; }
 
         private static string SslPath(DialogueGraph g, string root) { return Path.Combine(root, "scripts_src", g.ScriptName.ToLowerInvariant() + ".ssl"); }
-        private static string MsgPath(DialogueGraph g, string root) { return Path.Combine(root, "data", "text", "english", "dialog", g.ScriptName.ToUpperInvariant() + ".MSG"); }
-        private static string IntPath(DialogueGraph g, string root) { return Path.Combine(root, "data", "scripts", g.ScriptName.ToLowerInvariant() + ".int"); }
+        private static string MsgPath(DialogueGraph g, string root, string data) { return Path.Combine(data ?? Path.Combine(root, "data"), "text", "english", "dialog", g.ScriptName.ToUpperInvariant() + ".MSG"); }
+        private static string IntPath(DialogueGraph g, string root, string data) { return Path.Combine(data ?? Path.Combine(root, "data"), "scripts", g.ScriptName.ToLowerInvariant() + ".int"); }
 
         // What Export wrote since the editor started. A file that still looks like that holds nobody else's work.
         private static readonly Dictionary<string, byte[]> own = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -47,26 +47,26 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The files Export would replace that it did not write itself: ask before losing them.</summary>
-        public static List<string> WouldReplace(DialogueGraph g, string gameRoot, string compilerPath)
+        public static List<string> WouldReplace(DialogueGraph g, string gameRoot, string compilerPath, string data = null)
         {
-            var paths = new List<string> { SslPath(g, gameRoot), MsgPath(g, gameRoot) };
-            if (!string.IsNullOrEmpty(compilerPath) && File.Exists(compilerPath)) paths.Add(IntPath(g, gameRoot));
+            var paths = new List<string> { SslPath(g, gameRoot), MsgPath(g, gameRoot, data) };
+            if (!string.IsNullOrEmpty(compilerPath) && File.Exists(compilerPath)) paths.Add(IntPath(g, gameRoot, data));
             return paths.Where(p => File.Exists(p) && !IsOwn(p)).ToList();
         }
 
         /// <summary>
-        /// Writes NAME.ssl to &lt;game&gt;\scripts_src and NAME.MSG to the game's dialog folder; compiles to data\scripts\NAME.int
+        /// Writes NAME.ssl to &lt;game&gt;\scripts_src and NAME.MSG to the game's dialog folder; compiles to scripts\NAME.int in the data folder, or in the folder given as data,
         /// when the path of sfall's script compiler (sslc) is given. Returns a report for the user.
         /// </summary>
         public static string Export(DialogueGraph g, string gameRoot, string compilerPath) { return Export(g, gameRoot, compilerPath, null, out _); }
 
         /// <summary>With the text of scripts.lst as it will be, when that is known. Tells whether the game has a compiled script now.</summary>
-        public static string Export(DialogueGraph g, string gameRoot, string compilerPath, string scriptsLst, out bool compiled)
+        public static string Export(DialogueGraph g, string gameRoot, string compilerPath, string scriptsLst, out bool compiled, string data = null)
         {
             compiled = false;
             if (g.ScriptIndex < 0) throw new InvalidOperationException("Set the scripts.lst line first: the game finds the dialogue text by it.");
-            string name = g.ScriptName.ToLowerInvariant(), intDir = Path.Combine(gameRoot, "data", "scripts");
-            string ssl = SslPath(g, gameRoot), msg = MsgPath(g, gameRoot);
+            string name = g.ScriptName.ToLowerInvariant(), intDir = Path.Combine(data ?? Path.Combine(gameRoot, "data"), "scripts");
+            string ssl = SslPath(g, gameRoot), msg = MsgPath(g, gameRoot, data);
             WriteOwn(ssl, Encoding.GetEncoding(28591).GetBytes(WriteSsl(g)));
             string report = "Wrote " + ssl;
             void WriteText() { WriteOwn(msg, WriteMsg(g).WriteBytes()); report += "\nWrote " + msg; }
@@ -79,7 +79,7 @@ namespace OFFalloutEditor
                 return report + "\nNo script compiler set: compile the .ssl with sfall's sslc to make " + name + ".int.";
             }
             // The script finds its lines by number, so the game gets the new text only together with the new script.
-            string output = IntPath(g, gameRoot), made = Path.Combine(Path.GetDirectoryName(ssl), name + ".new.int");
+            string output = IntPath(g, gameRoot, data), made = Path.Combine(Path.GetDirectoryName(ssl), name + ".new.int");
             string log;
             try
             {

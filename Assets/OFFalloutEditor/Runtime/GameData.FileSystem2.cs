@@ -80,7 +80,7 @@ namespace OFFalloutEditor
             return null;
         }
 
-        private static string CleanListLine(string raw)
+        internal static string CleanListLine(string raw)
         {
             string line = (raw ?? "").Trim().Trim('"');
             if (line.Length == 0 || line.StartsWith(";") || line.StartsWith("#")) return "";

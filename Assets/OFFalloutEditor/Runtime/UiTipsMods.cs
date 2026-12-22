@@ -1,0 +1,20 @@
+using System.Collections.Generic;
+
+namespace OFFalloutEditor
+{
+    /// <summary>Tooltips of the user's mods; UiTips adds them to its list.</summary>
+    internal static class UiTipsMods
+    {
+        public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
+        {
+            ["Start new mod..."] = "Give your mod a name and a folder of its own. From then on everything you save goes in there.",
+            ["Mods..."] = "Your mods: open or close one, and switch them on or off in the game.",
+            ["Start the mod"] = "Make the folder in the game's mods folder, add its line to mods_order.txt, and open the mod.",
+            ["Open mod"] = "Save your work into this mod from now on. It is switched on in the game too.",
+            ["Close mod"] = "Save your work in the data folder again. The mod stays on in the game.",
+            ["On in the game"] = "Ticked: the game loads this mod, after all others. Without the tick its files stay, but the game does not use them.",
+            ["Set aside..."] = "Rename the copies in the data folder, so that the game uses the files of your mod.",
+            ["Put back"] = "Give these files of the data folder their names back. The game then reads them before your mod's files.",
+        };
+    }
+}

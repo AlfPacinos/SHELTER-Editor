@@ -34,6 +34,7 @@ namespace OFFalloutEditor
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
             HandleCloseKey();
             if (introOpen) { DrawIntro(); return; }
+            if (modsOpen) { DrawMods(); return; }
             if (modExportOpen) { DrawModExport(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
@@ -159,7 +160,7 @@ namespace OFFalloutEditor
             Divider();
             // One short line; the full list of archives and mods opens on click.
             string summary = gameDataLoadFailed ? "Game data failed to load" : protos == null ? "No game data loaded"
-                : "Game data: " + protos.LoadedFileCount + " prototypes" + (gameFs != null && gameFs.ModNames.Count > 0 ? ", " + gameFs.ModNames.Count + " mods" : "");
+                : "Game data: " + protos.LoadedFileCount + " prototypes" + (gameFs != null && gameFs.ModNames.Count > 0 ? ", " + gameFs.ModNames.Count + " mods" : "") + (OpenMod == null ? "" : ", saving into mod " + OpenMod);
             if (GUILayout.Button(summary + (showGameDetails ? "  (hide)" : "  (details)"), gameDataLoadFailed ? accentStyle : miniStyle)) showGameDetails = !showGameDetails;
             GUILayout.FlexibleSpace();
             DrawUiSize();

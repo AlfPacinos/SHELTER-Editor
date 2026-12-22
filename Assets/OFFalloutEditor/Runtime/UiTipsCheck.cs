@@ -7,6 +7,7 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
+            ["Pick:gameexe"] = "The .exe in your game folder that Test in Game starts. The editor remembers it for each game folder.",
             ["Check:show"] = "Go to the place on the map and select the object there.",
             ["Check:next"] = "Go to the next of these places. After the last one it starts again.",
             ["Check:list"] = "Open or close the list of all these places.",

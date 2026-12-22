@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.6.2";
+        public const string Version = "0.6.3";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
         private const float IntroButtonHeight = 32f;
@@ -52,7 +52,7 @@ namespace OFFalloutEditor
             Event e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { introOpen = false; e.Use(); return; }
             DrawIntroPattern();
-            float w = Mathf.Min(900f, UiWidth - 40f), h = Mathf.Min(480f, UiHeight - 40f), left = Mathf.Round(w * 0.46f);
+            float w = Mathf.Min(900f, UiWidth - 40f), h = Mathf.Min(516f, UiHeight - 40f), left = Mathf.Round(w * 0.46f);
             Rect box = new Rect(Mathf.Round((UiWidth - w) * 0.5f), Mathf.Round((UiHeight - h) * 0.5f), w, h);
             DrawRect(new Rect(box.x - 1f, box.y - 1f, box.width + 2f, box.height + 2f), ThemeAccent);
             DrawRect(box, ThemePanel);
@@ -80,6 +80,7 @@ namespace OFFalloutEditor
             if (IntroButton("Open a map file...", "Open Map...", false)) OpenMapDialog();
             GUI.enabled = gameFs != null;
             if (IntroButton("Open one of the game's maps...", "Open from Game...", false)) { introOpen = false; showGameMapPicker = false; OpenGameMaps(); }
+            if (IntroButton("Start a new mod...", "Start new mod...", false)) OpenMods();
             if (IntroButton("World map", "World Map", false)) { introOpen = false; OpenWorldMapEditor(); }
             GUI.enabled = true;
             if (IntroButton("How to use the editor", "Help (F1)", false)) { introOpen = false; OpenHelp(null); }

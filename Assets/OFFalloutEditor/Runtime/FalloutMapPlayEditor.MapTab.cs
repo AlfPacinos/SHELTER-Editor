@@ -46,7 +46,7 @@ namespace OFFalloutEditor
             if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirty(); }
 
             DrawMapMusic();
-            DrawModExportButton();
+            DrawModButtons();
             GUILayout.Space(6);
             int absent = map.Flags & MapConstants.ElevationAbsentMask;
             if (GUILayout.Button(Tip("Fit map to view"))) canvas.RequestFit();

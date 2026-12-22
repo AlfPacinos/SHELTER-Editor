@@ -30,7 +30,7 @@ namespace OFFalloutEditor
             GUILayout.Space(6);
             Mini("Number 0x" + ((uint)protoInfo.Pid).ToString("X8") + ", texts " + protoInfo.MessageId);
             Mini(ProtoWriter.FileOf(protoInfo));
-            Mini(protoOriginal == null ? "Made here: there is no original of it." : gameFs.InDataFolder(ProtoWriter.FileOf(protoInfo)) ? "Your copy in the data folder is used." : "From the game or a mod.");
+            Mini(protoOriginal == null ? "Made here: there is no original of it." : gameFs.InDataFolder(ProtoWriter.FileOf(protoInfo)) ? "Your copy is used." : "From the game or a mod.");
             GUILayout.EndScrollView();
         }
 

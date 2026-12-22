@@ -36,6 +36,12 @@ namespace OFFalloutEditor
         private string DefaultMapDir()
         {
             string last = PlayerPrefs.GetString(PrefLastDir, "");
+            if (OpenMod != null && !(Directory.Exists(last) && ModPackage.Inside(last, WriteFolder)))
+            {
+                string maps = Path.Combine(WriteFolder, "maps");
+                Directory.CreateDirectory(maps);
+                return maps;
+            }
             if (!string.IsNullOrEmpty(last) && Directory.Exists(last)) return last;
             if (!string.IsNullOrEmpty(gameFolder) && Directory.Exists(Path.Combine(gameFolder, "data", "maps"))) return Path.Combine(gameFolder, "data", "maps");
             return Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
@@ -124,6 +130,7 @@ namespace OFFalloutEditor
             try
             {
                 vfs = GameFileSystem.Open(folder);
+                vfs.UseMod(PlayerPrefs.GetString(OpenModKey(vfs.GameRoot), ""));
                 var db = ProtoDatabase.Load(vfs);
                 if (db.LoadedFileCount == 0 && !vfs.HasArchives)
                     throw new InvalidDataException("No Fallout game data was found. Choose the game folder that contains master.dat and critter.dat (Fallout 1 or Fallout 2).");

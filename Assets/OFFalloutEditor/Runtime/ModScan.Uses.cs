@@ -21,7 +21,7 @@ namespace OFFalloutEditor
         {
             if (string.IsNullOrEmpty(openMap) || !File.Exists(openMap) || !openMap.EndsWith(".map", StringComparison.OrdinalIgnoreCase)) return;
             string rel = "maps/" + Path.GetFileName(openMap).ToLowerInvariant();
-            if (ModPackage.Inside(openMap, fs.DataFolder)) return;
+            if (ModPackage.Inside(openMap, fs.WriteFolder)) return;
             if (byRel.ContainsKey(rel)) { Problems.Add("The open map is in another folder, and the game has a file with the same name. The one in the game's data\\maps folder is in the list."); return; }
             foreach (string path in new[] { openMap, MapEdgeFile.GetEdgePath(openMap) })
             {

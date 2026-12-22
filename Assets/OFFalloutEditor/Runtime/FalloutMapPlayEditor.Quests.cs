@@ -144,14 +144,15 @@ namespace OFFalloutEditor
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues.Take(20))); return; }
             try
             {
-                string dataDir = Path.Combine(gameFolder, "data", "data");
-                string textDir = Path.Combine(gameFolder, "data", "text", "english", "game");
+                string dataDir = Path.Combine(gameFs.WriteFolder, "data");
+                string textDir = Path.Combine(gameFs.WriteFolder, "text", "english", "game");
+                gameFs.NeedVisible(new[] { "data/quests.txt", "text/english/game/quests.msg", "data/vault13.gam" }.Take(addedGlobals.Count > 0 ? 3 : 2).ToArray());
                 Directory.CreateDirectory(dataDir);
                 Directory.CreateDirectory(textDir);
                 questBook.SyncTexts();
                 SafeFile.WriteText(Path.Combine(dataDir, "quests.txt"), questBook.WriteList(), true);
                 SafeFile.Write(Path.Combine(textDir, "quests.msg"), questBook.QuestTexts.WriteBytes(), true);
-                string report = "Wrote data\\data\\quests.txt and data\\text\\english\\game\\quests.msg. Files that were already there are kept once as .bak.";
+                string report = "Wrote data\\quests.txt and text\\english\\game\\quests.msg in " + gameFs.WriteFolder + ". Files that were already there are kept once as .bak.";
                 if (addedGlobals.Count > 0)
                 {
                     byte[] gam = gameFs.ReadFile("data/vault13.gam");
@@ -159,7 +160,7 @@ namespace OFFalloutEditor
                     int first = gameNames.Globals.Count - addedGlobals.Count;
                     for (int i = 0; i < addedGlobals.Count; i++) sb.Append("\r\n").Append(addedGlobals[i].PadRight(40)).Append(":=0;    //      (").Append(first + i).Append(")");
                     SafeFile.WriteText(Path.Combine(dataDir, "vault13.gam"), sb.Append("\r\n").ToString(), true);
-                    report += "\nAdded " + addedGlobals.Count + " global variable(s) to data\\data\\vault13.gam. Saved games made before this will not load the new variables: start a new game to test.";
+                    report += "\nAdded " + addedGlobals.Count + " global variable(s) to data\\vault13.gam. Saved games made before this will not load the new variables: start a new game to test.";
                     addedGlobals.Clear();
                 }
                 questsDirty = false;

@@ -51,7 +51,7 @@ namespace OFFalloutEditor
         public static bool Never(string rel)
         {
             string name = System.IO.Path.GetFileName(rel);
-            return rel.StartsWith("savegame/", StringComparison.Ordinal) || name.EndsWith("bak", StringComparison.Ordinal) || name.Contains(".bak.") || name.StartsWith(".", StringComparison.Ordinal) || NeverEndings.Any(e => name.EndsWith(e, StringComparison.Ordinal));
+            return rel == ModWork.InfoFile || name.EndsWith(ModWork.AsideEnding, StringComparison.Ordinal) || rel.StartsWith("savegame/", StringComparison.Ordinal) || name.EndsWith("bak", StringComparison.Ordinal) || name.Contains(".bak.") || name.StartsWith(".", StringComparison.Ordinal) || NeverEndings.Any(e => name.EndsWith(e, StringComparison.Ordinal));
         }
 
         public static ModKind KindOf(string rel)

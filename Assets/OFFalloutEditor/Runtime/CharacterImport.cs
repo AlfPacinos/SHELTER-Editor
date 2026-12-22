@@ -107,6 +107,7 @@ namespace OFFalloutEditor
         {
             List<string> problems = Problems(fs, db, p, set);
             if (problems.Count > 0) throw new InvalidOperationException(string.Join("\n", problems));
+            fs.NeedVisible(Texts, ArtList, ProtoList);
             Enter(fs, p);
             Standing standing = Find(fs, p);
             bool isNew = standing == Standing.New;

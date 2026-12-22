@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.2**. **Select area**, **Tilesets**, **New pictures**, **New character...**, **Cave modules** and the blockers of scenery are still work in progress: they are usable, but check what they make.
+This is the manual of version **0.6.3**. **Select area**, **Tilesets**, **New pictures**, **New character...**, **Cave modules** and the blockers of scenery are still work in progress: they are usable, but check what they make.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -129,7 +129,7 @@ Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place o
 - **Map music** (Fallout 2) — the music the game plays on this map. It is the `music=` line of the map's entry in the game's `data\maps.txt`, found by the map's file name. The editor changes only that line, in `data\data\maps.txt` in the game folder, and keeps `maps.txt.bak` the first time. The list shows the `.acm` files in the two music folders of `fallout2.cfg` and the names the game's list uses; **(no file)** marks a name without a file. A map that is not in the list can be added at the end, with **Map index** set to its number.
 - **Darkness** — map darkness value.
 - **Elevations** — **Elevation 0/1/2 present** toggles. Each present elevation holds 10000 floor/roof squares and up to 40000 object hexes. Removing an elevation with objects asks first and deletes those objects.
-- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Tile grid opacity** slider sets how strongly its lines show (5% to 100%, 25% at start). **Show hex grid** has its own slider, **Hex grid opacity**. Both grids are on at start. **Show idle animation** lets critters move while they stand (see section 18).
+- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Tile grid opacity** slider sets how strongly its lines show (5% to 100%, 10% at start). **Show hex grid** has its own slider, **Hex grid opacity**. Both grids are on at start. **Show idle animation** lets critters move while they stand (see section 18).
 - **Hi-Res Patch map edges (.edg)** — the four edge hex values (West, North, East, South) for each elevation, and **Reset edges to full map**. This section is shown when Hi-Res Patch is on.
 
 The saved-game flag of a loaded file is cleared when the map is saved.
@@ -234,6 +234,7 @@ Deleting an object, **Clear objects** and removing an elevation also delete the 
 - **Validate now** — run the checks again. The lists also follow every change to the map.
 - **Fit map** — fit the map on the canvas.
 - **User manual** — open this manual.
+- **Program that starts your game** — the `.exe` in the game folder that **Test in Game** starts. The list shows every program in that folder. The editor remembers your choice for each game folder.
 - **Restore game files (undo Test in Game)** — shown after **Test in Game** changed the game folder. See section 12.
 - **Problems** — each entry is an Error, a Warning or a Note. Errors block saving. Warnings report unusual data, for example missing Hi-Res edges, a saved-game flag, or a No Save object. Notes are normal on many game maps, for example duplicate object IDs. Issues of the same kind are one entry with a count.
 - **Show** — go to the place, select the object and mark its hex in red. With more than one place it is **Show next**, and **List** opens all of them (the first 40).
@@ -370,15 +371,15 @@ The map generator is not ready yet, so it is not in this version. Work on it con
 
 **Test in Game** runs the current map in the game engine.
 
-1. Load the game folder and open or make a map. The Check tab must show no errors.
+1. Load the game folder and open or make a map. The Check tab must show no errors. The first time, choose the **Program that starts your game** there; **Test in Game** asks for it when none is chosen.
 2. Click **Test in Game**. The editor:
    - writes the map to `<game>\data\maps\<NAME>.MAP`,
    - writes `<NAME>.edg` there too when Hi-Res Patch is on,
    - sets `StartingMap=<NAME>.MAP` in the `[Misc]` section of `<game>\ddraw.ini`,
-   - starts the engine. `fallout2.exe` is preferred, then `fallout2-ce.exe`, `fallout2HR.exe`.
+   - starts the program you chose.
 3. In the game main menu, choose **New Game**. Sfall loads the test map instead of the first map.
 
-**Test in Game** starts the same engine as the "Launch Fallout 2" shortcut in the supplied folder (`fallout2.exe`). This engine uses sfall from `ddraw.dll`, and sfall loads the mods in `mods\mods_order.txt` and the settings in `ddraw.ini`. Loose files in `data\maps` have higher priority than mod files, so the test map loads together with the mods. The dialog shows the mods that the editor loaded. The editor needs the game folder to be loaded for this mod list; it does not change `mods_order.txt` or `ddraw.ini` mod settings.
+Choose the program you normally play with, such as `fallout2HR.exe`, `fallout2.exe` or `fallout2-ce.exe`. The first two use sfall from `ddraw.dll`, and sfall loads the mods in `mods\mods_order.txt` and the settings in `ddraw.ini`. Loose files in `data\maps` have higher priority than mod files, so the test map loads together with the mods. The dialog shows the mods that the editor loaded. The editor needs the game folder to be loaded for this mod list; it does not change `mods_order.txt` or `ddraw.ini` mod settings.
 
 Backups:
 
@@ -413,11 +414,24 @@ Notes:
 
 The editor writes clean maps: it clears the saved-game flag, pads script extents as the original engine expects, sorts objects by tile, clears unused name bytes and script program pointers, and drops extra bytes after the object section. The map data stays the same; the self test checks this for every real map it reads.
 
+### Start a mod
+
+**Start new mod...** and **Mods...** are in the **Map** tab; the start screen has **Start a new mod...** too. While a mod is open, everything the editor writes for the game goes into `mods\<name>\` and not into the `data` folder: maps, dialogue, compiled scripts, quests, the world map, items, characters, pictures and lists.
+
+- **Start the mod** — makes the folder with a small text file (`shelter_mod.txt`: author and a few words), adds the name as the last line of `mods\mods_order.txt` (the old file is kept once as `.bak`), and opens the mod. A name that is already in the `mods` folder is refused.
+- **Open mod** and **Close mod** — choose where your work is saved. The editor remembers the open mod for each game folder. The game files are read again, so save quests and the world map first; the editor asks when they have unsaved changes. The map on screen stays, and **Save** asks for its new place.
+- **On in the game** — adds the line to `mods_order.txt`, at the end, or takes it out. All other lines stay as they are. Switching off the open mod also closes it.
+- **Set aside...** — the game reads the `data` folder before any mod. When that folder has its own copy of a file you save, nothing is written over: the editor tells you and copies that file into the mod. **Set aside...** renames the old copies to `<name>.aside`, and **Put back** undoes it. While they are set aside, your game without the mod does not have them.
+- **Test in Game** writes the test map into the open mod. **Restore game files** takes it out again, unless you saved the map.
+- Music (`sound\music`) and script sources (`scripts_src`) stay where they are, because the game does not read them from a mod's folder. **Export as a mod...** adds them.
+
+It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods` folder.
+
 ### Export as a mod
 
 **Export as a mod...** is in the **Map** tab, the **Dialogue** tab and the quest editor. It gathers what you changed into a folder, a `.zip` or both. It only reads the game folder.
 
-- **What is listed** — every file in the game's `data` folder is compared byte by byte with the one in the game's `.dat` files and the installed mods. New and different files are listed by kind, with a tick, their size and the reason. The map on screen is listed too when it was saved outside the `data` folder. Music that a map in `maps.txt` plays is added. So are the files of installed mods that your maps use: pictures, prototypes, scripts, dialogue and talking heads.
+- **What is listed** — every file in the folder of the open mod, or in the game's `data` folder when no mod is open, is compared byte by byte with the one in the game's `.dat` files and the installed mods. New and different files are listed by kind, with a tick, their size and the reason. The map on screen is listed too when it was saved outside the `data` folder. Music that a map in `maps.txt` plays is added. So are the files of installed mods that your maps use: pictures, prototypes, scripts, dialogue and talking heads.
 - **What is never listed** — saved games, backups, `.ini` and `.cfg` files, `.dat` files and programs.
 - **No tick at first** — files of installed mods, scripts without a source, files of a kind this editor does not write, maps that come out different when they are saved again, maps saved without a change, files left by **Test in Game**, and sources (`.ssl`, `.character`, `.tileset`). Tick what is yours. The ticks you set stay when you click **Look again**. Pictures, English texts and lists that you copied into the data folder from another mod do start with a tick: the editor cannot know who made them. Take the tick away.
 - **Mod name**, **Mod author**, **About your mod** — for the folder, the `.zip` and the readme. The author is empty unless you fill it in.
@@ -441,7 +455,7 @@ There are no Unity menu commands. Everything is in the editor in Play mode: **Re
 - The editor does not change `map.msg` (Fallout 1). It changes `maps.txt`, `city.txt` and prototype files only when you pick a **Map music**, save the world map or save in **Items and scenery**, and it writes them in the game's loose `data` folder.
 - With the game folder loaded, the canvas draws original FRM art; without it, generated isometric shapes. At **Fit** the whole 100 x 100 tile map and all 200 x 200 hexes are centered in the canvas; clicks, hovers and markers use the same screen positions as the drawing.
 - **Test in Game** changes the game's `StartingMap` setting and writes a map into the game folder. Newer Fallout 2 CE versions keep that setting in `data\config\game#patch.cfg`; the editor changes it there too. Use **Restore game files (undo Test in Game)** in the **Check** tab to undo all of it.
-- Mods that use sfall folder or DAT entries in `mods\mods_order.txt`, `[ExtraPatches]` `PatchFileXX`, `patchXXX.dat`, `f2_res_dat` and loose `data` files are read by the editor and loaded by the engine. Mods that need a different engine executable are not handled: **Test in Game** always picks `fallout2.exe` first. Modded maps in the supplied folder (for example `ABBASEM.MAP`, `DENBUS1.MAP`, `NCR1.MAP`) open, validate and write back with the modded game data. Some modded maps have objects with object id 0 and a negative map index; the editor reports these as warnings, not errors, because the game accepts them.
+- Mods that use sfall folder or DAT entries in `mods\mods_order.txt`, `[ExtraPatches]` `PatchFileXX`, `patchXXX.dat`, `f2_res_dat` and loose `data` files are read by the editor and loaded by the engine. For mods that need their own program, choose that one in the **Check** tab. Modded maps in the supplied folder (for example `ABBASEM.MAP`, `DENBUS1.MAP`, `NCR1.MAP`) open, validate and write back with the modded game data. Some modded maps have objects with object id 0 and a negative map index; the editor reports these as warnings, not errors, because the game accepts them.
 
 ## 16. Self test (for developers)
 

@@ -38,12 +38,12 @@ namespace OFFalloutEditor
             refs = new ModRefs(fs, db, new GameArt(fs));
             ReadTestFiles();
             var found = new List<string>();
-            Collect(fs.DataFolder, found);
+            Collect(fs.WriteFolder, found);
             for (int i = 0; i < found.Count; i++)
             {
                 yield return "Comparing file " + (i + 1) + " of " + found.Count;
                 string path = found[i];
-                Try(path, () => Look(path, path.Substring(Path.GetFullPath(fs.DataFolder).TrimEnd('\\', '/').Length + 1).Replace('\\', '/').ToLowerInvariant()));
+                Try(path, () => Look(path, path.Substring(Path.GetFullPath(fs.WriteFolder).TrimEnd('\\', '/').Length + 1).Replace('\\', '/').ToLowerInvariant()));
             }
             Try(openMap, AddOpenMap);
             foreach (ModFile f in Files.Where(f => f.Rel.EndsWith(".edg", StringComparison.Ordinal))) JudgeEdges(f);
@@ -126,12 +126,13 @@ namespace OFFalloutEditor
 
         private static void Foreign(ModFile f, string why) { f.On = false; f.Foreign = true; f.Warn = why + " It is somebody else's work: ask before you share it."; }
         private static void Doubt(ModFile f, string why) { f.On = false; f.Warn = why; }
+        /// <summary>In the data folder a file can come from anywhere. What is in the folder of the open mod belongs to the mod.</summary>
+        private void Unsure(ModFile f, string why) { if (fs.OpenModName == null) Doubt(f, why + " It may come from another mod. Tick it if it is yours."); }
 
         /// <summary>The editor cannot know who made a file. Where something speaks against the user, the file starts without a tick.</summary>
         private void Judge(ModFile f, byte[] data, byte[] old)
         {
             if (f.Foreign) return;
-            const string maybe = " It may come from another mod. Tick it if it is yours.";
             bool backup = File.Exists(f.Path + ".bak");
             if (f.IsMap)
             {
@@ -140,20 +141,20 @@ namespace OFFalloutEditor
                 catch (Exception) { Doubt(f, "The editor cannot open this map."); return; }
                 maps[f] = map;
                 // Every map this editor saves comes out the same when it is saved again.
-                if (!FalloutMapIO.WriteBytes(map, db.SubtypeOf).AsSpan().SequenceEqual(data)) Doubt(f, "This editor did not save this map." + maybe);
+                if (!FalloutMapIO.WriteBytes(map, db.SubtypeOf).AsSpan().SequenceEqual(data)) Unsure(f, "This editor did not save this map.");
                 else if (old != null && Rewritten(old).AsSpan().SequenceEqual(data)) Doubt(f, "You saved it, but nothing in it changed.");
             }
             else if (f.Kind == ModKind.Script)
             {
                 if (File.Exists(SourceOf(f))) f.Why += " Made with the dialogue designer.";
                 else if (OnlyHeadChanged(data, old)) f.Why += " Only the talking head is another one.";
-                else if (!backup) Doubt(f, "There is no source for it in scripts_src, so the dialogue designer did not make it." + maybe);
+                else if (!backup) Unsure(f, "There is no source for it in scripts_src, so the dialogue designer did not make it.");
             }
-            else if (f.Kind == ModKind.Proto && GameList.MustBeReadOnly(f.Rel) && (File.GetAttributes(f.Path) & FileAttributes.ReadOnly) == 0) Doubt(f, "It is not read-only, so this editor did not write it." + maybe);
-            else if (f.Kind == ModKind.Text && !f.Rel.StartsWith("text/english/", StringComparison.Ordinal)) Doubt(f, "The editor writes only English texts." + maybe);
-            else if (f.Kind == ModKind.Other) Doubt(f, "The editor does not write files like this." + maybe);
+            else if (f.Kind == ModKind.Proto && GameList.MustBeReadOnly(f.Rel) && (File.GetAttributes(f.Path) & FileAttributes.ReadOnly) == 0) Unsure(f, "It is not read-only, so this editor did not write it.");
+            else if (f.Kind == ModKind.Text && !f.Rel.StartsWith("text/english/", StringComparison.Ordinal)) Unsure(f, "The editor writes only English texts.");
+            else if (f.Kind == ModKind.Other) Unsure(f, "The editor does not write files like this.");
             else if (f.Kind == ModKind.Source) Doubt(f, "The game does not need it. Tick it to let others change your work.");
-            if (testFiles.Contains(Path.GetFullPath(f.Path)) && !SavedBeforeTest(f, data)) Doubt(f, "Left by Test in Game. Save the map in the game's data\\maps folder to make it yours.");
+            if (testFiles.Contains(Path.GetFullPath(f.Path)) && !SavedBeforeTest(f, data)) Doubt(f, "Left by Test in Game. Save the map in the game to make it yours.");
         }
 
         /// <summary>Test in Game wrote the same bytes over a file the user had saved: it is still the user's.</summary>

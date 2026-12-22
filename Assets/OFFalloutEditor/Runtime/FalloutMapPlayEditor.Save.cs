@@ -58,6 +58,7 @@ namespace OFFalloutEditor
             string oldName = map.Name;
             try
             {
+                if (OpenMod != null && ModPackage.Inside(path, WriteFolder)) gameFs.NeedVisible("maps/" + Path.GetFileName(path));
                 map.Name = name;
                 MapEdgeFile.EnsureBlocks(edges, map);
                 RefreshValidation();

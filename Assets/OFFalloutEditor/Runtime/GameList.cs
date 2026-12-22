@@ -12,7 +12,7 @@ namespace OFFalloutEditor
     /// </summary>
     public static class GameList
     {
-        public static string PathOf(GameFileSystem fs, string relative) { return Path.Combine(fs.DataFolder, relative.Replace('/', Path.DirectorySeparatorChar)); }
+        public static string PathOf(GameFileSystem fs, string relative) { return Path.Combine(fs.WriteFolder, relative.Replace('/', Path.DirectorySeparatorChar)); }
 
         /// <summary>Adds lines at the end of a list. A last line without a line end gets one first.</summary>
         public static void Append(GameFileSystem fs, string relative, IList<string> lines)
@@ -31,11 +31,12 @@ namespace OFFalloutEditor
         /// </summary>
         public static void Write(GameFileSystem fs, string relative, byte[] data, bool keepBackup, bool readOnly)
         {
+            fs.NeedVisible(relative);
             string path = PathOf(fs, relative);
             SafeFile.Write(path, data, keepBackup);
             if (readOnly) File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.ReadOnly);
             byte[] now = fs.ReadFile(relative);
-            if (now == null || !now.SequenceEqual(data)) throw new IOException("The game reads another copy of " + relative + " than the one written in " + fs.DataFolder + "." + (keepBackup ? " The old one is kept as .bak." : ""));
+            if (now == null || !now.SequenceEqual(data)) throw new IOException("The game reads another copy of " + relative + " than the one written in " + fs.WriteFolder + "." + (keepBackup ? " The old one is kept as .bak." : ""));
         }
 
         /// <summary>True for prototypes the game deletes at its start when they are not read-only.</summary>

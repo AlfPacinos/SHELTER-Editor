@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.2**
+**Version 0.6.3**
 
 ## About
 
@@ -14,56 +14,19 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.2-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.2
+## What's new in 0.6.3
 
 **New**
-- **Connect by clicking**: select a ladder, stairs or an exit grid and click **Pick on the map...**. Choose the map by name, click the hex where the player arrives and turn the arrow. It warns when the hex is blocked or lies under an exit grid.
-- **Make the way back**: on the same map, the editor puts the matching ladder, stairs or exit grids at the other end and links them back, in the same Undo step. One pick can set a whole group of exit grids.
-- **Where does it lead?** The **Objects** tab says it in words, with a button to go there. Double click also follows ladders and stairs.
-- **Check tab, Show and Fix**: a problem that belongs to a place has a **Show** button that goes there. Simple problems have **Fix**, and **Fix all simple problems** repairs them together in one Undo step. Problems of the same kind are one entry with a count.
-- **What is missing**: friendly hints in the **Check** tab, such as no music, no way off the map, ladders that lead nowhere or people without a script. Buttons open the right tab or tool.
-- **Select area** (work in progress): drag a box over a house or any part of a map, then move, copy, paste, duplicate or delete it, also to another elevation or map. Copies get their own numbers and scripts. Each action is one Undo step.
-- **Turn a group**: people, scenery and items turn by 60 degrees around the middle. Houses cannot turn: walls, floors and roofs have fixed pictures in this game.
-- **Rooms inside houses**: **Draw wall** inside a house parts two rooms, and **Draw building** inside a house makes a room. **Add door** opens them.
-- **Houses side by side** share the wall between them, and its doors lead from one house to the other. (Adobe houses always stand alone.)
-- **Draw street** has six kinds: 3, 5 or 7 squares wide, with or without a yellow line, new or worn by sand. Streets join wherever they meet, also with the streets of the game's maps, and the curbs turn round the corner.
-- **Road brush** paints **Asphalt road**, **Sidewalk**, **Dark earth** and **Rough ground** in any direction, with the broken edges of the game on desert and rough ground.
-- **Export as a mod...** (**Map** tab, **Dialogue** tab and quest editor): puts what you changed into a folder, a `.zip` or both, ready to share. It finds your maps, dialogues, scripts, quests, items, pictures and music by comparing them with the game, and shows why each file is there.
-- The mod is packed for sfall's `mods` folder or as loose files, with a readme on how to install and remove it. Files of installed mods have no tick at first. The editor cannot know who made a loose file in the data folder, so look through the ticks. After writing, the editor reads the mod back and opens every map again.
-
-**Improved and fixed**
-- **Simpler Build tab**: the tools for a first map are in front, with short names. The rest is under **More tools**.
-- **Better cave entrances**: desert sand runs from the exit to a clean edge made of the game's own edge tiles, as in the original caves.
-- **Print ruin** and **Fill the ground** join desert, rough ground and your streets with broken edges.
-- Roofs of drawn houses no longer repeat the skylights and notches of one original house, and adobe houses no longer get a porch roof floating over the door.
-- The dark panel house now has a roof, and the old vault no longer gets an invisible one.
-- A wall drawn inside or against a house no longer rebuilds that house and removes its doors.
-- Inner corners of merged buildings show the right side of the wall, and merging no longer cuts holes in the roof over other rooms.
-- Windows of vaults, military bases and the Enclave have their glass.
-- Messages about missing doors and windows name the right wall and say which sides have them.
-- The sand of a cave entrance no longer ends in a hard block of pink squares or sticks out of the cliff.
-- Dark slits at the corners of cave entrances, black bars at stepped walls and tall single rock pieces are gone in the usual cave styles.
-- Exit grids of a cave entrance are no longer cut off from the cave or drawn on the rock.
-- The Cave 4 style no longer scatters pink edge tiles over the floor, and the second level of the Toxic cave gets a proper cliff line.
-- Crossing streets no longer have a curb across the road, and streets no longer end in a hard cut on the desert.
-- The yellow line of a street is a real line, not loose pieces.
-- Diagonal roads and bends of the **Road brush** no longer get pieces of curb at their sides.
-- The street list no longer shows floors that are not streets, and the ruin list no longer shows cut or double pieces.
-- Ruins no longer bring hidden blockers of other buildings along, and put no wall on a wall.
-- Double click on an exit grid finds the right hex when a map holds another number inside than the game's list gives it. Map number 0 is shown as the world map.
-- **Test in Game** starts the right map in newer versions of Fallout 2 CE too. They keep the start map in a file of their own (`data\config\game#patch.cfg`) and ignored the one in `ddraw.ini`. **Restore game files** puts it back.
-- **Undo** and **Redo** keep the right object selected in maps where many objects share an id.
-- **Draw cave** no longer draws a cave of another map, or one that was drawn and changed, again.
-- Changing the **Game format** also converts where stairs lead.
-- The **Check** tab no longer shows hundreds of warnings on normal game maps, and checks again only when something changes.
+- **Start new mod...**: give your mod a name, and it gets a folder of its own in the game's `mods` folder. Everything you save goes in there, the game plays it at once, and your normal game stays clean. Have several mods, open the one you work on, and switch each of them on or off with one click.
+- **Choose the program for Test in Game**: pick the `.exe` that starts your game in the **Check** tab, such as `fallout2HR.exe`. The editor remembers it for each game folder.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, and 6.2 is version 0.6.2. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, and 6.3 is version 0.6.3. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
@@ -81,6 +44,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **New maps for both games**: start an empty map in the Fallout 1 or the Fallout 2 format, or change a map from one format to the other.
 - **Clean saving**: the editor gives objects their own numbers, tidies the script data and checks the map before it writes the file. The map edges of the Hi-Res Patch are saved next to it.
 - **Unsaved work is kept**: if the editor closes before you saved, your map comes back the next time.
+- **Start new mod...**: keep your work apart from the game. Give your mod a name, an author and a few words, and the editor makes a folder for it in the game's `mods` folder and adds it to the game's list of mods. From then on maps, dialogues, quests, items, characters and pictures are saved in that folder, and the game plays them at once. You can have several mods, open the one you want to work on, and switch each of them on or off in the game with one click. If an old file in the game's data folder would hide a file of your mod, the editor tells you and can set it aside. Needs sfall or Fallout 2 CE. (6.3)
 - **Export as a mod...**: turns your work into a mod you can share. The editor compares your files with the game, lists every map, dialogue, script, quest, item, picture and music file you added or changed, and says why each one is there. Tick what belongs to the mod, and it writes a folder, a `.zip` or both, for sfall's `mods` folder or as loose files, with a readme that tells players how to install and remove it. Then it reads the mod back to check it. (6.2)
 
 ### Map view
@@ -133,7 +97,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Map music**: choose the music of the map from a list. The editor also adds a new map to the game's list of maps, which it needs for this (Fallout 2). (6.1)
 - **Map settings**: the map's script, its variables, how dark it is, and where the view stops with the Hi-Res Patch.
 - **Check tab**: looks for everything that could break the map: broken data, missing scripts, a blocked start, exits nobody can reach. **Show** takes you to the place and **Fix** repairs simple problems. **What is missing** gives friendly hints, such as no music or a ladder that leads nowhere.
-- **Test in Game**: one click puts the map into your Fallout 2 folder and starts the game on it. **Restore game files** puts everything back afterwards.
+- **Test in Game**: one click puts the map into your Fallout 2 folder and starts the game on it. You choose which program it starts, such as `fallout2.exe`, `fallout2HR.exe`, Fallout 2 CE or the one of your mod, and the editor remembers it for each game folder. **Restore game files** puts everything back afterwards.
 
 ### Dialogue designer
 - **Conversations as a picture**: what the NPC says and what the player can answer are boxes joined by arrows. Drag the boxes, change the order of the replies, zoom out to see all of it.
@@ -224,7 +188,7 @@ The file uses the original `{id}{sound}{text}` format with CRLF line ends. Comme
 ## Test a map in the game
 
 1. Load the game folder and a valid map (the Check tab must show no errors).
-2. Click **Test in Game**. The editor writes the map to `<game>\data\maps\<NAME>.MAP` (and `.edg` with Hi-Res Patch), sets `StartingMap` in `[Misc]` of `<game>\ddraw.ini` (and the start map in `data\config\game#patch.cfg` when the engine has that file), and starts the engine (`fallout2.exe` is preferred).
+2. Click **Test in Game**. The editor writes the map to `<game>\data\maps\<NAME>.MAP` (and `.edg` with Hi-Res Patch), sets `StartingMap` in `[Misc]` of `<game>\ddraw.ini` (and the start map in `data\config\game#patch.cfg` when the engine has that file), and starts the program you chose in the **Check** tab.
 3. In the game main menu, choose **New Game**. sfall loads the test map instead of the first map.
 
 The first test keeps the original `ddraw.ini` as `ddraw.ini.ofeditor.bak`, and keeps a backup of any game map or `.edg` file it replaces. To undo the test, click **Restore game files (undo Test in Game)** in the Check tab. This puts back the original `StartingMap` line (later `ddraw.ini` changes stay), puts back replaced map files and deletes added ones. This test needs sfall (a `ddraw.ini` file with `[Misc]`) and a Fallout 2 map (version 20). It does not work with the Fallout 1 engine; the editor shows a message instead of starting the game.

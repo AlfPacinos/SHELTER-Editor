@@ -161,7 +161,7 @@ namespace OFFalloutEditor
             if (wrong.Count == 0) wrong = ArtImport.Problems(gameFs, Names, waiting.Select(w => w.New).ToList());
             if (wrong.Count > 0) { ShowMessage("Not ready yet", string.Join("\n", wrong)); return; }
             ShowConfirm("Add " + waiting.Count + " picture(s) to the game?",
-                "Close the game and the map editor of the game first.\n\nThe pictures are written into " + gameFs.DataFolder + ", and a line for each goes at the end of the game's lists. No old line moves, so your maps stay right. The old lists are kept as .bak.\n\nThis cannot be undone here. A mod that uses these pictures must bring the new files too.", AddPictures);
+                "Close the game and the map editor of the game first.\n\nThe pictures are written into " + gameFs.WriteFolder + ", and a line for each goes at the end of the game's lists. No old line moves, so your maps stay right. The old lists are kept as .bak.\n\nThis cannot be undone here. A mod that uses these pictures must bring the new files too.", AddPictures);
         }
 
         private void AddPictures()
@@ -185,7 +185,7 @@ namespace OFFalloutEditor
             spriteTab = added[0].Kind == Tileset.Tile ? 2 : added[0].Kind == Tileset.Wall ? 0 : 1;
             spriteSearch = chosenSprite = added[0].Name;
             ShowMessage("Pictures added", added.Count + " picture(s) are in the game now. Find them by name in the sprite list." + (tileset != null ? " The tileset keeps a copy: save it to share them." : "")
-                + "\n\nFiles written in " + gameFs.DataFolder + ". A mod that uses the pictures must bring all of them:\n" + string.Join("\n", files));
+                + "\n\nFiles written in " + gameFs.WriteFolder + ". A mod that uses the pictures must bring all of them:\n" + string.Join("\n", files));
         }
     }
 }

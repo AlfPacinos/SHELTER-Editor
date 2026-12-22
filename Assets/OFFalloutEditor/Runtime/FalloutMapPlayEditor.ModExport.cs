@@ -24,24 +24,21 @@ namespace OFFalloutEditor
         private string modReadme = "", modReadmeKey;
         private Vector2 modFormScroll, modListScroll;
 
-        private void DrawModExportButton()
-        {
-            Section("Share your work");
-            if (GUILayout.Button(Tip("Export as a mod..."), GUILayout.Height(26))) { OpenModExport(); GUIUtility.ExitGUI(); }
-        }
 
         private void OpenModExport()
         {
             if (gameFs == null) { ShowMessage("Export as a mod", "Load the game folder first: the editor compares your files with those of the game."); return; }
             if (moduleEdit != null) { ShowMessage("Export as a mod", "Close the cave module first."); return; }
-            if (modName.Length == 0) modName = map == null ? "mymod" : ModPackage.CleanName(MapNaming.BaseName(map.Name));
-            if (!GameFileSystem.SameFolder(modGame, gameFs.GameRoot))
+            if (!GameFileSystem.SameFolder(modGame, gameFs.WriteFolder))
             {
-                // Another game: the ticks were for other files.
+                // Another game or mod: the ticks were for other files.
                 modTicks.Clear();
-                modGame = gameFs.GameRoot;
+                if (modGame.Length > 0) modName = modAbout = "";
+                modGame = gameFs.WriteFolder;
                 modLayout = gameFs.IsFallout1 ? ModLayout.Loose : ModLayout.Sfall;
+                if (OpenMod != null) { ModWork mod = ModWork.Load(gameFs.GameRoot, OpenMod); modName = mod.Name; modAuthor = mod.Author; modAbout = mod.About; }
             }
+            if (modName.Length == 0) modName = map == null ? "mymod" : ModPackage.CleanName(MapNaming.BaseName(map.Name));
             modExportOpen = true;
             modWritten = "";
             StartModScan();

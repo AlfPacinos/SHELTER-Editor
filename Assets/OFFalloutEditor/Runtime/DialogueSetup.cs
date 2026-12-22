@@ -96,11 +96,14 @@ namespace OFFalloutEditor
         public static string Export(GameFileSystem fs, DialogueGraph g, string gameRoot, string compilerPath, out bool compiled)
         {
             string[] lines = Lines(fs);
-            string planned = Planned(lines, g);
+            string planned = Planned(lines, g), name = g.ScriptName.ToLowerInvariant();
+            var writes = new List<string> { "scripts/" + name + ".int", "text/english/dialog/" + name + ".msg" };
+            if (planned != string.Join("\n", lines)) writes.Add(List);
+            fs.NeedVisible(writes.ToArray());
             if (IsLineOf(lines, g.ScriptIndex, g.ScriptName))
             {
                 bool raised = RaiseLocals(fs, g);
-                return DialogueExport.Export(g, gameRoot, compilerPath, planned, out compiled) + (raised ? "\nGave line " + g.ScriptIndex + " of scripts.lst room for " + g.LocalVarCount() + " local variables." : "");
+                return DialogueExport.Export(g, gameRoot, compilerPath, planned, out compiled, fs.WriteFolder) + (raised ? "\nGave line " + g.ScriptIndex + " of scripts.lst room for " + g.LocalVarCount() + " local variables." : "");
             }
             if (LineOf(lines, g.ScriptName) >= 0) throw new InvalidOperationException("The game already has a script named " + g.ScriptName + ".");
             int before = g.ScriptIndex;
@@ -108,7 +111,7 @@ namespace OFFalloutEditor
             try
             {
                 g.ScriptIndex = lines.Length;
-                string report = DialogueExport.Export(g, gameRoot, compilerPath, planned, out compiled);
+                string report = DialogueExport.Export(g, gameRoot, compilerPath, planned, out compiled, fs.WriteFolder);
                 if (!compiled) return report + "\n\nThe script was not added to the game's list, because it did not compile.";
                 if (Add(fs, g) != g.ScriptIndex) throw new IOException("The game's script list changed meanwhile. Export again.");
                 done = true;

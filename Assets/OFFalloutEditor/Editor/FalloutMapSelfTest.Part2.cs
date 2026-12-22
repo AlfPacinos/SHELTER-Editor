@@ -109,9 +109,6 @@ namespace OFFalloutEditor
             {
                 Lines.Add("INFO Fallout 1 folder: " + vfs.GameRoot + "; archives: " + vfs.ArchiveSummary + "; Fallout 1: " + vfs.IsFallout1);
                 Check(vfs.IsFallout1 && vfs.HasArchives, "Fallout 1 DAT1 archives open (master.dat and critter.dat)");
-                string engine = GameTestRunner.FindEngine(vfs.GameRoot);
-                Lines.Add("INFO Fallout 1 engine: " + (engine ?? "(none)"));
-                Check(engine != null && !GameTestRunner.IsFallout2Engine(engine), "Fallout 1 engine is found and is not selected for Test in Game (" + engine + ")");
                 var db = ProtoDatabase.Load(vfs);
                 Lines.Add("INFO FO1 prototypes loaded: " + db.LoadedFileCount + ", missing: " + db.MissingFileCount + ", scripts: " + db.ScriptNames.Length + ", tiles: " + db.TileNames.Length);
                 foreach (ObjectType t in new[] { ObjectType.Item, ObjectType.Critter, ObjectType.Scenery, ObjectType.Wall, ObjectType.Misc })

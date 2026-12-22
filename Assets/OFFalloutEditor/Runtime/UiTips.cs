@@ -20,7 +20,7 @@ namespace OFFalloutEditor
             ["Undo"] = "Take back the last change (Ctrl+Z).",
             ["Redo"] = "Do the last undone change again (Ctrl+Y).",
             ["Game Folder..."] = "Choose the Fallout folder (the one with master.dat). The editor reads art and objects from it.",
-            ["Test in Game"] = "Write the map into the game folder and start Fallout 2 on it (needs sfall). Choose New Game there.",
+            ["Test in Game"] = "Write the map into the game folder and start Fallout 2 on it (needs sfall), with the program chosen in the Check tab. Choose New Game there.",
             ["World Map"] = "Edit the places on the Fallout 2 world map (data\\city.txt).",
             ["Help (F1)"] = "How to use the editor: an index of pages. F1 opens the page about what you are doing.",
             ["Quit"] = "Close the program (Ctrl+Q). It asks first when something is not saved.",
@@ -238,6 +238,7 @@ namespace OFFalloutEditor
             foreach (KeyValuePair<string, string> tip in UiTipsGround.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsLinks.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsGroups.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsMods.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsCheck.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsModExport.Text) Text[tip.Key] = tip.Value;
         }

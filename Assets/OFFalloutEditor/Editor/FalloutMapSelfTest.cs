@@ -27,9 +27,7 @@ namespace OFFalloutEditor
                 bool hasModsOrder = File.Exists(Path.Combine(vfs.GameRoot, "mods", "mods_order.txt"));
                 Lines.Add("INFO mods loaded: " + vfs.ModNames.Count + (vfs.ModNames.Count > 0 ? " (" + vfs.ModSummary + ")" : ""));
                 if (hasModsOrder) Check(vfs.ModNames.Count > 0, "Mods from mods/mods_order.txt are loaded (" + vfs.ModNames.Count + ")");
-                string engine = GameTestRunner.FindEngine(vfs.GameRoot);
-                if (engine != null && GameTestRunner.IsFallout2Engine(engine)) Check(true, "Fallout 2 engine is found for Test in Game (" + engine + ")");
-                else Lines.Add("SKIP no Fallout 2 engine in " + vfs.GameRoot + " (found: " + (engine ?? "none") + "); Test in Game is not available there");
+
                 var db = ProtoDatabase.Load(vfs);
                 Lines.Add("INFO prototypes loaded: " + db.LoadedFileCount + ", missing: " + db.MissingFileCount + ", scripts: " + db.ScriptNames.Length + ", tiles: " + db.TileNames.Length + ", archives: " + vfs.ArchiveSummary);
                 Check(db.LoadedFileCount > 500, "Prototype database loads from the game archives");

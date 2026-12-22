@@ -96,6 +96,7 @@ namespace OFFalloutEditor
                 files["proto/" + f + "/" + file] = pro;
                 protos.Add(file);
             }
+            fs.NeedVisible(files.Keys.Concat(lists.Keys).ToArray());
             var written = new List<string>();
             foreach (var file in files) { GameList.Write(fs, file.Key, file.Value, false, false); written.Add(file.Key); }
             // Art lists before prototype lists: art nobody uses does no harm, a prototype without art does.

@@ -79,14 +79,14 @@ namespace OFFalloutEditor
                 int taken = DialogueSetup.LineOf(lines, name);
                 if (taken >= 0) { ShowMessage("This name is taken", "The game already has a script named " + name + " (line " + taken + ").\n\nIf it is yours, click empty space in the graph and then Use line. For a new NPC, choose another script name."); return; }
                 if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "The game can only run a compiled script. Click empty space in the graph, then Find sslc.exe..., and pick sfall's script compiler. You need to do this once."); return; }
-                ask.Add("New script: " + name + " gets a line at the end of the game's script list (data\\scripts\\scripts.lst). This is needed only once for each new script.");
+                ask.Add("New script: " + name + " gets a line at the end of the game's script list (scripts.lst). This is needed only once for each new script.");
             }
             else if (DialogueSetup.LocalsOf(lines[graph.ScriptIndex]) < graph.LocalVarCount())
-                ask.Add("The NPC now remembers more, so its line in data\\scripts\\scripts.lst gets local_vars=" + graph.LocalVarCount() + ".");
-            if (ask.Count > 0) ask.Add("The old list is kept once as .bak. From then on the game reads the list in the data folder, also when a mod brings a newer one.");
+                ask.Add("The NPC now remembers more, so its line in scripts.lst gets local_vars=" + graph.LocalVarCount() + ".");
+            if (ask.Count > 0) ask.Add("The old list is kept once as .bak. From then on the game reads your list, also when a mod brings a newer one.");
             MapObject npc = give ? PickedCritter() : null;
             if (npc != null) ask.Add(GiveText(npc));
-            List<string> old = DialogueExport.WouldReplace(graph, gameFolder, compilerPath);
+            List<string> old = DialogueExport.WouldReplace(graph, gameFolder, compilerPath, gameFs.WriteFolder);
             if (old.Count > 0) ask.Add("These files are already there. Each is kept once as .bak; a .bak that is already there stays as it is:\n" + string.Join("\n", old));
             if (known && HidesOriginal(name)) ask.Add(name + " is a script of the game or of a mod. Every NPC that has it gets this dialogue instead. To get the old one back, delete the exported files.");
             if (ask.Count == 0) { WriteExport(null); return; }

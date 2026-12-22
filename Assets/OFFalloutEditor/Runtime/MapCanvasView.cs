@@ -19,9 +19,9 @@ namespace OFFalloutEditor
         public bool ShowHex = true;
         public bool ShowGrid = true;
         /// <summary>How strongly the tile grid is drawn, 0 (hidden) to 1.</summary>
-        public float GridOpacity = 0.25f;
+        public float GridOpacity = 0.1f;
         /// <summary>The same for the hex grid.</summary>
-        public float HexGridOpacity = 0.25f;
+        public float HexGridOpacity = 0.1f;
         public bool ShowRoofs = true;
         public bool ShowWalls = true;
         /// <summary>Items, scenery and other objects that are not walls or critters.</summary>

@@ -61,7 +61,8 @@ namespace OFFalloutEditor
                 bool added = index < 0;
                 if (added) index = list.Add(map.Name);
                 list.Set(map.Name, music);
-                SafeFile.WriteText(Path.Combine(gameFs.DataFolder, "data", "maps.txt"), list.Text, true);
+                gameFs.NeedVisible("data/maps.txt");
+                SafeFile.WriteText(Path.Combine(gameFs.WriteFolder, "data", "maps.txt"), list.Text, true);
                 LoadMapMusic();
                 if (added) { mapIndexLookup = null; mapNumbers = null; }
                 if (added && !worldDirty) worldLocations = null; // The world map screen lists the maps too.

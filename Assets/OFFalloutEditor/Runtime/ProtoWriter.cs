@@ -92,6 +92,7 @@ namespace OFFalloutEditor
         {
             Refuse(ProtoCheck.Problems(fs, db, art, p, now, saved));
             List<string> files = Files(fs, db, p, now, saved);
+            fs.NeedVisible(files.ToArray());
             var made = now.Clone();
             int id = TextNumber(fs, db, p, now, saved);
             FrmPicture.Be(made.Raw, 4, id, 4);
@@ -117,6 +118,7 @@ namespace OFFalloutEditor
             int id = FreeTextNumber(fs, db, pid, name);
             FrmPicture.Be(raw, 0, pid, 4);
             FrmPicture.Be(raw, 4, id, 4);
+            fs.NeedVisible(file, TextsOf(pid), ListOf(pid));
             // The list comes last: until it names the new file, nothing in the game has changed.
             GameList.Write(fs, file, raw, false, GameList.MustBeReadOnly(file));
             WriteTexts(fs, pid, id, record);

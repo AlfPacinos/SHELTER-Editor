@@ -133,10 +133,11 @@ namespace OFFalloutEditor
             string error;
             if (!DialogueDocument.IsValidName(dialogueDoc.Name, out error)) { dialogueStatus = error; return false; }
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder)) { dialogueStatus = "Load the game folder first."; return false; }
-            string dir = Path.Combine(gameFolder, "data", "text", "english", "dialog");
+            string dir = Path.Combine(WriteFolder, "text", "english", "dialog");
             dialogueDoc.Name = DialogueDocument.NormalizeName(dialogueDoc.Name);
             try
             {
+                if (gameFs != null) gameFs.NeedVisible("text/english/dialog/" + dialogueDoc.Name);
                 Directory.CreateDirectory(dir);
                 SafeFile.Write(Path.Combine(dir, dialogueDoc.Name), dialogueDoc.WriteBytes(), true);
             }
@@ -150,7 +151,7 @@ namespace OFFalloutEditor
         private void SaveDialogueAs()
         {
             if (dialogueDoc == null) return;
-            string defaultDir = !string.IsNullOrEmpty(gameFolder) ? Path.Combine(gameFolder, "data", "text", "english", "dialog") : DefaultMapDir();
+            string defaultDir = !string.IsNullOrEmpty(gameFolder) ? Path.Combine(WriteFolder, "text", "english", "dialog") : DefaultMapDir();
             if (!Directory.Exists(defaultDir)) defaultDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             StartSavePicker(PickerMode.SaveDialogue, "Save Fallout dialogue", defaultDir, DialogueDocument.NormalizeName(dialogueDoc.Name).ToLowerInvariant(), path =>
             {
@@ -163,7 +164,7 @@ namespace OFFalloutEditor
                 textLinesSaved = TextLines();
                 string dir = Path.GetDirectoryName(path) ?? "";
                 PlayerPrefs.SetString(PrefLastDir, dir);
-                string dialogDir = !string.IsNullOrEmpty(gameFolder) ? Path.Combine(gameFolder, "data", "text", "english", "dialog") : null;
+                string dialogDir = !string.IsNullOrEmpty(gameFolder) ? Path.Combine(WriteFolder, "text", "english", "dialog") : null;
                 if (dialogDir != null && string.Equals(Path.GetFullPath(dir), Path.GetFullPath(dialogDir), StringComparison.OrdinalIgnoreCase)) RememberDialogueName(dialogueDoc.Name);
                 dialogueStatus = "Saved " + dialogueDoc.Name + " (" + dialogueDoc.Entries.Count + " line(s)).";
             });

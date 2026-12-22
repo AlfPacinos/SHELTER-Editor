@@ -17,7 +17,7 @@ namespace OFFalloutEditor
             bool update = chrStanding != CharacterImport.Standing.New;
             List<string> borrowed = chrSet.Moves.Where(m => m.Value.Source == MoveSource.Borrowed).Select(m => CritterCodes.Find(m.Key).Name).ToList();
             bool newStats = update && (chr.WrittenLike != chr.Like || chr.WrittenScript != chr.KeepScript);
-            string text = "Close the game first.\n\nThis writes into " + gameFs.DataFolder + ":\n"
+            string text = "Close the game first.\n\nThis writes into " + gameFs.WriteFolder + ":\n"
                 + "- its pictures: art\\critters\\" + chr.ArtName + "*.frm\n"
                 + (update && !newStats ? "" : "- its prototype in proto\\critters" + (newStats ? ". The old one is made again: changes you made to it are lost, the first one is kept as .bak" : ". It is read-only, or the game would delete it when it starts") + "\n")
                 + "- its name in text\\english\\game\\pro_crit.msg\n"
@@ -56,7 +56,7 @@ namespace OFFalloutEditor
             tool = ToolMode.Object;
             if (map != null) canvasDirty = true;
             statusMessage = "Placing " + proto.Name + ". Click a hex. Press R to rotate.";
-            ShowMessage(name + " is in the game", (unsaved.Length > 0 ? unsaved.Trim() + "\n\n" : "") + "It is picked: click the map to place it. Later you find it under Critters.\n\nIts files in " + gameFs.DataFolder + ". A mod with this character must bring all of them:\n" + string.Join("\n", files));
+            ShowMessage(name + " is in the game", (unsaved.Length > 0 ? unsaved.Trim() + "\n\n" : "") + "It is picked: click the map to place it. Later you find it under Critters.\n\nIts files in " + gameFs.WriteFolder + ". A mod with this character must bring all of them:\n" + string.Join("\n", files));
         }
 
         /// <summary>Saves the project, which knows now where the character stands. Returns a warning when that failed, or "".</summary>

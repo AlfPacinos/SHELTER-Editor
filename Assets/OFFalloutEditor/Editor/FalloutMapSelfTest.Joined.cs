@@ -12,7 +12,7 @@ namespace OFFalloutEditor
         private static void TestJoinedTools(ProtoDatabase db, GameArt art, CaveBrush caves)
         {
             var fresh = new MapCanvasView();
-            Check(fresh.ShowGrid && fresh.ShowHexGrid && fresh.GridOpacity == 0.25f && fresh.HexGridOpacity == 0.25f, "Both grids are on at 25% opacity by default");
+            Check(fresh.ShowGrid && fresh.ShowHexGrid && fresh.GridOpacity == 0.1f && fresh.HexGridOpacity == 0.1f, "Both grids are on at 10% opacity by default");
             fresh.Dispose();
             TestSelectionGrows(db, art);
             TestSharedIds(db, art);

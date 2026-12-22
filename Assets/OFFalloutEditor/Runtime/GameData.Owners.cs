@@ -31,7 +31,7 @@ namespace OFFalloutEditor
             string dir = ((LooseSource)source).Dir;
             name = Path.GetFileName(dir);
             // The game folder itself is only searched by the editor, not by the game.
-            return SameFolder(dir, DataFolder) ? FileOwner.Data : SameFolder(dir, GameRoot) ? FileOwner.None : FileOwner.Mod;
+            return SameFolder(dir, DataFolder) || SameFolder(dir, WriteFolder) ? FileOwner.Data : SameFolder(dir, GameRoot) ? FileOwner.None : FileOwner.Mod;
         }
 
         /// <summary>Every copy of a file below the data folder, in the order the game looks.</summary>

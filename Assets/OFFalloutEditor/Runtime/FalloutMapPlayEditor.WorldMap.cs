@@ -196,12 +196,13 @@ namespace OFFalloutEditor
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues.Take(20))); return; }
             try
             {
-                string dataDir = Path.Combine(gameFolder, "data", "data");
+                string dataDir = Path.Combine(gameFs.WriteFolder, "data");
+                gameFs.NeedVisible("data/city.txt");
                 Directory.CreateDirectory(dataDir);
                 string path = Path.Combine(dataDir, "city.txt");
                 SafeFile.WriteText(path, worldLocations.Write(), true);
                 worldDirty = false;
-                ShowMessage("World map saved", "Wrote data\\data\\city.txt (" + worldLocations.Locations.Count + " locations).\nThe game keeps world map state in saved games: start a new game to see the changes.");
+                ShowMessage("World map saved", "Wrote " + path + " (" + worldLocations.Locations.Count + " locations).\nThe game keeps world map state in saved games: start a new game to see the changes.");
             }
             catch (Exception ex) { ShowMessage("Could not save city.txt", ex.Message); }
         }

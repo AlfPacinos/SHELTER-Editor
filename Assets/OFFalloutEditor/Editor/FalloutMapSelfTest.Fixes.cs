@@ -20,6 +20,7 @@ namespace OFFalloutEditor
             TestDialogueComments();
             TestTestMapBackups();
             TestEngineStart();
+            TestGameExe();
             TestSaveSafety();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();

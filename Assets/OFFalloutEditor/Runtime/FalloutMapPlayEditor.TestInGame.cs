@@ -15,13 +15,7 @@ namespace OFFalloutEditor
                 ShowMessage("No game folder", "Set the Fallout game folder first with Game Folder...");
                 return;
             }
-            string engine = GameTestRunner.FindEngine(gameFolder);
-            if (engine == null)
-            {
-                ShowMessage("No game engine", "No Fallout engine .exe was found in:\n" + gameFolder);
-                return;
-            }
-            if (!GameTestRunner.IsFallout2Engine(engine))
+            if (gameFs != null && gameFs.IsFallout1)
             {
                 ShowMessage("Test in Game needs Fallout 2", "Test in Game writes StartingMap in ddraw.ini and starts the engine with sfall. Fallout 1 has no sfall StartingMap setting, so the editor cannot start the Fallout 1 engine on a test map. Fallout 1 game data, map editing and validation work in the other tabs.");
                 return;
@@ -29,6 +23,13 @@ namespace OFFalloutEditor
             if (map.Version != 20)
             {
                 ShowMessage("Wrong map format", "The Fallout 2 engine needs a Fallout 2 map (version 20). Change Game format to Fallout 2, or load a Fallout 1 game folder.");
+                return;
+            }
+            string engine = ChosenExe(gameFolder);
+            if (engine == null)
+            {
+                if (ExesIn(gameFolder).Length == 0) ShowMessage("No game program", "There is no .exe file in:\n" + gameFolder);
+                else AskForExe();
                 return;
             }
             RefreshValidation();
@@ -43,7 +44,8 @@ namespace OFFalloutEditor
             {
                 byte[] mapBytes = FalloutMapIO.WriteBytes(map, SubtypeResolver);
                 byte[] edgeBytes = (compat & CompatibilityOptions.HiResPatch) != 0 ? MapEdgeFile.Write(edges, map) : null;
-                string written = GameTestRunner.WriteTestMap(gameFolder, map, mapBytes, edgeBytes);
+                if (gameFs != null) gameFs.NeedVisible("maps/" + MapNaming.Normalize(map.Name));
+                string written = GameTestRunner.WriteTestMap(gameFolder, map, mapBytes, edgeBytes, WriteFolder);
                 string iniError;
                 if (!GameTestRunner.ApplyStartingMap(gameFolder, MapNaming.Normalize(map.Name), out iniError))
                 {
