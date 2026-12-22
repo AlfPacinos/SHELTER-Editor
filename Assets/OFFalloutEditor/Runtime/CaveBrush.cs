@@ -55,7 +55,7 @@ namespace OFFalloutEditor
         public static readonly List<string> LastReport = new List<string>();
         private static readonly string[] Favourites = { "CAVE6", "CAVE7", "V13ENT", "ABBASEM", "GSTCAV1", "REDDTUN" };
 
-        private static bool IsOutdoor(ProtoDatabase db, int floor)
+        internal static bool IsOutdoor(ProtoDatabase db, int floor)
         {
             string n = floor < db.TileNames.Length ? (db.TileNames[floor] ?? "").ToLowerInvariant() : "";
             return n.StartsWith("edg") || n.StartsWith("shore") || n.StartsWith("des") || n.StartsWith("dirt") || n.StartsWith("grs");

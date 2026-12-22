@@ -42,18 +42,18 @@ namespace OFFalloutEditor
             ["Tool:Place object"] = "Click a hex to place the picked object. R turns it.",
             ["Tool:Delete object"] = "Click an object to delete it (with its script and inventory).",
             ["Tool:Set entrance"] = "Click a hex: the player starts the map there.",
-            ["Tool:Draw building"] = "Drag a box: a whole house of the chosen style is drawn, with floor and roof. (Work in progress: check the result.)",
-            ["Tool:Draw wall"] = "Drag a straight wall of the chosen style. Closing a box makes a house. (Work in progress: check the result.)",
-            ["Tool:Add door"] = "Click a straight part of a house wall to put a door of the same style there. (Work in progress: check the result.)",
-            ["Tool:Add window"] = "Click a straight part of a house wall to put a window there. It never adds a door or covers one. (Work in progress: check the result.)",
+            ["Tool:Draw building"] = "Drag a box: a whole house of the chosen style is drawn, with floor and roof.",
+            ["Tool:Draw wall"] = "Drag a straight wall of the chosen style. Closing a box makes a house. Inside a house it parts two rooms.",
+            ["Tool:Add door"] = "Click a straight part of a house wall to put a door of the same style there.",
+            ["Tool:Add window"] = "Click a straight part of a house wall to put a window there. It never adds a door or covers one.",
             ["Tool:Fill"] = "Click a square: the area of the same tile around it gets the brush tile.",
             ["Tool:Fill selection"] = "Drag a rectangle: all of it gets the brush tile.",
             ["Tool:Erase"] = "Drag to clear floor or roof squares.",
-            ["Tool:Road brush"] = "Drag to paint a road or path whose edges blend into the ground. (Work in progress: check the result.)",
+            ["Tool:Road brush"] = "Drag to paint road, sidewalk, dark earth or rough ground. The edges get the game's broken edge tiles.",
             ["Tool:Wall blocker"] = "Click or drag to add invisible blocking hexes, to close gaps.",
             ["Tool:Exit grids"] = "Drag along a row or column to place exit grids to the map set below.",
-            ["Tool:Draw street"] = "Drag along a row or column to draw a street with curbs, like New Reno. (Work in progress: check the result.)",
-            ["Tool:Print ruin"] = "Click to place a ruined building piece from the city encounter maps. (Work in progress: check the result.)",
+            ["Tool:Draw street"] = "Drag along a row or column to draw a street with curbs, like New Reno. It joins the streets it meets.",
+            ["Tool:Print ruin"] = "Click to place a ruined building piece from the city encounter maps.",
             ["Test character (changes apply on Restart)"] = "Show or hide the skills, stats, items and variables of the character you test the dialogue with.",
             ["Fit map to view"] = "Zoom and move the view so the whole map shows.",
             ["Cancel"] = "Close this without doing anything.",
@@ -71,8 +71,8 @@ namespace OFFalloutEditor
             ["Pick:planstyle"] = "The game cave whose look the new cave gets. With Cave walls on Cave modules, its own modules are used first, and caves with the same art fill in the rest.",
             ["Pick:modulestyle"] = "The cave whose modules are shown here. It is the same choice as in the cave planner.",
             ["Pick:cavestyle"] = "The game cave the brush copies.",
-            ["Pick:streetkind"] = "The kind of street to draw.",
-            ["Pick:roadfamily"] = "The road the brush paints.",
+            ["Pick:streetkind"] = "How wide the street is, with or without a yellow line, new or worn by sand.",
+            ["Pick:roadfamily"] = "What the brush paints. Rough ground takes a road away again.",
             ["Pick:toolroof"] = "Whether the tool works on the floor or on the roof.",
             ["Pick:start"] = "The node the talk starts on when the conditions below are true.",
             ["Pick:wm"] = "The map this entrance opens.",
@@ -105,7 +105,7 @@ namespace OFFalloutEditor
             ["Modules:Junctions"] = "Modules open on three or four sides.",
             ["Modules:Mine"] = "Modules you made or edited.",
             ["Modules:Hidden"] = "Modules that Generate cave does not use.",
-            ["Cave planner..."] = "Open the cave planner: paint the cave floor and place entrances from above, then Generate cave builds it. (Work in progress: check the result.)",
+            ["Cave planner..."] = "Open the cave planner: paint the cave floor and place entrances from above, then Generate cave builds it.",
             ["Cave:Floor"] = "Paint cave floor: where people can walk. The brush fills whole grid cells (5 x 5 floor squares).",
             ["Cave:Entrance"] = "Place the entrance picked in the list: a cave mouth from the game with exit grids to the world map, or a ladder or stairs. A cave needs at least one.",
             ["Cave:Erase"] = "Turn cells back into rock, or remove an entrance.",
@@ -117,7 +117,7 @@ namespace OFFalloutEditor
             ["Clear plan"] = "Erase the whole cave plan. The map does not change.",
             ["Undo plan"] = "Take back the last change to the cave plan (Ctrl+Z).",
             ["Redo plan"] = "Do again what Undo plan took back (Ctrl+Y).",
-            ["Generate cave"] = "Turn the active elevation into rock and build the planned cave: floor, cliffs, boulders, blockers and the entrances you placed. Undo takes it back. (Work in progress: check the result.)",
+            ["Generate cave"] = "Turn the active elevation into rock and build the planned cave: floor, cliffs, boulders, blockers and the entrances you placed. Undo takes it back.",
             ["Seed"] = "A different number gives a different cave from the same plan.",
             ["Tool:Draw cave"] = "Paint the cave floor; rock, cliffs and boulders form around it. (Work in progress: check the result.)",
             // Map bar
@@ -140,7 +140,7 @@ namespace OFFalloutEditor
             ["Strip:Critters"] = "Critter sprites.",
             ["Strip:Floors"] = "Floor tiles: click one to paint it.",
             ["Strip:Roofs"] = "Roof tiles: click one to paint it.",
-            ["Strip:Buildings"] = "Houses in 16 styles of the game, and tents (test): click one, then drag on the map. A tent needs only a click.",
+            ["Strip:Buildings"] = "Houses in 16 styles of the game, and tents: click one, then drag on the map. A tent needs only a click.",
             ["2 rows"] = "Show two rows of sprites.",
             ["1 row"] = "Show one row of sprites.",
             ["Wall blockers"] = "Add invisible blocking hexes under wide walls when you place them.",
@@ -236,6 +236,10 @@ namespace OFFalloutEditor
             foreach (KeyValuePair<string, string> tip in UiTipsIdle.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsCharacters.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsGround.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsLinks.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsGroups.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsCheck.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsModExport.Text) Text[tip.Key] = tip.Value;
         }
 
         /// <summary>The control's label with its tooltip. Key is the label, or a key like "Hide:Walls".</summary>

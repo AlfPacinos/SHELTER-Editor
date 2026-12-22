@@ -142,7 +142,7 @@ namespace OFFalloutEditor
                 result.Squares++;
             }
             result.Done = true;
-            result.Message = "Put up " + Label + " (test): " + result.Objects + " pieces, roof on " + result.Squares + " squares. The ground stays as it was.";
+            result.Message = "Put up " + Label + ": " + result.Objects + " pieces, roof on " + result.Squares + " squares. The ground stays as it was.";
             return result;
         }
     }

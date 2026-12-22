@@ -11,6 +11,13 @@ namespace OFFalloutEditor
         private const int MaxShift = 8;
         private static readonly string[] SideNames = { "back", "front", "left", "right" };
 
+        /// <summary>Styles with the same art front and back cannot tell the two apart by the wall.</summary>
+        private static string SideName(BuildingKit kit, int side)
+        {
+            if (side < BuildingKit.Left) return kit.SameRows ? "front or back" : SideNames[side];
+            return kit.SameColumns ? "left or right" : SideNames[side];
+        }
+
         /// <summary>A hex of a wall: "along" the wall line, "out" rows or columns away from it.</summary>
         private static (int, int) WallCell(int side, int line, int along, int away) { return side < BuildingKit.Left ? (along, line + away) : (line + away, along); }
 
@@ -30,7 +37,7 @@ namespace OFFalloutEditor
             style = null; side = -1; line = -1;
             int cx = BuildingGeometry.Hx(tile), cy = BuildingGeometry.Hy(tile);
             double best = 0;
-            foreach (BuildingTemplate t in styles.Where(s => !s.IsTent && s.Kit != null))
+            foreach (BuildingTemplate t in WithRooms(styles))
                 for (int e = 0; e < 4; e++)
                     for (int off = -1; off <= 1; off++)
                     {
@@ -66,7 +73,9 @@ namespace OFFalloutEditor
             List<WallOpening> choices = (door ? t.Doors : t.Windows).Where(o => o.Side == side).ToList();
             if (choices.Count == 0)
             {
-                result.Message = "The game has no " + kind + " for the " + SideNames[side] + " wall of the style " + t.Label + ". Try another wall.";
+                List<string> others = Enumerable.Range(0, 4).Where(s => (door ? t.Doors : t.Windows).Any(o => o.Side == s)).Select(s => SideNames[s]).ToList();
+                result.Message = (t.Kit.IsOwn ? "Your tileset has no " : "The game has no picture of a ") + kind + " for this wall (" + SideName(t.Kit, side) + ") of the style " + t.Label + ". "
+                    + (others.Count == 0 ? "This style has no " + kind + "s at all." : "It has them for: " + string.Join(", ", others) + ".");
                 return result;
             }
             int click = side < BuildingKit.Left ? BuildingGeometry.Hx(tile) : BuildingGeometry.Hy(tile);
@@ -87,7 +96,7 @@ namespace OFFalloutEditor
             {
                 result.Objects = PlaceOpening(map, elevation, db, t, side, line, at, pick);
                 result.Done = true;
-                result.Message = "Added a " + kind + " to the " + SideNames[side] + " wall (" + t.Label + "), copied from " + pick.Source + ".";
+                result.Message = "Added a " + kind + " to the " + SideName(t.Kit, side) + " wall (" + t.Label + "), copied from " + pick.Source + ".";
                 return result;
             }
             result.Message = "No room for a " + kind + " here. It needs " + (choices.Min(o => o.Length) + 2) + " hexes of plain wall, away from corners, doors and windows.";

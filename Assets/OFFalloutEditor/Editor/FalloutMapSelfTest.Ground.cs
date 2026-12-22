@@ -36,6 +36,10 @@ namespace OFFalloutEditor
             TestGroundKeepsFloor(lib);
             TestSavedGround(names, originals[("klagraz.map", 0)][0]);
             TestGroundEditor(vfs, db, art, lib);
+            var blend = new TileBlend(db.TileNames);
+            foreach (uint[] tiles in originals.Values.SelectMany(v => v)) blend.Add(tiles);
+            TestGroundJoins(blend, lib, art);
+            TestJoinUndo(db, art, blend, lib);
         }
 
         /// <summary>

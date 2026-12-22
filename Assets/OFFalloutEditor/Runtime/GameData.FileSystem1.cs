@@ -34,7 +34,8 @@ namespace OFFalloutEditor
         private sealed class ArchiveSource : IFileSource
         {
             public readonly IArchive Archive;
-            public ArchiveSource(IArchive archive) { Archive = archive; }
+            public readonly string File;
+            public ArchiveSource(IArchive archive, string file) { Archive = archive; File = file; }
             public byte[] Read(string relativePath)
             {
                 return Archive.Contains(relativePath) ? Archive.Read(relativePath) : null;

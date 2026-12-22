@@ -58,36 +58,6 @@ namespace OFFalloutEditor
             Wrap("Script lists are preserved from loaded maps. New object scripts are added when you place a prototype or set one by hand.");
         }
 
-        // ---------- Check tab ----------
-
-        private void DrawCheckTab()
-        {
-            // Checking a big map is slow, so it runs once per drawn frame, not on every mouse or key event.
-            if (Event.current.type == EventType.Layout) RefreshValidation();
-            Section("Check and export");
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Validate now"))) RefreshValidation();
-            if (GUILayout.Button(Tip("Fit map"))) canvas.RequestFit();
-            if (GUILayout.Button(Tip("User manual"))) OpenUserManual();
-            GUILayout.EndHorizontal();
-            if (GameTestRunner.HasSavedConfig(gameFolder) && GUILayout.Button(Tip("Restore game files (undo Test in Game)")))
-                RestoreGameConfig();
-
-            string mapOut = !string.IsNullOrEmpty(currentPath) ? currentPath : MapNaming.BaseName(map.Name).ToLowerInvariant() + ".map";
-            Box("Output files:\n- " + Path.GetFileName(mapOut) + " (MAP, " + map.Version + ")\n" + ((compat & CompatibilityOptions.HiResPatch) != 0 ? "- " + MapNaming.BaseName(MapNaming.Normalize(Path.GetFileName(mapOut))).ToLowerInvariant() + ".edg (Hi-Res Patch edges)\n" : "") + ((compat & CompatibilityOptions.Sfall) != 0 ? "- No extra file for Sfall; the standard MAP works.\n" : "") + "Copy these files into the game's data\\maps folder.");
-
-            Box("To travel there from the world map, the map index must exist in data\\maps.txt (Fallout 2) or map.msg (Fallout 1). Prototypes, art and scripts must also exist in the game data. The editor does not install the map into your game automatically.");
-
-            int errors = lastIssues.Count(i => i.Severity == IssueSeverity.Error);
-            int warnings = lastIssues.Count(i => i.Severity == IssueSeverity.Warning);
-            Bold(errors + " error(s), " + warnings + " warning(s)");
-            if (errors > 0) Box("Saving is blocked until all errors are fixed.");
-
-            issuesScroll = GUILayout.BeginScrollView(issuesScroll, GUILayout.ExpandHeight(true));
-            foreach (var issue in lastIssues) Box("[" + issue.Category + "] " + issue.Message);
-            GUILayout.EndScrollView();
-        }
-
         private void RestoreGameConfig()
         {
             string folder = PlayerPrefs.GetString(PrefGameFolder, gameFolder);

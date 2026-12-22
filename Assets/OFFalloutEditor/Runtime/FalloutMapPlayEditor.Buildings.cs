@@ -65,7 +65,7 @@ namespace OFFalloutEditor
             if (style.IsTent)
             {
                 tool = ToolMode.Building;
-                statusMessage = style.Label + " (test). Click the map to put it up. Tents have one size.";
+                statusMessage = style.Label + ". Click the map to put it up. Tents have one size.";
                 return;
             }
             statusMessage = "House style " + style.Label + ". Drag on the map to draw a house"
@@ -77,7 +77,7 @@ namespace OFFalloutEditor
             if (selectedStyle == null) { statusMessage = "Pick a house style in the strip under the map first (Buildings)."; return; }
             buildDragging = true;
             buildDragStart = buildDragEnd = tile;
-            mergePlanFor = (-1, -1, null, 0);
+            ForgetBuildPlans();
         }
 
         private void UpdateBuildDrag(int tile) { if (buildDragging && tile >= 0) buildDragEnd = tile; }
@@ -96,6 +96,22 @@ namespace OFFalloutEditor
             return mergePlan = BuildingMerge.Find(map, activeElevation, protos, StripStylesAll, selectedStyle, BuildingGeometry.Hx(buildDragStart), BuildingGeometry.Hy(buildDragStart), BuildingGeometry.Hx(buildDragEnd), BuildingGeometry.Hy(buildDragEnd));
         }
 
+        private BuildingRooms roomPlan;
+        private (int, int, BuildingTemplate, int, ToolMode) roomPlanFor = (-1, -1, null, 0, ToolMode.Building);
+
+        /// <summary>How the wall or box being dragged joins the walls that stand there: an inner wall, a room, or a building with a shared wall.</summary>
+        private BuildingRooms RoomPlan()
+        {
+            if (selectedStyle == null || selectedStyle.IsTent || buildDragStart < 0 || buildDragEnd < 0 || (tool == ToolMode.Building && !mergeBuildings)) return null;
+            var key = (buildDragStart, buildDragEnd, selectedStyle, activeElevation, tool);
+            if (key == roomPlanFor) return roomPlan;
+            roomPlanFor = key;
+            return roomPlan = tool == ToolMode.WallLine ? BuildingTemplates.InnerWall(map, activeElevation, protos, selectedStyle, buildDragStart, buildDragEnd, StripStylesAll)
+                : BuildingRooms.Box(map, activeElevation, protos, StripStylesAll, selectedStyle, BuildingGeometry.Hx(buildDragStart), BuildingGeometry.Hy(buildDragStart), BuildingGeometry.Hx(buildDragEnd), BuildingGeometry.Hy(buildDragEnd));
+        }
+
+        private void ForgetBuildPlans() { mergePlanFor = (-1, -1, null, 0); roomPlanFor = (-1, -1, null, 0, ToolMode.Building); }
+
         /// <summary>Every style, the one picked first: a tileset copied from a style of the game has the same walls, and the picked one should win.</summary>
         private List<BuildingTemplate> StripStylesAll
         {
@@ -109,9 +125,11 @@ namespace OFFalloutEditor
         private List<int> BuildPreviewHexes()
         {
             if (!buildDragging || buildDragStart < 0 || buildDragEnd < 0 || selectedStyle == null) return new List<int>();
-            if (tool == ToolMode.WallLine && !selectedStyle.IsTent) return BuildingTemplates.WallHexes(buildDragStart, buildDragEnd, selectedStyle);
+            BuildingRooms rooms = RoomPlan();
+            if (rooms != null) return rooms.Outline();
             BuildingMerge plan = MergePlan();
             if (plan != null) return plan.Outline();
+            if (tool == ToolMode.WallLine && !selectedStyle.IsTent) return BuildingTemplates.WallHexes(buildDragStart, buildDragEnd, selectedStyle);
             return selectedStyle.Outline(BuildingGeometry.Hx(buildDragStart), BuildingGeometry.Hy(buildDragStart), BuildingGeometry.Hx(buildDragEnd), BuildingGeometry.Hy(buildDragEnd));
         }
 
@@ -123,14 +141,16 @@ namespace OFFalloutEditor
             if (selectedStyle == null || buildDragStart < 0 || buildDragEnd < 0) return;
             try
             {
-                mergePlanFor = (-1, -1, null, 0);
-                BuildingMerge plan = MergePlan();
-                BuildingEdit result = plan != null ? plan.Draw() : tool == ToolMode.WallLine && !selectedStyle.IsTent
-                    ? BuildingTemplates.DrawWall(map, activeElevation, protos, selectedStyle, buildDragStart, buildDragEnd)
+                ForgetBuildPlans();
+                BuildingRooms rooms = RoomPlan();
+                BuildingMerge plan = rooms == null ? MergePlan() : null;
+                BuildingEdit result = plan != null ? plan.Draw() : rooms != null ? rooms.Draw() : tool == ToolMode.WallLine && !selectedStyle.IsTent
+                    ? BuildingTemplates.DrawWall(map, activeElevation, protos, selectedStyle, buildDragStart, buildDragEnd, StripStylesAll)
                     : selectedStyle.Stamp(map, activeElevation, protos, BuildingGeometry.Hx(buildDragStart), BuildingGeometry.Hy(buildDragStart), BuildingGeometry.Hx(buildDragEnd), BuildingGeometry.Hy(buildDragEnd));
+                statusMessage = result.Message;
+                if (!result.Done) return;
                 MapEdgeFile.EnsureBlocks(edges, map);
                 MarkDirty();
-                statusMessage = result.Message;
             }
             catch (Exception ex) { ShowMessage("Could not build", ex.Message); }
         }

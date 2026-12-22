@@ -36,6 +36,7 @@ namespace OFFalloutEditor
 
             GUILayout.Space(6);
             Section("Type data");
+            DrawLinkInspector(selectedObject);
             if (selectedObject.Data != null)
             {
                 int? subtype = protos == null ? (int?)null : protos.SubtypeOf(selectedObject.Pid);
@@ -48,7 +49,7 @@ namespace OFFalloutEditor
                     if (i < selectedObject.Data.Length) { selectedObject.Data[i] = newValue; MarkDirty(); }
                 }
                 if (labels.Length == 0) Mini("No type data words.");
-                if (labels.Contains("Destination built tile")) Mini("Hex -1: leads nowhere yet. Map 0: a place on this map.");
+                if (labels.Contains("Destination built tile")) Mini("Hex -1: leads nowhere yet. Map 0 (stairs: -1): a place on this map.");
             }
 
             GUILayout.Space(6);

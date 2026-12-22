@@ -80,8 +80,21 @@ namespace OFFalloutEditor
             return false;
         }
 
+        /// <summary>Number and name (without ending) of every map in the list.</summary>
+        public IEnumerable<(int index, string name)> Maps()
+        {
+            foreach (var e in Entries())
+            {
+                int at = Last(e.first, e.end, "map_name");
+                if (at >= 0 && Setting(lines[at], "map_name", out string name) && name.Length > 0) yield return (e.index, name);
+            }
+        }
+
         /// <summary>The map's number in the list, or -1 when the game does not know the map.</summary>
         public int IndexOf(string map) { return Find(map, out var e) ? e.index : -1; }
+
+        /// <summary>How many maps the game reads from the list.</summary>
+        public int Count { get { return Entries().Count; } }
 
         /// <summary>The music file without its ending; empty for none.</summary>
         public string Of(string map)
@@ -128,8 +141,8 @@ namespace OFFalloutEditor
             }
         }
 
-        /// <summary>The music files (.acm) in the two folders the game looks in, without their ending.</summary>
-        public static HashSet<string> Files(string gameFolder)
+        /// <summary>The folders the game looks in for music; not all of them need to exist.</summary>
+        public static List<string> Folders(string gameFolder)
         {
             var folders = new List<string>();
             string cfg = Path.Combine(gameFolder, "fallout2.cfg");
@@ -138,11 +151,18 @@ namespace OFFalloutEditor
                     if (Setting(line, "music_path1", out string path) || Setting(line, "music_path2", out path)) folders.Add(path);
             folders.Add("data\\sound\\music");
             folders.Add("sound\\music");
-            var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var full = new List<string>();
             foreach (string folder in folders)
+                try { full.Add(Path.Combine(gameFolder, folder.Trim().TrimEnd('\\', '/'))); } catch (ArgumentException) { }
+            return full;
+        }
+
+        /// <summary>The music files (.acm) in the two folders the game looks in, without their ending.</summary>
+        public static HashSet<string> Files(string gameFolder)
+        {
+            var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string full in Folders(gameFolder))
             {
-                string full;
-                try { full = Path.Combine(gameFolder, folder.Trim().TrimEnd('\\', '/')); } catch (ArgumentException) { continue; }
                 if (!Directory.Exists(full)) continue;
                 foreach (string file in Directory.GetFiles(full, "*.acm")) found.Add(Path.GetFileNameWithoutExtension(file).ToLowerInvariant());
             }

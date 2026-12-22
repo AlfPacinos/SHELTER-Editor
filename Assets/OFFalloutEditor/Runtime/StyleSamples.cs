@@ -64,7 +64,8 @@ namespace OFFalloutEditor
                     uint tile = (map.Tiles[e][sq] >> 16) & 0xFFFFu;
                     if (inside) squares++;
                     if (inside && (x & 3) == 0 && (y & 3) == 0 && x + 3 < x1 && y + 3 < y1) CountFloor(map, e, x, y, houseFloors);
-                    if ((tile & 0x0FFF) <= MapConstants.NoTile) continue;
+                    // Bit 0x1000 hides a tile: the game shows no roof there.
+                    if ((tile & 0x0FFF) <= MapConstants.NoTile || (tile & 0x1000) != 0) continue;
                     roof[sq] = tile;
                     if (inside) { covered++; over.Add(sq); }
                 }
@@ -85,6 +86,7 @@ namespace OFFalloutEditor
                 s.SourceMap = best.Map; s.X0 = best.X0; s.Y0 = best.Y0; s.W = best.W; s.H = best.H; s.Elevation = best.Elevation; s.Uses = found.Count;
                 foreach (var r in best.Roof) s.Roof[r.Key] = r.Value;
             }
+            BuildingRoofs.Apply(s, db);
             var from = houseFloors.Count > 0 ? houseFloors : floors;
             if (from.Count > 0)
             {
@@ -98,7 +100,7 @@ namespace OFFalloutEditor
                     List<WallOpening> list = o.IsDoor ? s.Doors : s.Windows;
                     if (list.Count(x => x.Side == side) >= maxKinds || !IsClean(kit, o, side)) continue;
                     var copy = new WallOpening { Side = side, Parity = o.Parity, Length = o.Length, IsDoor = o.IsDoor, Count = o.Count, Source = o.Source };
-                    foreach (var c in o.Cells) copy.Cells[c.Key] = c.Value;
+                    foreach (var c in o.Cells) copy.Cells[c.Key] = o.IsDoor ? c.Value : BuildingGlass.With(kit, c.Value);
                     copy.Ends.UnionWith(o.Ends);
                     list.Add(copy);
                 }

@@ -34,6 +34,7 @@ namespace OFFalloutEditor
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
             HandleCloseKey();
             if (introOpen) { DrawIntro(); return; }
+            if (modExportOpen) { DrawModExport(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
@@ -42,7 +43,9 @@ namespace OFFalloutEditor
             if (charactersOpen) { DrawCharacters(); return; }
             if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }
             if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
+            if (linkPickOpen && map != null) { DrawLinkPick(); return; }
             HandleUndoKeys();
+            HandleGroupKeys();
             HandleStripKeys();
             // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
             float topHeight = TopBarHeight + (showGameDetails ? 64f : 0f);

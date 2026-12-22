@@ -152,6 +152,7 @@ namespace OFFalloutEditor
             map.EnsureElevation(activeElevation);
             uint[] tiles = map.Tiles[activeElevation];
             for (int s = 0; s < tiles.Length; s++) tiles[s] = tiles[s] & 0xFFFF0000u | (floor[s] == GroundFill.Keep ? before[s] & 0xFFFFu : (uint)floor[s]);
+            if (groundOnlyEmpty && GroundNeedsLibrary && groundLibrary != null) GroundFill.JoinRoads(tiles, floor, groundLibrary.Roads, groundLibrary.Sand, groundSeed);
             MapEdgeFile.EnsureBlocks(edges, map);
             dirty = true;
             canvasDirty = true;

@@ -9,7 +9,7 @@ namespace OFFalloutEditor
     /// The cave planner copies one onto each Exit it is given, picking a mouth that opens the same way (the side the
     /// walkable cave is on). Ladders and stairs are entrances too: a bit of floor with the ladder in the middle.
     /// </summary>
-    public sealed class CaveMouth
+    public sealed partial class CaveMouth
     {
         /// <summary>Side the cave floor is on, seen from the exit: 0 = +x, 1 = -x, 2 = +y, 3 = -y (square coordinates).</summary>
         public int Dir;
@@ -34,7 +34,8 @@ namespace OFFalloutEditor
             ["REDMTUN"] = "Redding tunnel", ["GSTCAV1"] = "Ghost Farm cave", ["ABBASEM"] = "Abbey cellar", ["KLATOXCV"] = "Toxic cave", ["KLARATCV"] = "Rat cave", ["CAVE1"] = "Cave 1", ["CAVE2"] = "Cave 2", ["CAVE3"] = "Cave 3",
             ["CAVE4"] = "Cave 4", ["CAVE5"] = "Cave 5", ["CAVE6"] = "Cave 6", ["CAVE7"] = "Cave 7"
         };
-        internal int At;
+        /// <summary>The square of the exit group centre in the original map.</summary>
+        public int At;
         /// <summary>Squares relative to the exit group centre: floor tile, open or not, and the objects standing there.</summary>
         public readonly List<(int dx, int dy, int floor, bool open, List<MapObject> objects)> Squares = new List<(int, int, int, bool, List<MapObject>)>();
 
@@ -49,6 +50,7 @@ namespace OFFalloutEditor
         {
             var mouths = new List<CaveMouth>();
             var ladders = new Dictionary<int, CaveMouth>();
+            HashSet<(int, int, bool)> pairs = SandPairs(maps.Select(m => m.Item2), db);
             foreach (var (srcName, map) in maps.OrderBy(m => Array.IndexOf(First, m.Item1) is int f && f >= 0 ? f : 9))
                 for (int e = 0; e < 3; e++)
                 {
@@ -87,13 +89,15 @@ namespace OFFalloutEditor
                                     int x = s % 100 + dx, y = s / 100 + dy;
                                     if (x >= 0 && y >= 0 && x < 100 && y < 100) span.Add(y * 100 + x);
                                 }
+                        HashSet<int> core = mouth.LearnSand(map, e, group, db, pairs);
+                        if (core != null) span = mouth.SandSpan(core);
                         foreach (int s in span)
                         {
                             var objs = objectsOn.TryGetValue(s, out var list) ? list.Select(o => o.Clone()).ToList() : new List<MapObject>();
                             foreach (MapObject o in objs.Where(o => PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 5)) { o.Data[1] = -2; o.Data[2] = 0; o.Data[3] = 0; o.Data[4] = 0; }
                             // Objects keep their place on the square: their tile is made relative to the square's first hex.
                             foreach (MapObject o in objs) o.Tile = (o.Tile / 200 - 2 * (s / 100)) * 200 + o.Tile % 200 - 2 * (s % 100);
-                            mouth.Squares.Add((s % 100 - cx, s / 100 - cy, (int)(tiles[s] & 0x0FFF), open(s) || exitSquares.Contains(s), objs));
+                            mouth.Squares.Add((s % 100 - cx, s / 100 - cy, (int)(tiles[s] & 0x0FFF), core != null ? core.Contains(s) : open(s) || exitSquares.Contains(s), objs));
                         }
                         mouth.Number = mouths.Count(m => m.Source == mouth.Source) + 1;
                         mouths.Add(mouth);

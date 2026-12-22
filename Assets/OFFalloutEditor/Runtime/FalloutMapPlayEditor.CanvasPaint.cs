@@ -58,6 +58,7 @@ namespace OFFalloutEditor
         /// <summary>Right click: Select, or back to the tool used before it.</summary>
         private void ToggleSelectTool()
         {
+            if (tool == ToolMode.Area && StopGroupAction()) return;
             if (tool == ToolMode.Select) { if (toolBeforeSelect != ToolMode.Select) tool = toolBeforeSelect; }
             else { toolBeforeSelect = tool; tool = ToolMode.Select; }
             canvasDirty = true;

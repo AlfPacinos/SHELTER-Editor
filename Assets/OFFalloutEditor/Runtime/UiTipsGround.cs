@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["Fill the ground..."] = "Lay a whole floor at once: desert, grass, vault floor, the ground of a game map or your own. (Work in progress: check the result.)",
+            ["Fill the ground..."] = "Lay a whole floor at once: desert, grass, vault floor, the ground of a game map or your own.",
             ["Ground template"] = "What the ground is made of. Yours have a star before their name.",
             ["Pick:groundtemplate"] = "What the ground is made of. Yours have a star before their name.",
             ["Ground seed"] = "The same number gives the same ground. Another number puts the patches in other places.",

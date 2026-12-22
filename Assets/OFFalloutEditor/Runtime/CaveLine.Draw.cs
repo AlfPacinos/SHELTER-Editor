@@ -101,7 +101,7 @@ namespace OFFalloutEditor
                             if (a < off) { off = a; best = i + w; }
                         }
                         if (best < 0) continue;
-                        float cost = st.Value.Cost + l.Cost + luck[l.To] + 0.8f * off * off;
+                        float cost = st.Value.Cost + l.Cost + luck[l.To] + 0.8f * off * off + (Strange(l.To, target) ? 5f : 0f);
                         int key = Key(l.To, target);
                         if (!at[best].TryGetValue(key, out State old) || cost < old.Cost) at[best][key] = new State { Cost = cost, BackAt = i, BackKey = st.Key };
                     }

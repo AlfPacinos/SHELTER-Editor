@@ -9,7 +9,7 @@ using System.Text;
 namespace OFFalloutEditor
 {
     /// <summary>Writes a map into the Fallout folder and starts the game on that map with sfall StartingMap.</summary>
-    public static class GameTestRunner
+    public static partial class GameTestRunner
     {
         private static readonly string[] EngineNames = { "fallout2.exe", "fallout2-ce.exe", "fallout2HR.exe", "falloutw.exe", "fallout.exe" };
         public const string BackupSuffix = ".ofeditor.bak";
@@ -170,7 +170,7 @@ namespace OFFalloutEditor
         /// <summary>True when a test changed the game folder and Restore has something to undo.</summary>
         public static bool HasSavedConfig(string gameFolder)
         {
-            return !string.IsNullOrEmpty(gameFolder) && (File.Exists(BackupPath(gameFolder)) || File.Exists(ManifestPath(gameFolder)));
+            return !string.IsNullOrEmpty(gameFolder) && (File.Exists(BackupPath(gameFolder)) || File.Exists(EngineConfigPath(gameFolder) + BackupSuffix) || File.Exists(ManifestPath(gameFolder)));
         }
 
         // ddraw.ini is read and written as Latin-1 so every byte (also translated comments) stays as it is.
@@ -198,6 +198,7 @@ namespace OFFalloutEditor
             else if (miscStart >= 0) lines.Insert(miscStart + 1, value);
             else { lines.Add("[Misc]"); lines.Add(value); }
             File.WriteAllBytes(ini, IniEncoding.GetBytes(string.Join(newline, lines.ToArray())));
+            ApplyEngineStart(gameFolder, mapFileName);
             return true;
         }
 
@@ -210,13 +211,14 @@ namespace OFFalloutEditor
             string backup = BackupPath(gameFolder);
             List<string> changed;
             int maps = RestoreTestMaps(gameFolder, out changed);
-            string mapNote = maps > 0 ? " Restored " + maps + " map file(s) in data\\maps." : "";
+            bool start = RestoreEngineStart(gameFolder);
+            string mapNote = (start ? " Restored the start map in data\\config\\game#patch.cfg." : "") + (maps > 0 ? " Restored " + maps + " map file(s) in data\\maps." : "");
             if (changed.Count > 0)
                 mapNote += " Left " + changed.Count + " file(s) alone because they changed after the test: "
                     + string.Join(", ", changed.Select(Path.GetFileName).ToArray()) + ". Any saved original is still there as a " + BackupSuffix + " file.";
             if (!File.Exists(backup))
             {
-                bool any = maps > 0 || changed.Count > 0;
+                bool any = start || maps > 0 || changed.Count > 0;
                 message = any ? mapNote.Trim() : "No saved ddraw.ini backup was found.";
                 return any;
             }

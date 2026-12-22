@@ -20,6 +20,8 @@ namespace OFFalloutEditor
         /// <summary>Hexes inside the new box, inside the standing buildings it overlaps, and both together.</summary>
         private readonly HashSet<(int, int)> newInside = new HashSet<(int, int)>(), oldInside = new HashSet<(int, int)>(), inside = new HashSet<(int, int)>();
         private Dictionary<(int, int), string> ring;
+        /// <summary>Closed areas the new box does not touch, such as other rooms of the same house.</summary>
+        private List<List<(int, int)>> others;
         public int X0 { get; private set; }
         public int Y0 { get; private set; }
         public int W { get; private set; }
@@ -45,12 +47,17 @@ namespace OFFalloutEditor
             var solid = new HashSet<int>(walls.At.Keys.Select(c => BuildingGeometry.Tile(c.Item1, c.Item2)));
             if (solid.Count == 0) return false;
             solid.UnionWith(map.Objects[elevation].Where(o => o != null && o.Tile >= 0 && BuildingTemplate.IsBlocker(db, o.Pid)).Select(o => o.Tile));
-            var hit = BuildingTemplates.Components(BuildingTemplates.InsideMask(map, elevation, solid), 9, 6000)
-                .Select(c => c.Select(t => (BuildingGeometry.Hx(t), BuildingGeometry.Hy(t))).ToList())
-                .Where(c => c.Any(p => p.Item1 > x0 && p.Item1 < x1 && p.Item2 > y0 && p.Item2 < y1)).ToList();
+            others = BuildingTemplates.Components(BuildingTemplates.InsideMask(map, elevation, solid), 9, 6000)
+                .Select(c => c.Select(t => (BuildingGeometry.Hx(t), BuildingGeometry.Hy(t))).ToList()).ToList();
+            var hit = others.Where(c => c.Any(p => p.Item1 > x0 && p.Item1 < x1 && p.Item2 > y0 && p.Item2 < y1)).ToList();
             // Adobe walls step in and out of their line, so they do not join with straight ones.
             hit.RemoveAll(c => c.Any(p => Styles.Any(s => s.Kit != null && s.Kit.Adobe && walls.Any(p.Item1, p.Item2 + 1, s.Kit.Owns))));
             if (hit.Count == 0) return false;
+            // Neither do the walls of a cave or a cliff.
+            List<BuildingKit> kits = BuildingAreas.Kits(Styles, style);
+            hit.RemoveAll(c => !BuildingAreas.IsBuilding(c.Select(p => BuildingGeometry.Tile(p.Item1, p.Item2)), walls, kits, db));
+            if (hit.Count == 0) return false;
+            others.RemoveAll(hit.Contains);
             foreach (var c in hit) oldInside.UnionWith(c);
             TakeFurniture(solid);
             SnapToWalls(ref x0, ref x1, true, y0, y1);
@@ -144,7 +151,8 @@ namespace OFFalloutEditor
         private string PieceAt(BuildingKit kit, int x, int y, bool plain)
         {
             int arms = Arms(After, x, y), corner = CornerOf(arms);
-            if (corner >= 0 && !plain) return kit.Corners[corner];
+            // The piece shows the side that faces the lower left: a room for an inner corner, the street for an outer one.
+            if (corner >= 0 && !plain) return kit.JointAt(arms, inside.Contains((x - 1, y + 1))) ?? kit.Corners[corner];
             bool row = (arms & 3) == 3 || ((arms & 12) != 12 && (arms & 3) != 0);
             if (row)
             {

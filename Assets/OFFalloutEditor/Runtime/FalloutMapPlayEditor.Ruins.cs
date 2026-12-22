@@ -38,10 +38,11 @@ namespace OFFalloutEditor
             EnsureRuins();
             RuinFragments.Fragment f = CurrentRuin();
             if (f == null) { statusMessage = "No ruins were found in the game's city maps."; return; }
-            int w = f.Hx1 - f.Hx0, h = f.Hy1 - f.Hy0;
+            map.EnsureElevation(activeElevation);
             var before = new HashSet<MapObject>(map.Objects[activeElevation]);
-            BuildingEdit result = ruins.Place(map, activeElevation, f, BuildingGeometry.Hx(tile) - w / 2, BuildingGeometry.Hy(tile) - h / 2);
-            BlockRuinEdge(f, tile, before);
+            (int dx, int dy) move = RuinFragments.MoveTo(f, tile);
+            BuildingEdit result = ruins.Place(map, activeElevation, f, move);
+            BlockRuinEdge(f, move, before);
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();
             statusMessage = result.Message;
@@ -54,8 +55,7 @@ namespace OFFalloutEditor
             if (Event.current.type != EventType.Repaint || tool != ToolMode.Ruin || hoverTile < 0) return;
             RuinFragments.Fragment f = CurrentRuin();
             if (f == null) return;
-            int dx = BuildingGeometry.Hx(hoverTile) - (f.Hx1 - f.Hx0) / 2 - f.Hx0, dy = BuildingGeometry.Hy(hoverTile) - (f.Hy1 - f.Hy0) / 2 - f.Hy0;
-            dx -= dx & 1; dy -= dy & 1;
+            (int dx, int dy) = RuinFragments.MoveTo(f, hoverTile);
             var hexes = f.Objects.Where(o => o.ObjectType == ObjectType.Wall).Select(o => BuildingGeometry.Tile(BuildingGeometry.Hx(o.Tile) + dx, BuildingGeometry.Hy(o.Tile) + dy)).ToList();
             canvas.DrawHexMarks(canvasRect, hexes, new Color(1f, 0.85f, 0.2f, 0.9f));
         }
@@ -65,7 +65,7 @@ namespace OFFalloutEditor
             if (ruinPreviews.TryGetValue(f, out Texture2D cached)) return cached;
             var scratch = FalloutMap.CreateNew("RUIN.MAP", FalloutGame.Fallout2);
             for (int i = 0; i < MapConstants.SquareCount; i++) scratch.Tiles[0][i] = ((uint)MapConstants.NoTile << 16) | (uint)MapConstants.NoTile;
-            ruins.Place(scratch, 0, f, f.Hx0, f.Hy0);
+            ruins.Place(scratch, 0, f, (0, 0));
             Texture2D tex = canvas.Art != null ? MapPreview.Render(scratch, canvas.Art, 150, 100) : null;
             ruinPreviews[f] = tex;
             return tex;
@@ -76,7 +76,7 @@ namespace OFFalloutEditor
             if (ruins == null) { if (GUILayout.Button(Tip("Learn ruins from the city maps (a few seconds)"))) EnsureRuins(); return; }
             if (ruins.Fragments.Count == 0) { Mini("No ruins were found in the game's city maps."); return; }
             ruinRandom = GUILayout.Toggle(ruinRandom, Tip(" Random piece after each click"));
-            Mini(ruins.Fragments.Count + " ruin pieces from the city maps. Click one, then click the map.");
+            Mini(ruins.Fragments.Count + " ruin pieces from the city maps. Click one, then click the map. The floor joins desert and rough ground with broken edges.");
             float cell = 150f;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((sidePanelWidth - 50f) / (cell + 6f)));
             ruinScroll = GUILayout.BeginScrollView(ruinScroll, GUILayout.Height(Mathf.Min(360f, UiHeight * 0.4f)));

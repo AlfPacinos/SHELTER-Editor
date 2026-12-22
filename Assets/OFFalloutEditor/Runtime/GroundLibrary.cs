@@ -54,10 +54,11 @@ namespace OFFalloutEditor
     {
         private const int Size = SandBlock.Size;
         public readonly SandBlock Sand;
+        public readonly RoadTiles Roads;
         public readonly List<GroundPatch> Patches = new List<GroundPatch>();
         public int MapsRead, DesertLevels;
 
-        private GroundLibrary(string[] tileNames) { Sand = new SandBlock(tileNames); }
+        private GroundLibrary(string[] tileNames) { Sand = new SandBlock(tileNames); Roads = new RoadTiles(tileNames); }
 
         public static GroundLibrary Learn(GameFileSystem vfs, ProtoDatabase db)
         {

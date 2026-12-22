@@ -15,12 +15,13 @@ namespace OFFalloutEditor
             for (int s = 0; s < 10000; s++) FillRock(map, elevation, look, s, random);
             HashSet<int> inside = NaturalFloor(plan, random);
             // The opening of an entrance is never lost, not even at the edge of the map.
-            foreach (CavePlan.Entrance e in plan.Entrances)
+            foreach (CavePlan.Entrance e in plan.Entrances.Where(e => !e.Mouth.HasSand))
             {
                 int x = Math.Max(14, Math.Min(HW - 15, HW - 1 - 2 * e.X)), y = Math.Max(14, Math.Min(HW - 15, 2 * e.Y));
                 inside.UnionWith(Round(BuildingGeometry.Tile(x, y), 6));
             }
-            JoinUp(inside);
+            HashSet<int> closed = ShapeMouths(inside, plan);
+            JoinUp(inside, closed);
             DropSmallPockets(inside);
             var rows = new List<CaveLine.Step>();
             var boulders = new List<MapObject>();
@@ -29,6 +30,8 @@ namespace OFFalloutEditor
             // The Abbey cellar has an empty picture under most of its floor: nothing to stand on for a cave.
             var empty = new HashSet<int>(plain.Distinct().Where(t => look.Art != null && !Shows(look.Art.GetTileFrame(t))));
             plain.RemoveAll(empty.Contains);
+            // The edge of the desert belongs at an entrance.
+            plain.RemoveAll(t => CaveMouth.EdgeSide(db, t) != 0);
             // Rare tiles are parts of something bigger (a pool of blood) and look wrong alone.
             var common = plain.GroupBy(t => t).ToDictionary(g => g.Key, g => g.Count());
             if (common.Count > 0) { int most = common.Values.Max(); plain.RemoveAll(t => common[t] * 4 < most); }
@@ -37,15 +40,15 @@ namespace OFFalloutEditor
             var squares = new HashSet<int>(FloorSquares(kit, floor, rows));
             DropLoneSquares(squares);
             FillHoles(squares, floor);
+            FillSlits(kit, squares, rows);
+            DropScraps(kit, squares, floor, rows);
             // A boulder needs floor to stand on, not rock top.
             foreach (MapObject b in boulders.Where(b => !squares.Contains(CaveBrush.SquareOf(b.Tile))).ToList()) { map.RemoveObject(b); boulders.Remove(b); }
             foreach (int s in squares) map.Tiles[elevation][s] = ((uint)MapConstants.NoTile << 16) | (uint)plain[random.Next(plain.Count)];
-            // The ground of an entrance comes along: sand that runs into the cave, for example.
-            foreach (CavePlan.Entrance e in plan.Entrances.Where(e => e.Mouth.Way == null))
-                foreach (var sq in e.Mouth.Squares.Where(q => q.open && q.floor > 1))
-                    if (e.X + sq.dx >= 0 && e.X + sq.dx < 100 && squares.Contains((e.Y + sq.dy) * 100 + e.X + sq.dx))
-                        map.Tiles[elevation][(e.Y + sq.dy) * 100 + e.X + sq.dx] = ((uint)MapConstants.NoTile << 16) | (uint)sq.floor;
-            int grids = ExitGrids(map, elevation, db, plan, floor, wall, boulders, out int mouths);
+            // The ground of an entrance comes along: sand that runs into the cave.
+            foreach (CavePlan.Entrance e in plan.Entrances) LayMouthGround(map, elevation, e, squares, random);
+            int grids = ExitGrids(map, elevation, db, plan, floor, squares, boulders, out int mouths);
+            DropMarksOnRock(map, elevation, kit, squares, rows);
             FreeTheWay(map, elevation, db, floor, boulders);
             int blockers = BlockRock(map, elevation, db, look, plan) + SealFloor(map, elevation, db, floor, plan);
             start = FindStart(map, elevation, db, squares, plan);
@@ -71,7 +74,7 @@ namespace OFFalloutEditor
         /// Pieces of floor that do not touch, such as an entrance placed a little away from the tunnel, get a passage
         /// to the nearest other piece.
         /// </summary>
-        private static void JoinUp(HashSet<int> inside)
+        private static void JoinUp(HashSet<int> inside, HashSet<int> closed)
         {
             for (int guard = 0; guard < 40; guard++)
             {
@@ -80,25 +83,39 @@ namespace OFFalloutEditor
                 HashSet<int> last = pieces[pieces.Count - 1];
                 // A few hexes left over at a corner of the plan are not worth a passage.
                 if (last.Count < 60) { inside.ExceptWith(last); continue; }
-                var back = last.ToDictionary(h => h, h => -1);
-                var queue = new Queue<int>(last);
-                int hit = -1;
-                while (queue.Count > 0 && hit < 0)
-                {
-                    int h = queue.Dequeue();
-                    foreach (int n in HexLattice.Ring1(h))
-                    {
-                        if (n < 0 || n >= MapConstants.HexCount || back.ContainsKey(n) || !InMiddle(n)) continue;
-                        back[n] = h;
-                        if (inside.Contains(n)) { hit = n; break; }
-                        queue.Enqueue(n);
-                    }
-                }
-                if (hit < 0) return;
-                int from = hit;
-                while (back[from] >= 0) from = back[from];
-                foreach (int h in HexLattice.Line(from, hit)) inside.UnionWith(Round(h, 5));
+                List<int> way = Passage(last, inside.Contains, closed);
+                if (way == null && closed.Count > 0) { closed = new HashSet<int>(); way = Passage(last, inside.Contains, closed); }
+                if (way == null) return;
+                foreach (int h in Straight(way, closed)) inside.UnionWith(Round(h, 5).Where(n => !closed.Contains(n)));
             }
+        }
+
+        /// <summary>The shortest way from some hexes to a hex that is wanted, round the closed ones.</summary>
+        private static List<int> Passage(IEnumerable<int> from, Func<int, bool> wanted, HashSet<int> closed)
+        {
+            var back = from.ToDictionary(h => h, h => -1);
+            var queue = new Queue<int>(back.Keys.ToList());
+            while (queue.Count > 0)
+            {
+                int h = queue.Dequeue();
+                foreach (int n in HexLattice.Ring1(h))
+                {
+                    if (n < 0 || n >= MapConstants.HexCount || back.ContainsKey(n) || !InMiddle(n) || closed.Contains(n)) continue;
+                    back[n] = h;
+                    if (!wanted(n)) { queue.Enqueue(n); continue; }
+                    var way = new List<int>();
+                    for (int p = n; p >= 0; p = back[p]) way.Add(p);
+                    return way;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>The straight line between the ends of a way, when nothing closed lies on it.</summary>
+        private static List<int> Straight(List<int> way, HashSet<int> closed)
+        {
+            List<int> line = HexLattice.Line(way[way.Count - 1], way[0]).ToList();
+            return line.Any(closed.Contains) ? way : line;
         }
 
         /// <summary>The hexes up to some steps round one, inside the map's edge.</summary>
@@ -146,9 +163,12 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The exit grids of every entrance, on the floor the cliffs enclose there.</summary>
-        private static int ExitGrids(FalloutMap map, int elevation, ProtoDatabase db, CavePlan plan, HashSet<int> floor, HashSet<int> wall, List<MapObject> boulders, out int mouths)
+        private static int ExitGrids(FalloutMap map, int elevation, ProtoDatabase db, CavePlan plan, HashSet<int> floor, HashSet<int> squares, List<MapObject> boulders, out int mouths)
         {
             mouths = 0;
+            // Not on floor that the cliffs cut off, and not on rock top.
+            floor = Pieces(floor).OrderByDescending(p => p.Count).FirstOrDefault() ?? floor;
+            floor = new HashSet<int>(floor.Where(h => squares.Contains(CaveBrush.SquareOf(h))));
             int grids = 0;
             db.TryGet(MapConstants.ExitGridFirstPid, out ProtoInfo proto);
             foreach (CavePlan.Entrance e in plan.Entrances)

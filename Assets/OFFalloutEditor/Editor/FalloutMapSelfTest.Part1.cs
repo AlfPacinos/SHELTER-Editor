@@ -260,7 +260,7 @@ namespace OFFalloutEditor
             Check(issues.Any(i => i.Severity == IssueSeverity.Warning && i.Category == "Hi-Res Patch"), "Missing HRP edge data is reported");
             map.Objects[0].Add(new MapObject { Id = 1, Pid = 0x02000063, Tile = 20100, Elevation = 0 });
             issues = MapValidator.Validate(map, CompatibilityOptions.None, null, null);
-            Check(issues.Any(i => i.Severity == IssueSeverity.Warning && i.Message.Contains("duplicate id")), "Duplicate object ids are reported");
+            Check(issues.Any(i => i.Severity == IssueSeverity.Info && i.Message.Contains("duplicate id")), "Duplicate object ids are reported");
         }
     }
 }

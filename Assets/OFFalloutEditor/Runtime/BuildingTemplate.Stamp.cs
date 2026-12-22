@@ -28,7 +28,8 @@ namespace OFFalloutEditor
             foreach (var c in cells) result.Objects += PlaceWall(map, elevation, db, c.Value, BuildingGeometry.Tile(x0 + c.Key.Item1, y0 + c.Key.Item2));
             result.Squares = PaintSquares(map, elevation, x0, y0, w, h);
             result.Done = true;
-            result.Message = "Built a " + w + " x " + h + " hex building (" + Label + "): " + result.Objects + " wall pieces, floor" + (Roof.Count > 0 ? " and roof" : ", no roof") + " on " + result.Squares + " squares.";
+            result.Message = "Built a " + w + " x " + h + " hex building (" + Label + "): " + result.Objects + " wall pieces, floor" + (Roof.Count > 0 ? " and roof" : "") + " on " + result.Squares + " squares."
+                + (Roof.Count > 0 ? "" : Kit.IsOwn ? " This style has no roof." : " Buildings of this style have no roof in the game.");
             return result;
         }
 
@@ -50,6 +51,7 @@ namespace OFFalloutEditor
         {
             if (PidUtil.TypeOf(pid) != (int)ObjectType.Scenery || !db.TryGet(pid, out ProtoInfo p)) return false;
             string n = (p.Name ?? "").ToLowerInvariant();
+            if (BuildingGlass.IsPane(db, pid)) return true;
             return n.Contains("window") || n.Contains("wall lamp") || n.Contains("picture");
         }
 
@@ -91,6 +93,7 @@ namespace OFFalloutEditor
         /// <summary>Puts one wall sprite of the style on a hex; an empty name is an invisible blocking wall.</summary>
         public int PlaceWall(FalloutMap map, int elevation, ProtoDatabase db, string name, int tile)
         {
+            if (name.IndexOf('+') > 0) return name.Split('+').Sum(n => PlaceWall(map, elevation, db, n, tile));
             bool hidden = name.Length == 0;
             ProtoInfo proto;
             if (hidden ? !db.TryGet(HiddenWallPid, out proto) : !Kit.Protos.TryGetValue(name, out proto)) return 0;
@@ -108,13 +111,13 @@ namespace OFFalloutEditor
         /// </summary>
         public uint RoofFor(int x, int w, int beyondX, int y, int h, int beyondY)
         {
-            int midX = Corner + 2 * ((W / 2 - Corner) / 2), midY = Corner + 2 * ((H / 2 - Corner) / 2);
-            int tx = X0 + MapAxis(x, w, W, midX, 2) + beyondX, ty = Y0 + MapAxis(y, h, H, midY, 2) + beyondY;
+            // Walls stand on odd hexes, so the middle between the corners holds (size - 9) / 2 whole squares. All of them repeat.
+            int tx = X0 + MapAxis(x, w, W, Corner, Math.Max(2, W - 2 * Corner - 1)) + beyondX, ty = Y0 + MapAxis(y, h, H, Corner, Math.Max(2, H - 2 * Corner - 1)) + beyondY;
             return BuildingGeometry.Inside(tx, ty) && Roof.TryGetValue(BuildingGeometry.SquareOf(tx, ty), out uint tile) ? tile : 0;
         }
 
-        /// <summary>Lays the floor between the walls, and the roof of the original house stretched to the new size.</summary>
-        private int PaintSquares(FalloutMap map, int elevation, int x0, int y0, int w, int h)
+        /// <summary>Lays the floor between the walls, and the roof of the style stretched to the new size. The eaves can give way to the roof next door.</summary>
+        internal int PaintSquares(FalloutMap map, int elevation, int x0, int y0, int w, int h, bool besideOthers = false)
         {
             int painted = 0;
             for (int y = -RoofMargin; y < h + RoofMargin; y++)
@@ -129,7 +132,7 @@ namespace OFFalloutEditor
                     if (inside) value = (value & 0xFFFF0000u) | floor;
                     int cx = Math.Max(0, Math.Min(w - 1, x)), cy = Math.Max(0, Math.Min(h - 1, y));
                     uint roof = RoofFor(cx, w, x - cx, cy, h, y - cy);
-                    bool roofed = roof != 0;
+                    bool roofed = roof != 0 && !(besideOthers && (cx != x || cy != y) && ((value >> 16) & 0x0FFF) > MapConstants.NoTile);
                     if (roofed) value = (value & 0xFFFFu) | (roof << 16);
                     if (!inside && !roofed) continue;
                     map.Tiles[elevation][sq] = value;

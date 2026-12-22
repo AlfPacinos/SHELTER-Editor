@@ -28,12 +28,14 @@ namespace OFFalloutEditor
 
         /// <summary>
         /// Draws one straight wall with the front or left wall of the style, the sides seen from outside. When the walls close a box,
-        /// the box is redrawn as a whole building with corners, floor and roof.
+        /// the box is redrawn as a whole building with corners, floor and roof. Inside a building it draws a wall between two rooms.
         /// </summary>
-        public static BuildingEdit DrawWall(FalloutMap map, int elevation, ProtoDatabase db, BuildingTemplate t, int fromTile, int toTile)
+        public static BuildingEdit DrawWall(FalloutMap map, int elevation, ProtoDatabase db, BuildingTemplate t, int fromTile, int toTile, IList<BuildingTemplate> styles = null)
         {
             var result = new BuildingEdit();
             map.EnsureElevation(elevation);
+            BuildingRooms inner = InnerWall(map, elevation, db, t, fromTile, toTile, styles);
+            if (inner != null) return inner.Draw();
             Line(fromTile, toTile, out bool row, out int line, out int from, out int to);
             int side = row ? BuildingKit.Front : BuildingKit.Left;
             List<int> tiles = WallHexes(fromTile, toTile, t);
@@ -45,29 +47,64 @@ namespace OFFalloutEditor
                 string art = t.Kit.WallAt(side, a, from);
                 // The narrow front pieces of adobe stand one row further out.
                 bool step = row && t.Kit.Adobe && (a & 1) == 0 && BuildingGeometry.Inside(x, y + 1);
-                if (step) t.PlaceWall(map, elevation, db, "", BuildingGeometry.Tile(x, y));
+                if (step) { t.PlaceWall(map, elevation, db, "", BuildingGeometry.Tile(x, y)); tiles.Add(BuildingGeometry.Tile(x, y + 1)); }
                 result.Objects += t.PlaceWall(map, elevation, db, art, BuildingGeometry.Tile(x, step ? y + 1 : y));
             }
             result.Done = true;
             result.Message = "Drew a wall of " + (to - from + 1) + " hexes.";
-            BuildingEdit closed = CloseBox(map, elevation, db, t, tiles);
-            if (closed != null) { closed.Message = "The walls close a building. " + closed.Message; return closed; }
+            BuildingEdit closed = CloseBox(map, elevation, db, t, tiles, styles);
+            if (closed != null && closed.Done) { closed.Message = "The walls close a building. " + closed.Message; return closed; }
+            if (closed != null) result.Message += " " + closed.Message;
+            BuildingRooms.Join(map, elevation, db, styles, t, tiles);
             return result;
         }
 
+        /// <summary>The wall as one between two rooms, or null when it does not run inside a building.</summary>
+        public static BuildingRooms InnerWall(FalloutMap map, int elevation, ProtoDatabase db, BuildingTemplate t, int fromTile, int toTile, IList<BuildingTemplate> styles)
+        {
+            Line(fromTile, toTile, out bool row, out int line, out int from, out int to);
+            return BuildingRooms.Line(map, elevation, db, styles, t, row, line, from, to);
+        }
+
+        /// <summary>The walls and the hexes right beside them.</summary>
+        private static HashSet<int> Thick(IEnumerable<int> walls)
+        {
+            var all = new HashSet<int>();
+            foreach (int w in walls)
+                foreach (var (x, y) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int nx = BuildingGeometry.Hx(w) + x, ny = BuildingGeometry.Hy(w) + y;
+                    if (BuildingGeometry.Inside(nx, ny)) all.Add(BuildingGeometry.Tile(nx, ny));
+                }
+            return all;
+        }
+
+        /// <summary>The walls of the box that a building beside it stands on too. They must stay, with their doors.</summary>
+        private static HashSet<int> SharedWalls(FalloutMap map, int elevation, Func<List<int>, bool> building, List<int> box, HashSet<int> walls, int x0, int y0, int x1, int y1)
+        {
+            bool Outside(int h) { int x = BuildingGeometry.Hx(h), y = BuildingGeometry.Hy(h); return x < x0 || x > x1 || y < y0 || y > y1; }
+            var rooms = new HashSet<int>(Components(InsideMask(map, elevation, walls), 9, 6000).Where(c => c.All(Outside) && building(c)).SelectMany(c => c));
+            if (rooms.Count == 0) return new HashSet<int>();
+            return new HashSet<int>(box.Where(h => walls.Contains(h) && Enumerable.Range(0, 9).Any(i =>
+            {
+                int x = BuildingGeometry.Hx(h) + i % 3 - 1, y = BuildingGeometry.Hy(h) + i / 3 - 1;
+                return BuildingGeometry.Inside(x, y) && rooms.Contains(BuildingGeometry.Tile(x, y));
+            })));
+        }
+
         /// <summary>When walls around the new wall enclose a box, draws the whole building over that box.</summary>
-        private static BuildingEdit CloseBox(FalloutMap map, int elevation, ProtoDatabase db, BuildingTemplate t, List<int> newTiles)
+        private static BuildingEdit CloseBox(FalloutMap map, int elevation, ProtoDatabase db, BuildingTemplate t, List<int> newTiles, IList<BuildingTemplate> styles)
         {
             // Walls are thickened by one hex, so small gaps where hand-drawn walls meet still close the box.
             var walls = new HashSet<int>(map.Objects[elevation].Where(o => o != null && o.Tile >= 0 && (o.ObjectType == ObjectType.Wall || BuildingTemplate.IsDoor(db, o.Pid))).Select(o => o.Tile));
-            var blocked = new HashSet<int>(walls);
-            foreach (int w in walls)
-                foreach (var (x, y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                {
-                    int nx = BuildingGeometry.Hx(w) + x, ny = BuildingGeometry.Hy(w) + y;
-                    if (BuildingGeometry.Inside(nx, ny)) blocked.Add(BuildingGeometry.Tile(nx, ny));
-                }
-            bool[] inside = InsideMask(map, elevation, blocked);
+            bool[] inside = InsideMask(map, elevation, Thick(walls));
+            // A building that stood there before this wall is not closed by it.
+            bool[] before = InsideMask(map, elevation, Thick(walls.Except(newTiles)));
+            var wallMap = new WallMap(map, elevation, db);
+            List<BuildingKit> kits = BuildingAreas.Kits(styles, t);
+            bool building(List<int> c) { return BuildingAreas.IsBuilding(c, wallMap, kits, db); }
+            var houses = new HashSet<int>(Components(before, 4, 6000).Where(building).SelectMany(c => c));
+
             var near = new HashSet<int>();
             foreach (int n in newTiles)
                 for (int dy = -1; dy <= 1; dy++)
@@ -78,12 +115,15 @@ namespace OFFalloutEditor
                     }
             foreach (List<int> comp in Components(inside, 4, 6000))
             {
+                // In a cave the ground was closed before, but not by a building.
+                if (comp.Any(houses.Contains) || (comp.Any(h => before[h]) && !building(comp))) continue;
                 // The box: the walls right around the enclosed area.
                 var around = new HashSet<int>();
                 foreach (int hex in comp)
                     for (int dy = -3; dy <= 3; dy++)
                         for (int dx = -3; dx <= 3; dx++)
                         {
+                            if (dx != 0 && dy != 0) continue;
                             int x = BuildingGeometry.Hx(hex) + dx, y = BuildingGeometry.Hy(hex) + dy;
                             if (BuildingGeometry.Inside(x, y) && walls.Contains(BuildingGeometry.Tile(x, y))) around.Add(BuildingGeometry.Tile(x, y));
                         }
@@ -100,8 +140,12 @@ namespace OFFalloutEditor
                 // Furniture that stands in the box keeps its blockers.
                 var kept = new HashSet<int>(map.Objects[elevation].Where(o => o != null && o.Tile >= 0 && o.Pid == SceneryBlockers.SeeThroughPid && !walls.Contains(o.Tile)).Select(o => o.Tile));
                 box.RemoveAll(h => kept.Contains(h) && BuildingGeometry.Hx(h) > x0 && BuildingGeometry.Hx(h) < x1 && BuildingGeometry.Hy(h) > y0 && BuildingGeometry.Hy(h) < y1);
+                HashSet<int> shared = SharedWalls(map, elevation, building, box, walls, x0, y0, x1, y1);
+                if (shared.Count >= 5 && t.Kit.Adobe) return new BuildingEdit { Message = BuildingRooms.AdobeAlone };
+                box.RemoveAll(shared.Contains);
                 BuildingTemplate.ClearCells(map, elevation, new HashSet<int>(box), db);
-                return t.Stamp(map, elevation, db, x0, y0, x1, y1);
+                BuildingRooms beside = shared.Count < 5 ? null : BuildingRooms.Box(map, elevation, db, styles, t, x0, y0, x1, y1);
+                return beside != null ? beside.Draw() : t.Stamp(map, elevation, db, x0, y0, x1, y1);
             }
             return null;
         }

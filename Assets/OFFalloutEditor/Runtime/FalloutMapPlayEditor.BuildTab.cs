@@ -19,8 +19,7 @@ namespace OFFalloutEditor
                 Box("Elevation " + activeElevation + " is not present. Paint or place an object to add it, or enable it in the Map tab.");
 
             GUILayout.Space(4);
-            foreach (var group in ToolGroups) DrawToolGroup(group.Item1, group.Item2);
-            if (!ToolGroups.Any(g => g.Item2.Contains(tool))) DrawActiveTool();
+            DrawToolGroups();
         }
 
         /// <summary>The active tool: what it does and its settings, right under the group it belongs to.</summary>
@@ -69,9 +68,10 @@ namespace OFFalloutEditor
                 GUILayout.Space(6);
                 Bold("Buildings");
                 if (tool == ToolMode.Building) mergeBuildings = GUILayout.Toggle(mergeBuildings, Tip(" Merge overlapping buildings"));
-                Box(selectedStyle == null ? "Pick a house style in the strip under the map (Buildings). Each style is a real house from the game's maps." : selectedStyle.IsTent ? "Style: " + selectedStyle.Label + " (test). Click the map to put it up whole. Tents have one size and no doors or windows to add." : "Style: " + selectedStyle.Label + " (" + selectedStyle.Doors.Count + " doors, " + selectedStyle.Windows.Count + " windows to copy)");
-                Wrap("Draw building: drag a rectangle; the house is stretched to fit, with its corners, floor and roof. Draw wall: drag one wall at a time; when the walls close a box it becomes a whole house. Add door and Add window: click a straight part of a wall. Undo removes the last step.");
+                Box(selectedStyle == null ? "Pick a house style in the strip under the map (Buildings). Each style is a real house from the game's maps." : selectedStyle.IsTent ? "Style: " + selectedStyle.Label + ". Click the map to put it up whole. Tents have one size and no doors or windows to add." : "Style: " + selectedStyle.Label + " (" + selectedStyle.Doors.Count + " doors, " + selectedStyle.Windows.Count + " windows to copy)");
+                Wrap("Draw building: drag a rectangle; the house is stretched to fit, with its corners, floor and roof. Draw wall: drag one wall at a time; when the walls close a box it becomes a whole house. Inside a house, Draw wall parts two rooms and Draw building makes a room; a house drawn against another one shares its wall. Add door and Add window: click a straight part of a wall. Undo removes the last step.");
             }
+            else if (tool == ToolMode.Area) DrawGroupPanel();
             else if (tool == ToolMode.Entrance)
             {
                 GUILayout.Space(6);
@@ -122,6 +122,7 @@ namespace OFFalloutEditor
                 case ToolMode.Roof: return "Click or drag to paint the roof with the current tile art ID.";
                 case ToolMode.Object: return "Click a hex to place the chosen object. R rotates it. Pick sprites in the strip under the map.";
                 case ToolMode.Delete: return "Click an object marker to delete that object and its script record.";
+                case ToolMode.Area: return GroupHint();
                 case ToolMode.Entrance: return "Click a hex to make it the entering tile and elevation.";
                 case ToolMode.Building: return selectedStyle != null && selectedStyle.IsTent ? "Click the map to put up the tent. The click is one corner; the tent has one size." : "Drag from one corner to the other to draw a house in the chosen style. Pick styles in the strip (Buildings).";
                 case ToolMode.WallLine: return "Drag to draw one straight wall. Walls that meet join into corners; a closed building gets a floor and roof.";

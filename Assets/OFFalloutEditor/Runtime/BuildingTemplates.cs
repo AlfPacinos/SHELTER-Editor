@@ -36,7 +36,13 @@ namespace OFFalloutEditor
         {
             Dictionary<string, ProtoInfo> byArt = BuildingKit.IndexArt(db, art);
             List<BuildingTemplate> styles = BuildingKits.All().Where(k => k.Resolve(byArt)).Select(k => new BuildingTemplate { Kit = k, Family = k.Key, Label = k.Label }).ToList();
-            var samples = styles.ToDictionary(s => s, s => new StyleSamples(db, art));
+            foreach (BuildingTemplate s in styles)
+            {
+                BuildingKit rooms = BuildingKits.Rooms(s.Kit.Key);
+                if (rooms != null && rooms.Resolve(byArt)) s.Rooms = new BuildingTemplate { Kit = rooms, Family = s.Family, Label = s.Label };
+            }
+            List<BuildingTemplate> all = WithRooms(styles).ToList();
+            var samples = all.ToDictionary(s => s, s => new StyleSamples(db, art));
             foreach (string name in vfs.ListMapNames().Take(maxMaps))
             {
                 FalloutMap map;
@@ -53,11 +59,17 @@ namespace OFFalloutEditor
                     tents?.Add(map, e, name, db, art);
                     var walls = new WallMap(map, e, db);
                     if (walls.At.Count < 12) continue;
-                    foreach (BuildingTemplate s in styles) samples[s].Read(s.Kit, map, e, name, walls);
+                    foreach (BuildingTemplate s in all) samples[s].Read(s.Kit, map, e, name, walls);
                 }
             }
-            foreach (BuildingTemplate s in styles) samples[s].Finish(s, MaxKinds);
+            foreach (BuildingTemplate s in all) samples[s].Finish(s, MaxKinds);
             return styles;
+        }
+
+        /// <summary>The styles, and the ones that draw their inner walls.</summary>
+        internal static IEnumerable<BuildingTemplate> WithRooms(IEnumerable<BuildingTemplate> styles)
+        {
+            return styles.Where(s => !s.IsTent && s.Kit != null).SelectMany(s => s.Rooms == null ? new[] { s } : new[] { s, s.Rooms });
         }
 
         /// <summary>Hexes no path from the map edge reaches without crossing a wall or a door.</summary>

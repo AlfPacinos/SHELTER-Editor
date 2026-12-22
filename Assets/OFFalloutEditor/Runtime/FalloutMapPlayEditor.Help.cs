@@ -61,12 +61,14 @@ namespace OFFalloutEditor
         private string HelpContext()
         {
             if (introOpen) return "start";
+            if (modExportOpen) return "modexport";
             if (worldMapOpen) return "worldmap";
             if (tilesetsOpen) return "tilesets";
             if (protoEditorOpen) return "protos";
             if (charactersOpen) return "characters";
             if (moduleEdit != null || (cavePlannerOpen && caveModulesOpen)) return "cavemodules";
             if (cavePlannerOpen) return "caveplanner";
+            if (linkPickOpen) return "connect";
             if (designerOpen) return "dialogue";
             if (questEditorOpen) return "quests";
             if (groundOpen && tab == SideTab.Build && tool == ToolMode.Select) return "groundfill";
@@ -74,6 +76,7 @@ namespace OFFalloutEditor
             {
                 case ToolMode.Floor: case ToolMode.Roof: return "paint";
                 case ToolMode.Object: return "place";
+                case ToolMode.Area: return "selectarea";
                 case ToolMode.Delete: return "delete";
                 case ToolMode.Entrance: return "entrance";
                 case ToolMode.Building: return "building";
@@ -125,7 +128,8 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
-            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen;
+            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
+            if (modExportOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             GUI.enabled = true;
             Divider();

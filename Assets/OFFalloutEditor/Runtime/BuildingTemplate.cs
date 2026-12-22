@@ -42,6 +42,10 @@ namespace OFFalloutEditor
         public const int MinSize = 9;
 
         public BuildingKit Kit;
+        /// <summary>The walls between rooms, when they differ from the outer walls; see <see cref="Inner"/>.</summary>
+        internal BuildingTemplate Rooms;
+        /// <summary>The style that draws the walls between rooms.</summary>
+        public BuildingTemplate Inner { get { return Rooms ?? this; } }
         public string Family = "";
         public string Label = "";
         public string SourceMap = "";

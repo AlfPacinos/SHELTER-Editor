@@ -66,12 +66,12 @@ namespace OFFalloutEditor
                 }
         }
 
-        /// <summary>Places a cave mouth centred on a square. Its open squares become exits.</summary>
+        /// <summary>Places a cave mouth centred on a square. Its open squares become exits. A mouth with sand keeps the rock round its passage.</summary>
         public Entrance PlaceEntrance(CaveMouth mouth, int x, int y)
         {
             var e = new Entrance { Mouth = mouth, X = x, Y = y };
             Entrances.Add(e);
-            foreach (var s in e.Footprint()) if (s.open) Set(s.x, s.y, Exit);
+            foreach (var s in e.Footprint()) if (s.open) Set(s.x, s.y, Exit); else if (mouth.HasSand && Get(s.x, s.y) == Floor) Set(s.x, s.y, Rock);
             return e;
         }
 

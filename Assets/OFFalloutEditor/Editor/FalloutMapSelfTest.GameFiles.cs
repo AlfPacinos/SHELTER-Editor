@@ -39,6 +39,10 @@ namespace OFFalloutEditor
             TestGameLists(vfs);
             TestDialogueSetup(vfs);
             TestMapMusic(vfs);
+            TestCheckTab(vfs, db, art);
+            TestModExport(vfs);
+            TestModOwnWork(vfs);
+            TestModFallout1(vfs);
             TestClose();
         }
 

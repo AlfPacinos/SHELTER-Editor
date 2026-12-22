@@ -13,6 +13,10 @@ namespace OFFalloutEditor
 
         private static int PlaceKey(int kind, int tile) { return kind * 4 + (tile / 200 & 1) * 2 + (tile % 200 & 1); }
 
+        /// <summary>Kinds seen often enough, but never at this place in a square: laid bricks only fit the floor at their own place.</summary>
+        private readonly HashSet<int> strange = new HashSet<int>();
+        internal bool Strange(int kind, int tile) { return strange.Contains(PlaceKey(kind, tile)); }
+
         private void LearnGround(CaveGenerator.Kit kit, Dictionary<(int, int), int> walls)
         {
             const int W = 2 * Around + 1;
@@ -32,6 +36,8 @@ namespace OFFalloutEditor
                         if (kit.Sample.TryGetValue((w.Key.Item1, y * 100 + x), out int q) && !kit.RockSet.Contains(kit.Style.Samples[q].Floor)) floor[key][i]++;
                     }
             }
+            foreach (var kind in walls.Values.GroupBy(k => k).Where(g => g.Count() >= 8))
+                for (int p = 0; p < 4; p++) if (!seen.ContainsKey(kind.Key * 4 + p)) strange.Add(kind.Key * 4 + p);
             foreach (var k in seen) ground[k.Key] = k.Value.Select((n, i) => n == 0 ? -1f : floor[k.Key][i] / (float)n).ToArray();
         }
 

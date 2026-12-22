@@ -15,8 +15,8 @@ namespace OFFalloutEditor
         private bool toolOnRoof;
         private TileBlend tileBlend;
         private bool tileBlendRequested;
-        private List<string> roadFamilies = new List<string>();
-        private string roadFamily = "";
+        private List<string> roadKinds = new List<string>();
+        private string roadKind = "";
         private readonly System.Random toolRandom = new System.Random();
         private bool mapToolDragging;
         private int toolStartSquare = -1, toolEndSquare = -1, toolStartHex = -1, toolEndHex = -1;
@@ -30,8 +30,8 @@ namespace OFFalloutEditor
             if (tileBlend != null || gameFs == null || protos == null) return;
             tileBlend = TileBlend.Learn(gameFs, protos);
             ApplyRoadTilesets();
-            roadFamilies = tileBlend.BrushFamilies();
-            if (!roadFamilies.Contains(roadFamily)) roadFamily = roadFamilies.Contains("road") ? "road" : roadFamilies.FirstOrDefault() ?? "";
+            roadKinds = tileBlend.BrushKinds();
+            if (!roadKinds.Contains(roadKind)) roadKind = roadKinds.FirstOrDefault() ?? "";
         }
 
         /// <summary>Starts a map tool on mouse down. Returns false when the current tool is not a map tool.</summary>
@@ -113,9 +113,9 @@ namespace OFFalloutEditor
             }
             else if (tool == ToolMode.Road)
             {
-                if (tileBlend == null || roadFamily.Length == 0) { statusMessage = "Load the game folder to use the road brush."; return; }
-                int changed = tileBlend.Paint(map, activeElevation, squares, roadFamily, brushArtId, toolRandom);
-                statusMessage = "Painted " + roadFamily + " with its edges (" + changed + " square(s)).";
+                if (tileBlend == null || roadKind.Length == 0) { statusMessage = tileBlend == null ? "Load the game folder to use the road brush." : "This game folder has no road tiles."; return; }
+                int changed = tileBlend.Paint(map, activeElevation, squares, roadKind, toolRandom);
+                statusMessage = "Painted " + roadKind.ToLowerInvariant() + " with its edges (" + changed + " square(s)).";
             }
             MarkDirty();
         }
@@ -202,9 +202,9 @@ namespace OFFalloutEditor
                 if (tileBlend == null) { if (GUILayout.Button(Tip("Learn road edges from the game maps (a few seconds)"))) EnsureTileBlend(); }
                 else
                 {
-                    int at = Pick("roadfamily", Math.Max(0, roadFamilies.IndexOf(roadFamily)), roadFamilies.ToArray(), 0);
-                    if (roadFamilies.Count > 0) roadFamily = roadFamilies[at];
-                    Mini("Paints " + roadFamily + " tiles and gives the squares around them the edge tiles the original maps use (" + tileBlend.MapsRead + " maps read).");
+                    int at = Pick("roadfamily", Math.Max(0, roadKinds.IndexOf(roadKind)), roadKinds.ToArray(), 0);
+                    if (roadKinds.Count > 0) roadKind = roadKinds[at];
+                    Mini("Every square gets the tile whose corners fit, and desert or rough ground beside your stroke gets the broken edges of the game. Other floors, such as grass, get no edge. Paint Rough ground over a road to take it away.");
                 }
             }
             DrawTerrainSettings();
@@ -216,6 +216,7 @@ namespace OFFalloutEditor
                 exitTile = IntField("Hex", exitTile);
                 exitElevation = IntField("Elevation", exitElevation);
                 exitRotation = IntField("Rotation (0-5)", exitRotation);
+                DrawExitToolLink();
             }
         }
 
@@ -226,10 +227,10 @@ namespace OFFalloutEditor
                 case ToolMode.Fill: return "Click a square: the area of the same tile around it gets the brush tile.";
                 case ToolMode.FillRect: return "Drag a rectangle of squares: it gets the brush tile.";
                 case ToolMode.Erase: return "Drag over squares to clear their floor or roof.";
-                case ToolMode.Road: return "Drag to paint a road; its edges blend into the ground around it.";
+                case ToolMode.Road: return "Drag to paint, in any direction. The edges blend into the ground around it.";
                 case ToolMode.Blocker: return blockerRemove ? "Click or drag over orange hexes to remove their blockers." : "Click or drag over hexes to add invisible blockers.";
                 case ToolMode.ExitGrid: return "Drag a line of hexes to place exit grids.";
-                case ToolMode.Street: return "Drag along a row or column of squares to draw a street with curbs.";
+                case ToolMode.Street: return "Drag along a row or column of squares to draw a street with curbs. It joins the streets it meets.";
                 case ToolMode.Ruin: return "Click the map to place the picked ruin from the city maps.";
                 case ToolMode.Cave: return "Paint the walkable cave floor; rock, cliffs and boulders form around it as in the game.";
             }

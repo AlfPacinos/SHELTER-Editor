@@ -19,6 +19,7 @@ namespace OFFalloutEditor
             TestEdgeVersion2();
             TestDialogueComments();
             TestTestMapBackups();
+            TestEngineStart();
             TestSaveSafety();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();

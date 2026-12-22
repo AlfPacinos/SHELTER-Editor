@@ -12,7 +12,9 @@ namespace OFFalloutEditor
         public static readonly HashSet<string> WindowArt = new HashSet<string>(BuildingKit.Names("vaw1000-1005 vwindw1-7 mmb1009-1014 dv1009-1014 vltwd001-007 enclw001-009 vcwind01-12 nec144-151 nec148b nec149b nec150b nec151b nec162 nec163 jaw1000-1002 jcw1000-1003 wareh01-04 adb0998 adb0999 adb1000 adb1001 adb1015-1017 adb0996 adb0997 adb1011 adb1012"));
 
         /// <summary>Windows made of several wall sprites, which must stay together.</summary>
-        public static readonly string[] WholeWindows = { "adb1011 adb1012", "adb0996 adb0997", "adb0998 adb0999 adb1000 adb1001", "adb1015-1017", "jaw1000-1002", "jcw1000-1003" };
+        public static readonly string[] WholeWindows = { "adb1011 adb1012", "adb0996 adb0997", "adb0998 adb0999 adb1000 adb1001", "adb1015-1017", "jaw1000-1002", "jcw1000-1003",
+            // Windows of any length: only the first and the last piece must both be there.
+            "vaw1000 vaw1005", "vwindw1 vwindw6", "mmb1009 mmb1014", "vltwd001 vltwd007", "dv1009 dv1014", "enclw001 enclw004", "enclw005 enclw009" };
 
         private const string TownDoors = "doorb01-08 necdoor1-4 wdoor1 wdoor2 wdoor5 wdoor7 doorbars doorbar2 door05";
         private const string Plaster = "nec094 nec096 nec095 nec098 nec097 nec099 nec100 nec096", PlasterRight = "nec102 nec103 nec106 nec109";
@@ -55,6 +57,7 @@ namespace OFFalloutEditor
             };
             foreach (BuildingKit k in kits)
             {
+                k.Joints = BuildingJoints.Of(k.Key);
                 if (k.Key.StartsWith("brick")) k.FrontFirst = "nec051";
                 if (k.Key == "panel") k.FrontFirst = "nec002";
                 if (k.Key == "dark") k.FrontFirst = "nec041";
@@ -62,6 +65,17 @@ namespace OFFalloutEditor
                 if (k.Key == "adobe") { k.Adobe = true; k.LeftStart = 3; k.RightStart = 1; }
             }
             return kits;
+        }
+
+        /// <summary>The walls between two rooms, for a style whose outer walls are not used inside; null for the others.</summary>
+        public static BuildingKit Rooms(string key)
+        {
+            if (key != "adobe") return null;
+            BuildingKit k = Kit("adoberoom", "Adobe house", "adb2012 adb2013 adb2014 adb2011", null, "adb2003-2006", null, "adb2023 adb2017 adb2021 adb2022", "adb2010 adb2000 adb2001 adb2007", "ncrdoor1-6 ncrdor01-06 vcdoor01-05");
+            k.LeftStart = k.RightStart = 1;
+            k.FromAbove = "adb2000"; k.ToRight = "adb2010";
+            k.Joints = BuildingJoints.Of(k.Key);
+            return k;
         }
 
         /// <summary>A null front or right wall uses the same sprites as the back or left one.</summary>

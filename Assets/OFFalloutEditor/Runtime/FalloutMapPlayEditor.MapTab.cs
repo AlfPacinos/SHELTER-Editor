@@ -24,7 +24,7 @@ namespace OFFalloutEditor
             {
                 FalloutGame newGame = newGameIndex == 0 ? FalloutGame.Fallout1 : FalloutGame.Fallout2;
                 if (!dirty) ChangeMapVersion(newGame);
-                else ShowConfirm("Change map format?", "Change between Fallout 1 (version 19) and Fallout 2 (version 20)? Object data for ladders is converted. Check the map afterwards.", () => ChangeMapVersion(newGame));
+                else ShowConfirm("Change map format?", "Change between Fallout 1 (version 19) and Fallout 2 (version 20)? Object data for ladders and stairs is converted. Check the map afterwards.", () => ChangeMapVersion(newGame));
             }
             Box(map.Version == 19 ? "Fallout 1 format: version 19." : "Fallout 2 format: version 20. Use this format with Sfall and the Hi-Res Patch.");
 
@@ -46,6 +46,7 @@ namespace OFFalloutEditor
             if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirty(); }
 
             DrawMapMusic();
+            DrawModExportButton();
             GUILayout.Space(6);
             int absent = map.Flags & MapConstants.ElevationAbsentMask;
             if (GUILayout.Button(Tip("Fit map to view"))) canvas.RequestFit();

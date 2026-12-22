@@ -3,34 +3,89 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
+    /// <summary>Exit grids, ladders and stairs in plain words, and following them.</summary>
     public sealed partial class FalloutMapPlayEditor
     {
         private MapIndexLookup mapIndexLookup;
+        private MapNumbers mapNumbers;
 
-        /// <summary>Double click on an exit grid: open the map it leads to, at its hex.</summary>
-        private bool TryFollowExitGrid(Rect canvasRect, Vector2 mouse)
+        /// <summary>The numbers of the game's maps. In Fallout 1 the first call reads every map.</summary>
+        private MapNumbers Numbers()
+        {
+            if (mapNumbers == null) mapNumbers = MapNumbers.Build(gameFs);
+            return mapNumbers;
+        }
+
+        /// <summary>The number of the open map, or -1 when the game does not know it.</summary>
+        private int OwnNumber()
+        {
+            if (!Numbers().FromList && map.MapIndex > 0) return map.MapIndex; // Fallout 1 goes by the number in the map itself
+            int listed = Numbers().NumberOf(map.Name);
+            return listed > 0 ? listed : -1;
+        }
+
+        private bool LinkStaysHere(MapLink link)
+        {
+            return link.StaysOn(OwnNumber()) || (link.Map > 0 && link.Map == map.MapIndex && Numbers().FileFor(link.Map) == null);
+        }
+
+        private string LinkWords(MapLink link)
+        {
+            if (link.Nowhere) return "Leads nowhere yet.";
+            if (link.ToWorld) return "Leads to the world map.";
+            if (link.ToTown) return "Leads to the town map.";
+            string file = LinkStaysHere(link) ? "this map" : Numbers().FileFor(link.Map);
+            if (file == null) return "Leads to map " + link.Map + (gameFs == null ? "" : ", which is not in the game's list of maps") + ", hex " + link.Hex + ", elevation " + link.Level + ".";
+            return "Leads to " + file + (link.Hex < 0 ? ", at its start point." : ", hex " + link.Hex + ", elevation " + link.Level + ".");
+        }
+
+        /// <summary>Double click on an exit grid, a ladder or stairs: go to the place it leads to.</summary>
+        private bool TryFollowLink(Rect canvasRect, Vector2 mouse)
         {
             if (map == null || !map.HasElevation(activeElevation)) return false;
             if (!canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _)) return false;
-            MapObject grid = map.Objects[activeElevation].FirstOrDefault(o => o.Tile == tile && PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 5);
-            if (grid == null) return false;
-            int toMap = grid.Data[1], toTile = grid.Data[2], toElevation = grid.Data[3];
-            if (toMap < 0) { statusMessage = "This exit grid leads to the world map, not to a map."; return true; }
-            if (toMap == map.MapIndex) { JumpTo(toTile, toElevation); statusMessage = "This exit grid leads to hex " + toTile + " on this map."; return true; }
-            if (gameFs == null) { statusMessage = "Load the game folder first to follow exit grids to map " + toMap + "."; return true; }
-            if (mapIndexLookup == null) mapIndexLookup = MapIndexLookup.Build(gameFs);
-            string file = mapIndexLookup.FileFor(toMap);
-            if (file == null) { statusMessage = "No map with number " + toMap + " in the game data."; return true; }
+            return FollowFrom(tile);
+        }
+
+        private bool FollowFrom(int tile)
+        {
+            if (moduleEdit != null) return false; // No other map opens over a cave module.
+            MapObject at = map.Objects[activeElevation].Where(o => o.Tile == tile).OrderByDescending(o => PidUtil.IsExitGrid(o.Pid)).FirstOrDefault(o => MapLink.TryRead(o, protos, map.Version, out _));
+            // Wide stairs also answer on the hexes they block.
+            if (at == null) at = ObjectAt(tile);
+            if (!MapLink.TryRead(at, protos, map.Version, out MapLink link)) return false;
+            FollowLink(link, LinkNoun(link.Kind), at);
+            return true;
+        }
+
+        private static string LinkNoun(MapLink.LinkKind kind)
+        {
+            return kind == MapLink.LinkKind.ExitGrid ? "exit grid" : kind == MapLink.LinkKind.Stairs ? "stairs" : "ladder";
+        }
+
+        private void FollowLink(MapLink link, string noun, MapObject from)
+        {
+            string these = noun == "stairs" ? "These stairs" : "This " + noun, lead = noun == "stairs" ? " lead" : " leads";
+            if (link.Nowhere) { statusMessage = these + lead + " nowhere yet. Set the place in the Objects tab."; return; }
+            if (link.ToWorld || link.ToTown) { statusMessage = these + lead + " to the " + (link.ToWorld ? "world" : "town") + " map, not to a map."; return; }
+            if (LinkStaysHere(link)) { JumpTo(link.Hex, link.Level); statusMessage = these + lead + " to hex " + link.Hex + ", elevation " + link.Level + " on this map."; return; }
+            if (gameFs == null) { statusMessage = "Load the game folder first to go to map " + link.Map + "."; return; }
+            string file = Numbers().FileFor(link.Map);
+            if (file == null)
+            {
+                if (mapIndexLookup == null) mapIndexLookup = MapIndexLookup.Build(gameFs);
+                file = mapIndexLookup.FileFor(link.Map);
+            }
+            if (file == null) { statusMessage = "No map with number " + link.Map + " in the game data."; return; }
+            string back = from == null ? "" : " It comes from " + map.Name + ", hex " + from.Tile + ", elevation " + from.Elevation + ".";
             ConfirmDiscardThen(() =>
             {
+                FalloutMap before = map;
                 OpenFromGame(file);
-                if (map != null && map.MapIndex == toMap)
-                {
-                    JumpTo(toTile, toElevation);
-                    statusMessage = "Followed the exit grid to " + file + ", hex " + toTile + ", elevation " + toElevation + ".";
-                }
+                if (map == before) return;
+                JumpTo(link.Hex, link.Level);
+                statusMessage = "Followed the " + noun + " to " + file + (link.Hex < 0 ? "." : ", hex " + link.Hex + ", elevation " + link.Level + ".") + back;
             });
-            return true;
         }
 
         /// <summary>Where a ladder or stairs lead: the game keeps hex, level and direction in one number.</summary>

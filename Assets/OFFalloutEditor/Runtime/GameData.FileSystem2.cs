@@ -122,7 +122,7 @@ namespace OFFalloutEditor
             {
                 IArchive archive = Dat1Archive.HasDat1Header(path) ? (IArchive)new Dat1Archive(path) : new DatArchive(path);
                 archives.Add(archive);
-                sources.Add(new ArchiveSource(archive));
+                sources.Add(new ArchiveSource(archive, path));
                 if (label != null) ModNames.Add(label);
                 else baseArchiveNames.Add(System.IO.Path.GetFileName(path));
             }

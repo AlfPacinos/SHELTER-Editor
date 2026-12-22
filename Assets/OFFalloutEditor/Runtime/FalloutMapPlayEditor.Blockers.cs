@@ -35,12 +35,10 @@ namespace OFFalloutEditor
         }
 
         /// <summary>A ruin is a box cut out of a map with its blockers. Scenery at the edge of the box gets the ones that were cut off.</summary>
-        private void BlockRuinEdge(RuinFragments.Fragment f, int tile, HashSet<MapObject> before)
+        private void BlockRuinEdge(RuinFragments.Fragment f, (int dx, int dy) move, HashSet<MapObject> before)
         {
             if (!autoWallBlockers) return;
-            int dx = BuildingGeometry.Hx(tile) - (f.Hx1 - f.Hx0) / 2 - f.Hx0, dy = BuildingGeometry.Hy(tile) - (f.Hy1 - f.Hy0) / 2 - f.Hy0;
-            dx -= dx & 1; dy -= dy & 1;
-            bool Outside(int t) { int x = BuildingGeometry.Hx(t) - dx, y = BuildingGeometry.Hy(t) - dy; return x < f.Hx0 || x > f.Hx1 || y < f.Hy0 || y > f.Hy1; }
+            bool Outside(int t) { int x = BuildingGeometry.Hx(t) - move.dx, y = BuildingGeometry.Hy(t) - move.dy; return x < f.Hx0 || x > f.Hx1 || y < f.Hy0 || y > f.Hy1; }
             foreach (MapObject o in map.Objects[activeElevation].Where(o => !before.Contains(o) && o.ObjectType != ObjectType.Wall).ToList()) SceneryBlockers.AddFor(map, o, protos, canvas.Art, Outside);
         }
 

@@ -93,7 +93,7 @@ namespace OFFalloutEditor
                 // The hover outline is a GUI overlay; the map texture does not change.
             }
 
-            if (inside || panning || painting || buildDragging)
+            if (inside || panning || painting || buildDragging || GroupDragging)
             {
                 if (e.type == EventType.MouseDown && inside)
                 {
@@ -101,7 +101,7 @@ namespace OFFalloutEditor
                     GUIUtility.keyboardControl = 0;
                     if (e.button == 0 && !e.alt)
                     {
-                        if (e.clickCount != 2 || !TryFollowExitGrid(canvasRect, mouse)) HandleCanvasClick(canvasRect, mouse);
+                        if (e.clickCount != 2 || !TryFollowLink(canvasRect, mouse)) HandleCanvasClick(canvasRect, mouse);
                         e.Use();
                     }
                     else if (e.button == 1 || e.button == 2 || (e.button == 0 && e.alt))
@@ -114,7 +114,8 @@ namespace OFFalloutEditor
                 }
                 else if (e.type == EventType.MouseDrag)
                 {
-                    if (mapToolDragging) { MapToolDrag(canvasRect, mouse); e.Use(); }
+                    if (GroupDragging && !panning) { GroupDragTo(canvasRect, mouse); e.Use(); }
+                    else if (mapToolDragging) { MapToolDrag(canvasRect, mouse); e.Use(); }
                     else if (panning)
                     {
                         Vector2 delta = mouse - panLastMouse;
@@ -136,6 +137,7 @@ namespace OFFalloutEditor
                 }
                 else if (e.type == EventType.MouseUp)
                 {
+                    if (GroupDragging && e.button == 0) { GroupUp(); e.Use(); }
                     if (mapToolDragging) { MapToolUp(); e.Use(); }
                     // A right click without dragging switches to Select, and back to the last tool.
                     if (e.button == 1 && panning && (mouse - rightClickStart).sqrMagnitude < 16f) ToggleSelectTool();
@@ -178,6 +180,8 @@ namespace OFFalloutEditor
             DrawModuleFrame(canvasRect);
             DrawRuinGhost(canvasRect);
             DrawBlockerMarks(canvasRect);
+            DrawGroup(canvasRect);
+            DrawIssueMark(canvasRect);
 
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
             DrawRect(new Rect(canvasRect.x, canvasRect.yMax - 1, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
@@ -199,7 +203,7 @@ namespace OFFalloutEditor
         }
         private void HandleCanvasClick(Rect canvasRect, Vector2 mouse)
         {
-            if (HandleMapToolDown(canvasRect, mouse)) return;
+            if (HandleGroupDown(canvasRect, mouse) || HandleMapToolDown(canvasRect, mouse)) return;
             if (tool == ToolMode.Floor || tool == ToolMode.Roof)
             {
                 if (canvas.ScreenToSquare(canvasRect, mouse, out int sx, out int sy))

@@ -66,7 +66,7 @@ namespace OFFalloutEditor
         public static TilesetScene Road(StreetStyles.Profile[] road)
         {
             var s = new TilesetScene();
-            var streets = new StreetStyles(null);
+            var streets = new StreetStyles(null, null);
             string kind = streets.AddOwn(road);
             int half = Math.Max(road[0].Span, road[1].Span) / 2 + 6;
             var random = new System.Random(1);

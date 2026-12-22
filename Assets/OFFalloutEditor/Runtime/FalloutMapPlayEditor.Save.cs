@@ -83,6 +83,7 @@ namespace OFFalloutEditor
                 }
                 dirty = false;
                 mapIndexLookup = null;
+                mapNumbers = null;
                 RememberMap(path);
                 currentPath = path;
                 statusMessage = "Saved " + Path.GetFileName(path) + " (" + data.Length + " bytes)." + (hiRes ? " Also wrote the .edg file." : "");

@@ -41,6 +41,7 @@ namespace OFFalloutEditor
             Divider();
             if (GUILayout.Button(Tip("Save to game folder"))) SaveQuests();
             if (GUILayout.Button(Tip("Reload"))) ConfirmLose(questsDirty, "quests have", () => { questBook = QuestBook.Load(gameFs); gameNames = GameNames.Load(gameFs); addedGlobals.Clear(); selQuest = -1; questsDirty = false; });
+            if (GUILayout.Button(Tip("Export as a mod..."))) { OpenModExport(); GUIUtility.ExitGUI(); }
             GUILayout.FlexibleSpace();
             GUILayout.Label(questBook.Quests.Count + " quests", accentStyle);
             if (questsDirty) GUILayout.Label("unsaved", miniStyle);

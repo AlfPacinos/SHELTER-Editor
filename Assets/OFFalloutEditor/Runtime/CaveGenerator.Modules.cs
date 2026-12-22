@@ -84,7 +84,7 @@ namespace OFFalloutEditor
         {
             var walls = new HashSet<int>(style.Samples.SelectMany(s => s.Objects).Where(o => o.ObjectType == ObjectType.Wall).Select(o => o.Pid));
             CaveBrush.Style best = brush.Styles.Where(s => s.Family != style.Family && !s.Mine).OrderByDescending(s => s.CliffPids.Count(walls.Contains)).FirstOrDefault();
-            if (best == null || best.CliffPids.Count(walls.Contains) < 30) return null;
+            if (best == null || best.CliffPids.Count(walls.Contains) < (style.Mine ? 30 : 1)) return null;
             Kit kit = PrepareModules(brush, best, db);
             return kit.Line == null ? null : kit;
         }
@@ -92,11 +92,13 @@ namespace OFFalloutEditor
         private static int PlaceModules(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, Random random, bool[] placedOpen, HashSet<int> openSquares, List<(MapObject, int, int, int)> dark, List<CliffCopy> cliffs, out int exact, out int cells)
         {
             var on = new bool[MG, MG];
+            // A mouth with sand brings its whole passage: no module under it, or a second tunnel would stick out behind the way out.
+            var passage = new HashSet<int>(plan.Entrances.Where(e => e.Mouth.HasSand).SelectMany(e => e.Footprint().Where(s => s.open && (s.x - e.X - e.Mouth.Seam) * e.Mouth.Outward >= 0)).Select(s => s.y * 100 + s.x));
             for (int gy = 0; gy < MG; gy++)
                 for (int gx = 0; gx < MG; gx++)
                     for (int y = 0; y < M && !on[gx, gy]; y++)
                         for (int x = 0; x < M && !on[gx, gy]; x++)
-                            on[gx, gy] = plan.Get(gx * M + x, gy * M + y) != CavePlan.Rock;
+                            on[gx, gy] = plan.Get(gx * M + x, gy * M + y) != CavePlan.Rock && !passage.Contains((gy * M + y) * 100 + gx * M + x);
             bool On(int x, int y) { return x >= 0 && y >= 0 && x < MG && y < MG && on[x, y]; }
             CaveModules.Module[,] placed = ChooseModules(kit, On, random, out exact);
             List<CaveBrush.SquareSample> plain = kit.Style.Samples.Where(s => s.Key == 0 && kit.Own.Contains(s.Source) && s.Source > 0 && s.Objects.All(o => o.ObjectType != ObjectType.Wall && !BuildingTemplate.IsBlocker(db, o.Pid))).ToList();

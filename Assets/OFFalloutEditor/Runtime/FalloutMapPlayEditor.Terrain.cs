@@ -14,6 +14,8 @@ namespace OFFalloutEditor
         private readonly HashSet<int> caveStroke = new HashSet<int>();
         /// <summary>Walkable cave squares painted this session, per elevation, so a new stroke widens the same cave.</summary>
         private readonly Dictionary<int, HashSet<int>> caveOpen = new Dictionary<int, HashSet<int>>();
+        /// <summary>The floor the cave brush gave each square. A square with another floor now is no longer a part of the cave.</summary>
+        private readonly Dictionary<(int level, int square), uint> caveFloor = new Dictionary<(int level, int square), uint>();
 
         private void EnsureCaveBrush()
         {
@@ -41,7 +43,7 @@ namespace OFFalloutEditor
             if (!kinds.Contains(streetKind)) streetKind = kinds[0];
             int changed = tileBlend.Streets.Draw(map, activeElevation, streetKind, from, to, toolRandom);
             MarkDirty();
-            statusMessage = "Drew a street of " + tileBlend.Streets.Label(streetKind) + " (" + changed + " squares). Streets of the same kind that cross join into a crossing.";
+            statusMessage = "Drew: " + tileBlend.Streets.Label(streetKind) + " (" + changed + " squares)." + (StreetStyles.IsOwn(streetKind) ? "" : " Where streets meet, their curbs turn round the corner. For a bend, start on the end of another street.");
         }
 
         private void DrawCaveStroke()
@@ -49,9 +51,11 @@ namespace OFFalloutEditor
             if (caveBrushData == null || caveBrushData.Styles.Count == 0) { statusMessage = "No caves were found in the game maps."; return; }
             CaveBrush.Style style = caveBrushData.Styles[Mathf.Clamp(caveStyleIndex, 0, caveBrushData.Styles.Count - 1)];
             if (!caveOpen.TryGetValue(activeElevation, out HashSet<int> open)) caveOpen[activeElevation] = open = new HashSet<int>();
+            open.RemoveWhere(s => !caveFloor.TryGetValue((activeElevation, s), out uint floor) || (map.Tiles[activeElevation][s] & 0xFFFF) != floor);
             open.UnionWith(caveStroke);
             List<MapObject> staying = SceneryBlockers.Staying(map, activeElevation, protos, canvas.Art);
             int pieces = caveBrushData.Paint(map, activeElevation, protos, style, open, toolRandom);
+            foreach (int s in open) caveFloor[(activeElevation, s)] = map.Tiles[activeElevation][s] & 0xFFFF;
             SceneryBlockers.BlockAgain(map, staying, protos, canvas.Art);
             caveStroke.Clear();
             MapEdgeFile.EnsureBlocks(edges, map);

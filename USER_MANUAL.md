@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.1**. All drawing features (**Road brush**, **Draw building**, **Draw wall**, **Add door**, **Add window**, **Draw street**, **Print ruin**, **Cave planner** and **Cave modules**) are still work in progress: they are usable, but check what they draw.
+This is the manual of version **0.6.2**. **Select area**, **Tilesets**, **New pictures**, **New character...**, **Cave modules** and the blockers of scenery are still work in progress: they are usable, but check what they make.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -80,7 +80,7 @@ Toolbar buttons:
 - **New** — make a new empty map in the selected game format.
 - **Open Map...** — open a `.MAP` or `.SAV` file from disk. A map opened from a `.SAV` has no file yet: **Save** asks for a new `.MAP`, so a saved game is never written over. Gzip `.SAV` files are unpacked when read. When the file is inside another game install (for example a mod folder such as `FOC Demo\mods\foc\maps`), the editor first loads that install as the game folder, because the map needs that game's own prototypes.
 - **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to see a picture of the whole map with its elevations and object count; click it again, or press **Open**, to open it. **Open Map...** in Play mode shows the same picture when you click a .MAP file. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
-- **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 40 steps. **New**, **Open** and **Open from Game** start a new history. Undo works for map data; dialogue text and Hi-Res edge values are not part of it. Undo also takes back changes to the Hi-Res map edges.
+- **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 40 steps. **New**, **Open** and **Open from Game** start a new history. Undo works for map data and the Hi-Res map edges. Dialogue text is not part of it; the dialogue designer has its own Undo.
 - **Save** — write the current map. Errors block saving.
 - **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose. If a file with that name is already there, the editor asks first and keeps the old file once as `<name>.bak`. Saves go to a temporary file first, so a failed save never leaves a half-written map.
 - **Game Folder...** — choose the Fallout game folder.
@@ -117,7 +117,7 @@ Canvas controls:
 
 **UI size** (**-** and **+**, right end of the line under the top bar) sets the size of all text, buttons and panels, from 100% to 160% (120% at first). The editor remembers it. A small window uses a smaller size so the bars fit. The map is drawn at the full resolution of the screen.
 
-Tools (Build tab), in groups: **Basics** (**Select**, **Place object**, **Delete object**, **Set entrance**), **Ground** (**Paint floor**, **Paint roof**, **Fill**, **Fill selection**, **Erase**, **Road brush**), **Buildings** (**Draw building**, **Draw wall**, **Add door**, **Add window**), **Streets, ruins and caves** (**Draw street**, **Print ruin**, and the **Cave planner...** button) and **Make it playable** (**Exit grids**, **Wall blocker**). What the picked tool does, and its settings, are right under its group.
+Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place object**, **Delete**), **Build** (**Floor**, **Building**, **Wall**, **Door**, **Window**, and the **Cave planner...** button) and **Start and exits** (**Entrance**, **Exit grid**). These are what a first map needs. **More tools** opens the rest: **More ground** (**Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Fill the ground...**), **Streets and ruins** (**Street**, **Ruin**) and **Helpers** (**Blocker**, **Tilesets...**). The editor remembers if **More tools** is open, and opens it when the active tool is in it. Closing it puts that tool away. The buttons have short names; the full name (for example **Draw building** for **Building**), what the tool does and its settings are right under its group.
 
 ## 5. Map tab
 
@@ -129,7 +129,7 @@ Tools (Build tab), in groups: **Basics** (**Select**, **Place object**, **Delete
 - **Map music** (Fallout 2) — the music the game plays on this map. It is the `music=` line of the map's entry in the game's `data\maps.txt`, found by the map's file name. The editor changes only that line, in `data\data\maps.txt` in the game folder, and keeps `maps.txt.bak` the first time. The list shows the `.acm` files in the two music folders of `fallout2.cfg` and the names the game's list uses; **(no file)** marks a name without a file. A map that is not in the list can be added at the end, with **Map index** set to its number.
 - **Darkness** — map darkness value.
 - **Elevations** — **Elevation 0/1/2 present** toggles. Each present elevation holds 10000 floor/roof squares and up to 40000 object hexes. Removing an elevation with objects asks first and deletes those objects.
-- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Tile grid opacity** slider sets how strongly its lines show (5% to 100%, 10% at start). **Show hex grid** has its own slider, **Hex grid opacity**. **Show idle animation** lets critters move while they stand (see section 18).
+- **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Tile grid opacity** slider sets how strongly its lines show (5% to 100%, 25% at start). **Show hex grid** has its own slider, **Hex grid opacity**. Both grids are on at start. **Show idle animation** lets critters move while they stand (see section 18).
 - **Hi-Res Patch map edges (.edg)** — the four edge hex values (West, North, East, South) for each elevation, and **Reset edges to full map**. This section is shown when Hi-Res Patch is on.
 
 The saved-game flag of a loaded file is cleared when the map is saved.
@@ -137,7 +137,7 @@ The saved-game flag of a loaded file is cleared when the map is saved.
 ## 6. Build tab
 
 - **Active elevation** — the elevation that all paint tools, object placement and object lists use.
-- The tools are in five groups (see section 4). Under them, one panel shows the active tool: what it does and its settings.
+- The tools are in three groups, with the rest under **More tools** (see section 4). Under the group of the active tool, one panel shows the active tool: what it does and its settings.
 - **Floor** and **Roof** brushes: **Tile art ID (0-4095)**, **Tile flags (0-15)**, **Keep existing flags**, quick buttons **ID - 1**, **ID + 1** and **No tile (1)**. Tile art ID 1 means no tile.
 - Click or drag on the canvas to paint the floor or roof.
 - **Fill the ground...** — lay a whole floor from a template: desert, grass, vault floor, the ground of a game map or your own. See section 18.
@@ -168,7 +168,7 @@ When you select an object on the canvas with **Select** (or a storage container 
 - **Tile**, **Rotation**, **Frame**. The object moves to a new **Tile** when you press Enter or click somewhere else. Its blockers go along.
 - **Flags (hex)**, **Art FID (hex)**
 - **Light distance**, **Light intensity**
-- **Type data** — the data words for the object type (for example door open flags, stairs destination, critter HP and AI packet, ammo count)
+- **Type data** — the data words for the object type (for example door open flags, stairs destination, critter HP and AI packet, ammo count). For exit grids, ladders and stairs it starts with a line in plain words, such as "Leads to KLATOXCV.MAP, hex 20100, elevation 0.", and the buttons **Pick on the map...** and **Go there** or **Open that map there** (see **Connect ladders, stairs and exits**)
 - **Talking head** (critters with a script that opens the dialogue window) — the head and background the NPC talks with. **Choose head...** shows the heads with pictures. **Save head to the script** writes a changed copy of the compiled script to `<game>\data\scripts`, after asking. The head belongs to the script, so every NPC with that script gets it. If you later export or compile that script again, its own head counts. Scripts that only float text have no dialogue window, so they cannot have a head.
 - **Script** — **scripts.lst line**, **Apply script**, **Remove script**, and the script SID
 - **Inventory** — see below
@@ -231,14 +231,33 @@ Deleting an object, **Clear objects** and removing an elevation also delete the 
 
 ## 9. Check tab
 
-- **Validate now** — run the checks again.
+- **Validate now** — run the checks again. The lists also follow every change to the map.
 - **Fit map** — fit the map on the canvas.
 - **User manual** — open this manual.
 - **Restore game files (undo Test in Game)** — shown after **Test in Game** changed the game folder. See section 12.
+- **Problems** — each entry is an Error, a Warning or a Note. Errors block saving. Warnings report unusual data, for example missing Hi-Res edges, a saved-game flag, or a No Save object. Notes are normal on many game maps, for example duplicate object IDs. Issues of the same kind are one entry with a count.
+- **Show** — go to the place, select the object and mark its hex in red. With more than one place it is **Show next**, and **List** opens all of them (the first 40).
+- **Fix** — repair a simple problem, as one Undo step. The status line says what changed.
+- **Fix all simple problems** — all these repairs at once, as one Undo step. The number says how many issues they solve.
+- **What is missing** — hints, not errors. See below.
 - **Output files** — the files the editor will write: `.MAP`, `.edg` (Hi-Res Patch only), and a note for Sfall.
-- The list shows each issue as Error, Warning or Info. Errors block saving. Warnings report unusual data, for example duplicate object IDs, missing Hi-Res edges, a saved-game flag, or a No Save object.
 
 The checks cover the header, map name, entering point, tile blocks, objects, prototype data, inventory, scripts, Sfall choices and Hi-Res Patch edges.
+
+| Fix | What it does |
+| --- | --- |
+| Player start is blocked, or on no elevation | Moves it to the nearest free hex of the area where a way out can be reached and most people and things are. |
+| Objects outside the map | Moves people and items next to the player start. Removes walls and scenery. |
+| Objects on an absent elevation | Turns the elevation on. |
+| Duplicate or wrong object IDs | Gives new IDs. The first object keeps its ID, and scripts stay linked. |
+| Wrong map name | Makes a name of up to 8 allowed characters. |
+| Wrong direction, quantity, inventory entry or pointer | Sets a correct value or removes the broken entry. |
+| Script ID with no record | Links the script again, or removes it when the game does not have it. |
+| Negative map script index | Sets it to 0: no map script. |
+| Map index differs from `maps.txt` | Takes the number from `maps.txt`. |
+| Missing or wrong Hi-Res edges | Resets them to the full map. |
+
+**What is missing** looks for: a map that is not in `maps.txt`, no music, a wrong map index, no floor under the player start, ladders, stairs and exit grids that lead nowhere, nothing that leads off the map, no way out the player can walk to (ladders and stairs count), no place on the world map (`city.txt`), people without a script, empty containers, and wide objects that need more blockers. **Fix** on the last one adds blockers on all elevations; **Fix all simple problems** leaves it out. The other buttons open the right tab or take the right tool. A cave module gets no such hints. **Fix** for the player start and for objects outside the map needs the game folder. Fallout 1 has no `maps.txt`, so those hints are only for Fallout 2.
 
 ## 10. Dialogue tab
 
@@ -389,10 +408,27 @@ Notes:
 1. Open the **Check** tab and fix all errors.
 2. Click **Save As...** and write the map into the game's `data\maps` folder, or into a copy.
 3. With Hi-Res Patch on, keep the `.edg` file next to the `.MAP` file.
-4. To reach the map from the world map, add its index to `data\maps.txt` (Fallout 2) or `map.msg` (Fallout 1). The editor does not change those files.
+4. To reach the map from the world map in Fallout 2, pick a **Map music** in the **Map** tab: this adds the map to `data\maps.txt`. Then add it as an entrance in the world map editor. For Fallout 1, add it to `map.msg` yourself: the editor does not change that file.
 5. Prototypes, art and scripts used by the map must exist in the game data.
 
 The editor writes clean maps: it clears the saved-game flag, pads script extents as the original engine expects, sorts objects by tile, clears unused name bytes and script program pointers, and drops extra bytes after the object section. The map data stays the same; the self test checks this for every real map it reads.
+
+### Export as a mod
+
+**Export as a mod...** is in the **Map** tab, the **Dialogue** tab and the quest editor. It gathers what you changed into a folder, a `.zip` or both. It only reads the game folder.
+
+- **What is listed** — every file in the game's `data` folder is compared byte by byte with the one in the game's `.dat` files and the installed mods. New and different files are listed by kind, with a tick, their size and the reason. The map on screen is listed too when it was saved outside the `data` folder. Music that a map in `maps.txt` plays is added. So are the files of installed mods that your maps use: pictures, prototypes, scripts, dialogue and talking heads.
+- **What is never listed** — saved games, backups, `.ini` and `.cfg` files, `.dat` files and programs.
+- **No tick at first** — files of installed mods, scripts without a source, files of a kind this editor does not write, maps that come out different when they are saved again, maps saved without a change, files left by **Test in Game**, and sources (`.ssl`, `.character`, `.tileset`). Tick what is yours. The ticks you set stay when you click **Look again**. Pictures, English texts and lists that you copied into the data folder from another mod do start with a tick: the editor cannot know who made them. Take the tick away.
+- **Mod name**, **Mod author**, **About your mod** — for the folder, the `.zip` and the readme. The author is empty unless you fill it in.
+- **sfall mods folder** — files go to `mods\<name>\`. The player adds `<name>` as the last line of `mods\mods_order.txt`. This needs sfall 4.4 (or 3.8.40) or newer. Files in the player's `data` folder still win over it.
+- **Loose files (data folder)** — files go to `data\`. New items and critters are made read-only, because the game deletes them at its start if they are not. After unpacking a `.zip`, check that they still are.
+- Music always goes to `sound\music`, and sources to `scripts_src`.
+- **Good to know** — warns about unsaved work, lists that replace the whole list, mods the player needs, files that are missing on this computer, a needed list without a tick, and maps without a number in `maps.txt`.
+- **Write the mod...** — choose a folder outside every game folder. A folder that has the name of the mod and holds a game is refused. If the mod's folder already has files, the editor asks, renames it to `<name>_old` and writes a new one. An old `.zip` is kept once as `.zip.bak`.
+- Afterwards the editor reads the folder and the `.zip` back, compares every file and opens every map. This does not replace a test in the game.
+
+Music with the name of an original one is not found, because the game keeps its music outside the `.dat` files and there is nothing to compare it with.
 
 ## 14. Menu commands
 
@@ -402,9 +438,9 @@ There are no Unity menu commands. Everything is in the editor in Play mode: **Re
 
 - Tested game data: Fallout 2 (GOG with RPU, EcCo and the other mods) and Fallout 1 (Steam, with the High Resolution Patch). The game data loader reads Fallout 1 DAT1 archives (big-endian directory at the start, LZSS blocks) and Fallout 2 DAT2 archives, plus loose files. With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load with 0 missing prototype files. All 72 Fallout 1 maps open, write back with all their data, and validate with no errors. The written file can differ from the original bytes because the editor writes clean maps (see section 13).
 - **Test in Game** is not available for Fallout 1. Fallout 1 maps use MAP version 19. The self test does not start the Fallout 1 or Fallout 2 engine.
-- The editor does not change `maps.txt`, `map.msg`, world map data or prototype files.
+- The editor does not change `map.msg` (Fallout 1). It changes `maps.txt`, `city.txt` and prototype files only when you pick a **Map music**, save the world map or save in **Items and scenery**, and it writes them in the game's loose `data` folder.
 - With the game folder loaded, the canvas draws original FRM art; without it, generated isometric shapes. At **Fit** the whole 100 x 100 tile map and all 200 x 200 hexes are centered in the canvas; clicks, hovers and markers use the same screen positions as the drawing.
-- **Test in Game** changes the game's `StartingMap` setting and writes a map into the game folder. Use **Restore Game Config** to undo both.
+- **Test in Game** changes the game's `StartingMap` setting and writes a map into the game folder. Newer Fallout 2 CE versions keep that setting in `data\config\game#patch.cfg`; the editor changes it there too. Use **Restore game files (undo Test in Game)** in the **Check** tab to undo all of it.
 - Mods that use sfall folder or DAT entries in `mods\mods_order.txt`, `[ExtraPatches]` `PatchFileXX`, `patchXXX.dat`, `f2_res_dat` and loose `data` files are read by the editor and loaded by the engine. Mods that need a different engine executable are not handled: **Test in Game** always picks `fallout2.exe` first. Modded maps in the supplied folder (for example `ABBASEM.MAP`, `DENBUS1.MAP`, `NCR1.MAP`) open, validate and write back with the modded game data. Some modded maps have objects with object id 0 and a negative map index; the editor reports these as warnings, not errors, because the game accepts them.
 
 ## 16. Self test (for developers)
@@ -462,7 +498,7 @@ The Play mode editor uses its own file picker instead of the Unity file dialog:
 
 ### Help and tooltips
 
-- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 8 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Reference). The index stays on the left; click a page to read it.
+- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 9 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Share your work, Reference). The index stays on the left; click a page to read it.
 - **Search** finds pages by words. **< Previous** and **Next >** go through the pages in order. **< Back to the map** closes the help.
 - Press **F1** anywhere in the Play mode editor to open the page about what you are doing (the active tool, the tab, the dialogue designer, the quest editor or the world map). Press F1 again to close it.
 - Hover a button, switch, tab, tool or field label to see a tooltip that says what it does.
@@ -503,24 +539,26 @@ The Play mode editor draws houses in 16 styles. Each style is a set of the game'
 
 1. Click **Buildings** in the sprite strip and click a house. The editor switches to **Draw building**.
 2. **Draw building**: press the mouse on one corner, drag to the opposite corner and release. A yellow outline shows the walls while you drag. The house gets that size, with the corners, walls, floor and roof of the style and invisible blocking hexes where wide walls need them. It starts without doors and windows.
-3. **Draw wall**: drag to draw one straight wall at a time, in the chosen style. When your walls close a box, the box is redrawn as a whole house with corners, floor and roof.
+3. **Draw wall**: drag to draw one straight wall at a time, in the chosen style. When your walls close a box, the box is redrawn as a whole house with corners, floor and roof. Inside a house the wall parts two rooms: it gets the indoor look of the style, joins the walls it meets, and reaches for a wall up to two hexes away. A wall that would end on a door or window is refused.
 4. **Add door**: click a straight part of a wall. The editor copies a whole door with its doorframe from a building of the same style in the game's maps, and picks the kind that fits the wall pieces beside it. A door from another style is never used: when the game has no door of this style for that side, the status line says so.
 5. **Add window**: click a straight part of a wall. The editor copies a whole window from a building of the same style in the game's maps. This includes windows made of wall pieces, such as the adobe arches and portholes. The status line says when a style has no windows on that wall. A window never brings a door with it and never covers a door that is already there; too close to a door, the editor says so.
 
-**Merge overlapping buildings** (on the **Draw building** panel, work in progress): a box drawn over part of another building joins it. The walls between them go, the outline gets the right corners, and floor and roof run on. Doors and windows that stay whole are kept. A box wholly inside a building stays a room of it. Turn it off to draw buildings over each other as before.
+**Merge overlapping buildings** (on the **Draw building** panel): a box drawn over part of another building joins it. The walls between them go, the outline gets the right corners, and floor and roof run on. Doors and windows that stay whole are kept. A box wholly inside a building becomes a room of it, with indoor walls. A box drawn against the wall of another building shares that wall, and the doors in it stay. Adobe houses have rounded walls: they do not merge or share a wall. Turn it off to draw buildings over each other as before, or to draw a whole house in a yard closed by house walls.
 
-**Tents (test).** The last pictures in **Buildings** are tents: **Hide tent 1** and **2** (Arroyo and other tribes) and **Rag tent 1** and **2** (the Vault 15 town, the camps). The number tells on which side the door is. Click a tent, then click the map: the click is its corner. Tents are always 8 x 10 hexes in the game, so they are copied whole and never stretched. The copy holds what most tents of that kind share in the game's maps: walls, poles, blocking hexes and roof. Furniture and ground are yours. **Draw wall**, **Add door** and **Add window** do not work on tents.
+**Tents.** The last pictures in **Buildings** are tents: **Hide tent 1** and **2** (Arroyo and other tribes) and **Rag tent 1** and **2** (the Vault 15 town, the camps). The number tells on which side the door is. Click a tent, then click the map: the click is its corner. Tents are always 8 x 10 hexes in the game, so they are copied whole and never stretched. The copy holds what most tents of that kind share in the game's maps: walls, poles, blocking hexes and roof. Furniture and ground are yours. **Draw wall**, **Add door** and **Add window** do not work on tents.
 
 Rules the editor follows:
 
 - The size of a house grows in steps of two hexes, so the drawn box may be a little bigger than your drag.
+- What the game has no picture for is not drawn, and the status line says so. The rusty ship, ribbed steel and stone temple have no windows; the temple has doors only on the left and right, and needs 8 plain hexes for one; shacks and the old vault have no windows on the left and right; adobe has outer doors only on the front and left; the worn brick house has no back door.
+- Old vault, Enclave, rusty ship, ribbed steel and stone temple have no roof, as in the game.
 - Doors and windows are never cut in half, and the wall beside them must be plain.
 - One **Undo** removes one drawing step (a house, a wall, a door or a window).
 - Roofs are drawn over walls and objects, as in the game. Turn off **Show roofs** in the **Map** tab to see and edit the inside of buildings.
 
 ### Tilesets
 
-**Work in progress.** **Tilesets...** in the **Build** tab opens a screen for your own choice of sprites. There are four kinds: **Building**, **Floor**, **Road** and **Cave**.
+**Work in progress.** **Tilesets...** in the **Build** tab (under **More tools**) opens a screen for your own choice of sprites. There are four kinds: **Building**, **Floor**, **Road** and **Cave**.
 
 - Click a slot, then a sprite in the list. The picture follows every change. **Not ready yet** lists what is missing.
 - **Copy this style** and **Copy this street** fill the slots from the game, to change from there.
@@ -547,18 +585,34 @@ Rules the editor follows:
 
 ### Fill the ground
 
-**Work in progress.** **Fill the ground...** in the **Build** tab (under the **Ground** tools) lays the floor of the whole active elevation. After **New** the panel is open already; nothing is filled until you click **Fill**.
+**Fill the ground...** in the **Build** tab (under **More tools**) lays the floor of the whole active elevation. After **New** the panel is open already; nothing is filled until you click **Fill**.
 
 - **Ground template**: what to lay.
   - **Desert with rough patches**: desert sand that follows the game's 10 x 10 picture, with patches of rough ground. Each patch is copied whole from an original map and moves only by steps of 10 squares, so all its edges and corners fit. **Ground seed** and **New seed** put the patches in other places; the same seed gives the same ground. **Rough patches, %** (0 to 35) sets how much. If the map has a desert already, the new sand goes on with it, also when that desert is moved.
   - **Rough ground**, **Grass**, **Farm field**, **Asphalt**, **Sidewalk**, **Cave floor**, **Dark rock**, **Vault floor**, **Metal plates**, **Brown tiles**, **Black tiles**: one floor that repeats as in the game. They are also in the **Pattern** list of Paint floor, Fill and Fill selection. A floor whose tiles are missing in your game folder is not listed.
   - **Copy the ground of a game map...**: the floor of one elevation of any map, each square in its own place.
   - Your own templates, with a star before their name.
-- **Only where there is no floor**: on, your floor stays. Off, all floor is replaced; the editor asks first. No rough patch touches a floor that was there.
+- **Only where there is no floor**: on, your floor stays. Off, all floor is replaced; the editor asks first. No rough patch touches a floor that was there. Desert and rough ground get the game's broken edges where they meet a road or sidewalk that was there; that floor itself does not change.
 - **Fill**: the map itself is the preview. Right after a fill, a new seed, amount or template takes the place of that fill. All of it is one **Undo** step. Any other edit ends that.
 - **Save this ground as a template**: keeps the floor of the active elevation under the **Template name**, for any map. Tiles are kept by name. The files (`.ground`) are in the `Grounds` folder of the editor's data folder. **Rename template** and **Delete template** show when one of yours is picked.
 
 Roofs, walls, objects and critters are never changed. All 10,000 squares get a floor; the game's own maps leave some empty at the outer corners. The patches are learned from the maps in the game's archives (`.dat`), the first time you fill with desert or rough ground. Maps in `data\maps` are not used, because they can be your own.
+
+### Select area
+
+**Work in progress.** **Select area** in the **Build** tab moves and copies a part of a map, for example a house. Every action is one **Undo** step, and Undo brings the selection back too.
+
+- **Select**: drag a box. It covers whole floor squares. **Shift + drag** adds, **Ctrl + drag** takes away. Yellow marks the edge, blue what is in it. A click beside it, **Esc** or **Deselect** lets go.
+- **Objects**, **Floor**, **Roof** choose what goes along. Blockers always go with their objects, also when they lie just outside the box. A blocker that only an object outside needs stays there. Script areas, which the map does not show, go along with **Objects**.
+- **Move**: drag inside the box, or use the arrow keys (key presses less than a second apart are one step). A selection with walls, floor or roof moves by whole squares (2 x 2 hexes). Else it moves by one hex. It stops at the edge of the map.
+- **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Duplicate** (Ctrl+D): a see-through copy follows the mouse; click to put it down. Paste works on another elevation and in another map of the same game folder, until you close the editor. It is refused between Fallout 1 and Fallout 2 maps, because their numbers differ.
+- A copy gets new object ids and its own script records. Inventories, exit grids and doors keep their data. The player start is never copied; **Move the player start too** lets it move along.
+- **Turn** (R): critters, scenery and items turn by 60 degrees around the middle. Much scenery has one picture for all directions: then only its place changes. Walls, floors, roofs, exit grids and scroll blockers have fixed pictures, so a selection with them does not turn.
+- **Delete** (Delete key) removes the selection with its scripts.
+- **The hole**: it gets the ground around it when at least 90% of that is one tile, or desert sand (lined up). Else it stays empty. **Leave floor behind** keeps the old floor there.
+- **Plain ground** at the edge of a building stays, so no seams show at the new place. **Take the ground around it too** takes every square.
+- **Other objects** under the selection are marked red. They are never deleted. The floor it covers comes back when you move it on, as long as you change nothing else on the map in between.
+- Exits, ladders and stairs of this map that lead to the old place are counted in the status line, not changed.
 
 ### Map tools
 
@@ -567,16 +621,25 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 - **Fill**: click a square. The area of the same tile around it (squares that touch side by side) gets the brush tile. Choose **Floor** or **Roof** under the tool list.
 - **Fill selection**: drag a rectangle of squares. It all gets the brush tile, on the floor or the roof.
 - **Erase**: drag over squares to clear their floor or roof. **Brush size** sets how many squares wide the brush is.
-- **Road brush**: drag to paint a road or path. The first time, click **Learn road edges from the game maps**: the editor reads every map and learns, for each kind of tile, which edge tiles the game puts beside it. Pick the kind of tile in the list (for example **road** or **edg**). The squares around your stroke get the edge tile the original maps use for that pattern and for the ground there, so the road's edges blend into the ground instead of ending in a hard line.
+- **Road brush**: drag to paint in any direction. The first time, click **Learn road edges from the game maps**. Pick what to paint: **Asphalt road**, **Sidewalk**, **Dark earth** or **Rough ground**. The editor knows what lies at the four corners of each road, sidewalk and desert tile. Every square gets a tile whose corners fit those around it, so the edges are the broken edges of the game, also on diagonals and bends. Between asphalt and sidewalk you get a curb. **Rough ground** over a road takes it away. The edges are for desert and rough ground: other floors beside the stroke, such as grass or a house floor, stay as they are, and the edge there is hard. A game folder without the tiles for a kind does not list it (Fallout 1 has no dark earth).
 - **Wall blocker**: **Add** and **Remove** choose what a click or drag over hexes does. A drag does every hex between the two ends, however fast the mouse moves. Hexes of walls show in a paler orange: a wall always blocks its own hex. **Add** puts an invisible **Secret Blocking Hex** there, for example to close a gap that a critter could walk through. Light, sight and shots pass it. (Before version 0.6 this tool used the kind that also stops light.) **Remove** takes away every blocker on the hex. The tool shows all blockers in orange.
   - **Block all scenery here** adds the missing blockers under all wide scenery and containers of the open elevation. It counts first and asks. It leaves an object open when its blockers would cut a room, a door, stairs, an exit grid, a critter or an item off from the rest, and says how many. It works on every elevation, also one without the player start. It does not know scripts, locked doors or critters that are wider than one hex. One Undo takes it all back.
-- **Exit grids**: drag along a row or a column of hexes to place exit grids. Set where they lead before you drag: **Map** (-2 is the world map), **Hex**, **Elevation** and **Rotation**. Change one exit grid later in the **Objects** tab.
-- **Draw street**: drag along a row or a column of squares. The editor draws a street centred on your drag, as the game's maps lay them out: road tiles with lane marks and cracks, and curb (sidewalk) tiles on both sides, for example New Reno's 2 curb + 5 road + 2 curb. The first time, click **Learn streets from the game maps**. Pick the kind of street in the list (the road and side tiles, and how wide). Where a street crosses another of the same kind, the road goes on and the curbs stop, so they join into a crossing. A yellow outline shows the street while you drag.
-- **Print ruin**: places a piece of a ruined building copied from the city encounter maps (CITY1 to CITY8): its broken walls, blockers, weeds and junk, and the sidewalks and rubble floor around it. The first time, click **Learn ruins from the city maps**. Click a picture in the list, then click the map: the ruin is centred on that hex. A yellow outline under the mouse shows where its walls go. Turn on **Random piece after each click** to get a different ruin each time.
-- **Cave planner...** (button under the Streets, ruins and caves tools): a full-screen top view of the map in grid cells of 5 x 5 floor squares (20 x 20 cells). The **Floor** brush fills whole cells (**Size** 1 to 4 cells, with a light preview square); right click erases. The **Entrance list** shows the 17 cave mouths found in the original caves (Broken Hills mine, Umbra cave, Vault 13 entrance, the cave encounters, Redding, Ghost Farm and more), each with a picture and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room; pick one, and a green preview follows the mouse on the grid; click to place it, and paint a tunnel from its opening. Right click on an entrance removes it. A cave needs floor and at least one entrance. Pick the **Cave style** (the original cave to copy; caves on every elevation of the game maps are read) and a **Seed**, then click **Generate cave** and confirm. The whole active elevation becomes rock and the painted floor opens. **Cave walls** has two ways. **Cliff line**: the editor learned from the original caves which wall piece follows which, and draws one closed line of pieces round the floor, with round corners, uneven sides and boulders. A style with too few cliffs of its own (V13ENT) uses the line of a cave with the same sprites. Entrances keep their exit grids and their ground (desert sand, for example), and their cliffs are drawn with the rest. All exit grids lead to the world map until you change them. A ladder or stairs lead nowhere until you select them on the map and fill in **Leads to hex**, **Leads to level**, **Arrives facing** and **Destination map** in the Objects tab. **Cave modules**: every block of 10 x 10 squares gets a **cave module**, a piece cut from an original cave that opens towards the painted blocks around it, and entrances are copied as they are. In both ways every painted cell can be reached, walkable hexes that lead into the rock are blocked, and the player starts near an entrance. Critters and items stay; walls, rocks, blockers and exit grids on the elevation are replaced; **Undo** takes it back. **Clear plan** erases the plan and its entrances, not the map. **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo brush strokes, placed or removed entrances and Clear plan. The panel warns about floor that cannot reach an entrance.
+- **Exit grids**: drag along a row or a column of hexes to place exit grids. Set where they lead before you drag: click **Pick on the map...**, or type **Map** (-2 is the world map), **Hex**, **Elevation** and **Rotation**. Change one exit grid later in the **Objects** tab.
+- **Draw street**: drag along a row or a column of squares. The editor draws a street centred on your drag: road with a sidewalk of 2 squares on both sides, as in New Reno. The first time, click **Learn streets from the game maps**. Pick the kind of street in the list: 3, 5 or 7 squares wide, with or without a yellow line, new or worn by sand. Streets of any kind join where they cross or meet, also with streets of the game's maps: the curbs turn round the corner and the yellow line stops. For a bend, start the second street on the end of the first. An end in the desert gets a broken edge; on grass and other floors the edge is hard. A street covers the floor under it, also in a house; walls and objects stay. Your own roads from **Tilesets...** are laid tile by tile, without these edges, and join only with their own kind. A yellow outline shows the street while you drag.
+- **Print ruin**: places a piece of a ruined building copied from the city encounter maps (CITY1 to CITY8): its broken walls, blockers, weeds and junk, and the sidewalks and rubble floor around it. The floor gets broken edges where it meets desert or rough ground, and joins your streets. It covers the floor under it, also road; on grass and other floors it ends in a straight line. Pieces with a wall that the edge of their map cut off, and doubles, are not in the list. No wall or object is put on a hex that has a wall, and near the edge of the map the ruin moves inside. The first time, click **Learn ruins from the city maps**. Click a picture in the list, then click the map: the ruin is centred on that hex. A yellow outline under the mouse shows where its walls go. Turn on **Random piece after each click** to get a different ruin each time.
+- **Cave planner...** (button in the **Build** group): a full-screen top view of the map in grid cells of 5 x 5 floor squares (20 x 20 cells). The **Floor** brush fills whole cells (**Size** 1 to 4 cells, with a light preview square); right click erases. The **Entrance list** shows the 17 cave mouths found in the original caves (Broken Hills mine, Umbra cave, Vault 13 entrance, the cave encounters, Redding, Ghost Farm and more), each with a picture and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room; pick one, and a green preview follows the mouse on the grid; click to place it, and paint a tunnel from its opening. Right click on an entrance removes it. A cave needs floor and at least one entrance. Pick the **Cave style** (the original cave to copy; caves on every elevation of the game maps are read) and a **Seed**, then click **Generate cave** and confirm. The whole active elevation becomes rock and the painted floor opens. **Cave walls** has two ways. **Cliff line**: the editor learned from the original caves which wall piece follows which, and draws one closed line of pieces round the floor, with round corners, uneven sides and boulders. A style with too few cliffs of its own (V13ENT) uses the line of a cave with the same sprites. Entrances keep their exit grids, and their cliffs are drawn with the rest. Eleven of the 17 cave mouths lead out over desert sand: these keep the passage of the original too, so they need more room on the grid. Their sand runs from the way out to a straight edge made of the game's own edge tiles, and the cave floor starts behind it. The rock round such a passage stays rock: floor you painted there goes when you place the entrance. All exit grids lead to the world map until you change them. A ladder or stairs lead nowhere until you select them on the map and fill in **Leads to hex**, **Leads to level**, **Arrives facing** and **Destination map** in the Objects tab. **Cave modules**: every block of 10 x 10 squares gets a **cave module**, a piece cut from an original cave that opens towards the painted blocks around it, and entrances are copied as they are. With **Cliff line** every painted cell can be reached; with **Cave modules** cells at the edge of a room can stay rock. In both ways walkable hexes that lead into the rock are blocked, and the player starts near an entrance. Critters and items stay; walls, rocks, blockers and exit grids on the elevation are replaced; **Undo** takes it back. **Clear plan** erases the plan and its entrances, not the map. **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo brush strokes, placed or removed entrances and Clear plan. The panel warns about floor that cannot reach an entrance.
 - **Cave modules...** (button in the cave planner): every module of the cave style with a picture, by kind (**All**, **Rooms**, **Tunnels**, **Dead ends**, **Junctions**, **Mine**, **Hidden**). **Edit module** (or a double click) opens it as a small map in the normal editor, with a yellow frame around its 10 x 10 squares; **Edit a copy** and **New module** make new ones. A line under the top bar says what the module is right now, or why it cannot be used: the floor must be one piece, reach the frame on at least one side, and have one opening at least 3 squares wide per side. **Save module** keeps it and **Back to modules** gives your own map back, with its undo steps. **Do not use** hides a module, **Restore original** or **Delete module** removes your version. Walls, scenery and floor are copied with a module; people, items and exit grids are not. Modules are kept per game folder in `CaveModules` in the editor's data folder; game files never change.
 
-**Exit grids lead somewhere:** double click a green exit grid on the map to open the map it leads to, at its destination hex and elevation (it asks first if you have unsaved changes). An exit grid to the world map only says so in the status line.
+**Connect ladders, stairs and exits:** select one and click **Pick on the map...** in the **Objects** tab (also in the settings of the **Exit grids** tool). A full-screen view opens:
+
+- **Map**: **This map**, any map of the game by name (with **Search**), or **World map** (exit grids only). A map without a number in `data\maps.txt` cannot be a target, and neither can map 0; the view says why. A Fallout 1 ladder always stays on its own map.
+- **Elevation**, a click on the arrival hex, and six arrows (or **R**) for the direction. A blue marker with an arrow shows the arrival. The view warns when the hex is blocked or lies under an exit grid. **Hide roofs** and **Show blocked hexes** help you see.
+- **All ... exit grids that touch** (on at first) gives the whole group the same target.
+- **Make the way back** (on at first, same map only) puts a matching ladder, stairs or a line of up to five exit grids near the arrival, leading back beside the start. A matching ladder or stairs that lead nowhere yet are used first. Nothing is added when a way back is there, or when there is no room.
+- **Done** writes everything as one **Undo** step. **< Back** changes nothing.
+- Another map is never changed from here. Save, then click **Open that map there** and set the way back in that map.
+
+**Follow a connection:** double click an exit grid, a ladder or stairs to go to its destination hex and elevation. Another map opens after a question about unsaved changes. A connection to the world map, or to nowhere, only says so in the status line.
 
 **Show:** switches on the map bar (also in the **Map** tab of the Play mode editor, as **Show walls**, **Show hex grid** and so on) show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, with their own **Hex grid opacity** slider in the **Map** tab), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
 

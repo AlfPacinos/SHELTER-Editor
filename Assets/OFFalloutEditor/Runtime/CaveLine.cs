@@ -93,12 +93,14 @@ namespace OFFalloutEditor
             line.LearnRocks(kit, walls, db);
             var direct = new HashSet<(int, int, int, int)>(count.Keys);
             line.JoinOverHidden(kit, walls, next, before, Add);
+            HashSet<(int, int, int, int)> odd = OddJoins(count);
+            HashSet<int> pillars = line.Pillars(kit.Art, count);
             foreach (var g in count.GroupBy(c => c.Key.Item1))
             {
                 float total = g.Sum(c => c.Value);
                 // Rare links may be mistakes in the originals; links the picked cave never uses come after its own.
                 MapObject from = line.Pieces[g.Key / 2];
-                line.Links[g.Key] = g.Select(c => new Link { To = c.Key.Item2, Dx = c.Key.Item3, Dy = c.Key.Item4, Cost = 0.45f * (float)Math.Log(total / c.Value) + (c.Value == 1 ? 3f : c.Value == 2 ? 1.2f : 0f) + (own.Contains(c.Key) ? 0f : 1.2f) + (direct.Contains(c.Key) ? 0f : 3f) + (Slit(kit.Art, from, g.Key & 1, line.Pieces[c.Key.Item2], c.Key.Item3, c.Key.Item4) ? 6f : 0f) + 0.1f }).ToList();
+                line.Links[g.Key] = g.Select(c => new Link { To = c.Key.Item2, Dx = c.Key.Item3, Dy = c.Key.Item4, Cost = 0.45f * (float)Math.Log(total / c.Value) + (c.Value == 1 ? 3f : c.Value == 2 ? 1.2f : 0f) + (own.Contains(c.Key) ? 0f : 1.2f) + (direct.Contains(c.Key) ? 0f : 3f) + (Slit(kit.Art, from, g.Key & 1, line.Pieces[c.Key.Item2], c.Key.Item3, c.Key.Item4) ? 14f : 0f) + (odd.Contains(c.Key) ? 12f : 0f) + (pillars.Contains(c.Key.Item2) ? 30f : 0f) + 0.1f }).ToList();
             }
             foreach (var w in walls)
             {
@@ -107,6 +109,38 @@ namespace OFFalloutEditor
                 list.Add(new Spot { Source = w.Key.Item1, Tile = w.Key.Item2 });
             }
             return count.Count < 150 ? null : line;
+        }
+
+        /// <summary>
+        /// Links that reach or leave a piece on a side where the originals almost never do. The tall corner piece has a black
+        /// strip below it, which the cliff before it hides only when that cliff stands three or four rows further down.
+        /// </summary>
+        private static HashSet<(int, int, int, int)> OddJoins(Dictionary<(int, int, int, int), int> count)
+        {
+            var found = new HashSet<(int, int, int, int)>();
+            foreach (var into in count.GroupBy(c => c.Key.Item2).Concat(count.GroupBy(c => 1000 + c.Key.Item1 / 2)))
+            {
+                int all = into.Sum(c => c.Value);
+                if (all < 12) continue;
+                foreach (var c in into)
+                    if (into.Where(o => o.Key.Item3 == c.Key.Item3 && Math.Abs(o.Key.Item4 - c.Key.Item4) <= 1).Sum(o => o.Value) * 10 < all) found.Add(c.Key);
+            }
+            return found;
+        }
+
+        /// <summary>
+        /// The tall piece at a right corner: in the originals the side wall hides its upper part, and the front edge runs on behind it.
+        /// In a line without that second edge it would stand up out of the front edge like a pillar.
+        /// </summary>
+        private HashSet<int> Pillars(GameArt art, Dictionary<(int, int, int, int), int> count)
+        {
+            var found = new HashSet<int>();
+            if (art == null || Pieces.Count == 0) return found;
+            List<int> heights = Pieces.Select(p => art.GetObjectFrame(p.Fid, p.Rotation, 0)?.Height ?? 0).ToList();
+            int usual = heights.OrderBy(h => h).ElementAt(heights.Count / 2);
+            foreach (var into in count.GroupBy(c => c.Key.Item2))
+                if (heights[into.Key] * 4 > usual * 5 && into.Where(c => Math.Abs(c.Key.Item4) <= 1).Sum(c => c.Value) * 2 > into.Sum(c => c.Value)) found.Add(into.Key);
+            return found;
         }
 
         /// <summary>True when the pictures of two pieces that follow each other leave a slit between them.</summary>

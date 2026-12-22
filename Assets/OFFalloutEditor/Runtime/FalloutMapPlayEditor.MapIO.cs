@@ -132,6 +132,7 @@ namespace OFFalloutEditor
                 gameFs = vfs;
                 DialogueFit.UseFont(gameFs.FileExists("font1.aaf") ? gameFs.ReadFile("font1.aaf") : null);
                 mapIndexLookup = null;
+                mapNumbers = null;
                 if (!keepGameEdits) ForgetGameEdits();
                 vfs = null;
                 protos = db;
@@ -218,6 +219,12 @@ namespace OFFalloutEditor
                         int built = obj.Data.Length > 2 ? obj.Data[2] : -1;
                         obj.Data = new[] { obj.Data.Length > 0 ? obj.Data[0] : 0, built };
                     }
+                }
+                else if (subtype == 1 && PidUtil.TypeOf(obj.Pid) == (int)ObjectType.Scenery && obj.Data.Length > 2)
+                {
+                    int first = obj.Data[1]; // stairs: the map and the place change places
+                    obj.Data[1] = obj.Data[2];
+                    obj.Data[2] = first;
                 }
             }
             map.Version = newVersion;

@@ -13,6 +13,8 @@ namespace OFFalloutEditor
         public const int Keep = -1, MaxAmount = 35;
         /// <summary>Patches from this many squares on are large, and small under the other one.</summary>
         private const int Large = 100, Small = 25;
+        /// <summary>How far from a road the new ground may change to join it.</summary>
+        private const int Near = 5;
 
         public static int Floor(uint value) { return (int)(value & 0x0FFF); }
         public static bool IsEmpty(uint value) { return Floor(value) <= MapConstants.NoTile; }
@@ -26,6 +28,27 @@ namespace OFFalloutEditor
         public static int[] Copy(uint[] now, uint[] from, bool onlyEmpty)
         {
             return Enumerable.Range(0, now.Length).Select(s => onlyEmpty && (!IsEmpty(now[s]) || IsEmpty(from[s])) ? Keep : IsEmpty(from[s]) ? MapConstants.NoTile : Floor(from[s])).ToArray();
+        }
+
+        /// <summary>
+        /// Gives the filled squares beside roads and sidewalks that were there the broken edges of the game. The tiles hold the
+        /// finished fill; floor says which squares are new. Returns the squares changed.
+        /// </summary>
+        public static int JoinRoads(uint[] tiles, int[] floor, RoadTiles roads, SandBlock sand, int seed)
+        {
+            var painter = new RoadPainter(roads, sand, tiles, new Random(seed));
+            for (int s = 0; s < floor.Length; s++)
+            {
+                if (floor[s] != Keep) continue;
+                string corners = roads.CornersOf(Floor(tiles[s]));
+                if (corners == null || RoadTiles.AllGround(corners)) continue;
+                // Only the squares near what was there: a whole level would take too long while a slider is dragged.
+                for (int y = Math.Max(0, s / 100 - Near); y <= Math.Min(99, s / 100 + Near); y++)
+                    for (int x = Math.Max(0, s % 100 - Near); x <= Math.Min(99, s % 100 + Near); x++)
+                        if (floor[y * 100 + x] != Keep) painter.Join(y * 100 + x);
+            }
+            painter.Lay();
+            return painter.Finish().Count;
         }
 
         /// <summary>

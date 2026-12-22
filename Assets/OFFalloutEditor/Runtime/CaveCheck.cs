@@ -118,6 +118,31 @@ namespace OFFalloutEditor
             return bare;
         }
 
+        /// <summary>Small spots of rock top that can be seen between the floor and a cliff, close to where people walk.</summary>
+        public static int DarkSpots(FalloutMap map, int elevation, ProtoDatabase db, GameArt art, HashSet<int> rock, HashSet<int> walk)
+        {
+            return Seen(map, elevation, db, art, rock, out _).SmallPatches(false, CaveBrush.Around(walk.Select(CaveBrush.SquareOf).Distinct(), 2), 40).Count;
+        }
+
+        private static CavePicture Seen(FalloutMap map, int elevation, ProtoDatabase db, GameArt art, HashSet<int> rock, out List<int> squares)
+        {
+            var picture = new CavePicture();
+            squares = Enumerable.Range(0, 10000).Where(s => { int t = (int)(map.Tiles[elevation][s] & 0x0FFF); return t > 1 && !rock.Contains(t); }).ToList();
+            foreach (int s in squares) picture.AddFloor(s);
+            foreach (MapObject o in map.Objects[elevation].Where(o => o.Tile >= 0 && (o.ObjectType == ObjectType.Wall || o.ObjectType == ObjectType.Scenery) && !BuildingTemplate.IsBlocker(db, o.Pid) && !BuildingTemplate.IsHiddenWall(o.Pid)))
+                picture.AddObject(o, o.Tile, art);
+            return picture;
+        }
+
+        /// <summary>Patches of floor that show on top of the rock, where nobody can stand, such as on a pillar of rock in a room.</summary>
+        public static int FloorOnRock(FalloutMap map, int elevation, ProtoDatabase db, GameArt art, HashSet<int> rock, HashSet<int> walk)
+        {
+            CavePicture picture = Seen(map, elevation, db, art, rock, out List<int> squares);
+            var stand = new HashSet<int>();
+            foreach (int s in walk.Select(CaveBrush.SquareOf).Distinct()) CavePicture.Diamond(s, p => stand.Add(p));
+            return picture.SmallPatches(true, squares, 150, 9000).Count(p => !p.Pixels.Any(stand.Contains));
+        }
+
         /// <summary>The walkable hexes whose centre lies under a solid pixel of an object.</summary>
         public static IEnumerable<int> Under(MapObject o, GameArt art, HashSet<int> walk)
         {

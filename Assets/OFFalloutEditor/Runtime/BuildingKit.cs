@@ -14,6 +14,8 @@ namespace OFFalloutEditor
         public const int Back = 0, Front = 1, Left = 2, Right = 3;
 
         public string Key = "", Label = "";
+        /// <summary>Made from one of your own tilesets.</summary>
+        public bool IsOwn { get { return Key.StartsWith("own:", StringComparison.Ordinal); } }
         /// <summary>Wall art by side. Rows are written as "wide narrow" pairs.</summary>
         public readonly string[][] Walls = new string[4][];
         /// <summary>Corner art: back left, back right, front left, front right.</summary>
@@ -26,10 +28,14 @@ namespace OFFalloutEditor
         public string[] Openings = new string[0];
         /// <summary>Doors, and windows that are scenery.</summary>
         public string[] Doors = new string[0];
+        /// <summary>Rounded ends: the piece below a standing wall, and the one that touches a standing wall on its right. Null for most styles.</summary>
+        public string FromAbove, ToRight;
         /// <summary>First hex of the left and right walls below the back corners.</summary>
         public int LeftStart = 2, RightStart = 2;
         /// <summary>Rounded adobe walls: the narrow front pieces stand one row further out, and the corners differ.</summary>
         public bool Adobe;
+        /// <summary>The pieces where walls meet; null when the style has none (your own tilesets).</summary>
+        public BuildingJoints Joints;
         /// <summary>Which of the openings and doors are windows. The table of the game's own window art unless a tileset brings its own.</summary>
         public HashSet<string> WindowArt = BuildingKits.WindowArt;
 
@@ -66,8 +72,9 @@ namespace OFFalloutEditor
         {
             var needed = Walls.SelectMany(w => w).Concat(Corners).Concat(FrontFirst == null ? new string[0] : new[] { FrontFirst }).Distinct().ToList();
             if (needed.Any(n => !byArt.ContainsKey(n))) return false;
-            foreach (string n in needed.Concat(Extra).Concat(Openings).Concat(Doors).Distinct())
+            foreach (string n in needed.Concat(Extra).Concat(Openings).Concat(Doors).Concat(Joints == null ? new string[0] : Joints.Names).Distinct())
                 if (byArt.TryGetValue(n, out ProtoInfo p)) { Protos[n] = p; all.Add(p.Pid); }
+            if (Joints != null) foreach (string n in BuildingGlass.Panes) if (byArt.TryGetValue(n, out ProtoInfo p)) { Protos[n] = p; all.Add(p.Pid); }
             foreach (string n in Openings) if (Protos.TryGetValue(n, out ProtoInfo p)) openings.Add(p.Pid);
             foreach (string n in Doors) if (Protos.TryGetValue(n, out ProtoInfo p)) doors.Add(p.Pid);
             foreach (string n in Openings.Concat(Doors)) if (WindowArt.Contains(n) && Protos.TryGetValue(n, out ProtoInfo p)) windows.Add(p.Pid);
@@ -81,6 +88,16 @@ namespace OFFalloutEditor
             return true;
         }
 
+        /// <summary>The piece where walls meet, or null when the style or the game has none.</summary>
+        public string JointAt(int arms, bool facesRoom)
+        {
+            string n = Joints == null ? null : Joints.At(arms, facesRoom);
+            // Your own styles have only their four corners.
+            int corner = Joints != null || Adobe ? -1 : Array.IndexOf(BuildingJoints.Corners, arms);
+            if (corner >= 0) return Corners[corner];
+            return n != null && n.Split('+').All(Protos.ContainsKey) ? n : null;
+        }
+
         /// <summary>True for a piece this style itself draws (not only accepts).</summary>
         public bool Draws(int pid) { return drawn.Contains(pid); }
 
@@ -91,7 +108,7 @@ namespace OFFalloutEditor
             foreach (ProtoInfo p in db.Catalog)
             {
                 int type = PidUtil.TypeOf(p.Pid);
-                if (type != (int)ObjectType.Wall && !BuildingTemplate.IsDoor(db, p.Pid) && !BuildingTemplate.IsWindowDecor(db, p.Pid)) continue;
+                if (type != (int)ObjectType.Wall && !BuildingTemplate.IsDoor(db, p.Pid) && !BuildingTemplate.IsWindowDecor(db, p.Pid) && !BuildingGlass.IsPane(db, p.Pid)) continue;
                 string file = art.ResolveObjectArt(p.Fid);
                 if (string.IsNullOrEmpty(file)) continue;
                 string name = Path.GetFileNameWithoutExtension(file).ToLowerInvariant();

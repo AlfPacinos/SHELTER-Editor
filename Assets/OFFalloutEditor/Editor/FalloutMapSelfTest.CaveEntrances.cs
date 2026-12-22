@@ -20,7 +20,8 @@ namespace OFFalloutEditor
                     var plan = new CavePlan();
                     for (int y = 8; y <= 11; y++) for (int x = 8; x <= 11; x++) plan.PaintCells(x, y, 1, CavePlan.Floor);
                     // The entrance lies on the side of the room it opens to; a ladder stands in the room.
-                    int d = mouth.Dir, ex = d == 0 ? 36 : d == 1 ? 63 : 50, ey = d == 2 ? 36 : d == 3 ? 63 : 50;
+                    // A mouth with sand brings its own passage, which starts at the wall of the room.
+                    int d = mouth.Dir, ex = mouth.HasSand ? (d == 0 ? 39 - mouth.Squares.Max(s => s.dx) : 60 - mouth.Squares.Min(s => s.dx)) : d == 0 ? 36 : d == 1 ? 63 : 50, ey = d == 2 ? 36 : d == 3 ? 63 : 50;
                     plan.PlaceEntrance(mouth, ex, ey);
                     var map = FalloutMap.CreateNew("CAVEWAY.MAP", FalloutGame.Fallout2);
                     CaveGenerator.Generate(map, 0, db, kit, plan, 3, null, out int start, art, modules);

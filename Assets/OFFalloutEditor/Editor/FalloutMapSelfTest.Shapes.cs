@@ -15,6 +15,7 @@ namespace OFFalloutEditor
             {
                 var art = new GameArt(vfs);
                 ProtoDatabase db = ProtoDatabase.Load(vfs);
+                TestConnect(vfs, db, art);
                 var random = new Random(5);
 
                 // Hex neighbours: 6 different hexes around any hex, whatever its column.
@@ -64,9 +65,14 @@ namespace OFFalloutEditor
                     SaveBuildingShot(map, art, "cave_" + style.Maps.First(), BuildingGeometry.Hx(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), BuildingGeometry.Hy(CaveBrush.HexesOfSquare(50 * 100 + 50).First()), 0.55f, false);
                 }
 
+                TestGroups(vfs, db, art, blend);
                 TestCavePlanner(db, art, caves);
                 TestCaveLine(db, art, caves);
                 TestCaveEntrances(db, art, caves);
+                TestCaveMouthGround(db, art, caves);
+                TestJoinedTools(db, art, caves);
+                TestCaveIslands(db, art, caves);
+                TestRandomCaves(db, art, caves);
                 TestCaveTilesets(vfs, db, art, caves);
                 TestCaveModules(db, art, caves);
 
@@ -83,6 +89,7 @@ namespace OFFalloutEditor
                 // Ruins: pieces of buildings cut from the city maps, placed as exact copies.
                 RuinFragments ruins = RuinFragments.Learn(vfs, db, art);
                 Lines.Add("INFO ruin pieces: " + string.Join(", ", ruins.Fragments.Take(8).Select(f => f.Label)));
+                TestRuins(db, art, blend, ruins);
                 Check(ruins.Fragments.Count > 5, "Ruin pieces are cut from the city maps (" + ruins.Fragments.Count + ")");
                 if (ruins.Fragments.Count > 5)
                 {
@@ -93,7 +100,7 @@ namespace OFFalloutEditor
                     for (int i = 0; i < spots.Length; i++)
                     {
                         RuinFragments.Fragment f = ruins.Fragments[i * 3 % ruins.Fragments.Count];
-                        BuildingEdit placed = ruins.Place(map, 0, f, spots[i].Item1, spots[i].Item2);
+                        BuildingEdit placed = ruins.Place(map, 0, f, (spots[i].Item1 - f.Hx0, spots[i].Item2 - f.Hy0));
                         walls += f.Walls;
                         Check(placed.Done, placed.Message);
                     }

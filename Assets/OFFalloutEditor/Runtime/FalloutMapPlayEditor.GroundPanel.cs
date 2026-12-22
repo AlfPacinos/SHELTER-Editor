@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>The Fill the ground panel, under the Ground tools of the Build tab.</summary>
+    /// <summary>The Fill the ground panel, in the Build tab.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private bool groundOpen, groundStale;
@@ -19,7 +19,6 @@ namespace OFFalloutEditor
             if (!groundOpen || moduleEdit != null) return;
             GUILayout.BeginVertical(panelStyle);
             GUILayout.Label("Fill the ground", accentStyle);
-            Mini("(work in progress)");
             if (Names == null) Box("Load the game folder first: the grounds are made of the game's own tiles.");
             else
             {

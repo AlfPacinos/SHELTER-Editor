@@ -133,16 +133,25 @@ namespace OFFalloutEditor
                 statusMessage = redo ? "Nothing to redo." : "Nothing to undo.";
                 return;
             }
-            int selectedId = selectedObject != null ? selectedObject.Id : -1;
+            MapObject was = selectedObject;
             map = restored;
             if (history.RestoredEdges != null) edges = history.RestoredEdges;
-            selectedObject = selectedId >= 0 ? map.AllTopLevelObjects().FirstOrDefault(o => o.Id == selectedId) : null;
+            selectedObject = SameObject(was);
             transferTarget = null;
             if (!map.HasElevation(activeElevation) && map.PresentElevations().Length > 0) activeElevation = map.PresentElevations()[0];
             MapEdgeFile.EnsureBlocks(edges, map);
             dirty = true;
             statusMessage = redo ? "Redo." : "Undo.";
             RefreshCanvas();
+        }
+
+        /// <summary>The object in the map that is open now. Many objects of the game share an id, so the place counts too. Null when it is not clear.</summary>
+        private MapObject SameObject(MapObject was)
+        {
+            if (was == null) return null;
+            List<MapObject> same = map.AllTopLevelObjects().Where(o => o.Id == was.Id && o.Pid == was.Pid).ToList();
+            List<MapObject> there = same.Where(o => o.Tile == was.Tile && o.Elevation == was.Elevation).ToList();
+            return there.Count == 1 ? there[0] : there.Count == 0 && same.Count == 1 ? same[0] : null;
         }
 
         /// <summary>Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes, when no text field has focus.</summary>
@@ -209,12 +218,14 @@ namespace OFFalloutEditor
         {
             KeepUnsavedMap(RecoveryDir);
             canvas.Dispose();
+            linkCanvas.Dispose();
             thumbs.Clear();
             DisposeTheme();
             ClearMapPreview();
             ResetWorldMap();
             ForgetHeadPictures();
             DropCharacterPictures();
+            DropGhost();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
             if (gameFs != null)
             {

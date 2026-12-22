@@ -31,6 +31,8 @@ namespace OFFalloutEditor
                 Check(styles.Count == BuildingKits.All().Count, "Every building style is found in the game (" + styles.Count + " in " + ms + " ms): " + string.Join(", ", styles.Select(s => s.Label)));
                 foreach (BuildingTemplate t in styles) TestStyle(db, art, styles, t);
                 foreach (BuildingTemplate t in styles) TestWallLines(db, art, t);
+                TestBuildingDefects(db, art, styles);
+                TestBuildingRooms(db, art, styles);
                 TestMerge(db, art, styles);
                 TestBlockersKeep(db, art, styles);
                 TestTilesets(vfs, db, art, styles);
@@ -51,7 +53,7 @@ namespace OFFalloutEditor
             Dictionary<string, ProtoInfo> byArt = BuildingKit.IndexArt(db, art);
             var missing = new List<string>();
             foreach (BuildingKit k in BuildingKits.All())
-                missing.AddRange(k.Walls.SelectMany(w => w).Concat(k.Corners).Concat(k.Extra).Concat(k.Openings).Concat(k.Doors).Where(n => !byArt.ContainsKey(n)).Select(n => k.Key + ":" + n));
+                missing.AddRange(k.Walls.SelectMany(w => w).Concat(k.Corners).Concat(k.Extra).Concat(k.Openings).Concat(k.Doors).Concat(k.Joints == null ? new string[0] : k.Joints.Names).Where(n => !byArt.ContainsKey(n)).Select(n => k.Key + ":" + n));
             Check(missing.Count == 0, "Every sprite in the building style table exists in the game" + (missing.Count == 0 ? "" : ", missing: " + string.Join(" ", missing.Distinct())));
         }
 

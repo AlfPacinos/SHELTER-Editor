@@ -27,6 +27,7 @@ namespace OFFalloutEditor
             public string Status { get { return Get<string>("statusMessage"); } }
             public T Get<T>(string name) { return (T)typeof(FalloutMapPlayEditor).GetField(name, Any).GetValue(ed); }
             public void Set(string name, object value) { typeof(FalloutMapPlayEditor).GetField(name, Any).SetValue(ed, value); }
+            public void SetTool(string mode) { FieldInfo f = typeof(FalloutMapPlayEditor).GetField("tool", Any); f.SetValue(ed, Enum.Parse(f.FieldType, mode)); }
             public object Call(string name, params object[] args) { return typeof(FalloutMapPlayEditor).GetMethod(name, Any).Invoke(ed, args); }
             public MapObject Place(ProtoInfo p, int tile)
             {
@@ -208,7 +209,7 @@ namespace OFFalloutEditor
                     RuinFragments.Fragment f = ruins.Fragments[i];
                     var plain = FalloutMap.CreateNew("PLAIN.MAP", FalloutGame.Fallout2);
                     plain.EnteringTile = 0;
-                    ruins.Place(plain, 0, f, 100 - (f.Hx1 - f.Hx0) / 2, 100 - (f.Hy1 - f.Hy0) / 2);
+                    ruins.Place(plain, 0, f, RuinFragments.MoveTo(f, home));
                     FalloutMap with = FalloutMap.CreateNew("WITH.MAP", FalloutGame.Fallout2);
                     with.EnteringTile = 0;
                     hand.Set("map", with); hand.Set("ruinIndex", i);

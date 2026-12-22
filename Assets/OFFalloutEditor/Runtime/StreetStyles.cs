@@ -5,120 +5,67 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// Streets as the game's maps lay them out: a band of road tiles with a band of curb (sidewalk) tiles on each side,
-    /// such as New Reno's 2 curb + 5 road + 2 curb. Learned per direction, so each curb tile faces the road the right way.
+    /// Streets as the game's towns have them: a road between two sidewalks two squares wide, with a yellow line on the wide
+    /// ones, round corners where streets meet and broken ends in the desert. Drawn with RoadPainter; roads of the user are
+    /// laid tile by tile.
     /// </summary>
     public sealed partial class StreetStyles
     {
+        /// <summary>The tiles across a street, for one direction.</summary>
         public sealed class Profile
         {
-            public string Road = "", Side = "";
-            public int Dir, Left, Width, Right, Count;
-            /// <summary>Per cross offset and along parity: tile -> count.</summary>
-            public Dictionary<int, int>[,] Tiles;
-            /// <summary>For roads of the user: the tile of each place, "Repeat" rows of Span tiles, and which tiles are road.</summary>
+            public string Side = "", Name = "";
+            public int Dir, Left, Width, Right;
+            /// <summary>The tile of each place, "Repeat" rows of Span tiles.</summary>
             public int[] Fixed;
             public int Repeat = 1;
+            /// <summary>For roads of the user: which tiles are road.</summary>
             public readonly HashSet<int> RoadTiles = new HashSet<int>();
+            public bool Line, Worn;
             public int Span { get { return Left + Width + Right; } }
-            public string Label { get { return Fixed != null ? "* " + Side : Road + " with " + Side + " (" + Width + " wide)"; } }
+            public string Label { get { return Name.Length > 0 ? Name : "* " + Side; } }
+            public int Usual(int across, int along) { return Fixed[along % Repeat * Span + across]; }
         }
 
-        private readonly TileBlend blend;
-        private readonly Dictionary<string, Profile> profiles = new Dictionary<string, Profile>();
+        private const int Sidewalk = 2;
+        private static readonly (string name, int width, bool line, bool worn)[] Made =
+        {
+            ("Street with yellow line, 5 wide", 5, true, false), ("Street, 5 wide", 5, false, false), ("Side street, 3 wide", 3, false, false),
+            ("Main street with yellow line, 7 wide", 7, true, false), ("Old street, 5 wide, worn by sand", 5, true, true), ("Old side street, 3 wide, worn by sand", 3, false, true)
+        };
 
-        public StreetStyles(TileBlend blend) { this.blend = blend; }
+        private readonly RoadTiles table;
+        private readonly SandBlock sand;
+        private readonly Dictionary<string, Profile[]> made = new Dictionary<string, Profile[]>();
+
+        public StreetStyles(RoadTiles table, SandBlock sand)
+        {
+            this.table = table; this.sand = sand;
+            // No street without all its tiles.
+            if (table == null || !new[] { "RRRR", "CCCC", "CKCK", "KCKC", "CCKK", "KKCC", "KRKR", "RKRK", "KKRR", "RRKK" }.All(table.Has)) return;
+            foreach (var m in Made) made[m.name] = new[] { Make(m.name, 0, m.width, m.line, m.worn), Make(m.name, 1, m.width, m.line, m.worn) };
+        }
+
+        private Profile Make(string name, int dir, int width, bool line, bool worn)
+        {
+            var p = new Profile { Name = name, Side = name, Dir = dir, Left = Sidewalk, Width = width, Right = Sidewalk, Line = line && table.Lines[dir].Length > 0, Worn = worn };
+            string[] across = dir == 0 ? new[] { "CCCC", "CCKK", "KKRR", "RRRR", "RRKK", "KKCC" } : new[] { "CCCC", "CKCK", "KRKR", "RRRR", "RKRK", "KCKC" };
+            p.Fixed = Enumerable.Range(0, p.Span).Select(i => i == Sidewalk + width / 2 && p.Line ? table.Lines[dir][0]
+                : table.Usual(across[i < Sidewalk - 1 || i > Sidewalk + width ? 0 : i == Sidewalk - 1 ? 1 : i == Sidewalk ? 2 : i == Sidewalk + width - 1 ? 4 : i == Sidewalk + width ? 5 : 3])).ToArray();
+            return p;
+        }
 
         private static int Sq(int dir, int along, int cross) { return dir == 0 ? cross * 100 + along : along * 100 + cross; }
 
-        public void Add(uint[] tiles)
-        {
-            var fams = new string[100];
-            for (int dir = 0; dir < 2; dir++)
-                for (int along = 1; along < 99; along++)
-                {
-                    for (int c = 0; c < 100; c++) fams[c] = Fam(tiles, Sq(dir, along, c));
-                    var runs = new List<(int start, int end, string fam)>();
-                    for (int c = 0; c < 100;)
-                    {
-                        int end = c;
-                        while (end + 1 < 100 && fams[end + 1] == fams[c]) end++;
-                        runs.Add((c, end, fams[c]));
-                        c = end + 1;
-                    }
-                    // A road: 3 to 8 squares between two runs of the same side tiles (curbs), mostly of one family;
-                    // lane marks and cracks in it are other families.
-                    for (int i = 0; i < runs.Count; i++)
-                    {
-                        string side = runs[i].fam;
-                        if (side.Length == 0) continue;
-                        for (int j = i + 2; j < runs.Count; j++)
-                        {
-                            int gapStart = runs[i].end + 1, gapEnd = runs[j].start - 1, w = gapEnd - gapStart + 1;
-                            if (w > 8) break;
-                            if (runs[j].fam != side) continue;
-                            if (w < 3) break;
-                            var inGap = Enumerable.Range(gapStart, w).Select(c => fams[c]).ToList();
-                            if (inGap.Any(f => f.Length == 0 || f == side)) break;
-                            var top = inGap.GroupBy(f => f).OrderByDescending(g => g.Count()).First();
-                            if (top.Count() * 10 < w * 6) break;
-                            int mid = gapStart + w / 2;
-                            if (Fam(tiles, Sq(dir, along + 1, mid)) == fams[mid] && Fam(tiles, Sq(dir, along - 1, mid)) == fams[mid])
-                            {
-                                int left = Math.Min(3, runs[i].end - runs[i].start + 1), right = Math.Min(3, runs[j].end - runs[j].start + 1);
-                                Record(tiles, dir, along, gapStart - left, top.Key, side, left, w, right);
-                            }
-                            break;
-                        }
-                    }
-                }
-        }
-
-        private string Fam(uint[] tiles, int s)
-        {
-            int t = (int)(tiles[s] & 0x0FFF);
-            return t <= 1 ? "" : blend.FamilyOfTile(t);
-        }
-
-        private void Record(uint[] tiles, int dir, int along, int start, string road, string side, int left, int width, int right)
-        {
-            string key = road + "|" + side + "|" + dir + "|" + left + "|" + width + "|" + right;
-            if (!profiles.TryGetValue(key, out Profile p))
-            {
-                p = new Profile { Road = road, Side = side, Dir = dir, Left = left, Width = width, Right = right };
-                p.Tiles = new Dictionary<int, int>[p.Span, 2];
-                for (int i = 0; i < p.Span; i++) { p.Tiles[i, 0] = new Dictionary<int, int>(); p.Tiles[i, 1] = new Dictionary<int, int>(); }
-                profiles[key] = p;
-            }
-            p.Count++;
-            for (int i = 0; i < p.Span; i++)
-            {
-                int t = (int)(tiles[Sq(dir, along, start + i)] & 0x0FFF);
-                var d = p.Tiles[i, along & 1];
-                d[t] = d.TryGetValue(t, out int n) ? n + 1 : 1;
-            }
-        }
-
-        /// <summary>Street kinds (road and side families) seen often enough in both directions, most used first.</summary>
-        public List<string> Kinds()
-        {
-            return OwnKinds.Concat(profiles.Values.GroupBy(p => p.Road + "|" + p.Side)
-                .Where(g => g.Any(p => p.Dir == 0 && p.Count >= 8) && g.Any(p => p.Dir == 1 && p.Count >= 8))
-                .OrderBy(g => g.First().Road.Contains("road") ? 0 : 1).ThenByDescending(g => g.Sum(p => p.Count)).Select(g => g.Key)).ToList();
-        }
+        /// <summary>The names of the streets to draw: those of the user first.</summary>
+        public List<string> Kinds() { return OwnKinds.Concat(made.Keys).ToList(); }
 
         public Profile Best(string kind, int dir)
         {
-            if (own.TryGetValue(kind ?? "", out Profile[] mine)) return mine[dir];
-            return profiles.Values.Where(p => p.Road + "|" + p.Side == kind && p.Dir == dir && p.Left > 0 && p.Right > 0)
-                .OrderByDescending(p => p.Count).FirstOrDefault();
+            return own.TryGetValue(kind ?? "", out Profile[] mine) || made.TryGetValue(kind ?? "", out mine) ? mine[dir] : null;
         }
 
-        public string Label(string kind)
-        {
-            Profile p = Best(kind, 0) ?? Best(kind, 1);
-            return p != null ? p.Label : kind;
-        }
+        public string Label(string kind) { Profile p = Best(kind, 0); return p != null ? p.Label : kind; }
 
         /// <summary>The road band (along a row or a column of squares) a drag from one square to another covers.</summary>
         public static void Line(int fromSquare, int toSquare, out int dir, out int along0, out int along1, out int cross)
@@ -145,42 +92,77 @@ namespace OFFalloutEditor
         }
 
         /// <summary>
-        /// Draws a street centred on the drag. Where it crosses a street of the same kind, the road goes on and the curb
-        /// is left out, so streets join into crossings. Returns the squares changed.
+        /// Draws a street centred on the drag. Where it meets another road, the road goes on and the curbs turn round the corner.
+        /// Returns the squares changed.
         /// </summary>
         public int Draw(FalloutMap map, int elevation, string kind, int fromSquare, int toSquare, Random random)
         {
             Line(fromSquare, toSquare, out int dir, out int a0, out int a1, out int cross);
             Profile p = Best(kind, dir);
             if (p == null) return 0;
-            int start = cross - p.Left - p.Width / 2, changed = 0;
+            map.EnsureElevation(elevation);
             uint[] tiles = map.Tiles[elevation];
-            for (int a = a0; a <= a1; a++)
-                for (int i = 0; i < p.Span; i++)
-                {
-                    int c = start + i;
-                    if (c < 0 || c >= 100) continue;
-                    int s = Sq(dir, a, c);
-                    bool roadPart = i >= p.Left && i < p.Left + p.Width;
-                    if (!roadPart && (p.Fixed != null ? p.RoadTiles.Contains((int)(tiles[s] & 0x0FFF)) : Fam(tiles, s) == p.Road)) continue;
-                    int tile = p.Fixed != null ? p.Fixed[a % p.Repeat * p.Span + i] : Pick(p.Tiles[i, a & 1], random, roadPart);
-                    if (tile <= 1) continue;
-                    map.SetTileArtId(elevation, s, false, tile, 0, true);
-                    changed++;
-                }
-            return changed;
+            return IsOwn(kind) ? DrawOwn(tiles, p, a0, a1, cross) : DrawMade(tiles, p, a0, a1, cross, random);
         }
 
-        /// <summary>A tile for one square: the usual one for curbs; for the road a mix, as the maps have (cracks, lane marks).</summary>
-        private static int Pick(Dictionary<int, int> counts, Random random, bool mix)
+        private int DrawMade(uint[] tiles, Profile p, int a0, int a1, int cross, Random random)
         {
-            if (counts.Count == 0) return -1;
-            if (!mix) return counts.OrderByDescending(kv => kv.Value).First().Key;
-            int total = counts.Values.Sum();
-            var usable = counts.Where(kv => kv.Value * 10 >= total).ToList();
-            int roll = random.Next(usable.Sum(kv => kv.Value));
-            foreach (var kv in usable) { roll -= kv.Value; if (roll < 0) return kv.Key; }
-            return usable[0].Key;
+            var painter = new RoadPainter(table, sand, tiles, random);
+            int dir = p.Dir, half = p.Width / 2, r0 = cross - half, r1 = r0 + p.Width - 1;
+            // An end on another road that stops there too makes a bend: the road goes on to the far side of the other one.
+            int b0 = a0 - Bend(painter, dir, a0, -1, cross), b1 = a1 + Bend(painter, dir, a1, 1, cross);
+            int c0 = b0 < a0 ? b0 - p.Left : a0, c1 = b1 > a1 ? b1 + p.Right : a1;
+            for (int a = Math.Max(0, c0); a <= Math.Min(99, c1); a++)
+                for (int c = Math.Max(0, r0 - p.Left); c <= Math.Min(99, r1 + p.Right); c++)
+                {
+                    int s = Sq(dir, a, c);
+                    if (a >= b0 && a <= b1 && c >= r0 && c <= r1) painter.Set(s, 'R');
+                    else if (!painter.IsRoad(s)) painter.Set(s, 'C');
+                }
+            painter.Lay();
+            if (p.Worn) Wear(painter, dir, a0, a1, r0 - p.Left, r1 + p.Right, random);
+            List<int> changed = painter.Finish();
+            if (p.Line)
+                for (int a = Math.Max(0, a0); a <= Math.Min(99, a1); a++)
+                {
+                    // Only where both curbs run beside the road, so the line stops at a crossing.
+                    int s = Sq(dir, a, cross);
+                    if (Line(painter, dir, a, r0) && Line(painter, dir, a, r1 + 1) && (int)(tiles[s] & 0x0FFF) is int now && table.CornersOf(now) == "RRRR")
+                        tiles[s] = tiles[s] & 0xFFFFF000u | (uint)table.Lines[dir][random.Next(table.Lines[dir].Length)];
+                }
+            return changed.Count;
+        }
+
+        /// <summary>True when the curb runs along this side of the road here.</summary>
+        private static bool Line(RoadPainter painter, int dir, int along, int side)
+        {
+            return dir == 0 ? painter.CornerAt(along, side) == 'K' && painter.CornerAt(along + 1, side) == 'K' : painter.CornerAt(side, along) == 'K' && painter.CornerAt(side, along + 1) == 'K';
+        }
+
+        /// <summary>How far a street goes on over the road it ends on: up to the far side when that is near, else not at all.</summary>
+        private static int Bend(RoadPainter painter, int dir, int end, int step, int cross)
+        {
+            if (cross < 0 || cross > 99 || !painter.IsRoad(Sq(dir, end, cross))) return 0;
+            for (int n = 1; n <= 4; n++)
+            {
+                int a = end + n * step;
+                if (a < 0 || a > 99) return 0;
+                if (!painter.IsRoad(Sq(dir, a, cross))) return n - 1;
+            }
+            return 0;
+        }
+
+        /// <summary>Takes patches out of a street, as in the ruined towns: sand lies over it there. Its ends are ragged.</summary>
+        private static void Wear(RoadPainter painter, int dir, int a0, int a1, int c0, int c1, Random random)
+        {
+            void Take(int a, int c) { if (a >= 0 && c >= 0 && a <= 100 && c <= 100) painter.Wear(dir == 0 ? RoadPainter.Corner(a, c) : RoadPainter.Corner(c, a)); }
+            int patches = (a1 - a0 + 1) * (c1 - c0 + 1) / 28;
+            for (int i = 0; i < patches; i++)
+            {
+                int a = random.Next(a0, a1 + 2), c = random.Next(c0, c1 + 2);
+                for (int n = random.Next(2, 8); n > 0; n--) { Take(a, c); if (random.Next(2) == 0) a += random.Next(3) - 1; else c += random.Next(3) - 1; }
+            }
+            for (int c = c0; c <= c1 + 1; c++) { if (random.Next(5) < 2) Take(a0, c); if (random.Next(5) < 2) Take(a1 + 1, c); }
         }
     }
 }

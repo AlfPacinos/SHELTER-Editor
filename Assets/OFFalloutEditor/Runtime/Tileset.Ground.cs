@@ -66,7 +66,7 @@ namespace OFFalloutEditor
                 if (r.Tiles.Names.Any(n => n.Length == 0)) problems.Add("The " + (dir == 0 ? "first" : "second") + " direction has an empty slot.");
                 if (r.Tiles.W - r.Left - r.Right < 1) problems.Add("The " + (dir == 0 ? "first" : "second") + " direction has no road between its curbs.");
                 Missing(r.Tiles.Names.Where(n => n.Length > 0 && !names.Tiles.ContainsKey(n)), "tiles", problems);
-                var p = new StreetStyles.Profile { Road = "own", Side = Name, Dir = dir, Left = r.Left, Right = r.Right, Width = r.Tiles.W - r.Left - r.Right, Count = 1, Repeat = r.Tiles.H, Fixed = r.Tiles.Names.Select(names.Tile).ToArray() };
+                var p = new StreetStyles.Profile { Side = Name, Dir = dir, Left = r.Left, Right = r.Right, Width = r.Tiles.W - r.Left - r.Right, Repeat = r.Tiles.H, Fixed = r.Tiles.Names.Select(names.Tile).ToArray() };
                 for (int a = 0; a < r.Tiles.H; a++) for (int i = r.Left; i < r.Left + p.Width; i++) p.RoadTiles.Add(p.Fixed[a * r.Tiles.W + i]);
                 // A tile used for both curb and road cannot tell a crossing.
                 for (int a = 0; a < r.Tiles.H; a++) for (int i = 0; i < r.Tiles.W; i++) if (i < r.Left || i >= r.Left + p.Width) p.RoadTiles.Remove(p.Fixed[a * r.Tiles.W + i]);

@@ -20,16 +20,23 @@ namespace OFFalloutEditor
         }
 
         public static bool IsOwn(string kind) { return kind != null && kind.StartsWith("own|"); }
-    }
 
-    /// <summary>The tile a street of the game has most often at a place across it.</summary>
-    internal static class StreetProfileTools
-    {
-        public static int Usual(this StreetStyles.Profile p, int across, int along)
+        /// <summary>Lays the tiles of the user's road. On another of its kind the road goes on and the curb is left out.</summary>
+        private static int DrawOwn(uint[] tiles, Profile p, int a0, int a1, int cross)
         {
-            if (p.Fixed != null) return p.Fixed[along % p.Repeat * p.Span + across];
-            Dictionary<int, int> counts = p.Tiles[across, along & 1];
-            return counts.Count == 0 ? MapConstants.NoTile : counts.OrderByDescending(kv => kv.Value).First().Key;
+            int start = cross - p.Left - p.Width / 2, changed = 0;
+            for (int a = a0; a <= a1; a++)
+                for (int i = 0; i < p.Span; i++)
+                {
+                    int c = start + i;
+                    if (c < 0 || c >= 100) continue;
+                    int s = Sq(p.Dir, a, c), tile = p.Usual(i, a);
+                    bool road = i >= p.Left && i < p.Left + p.Width;
+                    if (tile <= MapConstants.NoTile || !road && p.RoadTiles.Contains((int)(tiles[s] & 0x0FFF))) continue;
+                    tiles[s] = tiles[s] & 0xFFFFF000u | (uint)tile;
+                    changed++;
+                }
+            return changed;
         }
     }
 }

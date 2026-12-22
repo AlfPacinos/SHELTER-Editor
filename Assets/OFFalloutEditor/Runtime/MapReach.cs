@@ -12,6 +12,7 @@ namespace OFFalloutEditor
             public int Walkable, Exits, ExitsReached, Critters, CrittersCutOff;
             /// <summary>The first critters nobody can walk to, by hex.</summary>
             public readonly List<int> CutOffAt = new List<int>();
+            public readonly List<MapObject> CutOff = new List<MapObject>();
         }
 
         public static Result Check(FalloutMap map, ProtoDatabase db)
@@ -32,6 +33,7 @@ namespace OFFalloutEditor
                 r.Critters++;
                 if (Near(o.Tile)) continue;
                 r.CrittersCutOff++;
+                r.CutOff.Add(o);
                 if (r.CutOffAt.Count < 5) r.CutOffAt.Add(o.Tile);
             }
             return r;
