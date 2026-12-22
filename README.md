@@ -65,249 +65,108 @@ Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added or fixed it: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, and 6.2 is version 0.6.2.
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, and 6.2 is version 0.6.2. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
-### Runs on its own or in Unity
-- Run the Windows program, or open the project in Unity.
-- In Unity, press **Play** in any scene and the full editor fills the Game view, with a dark theme made for map work. There is no Unity Editor window or menu: everything happens in Play mode.
-- **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or pick the game folder. It can be turned off. (5.2)
-- The program has its own icon. (5.2)
+### The program
+- **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
+- **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or choose the game folder. You can turn it off. (5.2)
+- **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
+- **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 
-### Game data
-- Reads Fallout 1 (DAT1) and Fallout 2 (DAT2) archives directly; nothing needs to be unpacked.
-- Loads mods the way the game does: `master_patches`, `critter_patches`, `mods\mods_order.txt` (folders and `.dat` files), `PatchFileXX` in `ddraw.ini`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`, in the game's priority order.
-- Reads prototypes, item, critter, scenery and wall names, tile names, scripts, dialogue files, quests, map lists and world map data.
-- Finds the game folder by itself, and switches to the right install when you open a map that belongs to another install or mod.
-- Draws the original FRM art (tiles, walls, scenery, items, critters, interface) with the game's palettes.
+### Game data and mods
+- **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours.
+- **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
+- **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
 
-### Open and save maps
-- Open any map from the game data (with a searchable list) or from disk (`.MAP` and `.SAV` files).
-- See a picture of each map before you open it, in the game map list and in the file picker.
-- New Fallout 1 (version 19) or Fallout 2 (version 20) maps.
-- Save writes clean maps: unique object IDs, padded script blocks, cleared saved-game data.
-- **Save As** asks before replacing a file and keeps the old one once as `.bak`; saves go through a temporary file, so a failed save never leaves a broken map.
-- Hi-Res Patch edge files (`.edg`) are read, edited and written next to the map.
-- Unsaved maps are kept when Play mode stops or scripts reload, and come back the next time.
-- **Export as a mod...** (**Map** tab, **Dialogue** tab and quest editor): puts what you changed into a folder, a `.zip` or both, ready to share. It finds your maps, dialogues, scripts, quests, items, pictures and music by comparing them with the game, and shows why each file is there. (6.2)
-- The mod is packed for sfall's `mods` folder or as loose files, with a readme on how to install and remove it. Files of installed mods have no tick at first. The editor cannot know who made a loose file in the data folder, so look through the ticks. After writing, the editor reads the mod back and opens every map again. (6.2)
+### Open, save and share
+- **Open any map**: search the list of all maps in the game, or open a `.MAP` or `.SAV` file from disk. A picture shows you each map before you open it.
+- **New maps for both games**: start an empty map in the Fallout 1 or the Fallout 2 format, or change a map from one format to the other.
+- **Clean saving**: the editor gives objects their own numbers, tidies the script data and checks the map before it writes the file. The map edges of the Hi-Res Patch are saved next to it.
+- **Unsaved work is kept**: if the editor closes before you saved, your map comes back the next time.
+- **Export as a mod...**: turns your work into a mod you can share. The editor compares your files with the game, lists every map, dialogue, script, quest, item, picture and music file you added or changed, and says why each one is there. Tick what belongs to the mod, and it writes a folder, a `.zip` or both, for sfall's `mods` folder or as loose files, with a readme that tells players how to install and remove it. Then it reads the mod back to check it. (6.2)
 
 ### Map view
-- Zoom, pan and **Fit**; three elevations.
-- Hover cursor shaped like the game's hex cursor.
-- Hex grid and tile grid, both on at 25% opacity by default, each with an opacity slider. (6.2)
-- **Walls show that they block**: with the blocker tool, or **Show: Wall blockers**, the hexes of walls are marked in a paler colour. (6.1)
-- **Sfall** is on from the start. (6.1)
-- **Quit**: close the program from the top bar, the start screen or with **Ctrl+Q**. It asks first when something is not saved. (6.1)
-- **Map music**: pick the music of the open map in the **Map** tab (Fallout 2). It can also add a new map to the game's list of maps. (6.1)
-- **Hide** switches for walls, roofs, objects and critters.
-- **Show** switches for the hex grid, scroll blockers, wall blockers, exit grids and lights.
-- Right click switches to **Select** and back to the last tool.
-- Double click an exit grid to open the map it leads to, centered on its entrance.
-- **UI size** from 100% to 160% for all text, buttons and panels; the map stays sharp. (5.1)
-- Resizable side panel, and a sprite strip with one or two rows.
-- **Critters move while they stand**: each one plays its idle animation every few seconds, and at once when you place it. **Idle** on the map bar turns it off. The map file never changes. (6.0)
+- **Move around the map**: zoom with the mouse wheel, drag to pan, **Fit** to see all of it, and switch between the three elevations.
+- **Hex grid and tile grid**: see the hexes that people walk on and the squares that hold the floor, each with its own opacity.
+- **Hide and show**: hide walls, roofs, objects or critters to work on what is under them. Show the things the game never draws: scroll blockers, wall blockers, exit grids and lights.
+- **Living critters**: people and animals on the map play their idle animation every few seconds, as in the game. (6.0)
+- **Follow the exits**: double click an exit grid, a ladder or stairs to open the map it leads to, at the place where the player arrives.
 
 ### Paint the ground
-- Paint floor and roof tiles from a named tile palette.
-- **Fill** a whole elevation, **Fill selection** for a dragged box, **Erase** floor or roof.
-- **Lined-up desert sand**: painting and filling lay the game's 10 x 10 sand picture tile by tile, so the desert shows no seams. (5.1)
-- **Road brush**: roads and yards whose edges blend into the ground with the game's own edge tiles.
-- **Fill the ground**: lay the floor of a whole map at once, from a template: desert with rough patches, grass, farm field, vault floor and more. **New seed** gives another desert, and all tries are one Undo step. After **New**, the editor offers it first. (6.0)
-- Copy the ground of any game map, or save the ground of your own map as a template and use it in other maps. (6.0)
-- Ready-made floors in the **Pattern** list of **Paint floor**, **Fill** and **Fill selection**. (6.0)
+- **Paint floor and roof**: pick a tile from a palette with names and pictures, and paint it square by square, or use a ready-made pattern.
+- **Fill and erase**: fill a whole elevation, fill a box you drag, or erase floor and roof.
+- **Seamless desert**: the game's sand is one big picture cut into tiles. The editor puts every tile in its right place, so the desert shows no seams. (5.1)
+- **Road brush**: paint asphalt, sidewalk, dark earth or rough ground in any direction. The edges blend into the ground around them with the game's own edge tiles.
+- **Fill the ground**: lay the floor of a whole map in one go, from a template such as desert with rough patches, grass, a farm field or a vault floor. Click **New seed** until you like the result. You can also copy the ground of any map in the game, or save your own as a template. (6.0)
 
-### Build tools
-- The Build tab groups its tools by job: **Basics**, **Build** and **Start and exits** in front, and **More ground**, **Streets and ruins** and **Helpers** under **More tools**. A panel under the group shows the active tool, what it does and its settings.
-- **Select area** (work in progress): drag a box over a house or any part of a map, then move, copy, paste, duplicate or delete it, also to another elevation or map. Copies get their own numbers and scripts. Each action is one Undo step. (6.2)
-- **Turn a group**: people, scenery and items turn by 60 degrees around the middle. Houses cannot turn: walls, floors and roofs have fixed pictures in this game. (6.2)
-- **Simpler Build tab**: the tools for a first map are in front, with short names. The rest is under **More tools**. (6.2)
+### Buildings
+- **Draw building**: drag a box and get a complete house at that size, with walls, corners, floor, roof and the blockers that stop the player. There are 16 styles, among them brick, plaster, metal, shack, adobe, warehouse, vault, Navarro, military base, Enclave, rusty ship and stone temple.
+- **Tents**: put up the hide tents of Arroyo or the rag tents of the Vault 15 town and the camps, each with its door on the side you choose. (5.2)
+- **Draw wall**: draw single walls in the same styles. They join at the corners. Inside a house, a wall parts it into two rooms.
+- **Add door and Add window**: click a wall to put in a door that opens, with its frame, or a whole window. Both always match the style of the wall.
+- **Join buildings**: draw a box over part of a house and the two become one, with one floor and roof. Draw it inside a house to make a room, or beside one to share the wall between them. (6.0)
 
-### Place things
-- Sprite strip under the map with the real sprites of walls, scenery, items, critters, floors, roofs and houses, with a search box.
-- See-through placement preview; rotate with **R**.
-- Invisible blocking hexes are added under wide walls by themselves (not under doorways and arches).
-- Select any object and edit its hex, direction, frame, flags, light, art, type data and script.
-- Delete objects together with their scripts.
-- **Scenery blocks the player** (work in progress): tables, beds, cars, containers and other wide scenery get invisible blockers when you place them, as walls do. Orange hexes show what will be blocked before you click, and the blockers move, turn and go with the object. (6.0)
-- **Block all scenery here** (work in progress) adds the missing blockers on a whole elevation and never cuts off a part of the map. The **Wall blocker** tool adds and removes single ones. (6.0)
-
-### Buildings, streets, ruins and caves
-- **Draw building**: drag a box and get a whole house in one of the game's styles (brick, plaster, metal, shack, adobe, warehouse and others), drawn at any size, with matching corners, floor, roof and blocking hexes.
-- **Building styles rebuilt**: 16 styles, each with only its own walls, corners, doors, windows, floor and roof. New ones include Vault and Navarro, Old vault, Military base, Enclave, Rusty ship, Ribbed steel, Stone temple and Warehouse. (6.0)
-- **Tents**: **Draw building** also puts up the game's tents, the hide tents of Arroyo and the rag tents of the Vault 15 town and the camps, each with its door on one of two sides. (5.2)
-- **Draw wall**: free walls in the same styles; walls join at corners.
-- **Add door** and **Add window**: real doors with their doorframes and whole windows, matching the wall's style. A window never adds a door and never covers one.
-- **Draw street**: city streets with curbs and lane marks, like New Reno; crossings join by themselves.
+### Streets and ruins
+- **Draw street**: drag a line and get a city street with curbs, 3, 5 or 7 squares wide, with or without a yellow line, new or half covered by sand. Streets join where they meet, also with the streets of the game's own maps, and the curbs turn round the corner.
 - **Print ruin**: click the map to put down a piece of a bombed-out building, like the ones in the game's random encounters in ruined cities. Each piece is copied whole from those maps: broken walls, rubble, weeds, and the sidewalk and floor around it. Pick one from a list of pictures, see it under the mouse before you click, or get a random one each time. Put several along a street to make a ruined town.
-- **Cave planner**: paint rooms and tunnels on a top-view grid (cells of 5 x 5 floor squares), place entrances picked from a list with pictures, pick a cave style (cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey, the temple under Arroyo and more) and click **Generate cave**: the whole elevation becomes rock with your cave cut into it, with cliffs, boulders, blockers, the player start and exit grids. Every painted cell can be reached and the rock cannot be walked into. No sky.
-- **New cave cliffs**: **Generate cave** now draws one unbroken cliff round the whole floor, piece after piece in the order the original caves use, with round corners, uneven sides and boulders. Every cave style works, the Vault 13 entrance too. (6.1)
-- **More cave entrances**: the cave planner has 20 to pick from, not 3: 17 ways out from the original caves, towards every side, and a ladder up, a ladder down and stairs. The ground of an entrance, such as desert sand, comes along into the cave. (6.1)
-- **Leads to** fields for ladders and stairs in the Objects tab: hex, level and direction, not one long number. (6.1)
-- **Smaller cave brush**: the cave planner paints cells of 5 x 5 floor squares, a quarter of the old cell, in four sizes. (6.1)
-- **Cave modules** (work in progress; pick **Cave modules** under **Cave walls**): see every tunnel, bend, junction, dead end and room piece the cave planner builds from, with pictures; edit any of them with all the editor's tools, copy, hide or restore them, or make your own.
-- **Tilesets** (work in progress): make your own building styles, floor and roof patterns, roads and caves from any sprites of the game, with a live picture of the result. They are files you can share. (6.0)
-- **New pictures** (work in progress): add your own PNG or FRM walls and tiles to the game folder, and use them in tilesets. The game's lists keep a `.bak`. (6.0)
-- **Merge overlapping buildings**: draw a box over part of another building and the two become one, with one floor and roof. (6.0)
-- Each house, wall, door, street or cave stroke is one undo step.
-- **Rooms inside houses**: **Draw wall** inside a house parts two rooms, and **Draw building** inside a house makes a room. **Add door** opens them. (6.2)
-- **Houses side by side** share the wall between them, and its doors lead from one house to the other. (Adobe houses always stand alone.) (6.2)
-- **Better cave entrances**: desert sand runs from the exit to a clean edge made of the game's own edge tiles, as in the original caves. (6.2)
-- **Draw street** has six kinds: 3, 5 or 7 squares wide, with or without a yellow line, new or worn by sand. Streets join wherever they meet, also with the streets of the game's maps, and the curbs turn round the corner. (6.2)
-- **Road brush** paints **Asphalt road**, **Sidewalk**, **Dark earth** and **Rough ground** in any direction, with the broken edges of the game on desert and rough ground. (6.2)
-- **Print ruin** and **Fill the ground** join desert, rough ground and your streets with broken edges. (6.2)
-- Buildings, walls, doors, windows, tents, roads, streets, ruins, ground templates and caves (with **Cliff line**) are **no longer work in progress**: every kind was compared with the original maps. (6.2)
 
-### Objects, containers and critters
-- Container and critter inventory editor: add items by name, change counts, remove items, see weight, value and space left.
-- **Sort inventory** by kind and name, merging equal stacks.
-- Storage containers: add one to the map, **Collect loose items** into it, move stacks or everything into it.
-- **Items and scenery...**: change every value of any item or piece of scenery: name, description, pictures, price, damage, armor, light, script and more, with plain names and a tooltip for each. **Restore the original** brings back the values of the game or the mod. (6.0)
-- **Duplicate...** makes a new item or piece of scenery from one that exists, with its own name and description. Put it on the map or in the selected container with one click. (6.0)
-- **Update the objects on this map** gives placed objects the new picture, light and flags of their changed item or scenery. (6.0)
-- **New character...** (work in progress): add your own critter from sprite sheets (PNG) or from a set of FRM files. One sheet with the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. (6.0)
-- See a new character walk on hexes beside a critter of the game, update it later without breaking maps that use it, and save it as a `.character` file for other people. (6.0)
+### Caves
+- **Cave planner**: paint the plan of your cave on a grid seen from above, add its entrances, choose a style and click **Generate cave**. The editor turns the elevation into rock with your cave cut into it: cliffs all round, boulders, floor, blockers, the player start and exit grids. Every part you painted can be reached, and nobody can walk into the rock.
+- **Cave styles**: the look of the game's own caves, such as the cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and the temple under Arroyo.
+- **Cave entrances**: 20 to pick from, with pictures: 17 ways out from the original caves, towards every side, and a ladder up, a ladder down and stairs. Desert sand runs from the exit into the cave, as in the game.
+- **Cave modules** (work in progress): see every tunnel, bend, junction, dead end and room that caves can be built from. Edit them with all the editor's tools, copy or hide them, or make your own.
+
+### Your own art
+- **Tilesets** (work in progress): make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
+- **New pictures** (work in progress): add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
+- **New character** (work in progress): add your own critter from sprite sheets or FRM files. One sheet with the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
+
+### Objects, items and people
+- **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
+- **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
+- **Select area** (work in progress): drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
+- **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
+- **Items and scenery...**: change every value of any item or piece of scenery, such as its name, description, pictures, price, damage, armor and light, all with plain names. **Duplicate...** makes a new one from an existing one, with its own name and description. **Restore the original** brings the old values back. (6.0)
+- **Blockers for walls and scenery** (scenery is work in progress): walls, tables, beds, cars and other wide things get the invisible blockers that keep the player from walking through them. Coloured hexes show what will be blocked before you click, and the blockers move and go with their object.
 
 ### Make a map playable
-- Player start hex, direction and elevation.
-- Exit grids to other maps or to the world map; scroll blockers and blockers.
-- **Connect by clicking**: select a ladder, stairs or an exit grid and click **Pick on the map...**. Choose the map by name, click the hex where the player arrives and turn the arrow. It warns when the hex is blocked or lies under an exit grid. (6.2)
-- **Make the way back**: on the same map, the editor puts the matching ladder, stairs or exit grids at the other end and links them back, in the same Undo step. One pick can set a whole group of exit grids. (6.2)
-- **Where does it lead?** The **Objects** tab says it in words, with a button to go there. Double click also follows ladders and stairs. (6.2)
-- **Check tab, Show and Fix**: a problem that belongs to a place has a **Show** button that goes there. Simple problems have **Fix**, and **Fix all simple problems** repairs them together in one Undo step. Problems of the same kind are one entry with a count. (6.2)
-- **What is missing**: friendly hints in the **Check** tab, such as no music, no way off the map, ladders that lead nowhere or people without a script. Buttons open the right tab or tool. (6.2)
-- Map script, global and local map variables, darkness, map index.
-- Map edges for the Hi-Res Patch, with a reset to the full map.
-- **Check** tab: validates the header, name, start point, tiles, objects, prototypes, inventories, scripts, sfall options and edges. Errors block saving, so the game never gets a broken map.
-- The **Check** tab also walks the map from the player start, through doors: it warns about a blocked start, exits nobody can reach and art the map format cannot name. (5.1)
-
-### Test in the game
-- **Test in Game** writes the map into the game folder and starts Fallout 2 on it (sfall `StartingMap`).
-- One click (**Restore game files**) puts everything back. Files you changed after the test are left alone.
+- **Player start and exits**: choose where the player arrives, and draw exit grids that lead to another map or to the world map.
+- **Connect by clicking**: select a ladder, stairs or an exit grid and click **Pick on the map...**. Choose the map, click the hex where the player arrives and turn the arrow. On the same map the editor can also make the way back: it puts the matching ladder, stairs or exit grids at the other end and links them. (6.2)
+- **Map music**: choose the music of the map from a list. The editor also adds a new map to the game's list of maps, which it needs for this (Fallout 2). (6.1)
+- **Map settings**: the map's script, its variables, how dark it is, and where the view stops with the Hi-Res Patch.
+- **Check tab**: looks for everything that could break the map: broken data, missing scripts, a blocked start, exits nobody can reach. **Show** takes you to the place and **Fix** repairs simple problems. **What is missing** gives friendly hints, such as no music or a ladder that leads nowhere.
+- **Test in Game**: one click puts the map into your Fallout 2 folder and starts the game on it. **Restore game files** puts everything back afterwards.
 
 ### Dialogue designer
-- NPC conversations as a node graph: NPC lines and player replies joined by arrows.
-- Conditions on replies and lines: skills, SPECIAL stats, level, gender, items (and how many), perks and traits (with ranks), karma, global and local variables, quest stages.
-- Results: give or take items, set or add to global and local variables, change karma, give XP, set a quest stage, open barter, start combat.
-- Skill rolls and stat rolls, with success and failure branches.
-- Intelligence-based replies (dumb and normal versions), with the Smooth Talker perk counted as in the game.
-- **Test / Simulate**: talk through the dialogue with a test character whose skills, stats, items, perks and variables you set; hidden replies show why they are hidden, and skill rolls can be forced to pass or fail.
-- **Export**: writes the script source (`.ssl`) and the text (`.MSG`), and compiles to `.int` with sfall's `sslc` when you point the editor at it.
-- Problems that block export are listed, plus warnings: nodes where every reply can be hidden.
-- Warns about replies that do not fit the game's dialogue window, measured with the game's own font, and about nodes with no reply for low Intelligence. (5.1)
-- **Talking heads**: give any critter that talks one of the game's talking heads, with pictures to choose from and a background; or choose the head of a dialogue in the dialogue designer. (6.0)
-- **NPC hands over an item**: a new result in the dialogue designer. The NPC gives the player something it carries, as some characters in the game do. (6.1)
-- **Go back** in dialogues: a reply can return to what the NPC said before. (6.0)
-- **An NPC can stop talking to the player for good**: tick **The NPC never talks to the player again** on a reply, or have it happen when attacked, when the player is caught stealing, or when conditions pass. It then floats a line of your choice. (6.0)
-- Dialogue boxes are deleted with the **x** on their title or the **Delete** key. (6.0)
-- Player replies change order by dragging them in the graph, or with **Up** and **Down** in the list. (6.0)
-- **Undo** and **Redo** in the dialogue designer. (6.0)
-- **Replies have the colours of the Empathy perk**: blue makes the NPC happier, green changes nothing, red makes the NPC angrier. In the graph, the reply list and **Test / Simulate**. (6.0)
-- **Run script** in dialogues: a reply, or what the NPC says, can run your own script lines, typed in or loaded from a file. The editor finds the common mistakes before the export. (6.0)
-- **From game...** opens the dialogues of the game itself in the dialogue designer: pick a character, change the talk, export it. What the editor has no words for stays exactly as the game has it. A critter on the map has the button **Open its dialogue**. (6.0)
-- **Add to the game...** in the dialogue designer sets up a new dialogue in one click: it adds the script to the game's list and gives it to the NPC you selected. This is needed once for each new dialogue; after that, **Export to game** is enough. The designer now says which of the two you need. (6.0)
-- **Everything the game's own dialogues do** has a name in the designer: over 60 new conditions and results, such as caps, party members, time of day, health, clothes and weapons, places on the world map, flags, money, healing, fighting and messages. (6.0)
-- Conditions can be joined with **or**, and each result can happen **Only when...** its own conditions pass. (6.0)
-- **Add another wording**: a reply can have several wordings, and the game picks one by chance. (6.0)
-- The dialogue graph zooms with the mouse wheel, **Fit** shows all of it, and **Test from here** starts the test at any box. (6.0)
+- **Conversations as a picture**: what the NPC says and what the player can answer are boxes joined by arrows. Drag the boxes, change the order of the replies, zoom out to see all of it.
+- **Conditions**: show a line or a reply only when something is true: skills, SPECIAL stats, perks, karma, items, money, quest stages, party members, time of day, health and many more. Join them with "and" or "or".
+- **Results**: a reply can give or take items, make the NPC hand over something it carries, give experience, change karma or a quest, open barter, start a fight, heal, pass time, open a place on the world map and more. Each result can have conditions of its own.
+- **Skill and stat rolls**: let the player try something, with one branch for success and one for failure.
+- **Smart and dumb replies**: give different answers to clever and to slow characters, as the original games do.
+- **Several wordings**: write a reply in more than one way, and the game picks one by chance. (6.0)
+- **Go back**: a reply can return to what the NPC said before. (6.0)
+- **NPCs that stop talking to you**: after a reply, an attack, a theft or anything else you choose, an NPC never talks to the player again and only shows a line over its head. (6.0)
+- **Empathy colours**: replies are blue when they please the NPC, green when they change nothing and red when they make it angry, like the Empathy perk in the game. (6.0)
+- **Talking heads**: give any critter that talks one of the game's animated heads, chosen from pictures, with a background. (6.0)
+- **Your own script lines**: run your own code when a reply is chosen or a line is spoken, typed in or loaded from a file. (6.0)
+- **Test / Simulate**: talk through the conversation inside the editor, with a test character whose skills, stats, items and perks you set. It tells you why a reply is hidden, and you can start at any box.
+- **Open the game's own dialogues**: load the talk of any character in the game, change it and write it back. What the editor cannot show stays as the game has it. (6.0)
+- **Export and Add to the game...**: writes the script and the text the game needs. With sfall's script compiler it also makes the finished script. For a new conversation, one click adds it to the game's list and gives it to the NPC you selected.
 
 ### Quest editor
-- Edit the Pip-Boy quest list: place, text, global variable, the stage that shows the quest and the stage that marks it done.
-- Reads and writes `quests.txt` and `quests.msg`; new quests add their variables to `vault13.gam`.
+- **Pip-Boy quests**: add and edit the quests in the player's Pip-Boy: the place, the text, and the stages that show the quest and mark it as done. New quests get their own variable in the game's files.
 
 ### World map editor
-- Fallout 2 locations and their entrances (`city.txt`) drawn on the real world map.
-- Drag locations to move them; edit name, size, start state, lock state, town map art and entrances (map, hex, elevation, direction).
-- Add new locations; area and entrance numbers and unknown lines are kept as they were.
+- **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones.
 
 ### Text files
-- Edit `.MSG` message files line by line; unchanged files save byte for byte.
+- **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
-### Help
-- In-tool **Help (F1)**: an index of 9 chapters and over 40 how-to pages, with search and Previous / Next. F1 opens the page about the tool or screen you are using.
-- Tooltips on every button, tool, tab, switch and field.
-- Full [user manual](USER_MANUAL.md).
-
-### Safety
-- Undo and redo, 40 steps (Ctrl+Z, Ctrl+Y), including map edges.
-- The cave planner, the cave module editor, the world map editor and the dialogue designer each have their own undo and redo.
-- Backups (`.bak`) the first time a game file is replaced: maps, `city.txt`, `quests.txt`, `quests.msg`, dialogues, `vault13.gam`, `ddraw.ini`.
-- Corrupt files give an error message instead of crashing Unity.
-
-### Tests
-- A batch self test (over 690 checks) reads, writes and re-reads every map of both games, checks every part of the file formats, learns the house, street, ruin and cave styles, walks generated caves the way a player would, and renders them to images.
-- A GUI test drives the editor in Play mode with real mouse events.
-
-### Fixes
-- Roofs of drawn houses no longer repeat the skylights and notches of one original house, and adobe houses no longer get a porch roof floating over the door. (6.2)
-- The dark panel house now has a roof, and the old vault no longer gets an invisible one. (6.2)
-- A wall drawn inside or against a house no longer rebuilds that house and removes its doors. (6.2)
-- Inner corners of merged buildings show the right side of the wall, and merging no longer cuts holes in the roof over other rooms. (6.2)
-- Windows of vaults, military bases and the Enclave have their glass. (6.2)
-- Messages about missing doors and windows name the right wall and say which sides have them. (6.2)
-- The sand of a cave entrance no longer ends in a hard block of pink squares or sticks out of the cliff. (6.2)
-- Dark slits at the corners of cave entrances, black bars at stepped walls and tall single rock pieces are gone in the usual cave styles. (6.2)
-- Exit grids of a cave entrance are no longer cut off from the cave or drawn on the rock. (6.2)
-- The Cave 4 style no longer scatters pink edge tiles over the floor, and the second level of the Toxic cave gets a proper cliff line. (6.2)
-- Crossing streets no longer have a curb across the road, and streets no longer end in a hard cut on the desert. (6.2)
-- The yellow line of a street is a real line, not loose pieces. (6.2)
-- Diagonal roads and bends of the **Road brush** no longer get pieces of curb at their sides. (6.2)
-- The street list no longer shows floors that are not streets, and the ruin list no longer shows cut or double pieces. (6.2)
-- Ruins no longer bring hidden blockers of other buildings along, and put no wall on a wall. (6.2)
-- Double click on an exit grid finds the right hex when a map holds another number inside than the game's list gives it. Map number 0 is shown as the world map. (6.2)
-- **Test in Game** starts the right map in newer versions of Fallout 2 CE too. They keep the start map in a file of their own (`data\config\game#patch.cfg`) and ignored the one in `ddraw.ini`. **Restore game files** puts it back. (6.2)
-- **Undo** and **Redo** keep the right object selected in maps where many objects share an id. (6.2)
-- **Draw cave** no longer draws a cave of another map, or one that was drawn and changed, again. (6.2)
-- Changing the **Game format** also converts where stairs lead. (6.2)
-- The **Check** tab no longer shows hundreds of warnings on normal game maps, and checks again only when something changes. (6.2)
-- Dragging the blocker tool left holes when the mouse moved fast. It now fills every hex on the way, and says when a hex is blocked already. (6.1)
-- Blockers for drawn and placed walls also close the one-hex gap to the next wall. (6.1)
-- An entrance of a cave could end up with no way in, or cut off at the edge of the map. (6.1)
-- The settings of the picked tool are right under its own group in the **Build** tab, such as the ruin pictures under **Streets and ruins**, and no longer below all the tools. (6.1)
-- New houses are plain walls: no style brings a door, window or lamp of its own any more. You add doors and windows by hand. (6.0)
-- Doors and windows side by side no longer cut each other in half, and a door no longer brings part of a window along. (6.0)
-- Signs, graffiti, shelves and other things that hang on a wall are drawn in the game's own order, so walls no longer cover them. (6.0)
-- Doors and windows no longer leave a hole in the wall beside them. (6.0)
-- **New pictures**: a new door can be added to the original game; it was always refused. (6.0)
-- Items and scenery of some mods were not recognised on maps, because their files carry the wrong number. (6.0)
-- Spaces at the end of a text line in `.MSG` files are kept. (6.0)
-- Exporting a dialogue raises the `local_vars` number in `scripts.lst` by itself; before, it only warned. (6.0)
-- An export that does not compile leaves the dialogue in the game as it was; before, the new text went in without its script. (6.0)
-- A long file path in a text field no longer pushes the side panel past its edge. (6.0)
-- **Select** and **Delete** pick the object, not an invisible blocker on the same hex. (6.0)
-- Deleting a wall also removes the blockers that were placed with it. (6.0)
-- Typing a new **Tile**, **Flags** or **Art FID** changes the object once, on Enter or when you leave the field, not at every key. (6.0)
-- Blockers added by hand no longer stop light and shots. (6.0)
-- **Fill** with a pattern covers a whole mixed floor, not only one kind of tile. (6.0)
-- Painting desert on a map with only a little moved sand lines up with it. (6.0)
-- The map is drawn faster, because things outside the view are skipped. (6.0)
-- Saving no longer fails when a virus scanner holds a file for a moment: the editor tries again. (6.0)
-- **Open...** in the dialogue designer shows dialogue files again after a map was opened. (6.0)
-- Arrows in the dialogue graph no longer run over the top bar. (6.0)
-- **Add door** no longer puts a door from another style in a wall; it says when a style has no door for that side. (6.0)
-- **Add window** works on the front walls of Navarro and the vaults, and on the side walls of vaults and military bases. (6.0)
-- Houses no longer mix pieces or floors of different styles. (6.0)
-- Starting a second copy of the editor no longer shows an empty window. (6.0)
-- Text boxes for dialogues and quests grow with long texts instead of cutting them off. (6.0)
-- Long replies wrap in **Test / Simulate**, and long names no longer push the side panel past its edge. (6.0)
-- Text shows in its real, lighter colour; Unity drew all of it too dark. (5.2)
-- Text fields, switches and labels use the same text size. (5.2)
-- Hints and messages over the map are no longer cut off, and long map names stay on one line in small windows. (5.2)
-- Opening a second cave module while one is open no longer loses your own map. (5.2)
-- **Restore game files** no longer puts an older map back over one you saved after the test. (5.2)
-- An unsaved map that cannot be opened at the next start stays on disk, and the editor says where; it used to be deleted. (5.2)
-- An unsaved map with a name the game cannot read is kept too when the editor closes. (5.2)
-- **Save As** over another map really keeps that map as `.bak`, and a failed save no longer changes the map's name. (5.2)
-- **Save** no longer writes over the `.SAV` file of a saved game: it asks for a new `.MAP` file. (5.2)
-- **Export to game** asks before it replaces a script or text it did not write, and keeps the old one as `.bak`. (5.2)
-- Saving a dialogue over another `.json` file keeps the old one as `.bak`. (5.2)
-- **New**, **Open** and **Reload** ask before they throw away unsaved dialogues, text lines, quests or world map changes. (5.2)
-- A script compiler that gets stuck no longer freezes the editor: it is stopped after 30 seconds. (5.2)
-- Cave rock follows the regular 2 x 2 pattern of the game's caves; it was laid at random. (5.1)
-- Grey text is lighter and easier to read. (5.1)
-- The name of the selected cave module can be read; it was lost on the orange background. (5.1)
-- Long arrows in the dialogue graph reach their node; they were cut off partway. (5.1)
-- The hint shown while you edit a cave module is no longer cut off. (5.1)
-- The tile lists no longer offer tiles past number 4095, which a map cannot store. (5.1)
+### Help and safety
+- **Help (F1)**: a manual inside the program, with an index of 9 chapters, over 40 how-to pages and a search. **F1** opens the page about the tool you are using.
+- **Tooltips**: hold the mouse over any button, tool, tab, switch or field to read what it does.
+- **Undo and redo**: take back your last 40 steps on the map. The cave planner, the world map editor and the dialogue designer have their own undo.
+- **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
 
 ### Not ready yet
 - **Select area**, tilesets, new pictures, new characters, cave modules, the free cave brush and the blockers of scenery are work in progress.
