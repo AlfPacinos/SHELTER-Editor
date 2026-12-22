@@ -26,19 +26,17 @@ Windows: get **SHELTER-0.6.2-windows.zip** from the [releases page](https://gith
 - **What is missing**: friendly hints in the **Check** tab, such as no music, no way off the map, ladders that lead nowhere or people without a script. Buttons open the right tab or tool.
 - **Select area** (work in progress): drag a box over a house or any part of a map, then move, copy, paste, duplicate or delete it, also to another elevation or map. Copies get their own numbers and scripts. Each action is one Undo step.
 - **Turn a group**: people, scenery and items turn by 60 degrees around the middle. Houses cannot turn: walls, floors and roofs have fixed pictures in this game.
-- **Simpler Build tab**: the tools for a first map are in front, with short names. The rest is under **More tools**.
-- Both grids, tiles and hexes, are on when you start, at 25% opacity.
 - **Rooms inside houses**: **Draw wall** inside a house parts two rooms, and **Draw building** inside a house makes a room. **Add door** opens them.
 - **Houses side by side** share the wall between them, and its doors lead from one house to the other. (Adobe houses always stand alone.)
-- **Better cave entrances**: desert sand runs from the exit to a clean edge made of the game's own edge tiles, as in the original caves.
 - **Draw street** has six kinds: 3, 5 or 7 squares wide, with or without a yellow line, new or worn by sand. Streets join wherever they meet, also with the streets of the game's maps, and the curbs turn round the corner.
 - **Road brush** paints **Asphalt road**, **Sidewalk**, **Dark earth** and **Rough ground** in any direction, with the broken edges of the game on desert and rough ground.
-- **Print ruin** and **Fill the ground** join desert, rough ground and your streets with broken edges.
-- Buildings, walls, doors, windows, tents, roads, streets, ruins, ground templates and caves (with **Cliff line**) are **no longer work in progress**: every kind was compared with the original maps.
 - **Export as a mod...** (**Map** tab, **Dialogue** tab and quest editor): puts what you changed into a folder, a `.zip` or both, ready to share. It finds your maps, dialogues, scripts, quests, items, pictures and music by comparing them with the game, and shows why each file is there.
 - The mod is packed for sfall's `mods` folder or as loose files, with a readme on how to install and remove it. Files of installed mods have no tick at first. The editor cannot know who made a loose file in the data folder, so look through the ticks. After writing, the editor reads the mod back and opens every map again.
 
-**Fixed**
+**Improved and fixed**
+- **Simpler Build tab**: the tools for a first map are in front, with short names. The rest is under **More tools**.
+- **Better cave entrances**: desert sand runs from the exit to a clean edge made of the game's own edge tiles, as in the original caves.
+- **Print ruin** and **Fill the ground** join desert, rough ground and your streets with broken edges.
 - Roofs of drawn houses no longer repeat the skylights and notches of one original house, and adobe houses no longer get a porch roof floating over the door.
 - The dark panel house now has a roof, and the old vault no longer gets an invisible one.
 - A wall drawn inside or against a house no longer rebuilds that house and removes its doors.
