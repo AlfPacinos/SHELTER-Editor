@@ -82,6 +82,7 @@ namespace OFFalloutEditor
                     KeepAfterTest(MapEdgeFile.GetEdgePath(path));
                 }
                 dirty = false;
+                mapIndexLookup = null;
                 RememberMap(path);
                 currentPath = path;
                 statusMessage = "Saved " + Path.GetFileName(path) + " (" + data.Length + " bytes)." + (hiRes ? " Also wrote the .edg file." : "");

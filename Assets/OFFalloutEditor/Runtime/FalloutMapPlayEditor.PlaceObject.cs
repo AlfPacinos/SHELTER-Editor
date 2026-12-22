@@ -58,6 +58,16 @@ namespace OFFalloutEditor
             return map.EnteringTile;
         }
 
+        /// <summary>A door needs a hex people can walk on: the blocker that walls put there goes.</summary>
+        private int ClearDoorway(int tile)
+        {
+            ProtoInfo blocker = WallBlockers.FindBlockerProto(protos);
+            if (blocker == null) return 0;
+            List<MapObject> gone = map.Objects[activeElevation].Where(o => o.Tile == tile && o.Pid == blocker.Pid).ToList();
+            foreach (MapObject b in gone) map.RemoveObject(b);
+            return gone.Count;
+        }
+
         private void PlaceObjectAt(int tile)
         {
             if (selectedProto == null)
@@ -76,6 +86,7 @@ namespace OFFalloutEditor
             try
             {
                 MapObject obj = MapObjectFactory.CreateFromProto(map, selectedProto, tile, activeElevation, placeRotation, true);
+                int cleared = BuildingTemplate.IsDoor(protos, obj.Pid) ? ClearDoorway(tile) : 0;
                 map.Objects[activeElevation].Add(obj);
                 int blockers = AddBlockersFor(obj);
                 selectedObject = obj;
@@ -83,7 +94,7 @@ namespace OFFalloutEditor
                 MarkDirty();
                 canvas.Idle.PlayNow(obj);
                 statusMessage = "Placed " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ", rotation " + placeRotation + "."
-                    + AddedBlockers(blockers);
+                    + AddedBlockers(blockers) + (cleared > 0 ? " Took away the blocker that closed the doorway." : "");
             }
             catch (Exception ex)
             {

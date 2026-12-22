@@ -44,7 +44,11 @@ namespace OFFalloutEditor
         public static List<int> Plan(FalloutMap map, MapObject o, ProtoDatabase db, GameArt art, BlockerGround ground = null, Func<int, bool> only = null)
         {
             List<int> hexes = Hexes(o, db, art, out _);
-            if (o != null && o.ObjectType == ObjectType.Wall) return hexes.Where(h => !WallBlockers.IsBlocked(map, o.Elevation, h)).ToList();
+            if (o != null && o.ObjectType == ObjectType.Wall)
+            {
+                if (o.Tile < 0 || db == null || !db.TryGet(o.Pid, out ProtoInfo wall) || !WallBlockers.WantsBlockers(wall) || BuildingTemplate.IsHiddenWall(o.Pid)) return new List<int>();
+                return WallBlockers.Needed(map, o.Elevation, art == null ? null : art.GetObjectFrame(o.Fid, o.Rotation, 0), o.Tile, o.X, o.Y, db);
+            }
             if (only != null) hexes.RemoveAll(h => !only(h));
             return hexes.Count == 0 ? hexes : (ground ?? new BlockerGround(map, o.Elevation, db)).Take(o, hexes);
         }
@@ -85,10 +89,16 @@ namespace OFFalloutEditor
         {
             left = 0;
             var hexes = new HashSet<int>(Hexes(owner, db, art, out bool learned));
+            HashSet<int> gaps = Gaps(map, owner, hexes, db);
+            hexes.UnionWith(gaps);
             if (hexes.Count == 0) return new List<MapObject>();
             List<MapObject> all = map.Objects[owner.Elevation];
             var mine = all.Where(b => hexes.Contains(b.Tile) && BuildingTemplate.IsBlocker(db, b.Pid)).ToList();
+            // Only a blocker of the kind walls get closes a gap: one placed by hand is another kind (but not in Fallout 1).
+            ProtoInfo ofWalls = gaps.Count > 0 ? WallBlockers.FindBlockerProto(db) : null;
+            mine.RemoveAll(b => gaps.Contains(b.Tile) && (ofWalls == null || b.Pid != ofWalls.Pid));
             if (mine.Count == 0) return mine;
+            bool sure = ofWalls != null && SeeThroughProto(db)?.Pid != ofWalls.Pid;
             MapScenePainter.HexCenter(owner.Tile, out float cx, out float cy);
             foreach (MapObject other in all)
             {
@@ -99,11 +109,27 @@ namespace OFFalloutEditor
                 if (needs.Count > 0) mine.RemoveAll(b => needs.Contains(b.Tile));
             }
             if (learned) return mine;
-            int before = mine.Count;
             // New objects get their numbers one after the other, and the map file keeps them.
-            mine.RemoveAll(b => b.Id <= owner.Id || b.Id > owner.Id + hexes.Count);
-            left = before - mine.Count;
+            // The gap between two walls may have been closed for the other one: it is open ground when either goes.
+            bool Other(MapObject b) { return !(sure && gaps.Contains(b.Tile)) && (b.Id <= owner.Id || b.Id > owner.Id + hexes.Count); }
+            left = mine.Count(Other);
+            mine.RemoveAll(Other);
             return mine;
+        }
+
+        /// <summary>The gaps between this wall and the next ones that no other pair of walls needs closed.</summary>
+        private static HashSet<int> Gaps(FalloutMap map, MapObject owner, HashSet<int> covered, ProtoDatabase db)
+        {
+            var gaps = new HashSet<int>();
+            if (owner.ObjectType != ObjectType.Wall || owner.Tile < 0 || !db.TryGet(owner.Pid, out ProtoInfo p) || !WallBlockers.WantsBlockers(p) || BuildingTemplate.IsHiddenWall(owner.Pid)) return gaps;
+            HashSet<int> walls = WallBlockers.SolidNear(map, owner.Elevation, owner.Tile, db);
+            foreach (int h in HexLattice.Ring1(owner.Tile))
+            {
+                if (h < 0 || covered.Contains(h) || !WallBlockers.IsGap(map, owner.Elevation, owner.Tile, h, walls)) continue;
+                List<int> others = HexLattice.Ring1(h).Where(n => n != owner.Tile && walls.Contains(n)).ToList();
+                if (!others.Any(a => others.Any(b => a != b && !HexLattice.Ring1(a).Contains(b)))) gaps.Add(h);
+            }
+            return gaps;
         }
 
         public static int RemoveOf(FalloutMap map, MapObject owner, ProtoDatabase db, GameArt art, out int left)

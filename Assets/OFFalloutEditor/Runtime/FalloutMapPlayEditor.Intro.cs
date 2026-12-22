@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.6";
+        public const string Version = "0.6.1";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
         private const float IntroButtonHeight = 32f;
@@ -95,6 +95,7 @@ namespace OFFalloutEditor
             bool show = GUILayout.Toggle(showIntroAtStart, Tip(" Show this screen at start"));
             if (show != showIntroAtStart) { showIntroAtStart = show; PlayerPrefs.SetInt(PrefShowIntro, show ? 1 : 0); }
             GUILayout.FlexibleSpace();
+            if (GUILayout.Button(Tip("Quit"))) AskClose();
             if (GUILayout.Button(Tip("Go to the editor"))) introOpen = false;
             GUILayout.EndHorizontal();
         }

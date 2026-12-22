@@ -5,9 +5,9 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// Cave mouths: the squares around a group of exit grids in an original cave (Vault 13 entrance, Broken Hills mine,
-    /// Umbra cave), with their floor, cliffs and exit grids. The cave planner copies one onto each Exit it is given,
-    /// picking a mouth that opens the same way (the side the walkable cave is on).
+    /// Cave mouths: the squares around a group of exit grids in an original cave, with their floor, cliffs and exit grids.
+    /// The cave planner copies one onto each Exit it is given, picking a mouth that opens the same way (the side the
+    /// walkable cave is on). Ladders and stairs are entrances too: a bit of floor with the ladder in the middle.
     /// </summary>
     public sealed class CaveMouth
     {
@@ -19,35 +19,53 @@ namespace OFFalloutEditor
         {
             get
             {
-                string place = Source.StartsWith("V13ENT") ? "Vault 13 entrance" : Source.StartsWith("BROKEN2") ? "Broken Hills mine" : Source.StartsWith("TRIBE02") ? "Umbra cave" : Source;
-                return place + (Number > 1 ? " " + Number : "");
+                if (Way != null) return Source;
+                string map = Source.Split(' ')[0], place = Places.TryGetValue(map, out string known) ? known : map;
+                return place + (Number > 1 ? " no. " + Number : "");
             }
         }
         public int Number = 1;
+        /// <summary>The ladder or stairs of an entrance without exit grids; null for a strip of exit grids.</summary>
+        public MapObject Way;
+
+        private static readonly Dictionary<string, string> Places = new Dictionary<string, string>
+        {
+            ["V13ENT"] = "Vault 13 entrance", ["BROKEN2"] = "Broken Hills mine", ["TRIBE02"] = "Umbra cave", ["REDDTUN"] = "Redding mine",
+            ["REDMTUN"] = "Redding tunnel", ["GSTCAV1"] = "Ghost Farm cave", ["ABBASEM"] = "Abbey cellar", ["KLATOXCV"] = "Toxic cave", ["KLARATCV"] = "Rat cave", ["CAVE1"] = "Cave 1", ["CAVE2"] = "Cave 2", ["CAVE3"] = "Cave 3",
+            ["CAVE4"] = "Cave 4", ["CAVE5"] = "Cave 5", ["CAVE6"] = "Cave 6", ["CAVE7"] = "Cave 7"
+        };
         internal int At;
         /// <summary>Squares relative to the exit group centre: floor tile, open or not, and the objects standing there.</summary>
         public readonly List<(int dx, int dy, int floor, bool open, List<MapObject> objects)> Squares = new List<(int, int, int, bool, List<MapObject>)>();
 
-        /// <summary>Where the mouths come from: map, elevation (-1 = the map's start elevation).</summary>
-        private static readonly (string map, int elevation)[] Sources = { ("V13ENT", -1), ("BROKEN2", 2), ("TRIBE02", 1) };
-        private const int Reach = 4;
+        private const int Reach = 4, WidestGroup = 30;
+        /// <summary>These come first in the list.</summary>
+        private static readonly string[] First = { "BROKEN2", "TRIBE02", "V13ENT" };
 
         public static int DirOf(double vx, double vy) { return Math.Abs(vx) >= Math.Abs(vy) ? (vx >= 0 ? 0 : 1) : (vy >= 0 ? 2 : 3); }
 
-        public static List<CaveMouth> Learn(IEnumerable<(string, FalloutMap)> maps, ProtoDatabase db, GameArt art, HashSet<int> rockTiles)
+        /// <summary>The mouths of the caves with these names (a map, or a map and " e" with its elevation), then one of each kind of ladder and stairs in them.</summary>
+        public static List<CaveMouth> Learn(IEnumerable<(string, FalloutMap)> maps, ICollection<string> caves, ProtoDatabase db, GameArt art, HashSet<int> rockTiles)
         {
             var mouths = new List<CaveMouth>();
-            foreach (var (name, map) in maps)
-                foreach (var (srcName, srcElev) in Sources.Where(s => s.map == name))
+            var ladders = new Dictionary<int, CaveMouth>();
+            foreach (var (srcName, map) in maps.OrderBy(m => Array.IndexOf(First, m.Item1) is int f && f >= 0 ? f : 9))
+                for (int e = 0; e < 3; e++)
                 {
-                    int e = srcElev < 0 ? map.EnteringElevation : srcElev;
-                    if (!map.HasElevation(e)) continue;
+                    int srcElev = e == map.EnteringElevation ? -1 : e;
+                    if (!map.HasElevation(e) || !caves.Contains(srcElev < 0 ? srcName : srcName + " e" + e)) continue;
+                    foreach (MapObject o in map.Objects[e].Where(o => o.Tile >= 0 && o.ObjectType == ObjectType.Scenery && !ladders.ContainsKey(o.Fid)))
+                    {
+                        CaveMouth way = Ladder(o, (int)(map.Tiles[e][CaveBrush.SquareOf(o.Tile)] & 0x0FFF), db, rockTiles);
+                        if (way != null) ladders[o.Fid] = way;
+                    }
+                    // The doorways of the temple are cut in brick, and fit no cave wall.
+                    if (srcName == "ARCAVES") continue;
                     uint[] tiles = map.Tiles[e];
                     Func<int, bool> open = s => (tiles[s] & 0x0FFF) > 1 && !rockTiles.Contains((int)(tiles[s] & 0x0FFF));
-                    // Only ways out: to the world map, or up to another elevation of the same map (not a vault door to another map).
-                    int self = map.MapIndex;
-                    var exitSquares = new HashSet<int>(map.Objects[e].Where(o => o.Tile >= 0 && PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 5 && (o.Data[1] == -2 || o.Data[1] == self)).Select(o => CaveBrush.SquareOf(o.Tile)));
-                    foreach (List<int> group in Groups(exitSquares).Where(g => g.Count >= 2))
+                    // Every strip that leads away, but not the vault door of Vault 13.
+                    var exitSquares = new HashSet<int>(map.Objects[e].Where(o => o.Tile >= 0 && PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 5 && (o.Data[1] == -2 || srcName != "V13ENT")).Select(o => CaveBrush.SquareOf(o.Tile)));
+                    foreach (List<int> group in Groups(exitSquares).Where(g => g.Count >= 2 && g.Count <= WidestGroup))
                     {
                         double gx = group.Average(s => s % 100), gy = group.Average(s => s / 100);
                         var near = new List<int>();
@@ -81,7 +99,33 @@ namespace OFFalloutEditor
                         mouths.Add(mouth);
                     }
                 }
+            mouths.AddRange(ladders.Values.OrderBy(l => l.Source, StringComparer.Ordinal));
             return mouths;
+        }
+
+        /// <summary>An entrance of 5 x 5 floor squares with a ladder or stairs in the middle, that lead nowhere yet. Null for other scenery.</summary>
+        private static CaveMouth Ladder(MapObject o, int floor, ProtoDatabase db, HashSet<int> rockTiles)
+        {
+            if (!db.TryGet(o.Pid, out ProtoInfo p) || p.Subtype != 1 && p.Subtype != 3 && p.Subtype != 4 || floor <= 1 || rockTiles.Contains(floor)) return null;
+            MapObject way = o.Clone();
+            way.Tile = 0;
+            way.Sid = -1;
+            way.ScriptIndex = -1;
+
+            var mouth = new CaveMouth { Source = p.Subtype == 1 ? "Stairs" : p.Subtype == 3 ? "Ladder up" : "Ladder down", Dir = -1, Way = way };
+            for (int dy = -2; dy <= 2; dy++)
+                for (int dx = -2; dx <= 2; dx++)
+                    mouth.Squares.Add((dx, dy, floor, true, dx == 0 && dy == 0 ? new List<MapObject> { way } : new List<MapObject>()));
+            return mouth;
+        }
+
+        /// <summary>Gives a ladder or stairs the data of the map's format, with place -1 on map 0: "not set yet" for the game.</summary>
+        internal static void LeadNowhere(MapObject way, ProtoDatabase db, int version)
+        {
+            string[] labels = ObjectLayouts.Labels(way.Pid, db.SubtypeOf(way.Pid), version);
+            int flags = way.Data != null && way.Data.Length > 0 ? way.Data[0] : 0;
+            way.Data = new int[labels.Length];
+            for (int i = 0; i < labels.Length; i++) way.Data[i] = i == 0 ? flags : labels[i] == "Destination built tile" ? -1 : 0;
         }
 
         /// <summary>Groups of squares that touch (8 neighbours).</summary>

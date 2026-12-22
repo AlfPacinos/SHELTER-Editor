@@ -74,11 +74,11 @@ namespace OFFalloutEditor
                 foreach (CaveModules.Module m in mine.AllModules.Where(m => m.Sides == original.Sides && m.Entry == null && !m.Hidden).ToList()) again.SetHidden(m.Origin, style.Family, null, true);
                 mine = CaveGenerator.PrepareModules(caves, style, db, again);
                 var plan = new CavePlan();
-                for (int gy = 2; gy <= 7; gy++) plan.PaintCells(5, gy, 1, CavePlan.Floor);
+                for (int gy = 2; gy <= 7; gy++) PaintBlock(plan, 5, gy, 1, CavePlan.Floor);
                 CaveMouth mouth = caves.Mouths.First();
                 plan.PlaceEntrance(mouth, 55, 15);
                 var map = FalloutMap.CreateNew("CAVEMOD.MAP", FalloutGame.Fallout2);
-                string report = CaveGenerator.Generate(map, 0, db, mine, plan, 1, null, out int start, art);
+                string report = CaveGenerator.Generate(map, 0, db, mine, plan, 1, null, out int start, art, true);
                 int left = 5 * CaveModules.Size, top = 5 * CaveModules.Size;
                 bool same = Enumerable.Range(0, 100).All(i => (map.Tiles[0][(top + i / 10) * 100 + left + i % 10] & 0x0FFF) == (edited.Tiles[0][(CaveModuleLibrary.FrameY + i / 10) * 100 + CaveModuleLibrary.FrameX + i % 10] & 0x0FFF));
                 Check(same && start >= 0, "Cave modules: Generate cave builds with the user's module as it was saved. " + report);

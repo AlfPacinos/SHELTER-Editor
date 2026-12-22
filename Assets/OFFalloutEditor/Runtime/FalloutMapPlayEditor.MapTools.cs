@@ -52,7 +52,7 @@ namespace OFFalloutEditor
             {
                 if (!canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _)) return true;
                 toolStartHex = toolEndHex = tile;
-                if (tool == ToolMode.Blocker) BlockerStroke(tile);
+                if (tool == ToolMode.Blocker) BlockerStroke(-1, tile);
 
             }
             mapToolDragging = true;
@@ -70,8 +70,8 @@ namespace OFFalloutEditor
             }
             else if (IsHexTool && canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _))
             {
+                if (tool == ToolMode.Blocker) BlockerStroke(toolEndHex, tile);
                 toolEndHex = tile;
-                if (tool == ToolMode.Blocker) BlockerStroke(tile);
 
             }
         }

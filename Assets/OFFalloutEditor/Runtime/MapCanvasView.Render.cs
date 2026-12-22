@@ -108,7 +108,7 @@ namespace OFFalloutEditor
             // Optional hex grid: the 32 x 16 hexes the game uses for movement and objects.
             if (ShowHexGrid && Zoom >= 0.3f && hasElevation)
             {
-                Color32 hexColor = new Color32(120, 190, 150, (byte)Mathf.RoundToInt(Mathf.Clamp01(GridOpacity) * 255f));
+                Color32 hexColor = new Color32(120, 190, 150, (byte)Mathf.RoundToInt(Mathf.Clamp01(HexGridOpacity) * 255f));
                 float[] vx = { 0f, 16f, 16f, 0f, -16f, -16f }, vy = { -8f, -4f, 4f, 8f, 4f, -4f };
                 for (int hex = 0; hex < MapConstants.HexCount; hex++)
                 {

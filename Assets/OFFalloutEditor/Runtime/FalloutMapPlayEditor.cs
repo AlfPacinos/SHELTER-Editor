@@ -21,7 +21,7 @@ namespace OFFalloutEditor
 
         private const string PrefGameFolder = "OFFalloutEditor.Play.GameFolder";
         private const string PrefGame = "OFFalloutEditor.Play.Game";
-        private const string PrefCompat = "OFFalloutEditor.Play.Compatibility";
+        private const string PrefCompat = "OFFalloutEditor.Play.Compatibility2";
         private const string PrefLastDir = "OFFalloutEditor.Play.LastDirectory";
         private const int StorageFilter = -2;
 
@@ -38,7 +38,7 @@ namespace OFFalloutEditor
         private bool pendingCommit;
 
         private FalloutGame newMapGame = FalloutGame.Fallout2;
-        private CompatibilityOptions compat = CompatibilityOptions.HiResPatch;
+        private CompatibilityOptions compat = CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch;
         private List<EdgeBlock> edges = new List<EdgeBlock>();
 
         private GameFileSystem gameFs;

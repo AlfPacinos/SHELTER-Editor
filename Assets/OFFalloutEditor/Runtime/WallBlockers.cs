@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OFFalloutEditor
 {
@@ -74,6 +75,52 @@ namespace OFFalloutEditor
             return result;
         }
 
+        /// <summary>
+        /// The free hexes a wall placed here needs blocked: those its picture covers, and the one-hex gaps between it and the
+        /// next wall that its picture reaches over. A gap with a door, an exit grid, a person, an item or the start in it stays open.
+        /// </summary>
+        public static List<int> Needed(FalloutMap map, int elevation, FrmFrame frame, int tile, int shiftX = 0, int shiftY = 0, ProtoDatabase db = null)
+        {
+            var need = CoveredHexes(frame, tile, shiftX, shiftY).Where(h => h != tile && !IsBlocked(map, elevation, h)).ToList();
+            HashSet<int> walls = SolidNear(map, elevation, tile, db);
+            if (walls.Count == 0) return need;
+            HashSet<int> keepFree = null;
+            foreach (int h in HexLattice.Ring1(tile).Where(h => h >= 0 && !need.Contains(h) && !IsBlocked(map, elevation, h)))
+            {
+                if (!IsGap(map, elevation, tile, h, walls, need) || !Reaches(frame, tile, shiftX, shiftY, h)) continue;
+                if (keepFree == null) keepFree = db == null ? new HashSet<int>() : new BlockerGround(map, elevation, db).Targets;
+                if (!keepFree.Contains(h)) need.Add(h);
+            }
+            return need;
+        }
+
+        /// <summary>The hexes of the walls near a hex, without those people walk through.</summary>
+        internal static HashSet<int> SolidNear(FalloutMap map, int elevation, int tile, ProtoDatabase db)
+        {
+            return new HashSet<int>(map.Objects[elevation].Where(o => o != null && o.ObjectType == ObjectType.Wall && o.Tile >= 0 && o.Tile != tile && Near(o.Tile, tile)
+                && (db == null || db.TryGet(o.Pid, out ProtoInfo p) && WantsBlockers(p) && !BuildingTemplate.IsHiddenWall(o.Pid))).Select(o => o.Tile));
+        }
+
+        /// <summary>True when a hex beside a wall is the opening to another wall, and the two do not touch another way.</summary>
+        internal static bool IsGap(FalloutMap map, int elevation, int wall, int hex, HashSet<int> walls, List<int> need = null)
+        {
+            List<int> ring = HexLattice.Ring1(wall).ToList();
+            return HexLattice.Ring1(hex).Any(n => walls.Contains(n) && !ring.Contains(n)
+                && !HexLattice.Ring1(n).Any(m => m != hex && ring.Contains(m) && (need != null && need.Contains(m) || IsBlocked(map, elevation, m))));
+        }
+
+        private static bool Near(int a, int b) { return System.Math.Abs(a / 200 - b / 200) <= 3 && System.Math.Abs(a % 200 - b % 200) <= 3; }
+
+        /// <summary>True when the foot of the picture gets as far as the edge of the hex.</summary>
+        private static bool Reaches(FrmFrame frame, int tile, int shiftX, int shiftY, int hex)
+        {
+            if (frame == null || frame.Pixels == null) return false;
+            MapScenePainter.HexCenter(tile, out float cx, out float cy);
+            MapScenePainter.HexCenter(hex, out float hx, out _);
+            float left = cx + frame.ArtOffsetX + frame.OffsetX + shiftX - frame.Width * 0.5f;
+            return hx + 10f > left && hx - 10f < left + frame.Width;
+        }
+
         /// <summary>True when a hex already holds a wall or another object that blocks movement.</summary>
         public static bool IsBlocked(FalloutMap map, int elevation, int tile)
         {
@@ -87,13 +134,12 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Adds blocking hexes on the free hexes a wall covers. Returns the objects that were added.</summary>
-        public static List<MapObject> AddFor(FalloutMap map, MapObject wall, FrmFrame frame, ProtoInfo blocker)
+        public static List<MapObject> AddFor(FalloutMap map, MapObject wall, FrmFrame frame, ProtoInfo blocker, ProtoDatabase db = null)
         {
             var added = new List<MapObject>();
             if (map == null || wall == null || blocker == null) return added;
-            foreach (int hex in CoveredHexes(frame, wall.Tile, wall.X, wall.Y))
+            foreach (int hex in Needed(map, wall.Elevation, frame, wall.Tile, wall.X, wall.Y, db))
             {
-                if (hex == wall.Tile || IsBlocked(map, wall.Elevation, hex)) continue;
                 MapObject block = MapObjectFactory.CreateFromProto(map, blocker, hex, wall.Elevation, 0, false);
                 map.Objects[wall.Elevation].Add(block);
                 added.Add(block);

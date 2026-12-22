@@ -28,6 +28,7 @@ namespace OFFalloutEditor
             if (title == "Buildings" && GUILayout.Button(Tip("Tilesets..."))) { OpenTilesets(); GUIUtility.ExitGUI(); }
             if (tools.Contains(ToolMode.Ruin) && GUILayout.Button(Tip("Cave planner..."))) { OpenCavePlanner(); GUIUtility.ExitGUI(); }
             GUI.enabled = true;
+            if (tools.Contains(tool)) DrawActiveTool();
             GUILayout.Space(5);
         }
     }

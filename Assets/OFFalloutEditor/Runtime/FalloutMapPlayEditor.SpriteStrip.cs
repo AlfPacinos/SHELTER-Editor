@@ -223,7 +223,7 @@ namespace OFFalloutEditor
             canvas.DrawGhost(canvasRect, hoverTile, frame, thumbs.ForObject(canvas.Art, selectedProto.Fid, placeRotation), new Color(1f, 1f, 1f, 0.6f));
             if (DrawSceneryGhost(canvasRect)) return;
             if (!autoWallBlockers || !WallBlockers.WantsBlockers(selectedProto) || !map.HasElevation(activeElevation)) return;
-            var marks = WallBlockers.CoveredHexes(frame, hoverTile).Where(h => h != hoverTile && !WallBlockers.IsBlocked(map, activeElevation, h));
+            var marks = WallBlockers.Needed(map, activeElevation, frame, hoverTile, 0, 0, protos);
             canvas.DrawHexMarks(canvasRect, marks, new Color(1f, 0.55f, 0.15f, 0.9f));
         }
 
@@ -234,7 +234,7 @@ namespace OFFalloutEditor
             ProtoInfo blocker = BlockerProto();
             if (blocker == null) return -1;
             FrmFrame frame = canvas.Art == null ? null : canvas.Art.GetObjectFrame(wall.Fid, wall.Rotation, 0);
-            return WallBlockers.AddFor(map, wall, frame, blocker).Count;
+            return WallBlockers.AddFor(map, wall, frame, blocker, protos).Count;
         }
     }
 }

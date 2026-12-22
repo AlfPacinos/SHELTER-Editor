@@ -22,7 +22,7 @@ namespace OFFalloutEditor
         {
             newMapGame = (FalloutGame)PlayerPrefs.GetInt(PrefGame, (int)FalloutGame.Fallout2);
             if (newMapGame != FalloutGame.Fallout1 && newMapGame != FalloutGame.Fallout2) newMapGame = FalloutGame.Fallout2;
-            compat = (CompatibilityOptions)PlayerPrefs.GetInt(PrefCompat, (int)CompatibilityOptions.HiResPatch);
+            compat = (CompatibilityOptions)PlayerPrefs.GetInt(PrefCompat, (int)(CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch));
             compat &= (CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch);
             gameFolder = PlayerPrefs.GetString(PrefGameFolder, "");
             uiSize = Mathf.Clamp(PlayerPrefs.GetInt(PrefUiSize, UiSizeDefault), UiSizeMin, UiSizeMax);

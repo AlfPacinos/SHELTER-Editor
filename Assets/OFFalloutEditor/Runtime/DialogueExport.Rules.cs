@@ -89,6 +89,13 @@ namespace OFFalloutEditor
                     sb.Append(pad).Append("   " + item + " := obj_carrying_pid_obj(dude_obj, ").Append(a.Ref).Append(");\r\n");
                     sb.Append(pad).Append(a.Value == 1 ? "   rm_obj_from_inven(dude_obj, " + item + ");\r\n" : "   item_count := rm_mult_objs_from_inven(dude_obj, " + item + ", " + a.Value + ");\r\n");
                     sb.Append(pad).Append("   destroy_object(" + item + ");\r\n").Append(pad).Append("end\r\n"); break;
+                case ActionKind.HandOver:
+                    // Extra 1: written without looking first, as the game's own scripts do.
+                    string inner = a.Extra == 1 ? pad : pad + "   ";
+                    if (a.Extra != 1) sb.Append(pad).Append("if (obj_is_carrying_obj_pid(self_obj, ").Append(a.Ref).Append(") > 0) then begin\r\n");
+                    sb.Append(inner + item + " := obj_carrying_pid_obj(self_obj, " + a.Ref + ");\r\n" + inner + "rm_obj_from_inven(self_obj, " + item + ");\r\n" + inner + "add_obj_to_inven(dude_obj, " + item + ");\r\n");
+                    if (a.Extra != 1) sb.Append(pad).Append("end\r\n");
+                    break;
                 case ActionKind.SetGlobal: case ActionKind.SetQuest: sb.Append(pad).Append("set_global_var(").Append(a.Ref).Append(", ").Append(set).Append(");\r\n"); break;
                 case ActionKind.AddGlobal: sb.Append(pad).Append("set_global_var(").Append(a.Ref).Append(", global_var(").Append(a.Ref).Append(") + ").Append(a.Value).Append(");\r\n"); break;
                 case ActionKind.SetLocal: sb.Append(pad).Append("set_local_var(").Append(a.Ref).Append(", ").Append(set).Append(");\r\n"); break;

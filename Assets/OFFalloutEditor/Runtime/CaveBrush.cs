@@ -30,6 +30,8 @@ namespace OFFalloutEditor
             public readonly Dictionary<(int, int), int> At = new Dictionary<(int, int), int>();
             /// <summary>The dark rock tops (black002, black003) that draw the near edges of the rock. They only fit where the rock around them is the same as in the original.</summary>
             public readonly HashSet<int> DarkPids = new HashSet<int>();
+            /// <summary>The walls drawn with the cave's own art: cliffs, but no fences or houses that stand in the cave.</summary>
+            public readonly HashSet<int> CliffPids = new HashSet<int>();
             /// <summary>Made by the user, and the name it then has in lists.</summary>
             public bool Mine;
             public string Title;
@@ -60,6 +62,7 @@ namespace OFFalloutEditor
         }
         /// <summary>Floor tiles of the rock tops (dark ground nobody walks on).</summary>
         public readonly HashSet<int> RockTiles = new HashSet<int>();
+        internal GameArt Art;
         private int sources;
         private const int Margin = 3;
         /// <summary>How far into the rock squares are learned: far enough to take the dark rock tops that hide the near cliffs.</summary>
@@ -112,7 +115,7 @@ namespace OFFalloutEditor
         public static CaveBrush Learn(GameFileSystem vfs, ProtoDatabase db, GameArt art)
         {
             LastReport.Clear();
-            var brush = new CaveBrush();
+            var brush = new CaveBrush { Art = art };
             var byFamily = new Dictionary<string, Style>();
             var maps = new List<(string, FalloutMap)>();
             foreach (string name in vfs.ListMapNames().Where(n => CaveMaps.Contains(Path.GetFileNameWithoutExtension(n).ToUpperInvariant())))
@@ -143,7 +146,7 @@ namespace OFFalloutEditor
             // Maps that are mostly desert with a cave mouth are not cave styles. The caves people know come first.
             brush.Styles.AddRange(byFamily.Values.Where(s => s.Samples.Count >= 150 && s.Outdoor * 3 < s.Samples.Count(x => (x.Key & 256) == 0))
                 .OrderBy(s => Array.IndexOf(Favourites, s.Maps.FirstOrDefault()) is int f && f >= 0 ? f : 99).ThenByDescending(s => s.Samples.Count));
-            brush.Mouths.AddRange(CaveMouth.Learn(maps, db, art, brush.RockTiles));
+            brush.Mouths.AddRange(CaveMouth.Learn(maps, new HashSet<string>(brush.Styles.SelectMany(s => s.Maps)), db, art, brush.RockTiles));
             return brush;
         }
 
@@ -177,6 +180,7 @@ namespace OFFalloutEditor
             // One style per original cave, so floor colours and cliffs match.
             if (!byFamily.TryGetValue(mapName, out Style style)) byFamily[mapName] = style = new Style { Family = family };
             style.Maps.Add(mapName);
+            foreach (MapObject o in walls.Where(o => TileBlend.Family(Path.GetFileName(art.ResolveObjectArt(o.Fid) ?? "")) == family)) style.CliffPids.Add(o.Pid);
             var objectsOn = new Dictionary<int, List<MapObject>>();
             foreach (MapObject o in map.Objects[e].Where(o => Copyable(db, art, o)))
             {

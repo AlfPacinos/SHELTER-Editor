@@ -124,6 +124,11 @@ namespace OFFalloutEditor
                     // The game takes it without looking first.
                     return new DialogueAction { Kind = ActionKind.TakeItem, Ref = pid, Text = name, Extra = 1 };
                 }
+                if (third != null && third.Kind == StepKind.Do && e.Is("obj_carrying_pid_obj") && e.Args[0].Is("self_obj") && e.Args[1].IsNumber(out pid) && next == "rm_obj_from_inven(self_obj, " + name + ");" && text.Steps(new[] { third }) == "add_obj_to_inven(dude_obj, " + name + ");")
+                {
+                    used = 2;
+                    return new DialogueAction { Kind = ActionKind.HandOver, Ref = pid, Text = name, Extra = 1 };
+                }
             }
             used = 0;
             return null;

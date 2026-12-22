@@ -21,6 +21,9 @@ namespace OFFalloutEditor
                 TestBlockerTable(maps, db, art);
                 TestBlockerFill(maps, db, art);
                 TestBlockerEditing(db, art);
+                TestBlockerMouse(db, art);
+                TestWallGaps(db, art);
+                TestWallGapCare(db, art);
                 TestBlockerRules(db, art);
                 TestBlockerHelpers(vfs, db, art);
             }

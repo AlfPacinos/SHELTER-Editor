@@ -65,6 +65,8 @@ namespace OFFalloutEditor
                 }
 
                 TestCavePlanner(db, art, caves);
+                TestCaveLine(db, art, caves);
+                TestCaveEntrances(db, art, caves);
                 TestCaveTilesets(vfs, db, art, caves);
                 TestCaveModules(db, art, caves);
 

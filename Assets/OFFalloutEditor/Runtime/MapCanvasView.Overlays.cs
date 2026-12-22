@@ -10,6 +10,7 @@ namespace OFFalloutEditor
         private static readonly Color ScrollColor = new Color(0.95f, 0.25f, 0.25f, 0.85f);
         private static readonly Color BlockerColor = new Color(1f, 0.6f, 0.15f, 0.85f);
         private static readonly Color ExitColor = new Color(0.3f, 0.95f, 0.4f, 0.9f);
+        private static readonly Color WallHexColor = new Color(1f, 0.85f, 0.6f, 0.45f);
         private Texture2D lightTexture;
 
         public bool AnyMarkers { get { return ShowScrollBlockers || ShowWallBlockers || ShowLights || ShowExitGrids; } }
@@ -37,7 +38,14 @@ namespace OFFalloutEditor
             }
             if (ShowScrollBlockers) DrawHexMarks(rect, objects.Where(o => o.Pid == 0x0500000C).Select(o => o.Tile), ScrollColor);
             if (ShowExitGrids) DrawHexMarks(rect, objects.Where(o => PidUtil.IsExitGrid(o.Pid)).Select(o => o.Tile), ExitColor);
+            if (ShowWallBlockers) DrawWallHexes(rect, map, elevation);
             if (ShowWallBlockers && protos != null) DrawHexMarks(rect, objects.Where(o => BuildingTemplate.IsBlocker(protos, o.Pid)).Select(o => o.Tile), BlockerColor);
+        }
+
+        /// <summary>The hexes that walls block themselves, pale, so a wall without orange hexes does not look open.</summary>
+        public void DrawWallHexes(Rect rect, FalloutMap map, int elevation)
+        {
+            DrawHexMarks(rect, map.Objects[elevation].Where(o => o.ObjectType == ObjectType.Wall && o.Tile >= 0 && (o.Flags & WallBlockers.NoBlockFlag) == 0).Select(o => o.Tile), WallHexColor);
         }
 
         /// <summary>A soft round glow, stretched to the light radius.</summary>

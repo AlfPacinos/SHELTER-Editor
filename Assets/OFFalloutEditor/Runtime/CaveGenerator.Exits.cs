@@ -61,7 +61,8 @@ namespace OFFalloutEditor
                 if (sq.open) open.Add(target); else open.Remove(target);
                 foreach (MapObject o in sq.objects)
                 {
-                    Place(map, elevation, o, o.Tile, tx, ty);
+                    MapObject copy = Place(map, elevation, o, o.Tile, tx, ty);
+                    if (mouth.Way != null) CaveMouth.LeadNowhere(copy, db, map.Version);
                     if (PidUtil.IsExitGrid(o.Pid)) grids++;
                 }
             }
@@ -103,13 +104,13 @@ namespace OFFalloutEditor
         }
 
         /// <summary>A free walkable hex close to an exit, but not on or beside an exit grid.</summary>
-        private static int FindStart(FalloutMap map, int elevation, ProtoDatabase db, HashSet<int> open)
+        private static int FindStart(FalloutMap map, int elevation, ProtoDatabase db, HashSet<int> open, CavePlan plan)
         {
             var busy = new HashSet<int>(map.Objects[elevation].Where(o => o.Tile >= 0 && (o.ObjectType == ObjectType.Wall || o.ObjectType == ObjectType.Scenery || BuildingTemplate.IsBlocker(db, o.Pid) || PidUtil.IsExitGrid(o.Pid))).Select(o => o.Tile));
-            var exits = map.Objects[elevation].Where(o => o.Tile >= 0 && PidUtil.IsExitGrid(o.Pid)).Select(o => o.Tile).ToList();
+            List<int> exits = WaysIn(map, elevation, plan).ToList();
             var exitSquares = new HashSet<int>(exits.Select(CaveBrush.SquareOf));
             var nearExit = new HashSet<int>(exits.SelectMany(HexLattice.Ring1));
-            HashSet<int> walk = MainPiece(map, elevation, CaveCheck.Blocked(map, elevation, db));
+            HashSet<int> walk = MainPiece(map, elevation, CaveCheck.Blocked(map, elevation, db), plan);
             Func<int, int> distance = s => exitSquares.Count == 0 ? 0 : exitSquares.Min(e => Math.Max(Math.Abs(e % 100 - s % 100), Math.Abs(e / 100 - s / 100)));
             foreach (int s in open.Where(s => !exitSquares.Contains(s)).OrderBy(s => distance(s) < 2 ? 99 : distance(s)))
                 foreach (int t in CaveBrush.HexesOfSquare(s))

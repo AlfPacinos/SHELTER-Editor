@@ -4,12 +4,12 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>
-    /// A top-view plan of a cave. It is kept per floor square (100 x 100), but painted in grid cells of 4 x 4 squares.
+    /// A top-view plan of a cave. It is kept per floor square (100 x 100), but painted in grid cells of 5 x 5 squares.
     /// Cells are rock or walkable floor; entrances are real cave mouths placed on the plan, and their open squares are exits.
     /// </summary>
     public sealed class CavePlan
     {
-        public const int Size = 100, CellSize = 10, Grid = Size / CellSize;
+        public const int Size = 100, CellSize = 5, Grid = Size / CellSize;
         public const byte Rock = 0, Floor = 1, Exit = 2;
         public readonly byte[] Cells = new byte[Size * Size];
 
@@ -44,6 +44,12 @@ namespace OFFalloutEditor
             System.Array.Copy(other.Cells, Cells, Cells.Length);
             Entrances.Clear();
             foreach (Entrance e in other.Entrances) Entrances.Add(new Entrance { Mouth = e.Mouth, X = e.X, Y = e.Y });
+        }
+
+        public bool SameAs(CavePlan other)
+        {
+            return other != null && Cells.SequenceEqual(other.Cells) && Entrances.Count == other.Entrances.Count
+                && Entrances.Zip(other.Entrances, (a, b) => a.Mouth == b.Mouth && a.X == b.X && a.Y == b.Y).All(same => same);
         }
 
         /// <summary>Paints a block of size x size grid cells around grid cell (gx, gy). Entrance squares are not painted over.</summary>
@@ -88,7 +94,7 @@ namespace OFFalloutEditor
             return problems;
         }
 
-        /// <summary>Floor cells (of 4 x 4 squares) that no exit can be reached from.</summary>
+        /// <summary>Floor cells (of 5 x 5 squares) that no exit can be reached from.</summary>
         public int CutOffCells()
         {
             var seen = new HashSet<int>();

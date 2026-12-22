@@ -74,7 +74,7 @@ namespace OFFalloutEditor
                 // A second table that shares a hex, and a blocker of somebody else.
                 t = hand.Place(table, home);
                 int foreignHex = HexLattice.Step(home, new Vector2Int(0, 72));
-                hand.Set("blockerRemove", false); hand.Call("BlockerStroke", foreignHex); hand.Call("CommitPendingEdit");
+                hand.Set("blockerRemove", false); hand.Call("BlockerStroke", -1, foreignHex); hand.Call("CommitPendingEdit");
                 MapObject second = hand.Place(table, HexLattice.Step(home, new Vector2Int(-64, 0)));
                 var one = new HashSet<int>(SceneryBlockers.Hexes(t, db, art, out _));
                 List<int> shared = SceneryBlockers.Hexes(second, db, art, out _).Where(h => one.Contains(h)).ToList();
@@ -84,7 +84,7 @@ namespace OFFalloutEditor
                 Check(kept && BlockerHexes(hand.Map, db).SetEquals(new[] { foreignHex }), "Two tables share " + shared.Count + " blockers: they stay with the second table and go with it; a blocker of something else stays");
 
                 // Moving: over a hex where a half-typed number would have met other blockers.
-                hand.Call("BlockerStroke", 2); hand.Call("BlockerStroke", 201); hand.Call("CommitPendingEdit");
+                hand.Call("BlockerStroke", -1, 2); hand.Call("BlockerStroke", -1, 201); hand.Call("CommitPendingEdit");
                 t = hand.Place(table, home);
                 string before = Picture(hand.Map);
                 int count = hand.Map.Objects[0].Count, goal = BuildingGeometry.Tile(70, 120);
@@ -111,7 +111,7 @@ namespace OFFalloutEditor
                 MapObject box = hand.Place(locker, home);
                 bool own = BlockerHexes(hand.Map, db).Contains(home);
                 Check(trees == 0 && own && hand.Call("ObjectAt", home) == box, "A locker gets a blocker on its own hex, and a click there still finds the locker; a tree gets none");
-                hand.Set("blockerRemove", true); hand.Call("BlockerStroke", home);
+                hand.Set("blockerRemove", true); hand.Call("BlockerStroke", -1, home);
                 Check(!BlockerHexes(hand.Map, db).Contains(home) && hand.Map.Objects[0].Contains(box), "Wall blocker, Remove takes the blocker and leaves the locker");
                 hand.Set("autoWallBlockers", false);
                 hand.Place(locker, BuildingGeometry.Tile(60, 60));
@@ -122,7 +122,7 @@ namespace OFFalloutEditor
                 hand.Undo(); hand.Undo(); hand.Undo();
                 var probe = new MapObject { Pid = guessed.Pid, Fid = guessed.Fid, Tile = home, Flags = ObjectLayouts.FlagsFromProto(guessed.Flags, false) };
                 List<int> shape = SceneryBlockers.Hexes(probe, db, art, out bool learned);
-                hand.Set("blockerRemove", false); hand.Call("BlockerStroke", shape[0]); hand.Call("CommitPendingEdit");
+                hand.Set("blockerRemove", false); hand.Call("BlockerStroke", -1, shape[0]); hand.Call("CommitPendingEdit");
                 hand.Place(guessed, home);
                 FalloutMap again = FalloutMapIO.ReadBytes(FalloutMapIO.WriteBytes(hand.Map, db.SubtypeOf), db.SubtypeOf);
                 bool same = Picture(again) == Picture(hand.Map);

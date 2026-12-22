@@ -21,6 +21,7 @@ namespace OFFalloutEditor
                 family.Samples.AddRange(s.Samples);
                 foreach (string m in s.Maps) family.Maps.Add(m);
                 family.DarkPids.UnionWith(s.DarkPids);
+                family.CliffPids.UnionWith(s.CliffPids);
                 foreach (int source in s.Samples.Select(x => x.Source).Distinct()) names[source] = s.Maps.First();
             }
             if (!brush.FamilyCuts.TryGetValue(style.Family, out List<CaveModules.Module> cuts))
@@ -64,6 +65,9 @@ namespace OFFalloutEditor
             kit.RockAt = own.RockAt;
             kit.FloorTile = own.FloorTile;
             kit.Own = ownSources;
+            kit.Art = brush.Art;
+            kit.Line = CaveLine.Learn(kit, db);
+            if (kit.Line == null) kit.LineKit = SameCliffs(brush, style, db);
             kit.AllModules = all;
             kit.Modules = all.Where(m => !m.Hidden).ToList();
             // A family with too few shapes (the Vault 13 entrance has seven pieces) is built from small blocks instead.
@@ -72,6 +76,19 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Puts a module in every module cell of the plan that has floor, matching the open sides to the cells around.</summary>
+        /// <summary>
+        /// The Vault 13 entrance has too few cliffs to learn their order from, but they are the sprites of other caves:
+        /// the kit of the cave that shares the most of them. Null when there is none.
+        /// </summary>
+        private static Kit SameCliffs(CaveBrush brush, CaveBrush.Style style, ProtoDatabase db)
+        {
+            var walls = new HashSet<int>(style.Samples.SelectMany(s => s.Objects).Where(o => o.ObjectType == ObjectType.Wall).Select(o => o.Pid));
+            CaveBrush.Style best = brush.Styles.Where(s => s.Family != style.Family && !s.Mine).OrderByDescending(s => s.CliffPids.Count(walls.Contains)).FirstOrDefault();
+            if (best == null || best.CliffPids.Count(walls.Contains) < 30) return null;
+            Kit kit = PrepareModules(brush, best, db);
+            return kit.Line == null ? null : kit;
+        }
+
         private static int PlaceModules(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, Random random, bool[] placedOpen, HashSet<int> openSquares, List<(MapObject, int, int, int)> dark, List<CliffCopy> cliffs, out int exact, out int cells)
         {
             var on = new bool[MG, MG];

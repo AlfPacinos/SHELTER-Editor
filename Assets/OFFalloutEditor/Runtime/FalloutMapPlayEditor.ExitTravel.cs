@@ -33,6 +33,16 @@ namespace OFFalloutEditor
             return true;
         }
 
+        /// <summary>Where a ladder or stairs lead: the game keeps hex, level and direction in one number.</summary>
+        private int DrawPlace(int value)
+        {
+            int hex = value == -1 ? -1 : value & 0x03FFFFFF, level = value == -1 ? 0 : (value >> 29) & 7, turn = value == -1 ? 0 : (value >> 26) & 7;
+            int h = IntField("Leads to hex", hex), l = IntField("Leads to level", level), t = IntField("Arrives facing", turn);
+            // Odd values of an original map stay as they are until somebody changes them.
+            if (h == hex && l == level && t == turn) return value;
+            return h < 0 ? -1 : PidUtil.PackBuiltTile(Mathf.Min(h, MapConstants.HexCount - 1), Mathf.Clamp(l, 0, MapConstants.ElevationCount - 1), Mathf.Clamp(t, 0, 5));
+        }
+
         private void JumpTo(int tile, int elevation)
         {
             if (map.HasElevation(elevation)) activeElevation = elevation;

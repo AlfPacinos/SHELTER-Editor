@@ -127,6 +127,7 @@ namespace OFFalloutEditor
                 return pids[pid] = p;
             }
             foreach (int pid in from.DarkPids) style.DarkPids.Add(New(pid) == null ? pid : New(pid).Pid);
+            foreach (int pid in from.CliffPids) style.CliffPids.Add(New(pid) == null ? pid : New(pid).Pid);
             foreach (CaveBrush.SquareSample s in from.Samples)
             {
                 var c = new CaveBrush.SquareSample { Source = s.Source, Square = s.Square, Key = s.Key, Floor = tiles.TryGetValue(s.Floor, out int t) ? t : s.Floor };

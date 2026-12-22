@@ -43,11 +43,12 @@ namespace OFFalloutEditor
                 for (int i = 0; i < labels.Length; i++)
                 {
                     int value = i < selectedObject.Data.Length ? selectedObject.Data[i] : 0;
-                    int newValue = IntField(labels[i], value);
+                    int newValue = labels[i] == "Destination built tile" ? DrawPlace(value) : IntField(labels[i], value);
                     if (newValue == value) continue;
                     if (i < selectedObject.Data.Length) { selectedObject.Data[i] = newValue; MarkDirty(); }
                 }
                 if (labels.Length == 0) Mini("No type data words.");
+                if (labels.Contains("Destination built tile")) Mini("Hex -1: leads nowhere yet. Map 0: a place on this map.");
             }
 
             GUILayout.Space(6);

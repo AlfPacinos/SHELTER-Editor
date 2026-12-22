@@ -5,14 +5,18 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>Cave planner: a full-screen top view of the map in cells of 10 x 10 squares, one cave module each. Paint floor, place entrances, then Generate.</summary>
+    /// <summary>Cave planner: a full-screen top view of the map in cells of 5 x 5 squares. Paint floor, place entrances, then Generate.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private bool cavePlannerOpen;
         private readonly CavePlan cavePlan = new CavePlan();
+        /// <summary>The plan as it was at the last Generate cave.</summary>
+        private CavePlan generatedPlan;
         private readonly SnapshotUndo<CavePlan> planUndo = new SnapshotUndo<CavePlan>(p => p.Clone());
         private byte cavePaint = CavePlan.Floor;
         private int cavePlanRadius = 0, cavePlanSeed = 1;
+        private bool caveByModules;
+        private static readonly string[] CaveWallNames = { "Cliff line", "Cave modules" };
         private readonly Dictionary<CaveBrush.Style, CaveGenerator.Kit> caveKits = new Dictionary<CaveBrush.Style, CaveGenerator.Kit>();
         private static readonly string[] CavePaintNames = { "Floor", "Entrance", "Erase" };
 
@@ -40,7 +44,7 @@ namespace OFFalloutEditor
             cavePaint = paint == 0 ? CavePlan.Floor : paint == 1 ? CavePlan.Exit : CavePlan.Rock;
             GUI.enabled = cavePaint != CavePlan.Exit;
             GUILayout.Label("Size", miniStyle);
-            cavePlanRadius = GUILayout.Toolbar(cavePlanRadius, UiTips.Tips(new[] { "1", "2", "3" }, "CaveSize:"), GUILayout.Width(110));
+            cavePlanRadius = GUILayout.Toolbar(cavePlanRadius, UiTips.Tips(new[] { "1", "2", "3", "4" }, "CaveSize:"), GUILayout.Width(146));
             GUI.enabled = true;
             Divider();
             if (GUILayout.Button(Tip("Cave modules..."))) { caveModulesOpen = true; GUIUtility.ExitGUI(); }
@@ -73,10 +77,13 @@ namespace OFFalloutEditor
             if (caveBrushData.Styles.Count == 0) { Wrap("No caves were found in the game maps."); return; }
             caveStyleIndex = Pick("planstyle", Mathf.Clamp(caveStyleIndex, 0, caveBrushData.Styles.Count - 1), caveBrushData.Styles.Select(k => k.Label).ToArray(), 0);
             cavePlanSeed = IntField("Seed", cavePlanSeed);
+            caveByModules = Choice("cavewalls", "Cave walls", caveByModules ? 1 : 0, CaveWallNames) == 1;
+            if (caveKits.TryGetValue(caveBrushData.Styles[caveStyleIndex], out CaveGenerator.Kit known) && known.Line == null && known.LineKit == null && !caveByModules) Mini("This style has too few cliffs for a line: it is built from cave pieces.");
+            if (known != null && known.Line == null && known.LineKit != null && !caveByModules) Mini("This style has too few cliffs for a line: the cliffs come from " + known.LineKit.Style.Label.Split(',')[0] + ", the ground is its own.");
             DrawMouthList();
             Section("How it works");
-            Wrap("Each grid cell is 10 x 10 floor squares of the map; the brush fills whole cells. Paint where people walk with Floor. Pick an entrance above, choose Entrance and click the grid to place it: green is where it opens. Then paint a tunnel from it into the cave. Right click erases floor or an entrance.");
-            Wrap("Generate cave turns all of elevation " + activeElevation + " into rock and opens the painted floor, with cave walls, boulders and blockers from the cave modules: tunnels, bends, junctions and rooms cut from the original caves. Cells painted side by side become one tunnel; 2 x 2 cells or more become a room. Each entrance is copied as it is, with its exit grids to the world map. There is no sky. Critters and items stay; Undo takes it back.");
+            Wrap("Each small grid cell is 5 x 5 floor squares of the map, and the brush fills whole cells. Paint where people walk with Floor. Pick an entrance above, choose Entrance and click the grid to place it: green is where it opens. Then paint a tunnel from it into the cave. Right click erases floor or an entrance.");
+            Wrap("Generate cave turns all of elevation " + activeElevation + " into rock and opens the painted floor. " + (caveByModules ? "Cave modules: each block of 10 x 10 squares gets a piece cut from the original caves." : "Cliff line: one unbroken cliff goes round the floor, piece after piece in the order the original caves use, with round corners and boulders.") + " Critters and items stay; Undo takes it back.");
             Section("Check");
             List<string> problems = cavePlan.Problems();
             foreach (string p in problems) Box(p);
@@ -112,7 +119,7 @@ namespace OFFalloutEditor
                 }
                 for (int i = 0; i <= CavePlan.Grid; i++)
                 {
-                    float alpha = i % 5 == 0 ? 0.22f : 0.09f;
+                    float alpha = i % 2 == 0 ? 0.2f : 0.07f;
                     DrawRect(new Rect(grid.x + i * CavePlan.CellSize * sq, grid.y, 1f, grid.height), new Color(1f, 1f, 1f, alpha));
                     DrawRect(new Rect(grid.x, grid.y + i * CavePlan.CellSize * sq, grid.width, 1f), new Color(1f, 1f, 1f, alpha));
                 }
@@ -159,14 +166,15 @@ namespace OFFalloutEditor
             if (caveBrushData == null || caveBrushData.Styles.Count == 0) { ShowMessage("No cave styles", "Load the game folder first: caves are copied from the game's cave maps."); return; }
             CaveGenerator.Kit kit = CaveKit();
             List<MapObject> staying = SceneryBlockers.Staying(map, activeElevation, protos, canvas.Art);
-            string report = CaveGenerator.Generate(map, activeElevation, protos, kit, cavePlan, cavePlanSeed, null, out int start, canvas.Art);
+            string report = CaveGenerator.Generate(map, activeElevation, protos, kit, cavePlan, cavePlanSeed, null, out int start, canvas.Art, caveByModules);
             SceneryBlockers.BlockAgain(map, staying, protos, canvas.Art);
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirty();
             cavePlannerOpen = false;
+            generatedPlan = cavePlan.Clone();
             if (start >= 0) canvas.CenterOnHex(start);
             RefreshCanvas();
-            statusMessage = report + (start >= 0 ? " The player starts near an entrance." : "");
+            statusMessage = report + (start >= 0 ? " The player starts near an entrance." : "") + (cavePlan.Entrances.Any(e => e.Mouth.Way != null) ? " Set where the ladder or stairs lead in the Objects tab." : "");
         }
     }
 }

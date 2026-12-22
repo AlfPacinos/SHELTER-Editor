@@ -108,7 +108,7 @@ namespace OFFalloutEditor
                 GUILayout.EndHorizontal();
                 int kind = PickList(k + "kind", was, DialogueKinds.ActionChoices);
                 if (kind != was) { list[i] = NewResult(DialogueKinds.ActionOrder[kind], a.When); graphDirty = true; GUIUtility.ExitGUI(); }
-                CondKind refKind = a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem ? CondKind.Item
+                CondKind refKind = a.Kind == ActionKind.GiveItem || a.Kind == ActionKind.TakeItem || a.Kind == ActionKind.HandOver ? CondKind.Item
                     : a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal ? CondKind.GlobalVar
                     : a.Kind == ActionKind.SetLocal || a.Kind == ActionKind.AddLocal ? CondKind.LocalVar
                     : a.Kind == ActionKind.SetQuest ? CondKind.Quest : CondKind.Level;
@@ -119,6 +119,7 @@ namespace OFFalloutEditor
                     if (r != a.Ref) { a.Ref = r; graphDirty = true; }
                 }
                 if (drawn) { }
+                else if (a.Kind == ActionKind.HandOver) Mini("The NPC gives away the one they carry. Put it in their inventory on the map; without it nothing happens.");
                 else if (a.Kind == ActionKind.RunScript) DrawScriptResult(a);
                 else if (a.Script.Length > 0) Words(k + "value", ref a.Script);
                 else if (a.Kind != ActionKind.Barter && a.Kind != ActionKind.Combat && a.Kind != ActionKind.StopTalking)

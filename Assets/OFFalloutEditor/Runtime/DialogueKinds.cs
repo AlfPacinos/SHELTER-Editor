@@ -16,7 +16,7 @@ namespace OFFalloutEditor
             CondKind.LocalVar, CondKind.LocalFlag, CondKind.MapVar, CondKind.Variable, CondKind.Hour, CondKind.Days, CondKind.Month, CondKind.MonthDay, CondKind.OnMap, CondKind.InTown, CondKind.AreaKnown, CondKind.FirstVisit }
             .Concat(DialogueTerms.Conditions.Keys.Where(k => k.ToString().StartsWith("Npc") || k == CondKind.SeesPlayer)).Concat(new[] { CondKind.LineExists, CondKind.Script }).ToArray();
         public static readonly ActionKind[] ActionOrder = new[] {
-            ActionKind.GiveItem, ActionKind.TakeItem, ActionKind.Caps, ActionKind.GiveXp, ActionKind.Karma, ActionKind.SetQuest, ActionKind.SetGlobal, ActionKind.AddGlobal, ActionKind.GlobalFlagOn, ActionKind.GlobalFlagOff,
+            ActionKind.GiveItem, ActionKind.TakeItem, ActionKind.HandOver, ActionKind.Caps, ActionKind.GiveXp, ActionKind.Karma, ActionKind.SetQuest, ActionKind.SetGlobal, ActionKind.AddGlobal, ActionKind.GlobalFlagOn, ActionKind.GlobalFlagOff,
             ActionKind.SetLocal, ActionKind.AddLocal, ActionKind.LocalFlagOn, ActionKind.LocalFlagOff, ActionKind.SetMapVar, ActionKind.AddMapVar, ActionKind.SetVariable, ActionKind.AddVariable, ActionKind.Remember, ActionKind.RandomVariable, ActionKind.RollVariable,
             ActionKind.Message, ActionKind.FloatLine, ActionKind.SayAndWait, ActionKind.SayLine }
             .Concat(DialogueTerms.Actions.Keys.Where(k => k != ActionKind.Caps && !k.ToString().Contains("Flag") && !k.ToString().Contains("MapVar") && !k.ToString().StartsWith("Barter")))
@@ -24,7 +24,7 @@ namespace OFFalloutEditor
         public static readonly string[] CondChoices = CondOrder.Select(NameOf).ToArray(), ActionChoices = ActionOrder.Select(NameOf).ToArray();
 
         public static string NameOf(CondKind k) { return DialogueTerms.Conditions.TryGetValue(k, out DialogueTerm t) ? t.Name : k == CondKind.Variable ? "Variable of the script" : CondNames[(int)k]; }
-        public static string NameOf(ActionKind k) { return DialogueTerms.Actions.TryGetValue(k, out DialogueTerm t) ? t.Name : k >= ActionKind.Message ? MoreActionNames[k - ActionKind.Message] : ActionNames[(int)k]; }
+        public static string NameOf(ActionKind k) { return DialogueTerms.Actions.TryGetValue(k, out DialogueTerm t) ? t.Name : k == ActionKind.HandOver ? "NPC hands over an item" : k >= ActionKind.Message ? MoreActionNames[k - ActionKind.Message] : ActionNames[(int)k]; }
 
     }
 }

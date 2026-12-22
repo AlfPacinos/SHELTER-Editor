@@ -32,6 +32,7 @@ namespace OFFalloutEditor
             if (helpOpen && modalTitle == null && pickerMode == PickerMode.None) { DrawHelp(); return; }
             if (modalTitle != null) { DrawMessageModal(); return; }
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
+            HandleCloseKey();
             if (introOpen) { DrawIntro(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
@@ -85,6 +86,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Test in Game"), GUILayout.Width(106))) RunMapInGame();
             if (GUILayout.Button(Tip("World Map"), GUILayout.Width(92))) OpenWorldMapEditor();
             if (GUILayout.Button(Tip("Help (F1)"), accentStyleButton, GUILayout.Width(86))) OpenHelp(null);
+            if (GUILayout.Button(Tip("Quit"), GUILayout.Width(50))) AskClose();
             GUILayout.FlexibleSpace();
             string mapName = map == null ? "No map" : map.Name;
             OneLine(mapName, boldStyle);

@@ -47,10 +47,10 @@ namespace OFFalloutEditor
         private static void TestOwnCave(ProtoDatabase db, GameArt art, CaveBrush caves, CaveBrush.Style style, string shot, System.Func<FalloutMap, bool> looks)
         {
             var plan = new CavePlan();
-            plan.PaintCells(3, 4, 2, CavePlan.Floor);
-            plan.PaintCells(6, 5, 2, CavePlan.Floor);
-            plan.PaintCells(5, 5, 1, CavePlan.Floor);
-            for (int gy = 1; gy <= 3; gy++) plan.PaintCells(3, gy, 1, CavePlan.Floor);
+            PaintBlock(plan, 3, 4, 2, CavePlan.Floor);
+            PaintBlock(plan, 6, 5, 2, CavePlan.Floor);
+            PaintBlock(plan, 5, 5, 1, CavePlan.Floor);
+            for (int gy = 1; gy <= 3; gy++) PaintBlock(plan, 3, gy, 1, CavePlan.Floor);
             plan.PlaceEntrance(caves.Mouths.FirstOrDefault(m => m.Dir == 2) ?? caves.Mouths.First(), 33, 8);
             var map = FalloutMap.CreateNew("OWNCAVE.MAP", FalloutGame.Fallout2);
             string report = CaveGenerator.Generate(map, 0, db, CaveGenerator.PrepareModules(caves, style, db), plan, 7, null, out int start, art);

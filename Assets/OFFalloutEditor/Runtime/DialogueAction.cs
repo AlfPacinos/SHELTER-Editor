@@ -25,7 +25,7 @@ namespace OFFalloutEditor
         public List<DialogueCondition> Tests = new List<DialogueCondition>();
 
         public bool HasWords { get { return Kind == ActionKind.Message || Kind == ActionKind.FloatLine || Kind == ActionKind.SayAndWait || Kind == ActionKind.SayLine; } }
-        public bool HasVariable { get { return Kind >= ActionKind.SetVariable && Kind <= ActionKind.RollVariable || (Kind == ActionKind.GiveItem || Kind == ActionKind.TakeItem) && Text.Length > 0; } }
+        public bool HasVariable { get { return Kind >= ActionKind.SetVariable && Kind <= ActionKind.RollVariable || (Kind == ActionKind.GiveItem || Kind == ActionKind.TakeItem || Kind == ActionKind.HandOver) && Text.Length > 0; } }
 
         public DialogueAction Copy()
         {

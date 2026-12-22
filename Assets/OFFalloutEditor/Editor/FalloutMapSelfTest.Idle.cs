@@ -88,7 +88,7 @@ namespace OFFalloutEditor
                 o.Y += frames.Take(a.Frame).Sum(f => f.OffsetY);
             }
             var still = IdleCanvas(art, canvas.Zoom, canvas.Pan, 1);
-            still.ShowRoofs = canvas.ShowRoofs; still.ShowGrid = canvas.ShowGrid; still.ShowHexGrid = canvas.ShowHexGrid; still.ShowHex = canvas.ShowHex; still.GridOpacity = canvas.GridOpacity;
+            still.ShowRoofs = canvas.ShowRoofs; still.ShowGrid = canvas.ShowGrid; still.ShowHexGrid = canvas.ShowHexGrid; still.ShowHex = canvas.ShowHex; still.GridOpacity = canvas.GridOpacity; still.HexGridOpacity = canvas.HexGridOpacity;
             still.Redraw(rect, copy, 0, -1, selected == null ? null : copy.Objects[0][map.Objects[0].IndexOf(selected)], true);
             Color32[] px = still.Texture.GetPixels32();
             still.Dispose();
@@ -114,7 +114,7 @@ namespace OFFalloutEditor
                 MapCanvasView canvas = IdleCanvas(art, view.zoom, IdlePan(middle.Tile, view.zoom) + new Vector2(0.37f, 0.61f), 5);
                 canvas.ShowRoofs = view.roofs;
                 canvas.ShowGrid = canvas.ShowHex = canvas.ShowHexGrid = view.marks;
-                if (view.marks) canvas.GridOpacity = 0.4f;
+                if (view.marks) { canvas.GridOpacity = 0.4f; canvas.HexGridOpacity = 0.4f; }
                 MapObject selected = view.marks ? middle : null;
                 canvas.Redraw(rect, map, 0, -1, selected, true);
                 Color32[] rest = IdleScreen(canvas);

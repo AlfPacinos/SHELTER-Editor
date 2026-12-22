@@ -136,6 +136,7 @@ namespace OFFalloutEditor
             {
                 case ActionKind.GiveItem: return "Give " + a.Value + " x " + ItemName(a.Ref, protos);
                 case ActionKind.TakeItem: return "Take " + a.Value + " x " + ItemName(a.Ref, protos);
+                case ActionKind.HandOver: return "The NPC hands over " + ItemName(a.Ref, protos);
                 case ActionKind.SetGlobal: return "Set " + (names != null ? names.Global(a.Ref) : "GVAR " + a.Ref) + " to " + a.Value;
                 case ActionKind.AddGlobal: return "Add " + a.Value + " to " + (names != null ? names.Global(a.Ref) : "GVAR " + a.Ref);
                 case ActionKind.SetLocal: return "Set local " + a.Ref + " to " + a.Value;
@@ -157,6 +158,7 @@ namespace OFFalloutEditor
             {
                 case ActionKind.GiveItem: p.Items[a.Ref] = p.Item(a.Ref) + a.Value; break;
                 case ActionKind.TakeItem: p.Items[a.Ref] = System.Math.Max(0, p.Item(a.Ref) - a.Value); break;
+                case ActionKind.HandOver: p.Items[a.Ref] = p.Item(a.Ref) + 1; break;
                 case ActionKind.SetGlobal: case ActionKind.SetQuest: p.Globals[a.Ref] = a.Value; break;
                 case ActionKind.AddGlobal: p.Globals[a.Ref] = p.Global(a.Ref) + a.Value; break;
                 case ActionKind.SetLocal: p.Locals[a.Ref] = a.Value; break;

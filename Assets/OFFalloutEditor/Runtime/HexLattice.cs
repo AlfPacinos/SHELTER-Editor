@@ -45,6 +45,21 @@ namespace OFFalloutEditor
             c = new Vector2Int(Mathf.RoundToInt(x), Mathf.RoundToInt(y));
         }
 
+        /// <summary>The hexes on a straight line across the screen, both ends too, each beside the one before it.</summary>
+        public static List<int> Line(int a, int b)
+        {
+            var line = new List<int> { a };
+            MapScenePainter.HexCenter(a, out float ax, out float ay);
+            MapScenePainter.HexCenter(b, out float bx, out float by);
+            int steps = Mathf.CeilToInt(Mathf.Max(Mathf.Abs(bx - ax) / 4f, Mathf.Abs(by - ay) / 3f));
+            for (int i = 1; i <= steps; i++)
+            {
+                int hex = i == steps ? b : HexMath.WorldToHex(Mathf.Lerp(ax, bx, i / (float)steps), Mathf.Lerp(ay, by, i / (float)steps), out _);
+                if (hex >= 0 && line[line.Count - 1] != hex) line.Add(hex);
+            }
+            return line;
+        }
+
         /// <summary>The hex at a screen offset from a hex, or -1 off the map.</summary>
         public static int Step(int tile, Vector2Int offset)
         {

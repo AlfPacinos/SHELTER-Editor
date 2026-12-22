@@ -35,6 +35,13 @@ namespace OFFalloutEditor
             /// <summary>The rock top for each place in the 2 x 2 pattern of the original cave (row odd * 2 + column odd).</summary>
             internal int[] RockAt = new int[0];
             internal int FloorTile = MapConstants.NoTile;
+            internal GameArt Art;
+            /// <summary>The kit whose cliff line this cave borrows, when its own cliffs are too few.</summary>
+            public Kit LineKit;
+            /// <summary>Every rock top tile of the caves.</summary>
+            internal HashSet<int> RockSet = new HashSet<int>();
+            /// <summary>The cliffs of the originals as a line; null when there are too few, or for a cave built from modules.</summary>
+            public CaveLine Line;
             /// <summary>Modules to build from; null builds from blocks.</summary>
             internal List<CaveModules.Module> Modules;
             /// <summary>The small blocks of the style itself, used when there are too few modules.</summary>
@@ -83,6 +90,7 @@ namespace OFFalloutEditor
             var deep = style.Samples.Where(s => s.Key == 511).GroupBy(s => s.Floor).OrderByDescending(g => g.Count()).ToList();
             kit.RockTiles = deep.Where(g => rockTiles != null && rockTiles.Contains(g.Key)).Select(g => g.Key).ToArray();
             if (kit.RockTiles.Length == 0) kit.RockTiles = deep.Take(Math.Max(1, deep.Count / 5)).Select(g => g.Key).ToArray();
+            kit.RockSet = new HashSet<int>(kit.RockTiles.Concat(rockTiles ?? new int[0]));
             if (kit.RockTiles.Length > 0)
                 kit.RockAt = Enumerable.Range(0, 4).Select(p => style.Samples.Where(s => kit.RockTiles.Contains(s.Floor) && s.Square / 100 % 2 * 2 + s.Square % 2 == p)
                     .GroupBy(s => s.Floor).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault()).Select(t => t == 0 ? kit.RockTiles[0] : t).ToArray();
@@ -126,10 +134,12 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Rebuilds the elevation as a cave. Returns a short report; start gets the player start hex.</summary>
-        public static string Generate(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, int seed, IList<CaveMouth> mouths, out int start, GameArt art = null)
+        public static string Generate(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, int seed, IList<CaveMouth> mouths, out int start, GameArt art = null, bool modules = false)
         {
-            if (kit.Modules == null && kit.Small != null) kit = kit.Small;
             map.EnsureElevation(elevation);
+            Kit line = kit.Line != null ? kit : kit.LineKit;
+            if (!modules && line != null) return GenerateLine(map, elevation, db, line, kit, plan, seed, out start);
+            if (kit.Modules == null && kit.Small != null) kit = kit.Small;
             var random = new Random(seed);
             bool PlanCell(int gx, int gy)
             {
@@ -175,13 +185,13 @@ namespace OFFalloutEditor
             CoverFarRock(map, elevation, kit, openSquares, random);
             strays += RemoveFarPieces(map, elevation, db, kit, openSquares);
             int darkRemoved = RemoveMisfitDark(map, kit, dark, openSquares);
-            int sealedHexes = BlockRock(map, elevation, db, kit);
+            int sealedHexes = BlockRock(map, elevation, db, kit, plan);
             int carved = Connect(map, elevation, db, kit, plan, openSquares);
             // Clearing a path can leave a cliff piece standing alone.
             strays += RemoveStrayCliffs(map, elevation, db, kit, openSquares);
-            sealedHexes += Seal(map, elevation, db, plan) + BlockRock(map, elevation, db, kit);
+            sealedHexes += Seal(map, elevation, db, plan, kit.Modules != null ? M - 1 : 4) + BlockRock(map, elevation, db, kit, plan);
             int gaps = CountCliffGaps(map, elevation, kit, cliffs);
-            start = FindStart(map, elevation, db, openSquares);
+            start = FindStart(map, elevation, db, openSquares, plan);
             if (start >= 0) { map.EnteringTile = start; map.EnteringElevation = elevation; }
             return "Generated a cave in the style of " + kit.Style.Label + ": " + openSquares.Count + " walkable squares, " + walls + " cave wall pieces, "
                 + mouthCount + " cave mouth(s), " + grids + " exit grids; " + (kit.Modules != null ? region + " modules, " + exact + " with exactly the openings wanted" : (region == 0 ? 0 : followed * 100 / region) + "% of blocks go on along the original cave")

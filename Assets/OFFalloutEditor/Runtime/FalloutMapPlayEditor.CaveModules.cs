@@ -171,7 +171,7 @@ namespace OFFalloutEditor
                     ShowConfirm(m.Origin.Length > 0 ? "Restore the original piece?" : "Delete this module?", "Your version of this module is deleted for good." + (m.Origin.Length > 0 ? " Generate cave uses the piece from " + m.Origin + " again." : "") + " Maps already made do not change.", () => ChangeModules(() => moduleLibrary.Delete(m.Entry)));
             }
             Section("How it works");
-            Wrap("Generate cave puts one module of 10 x 10 floor squares in every painted grid cell: the one that opens towards the painted cells around it. A module is a tunnel, bend, junction, dead end or part of a room.");
+            Wrap("Modules are used when Cave walls is set to Cave modules in the planner. Generate cave then puts one module of 10 x 10 floor squares in every painted block of the grid: the one that opens towards the painted cells around it. A module is a tunnel, bend, junction, dead end or part of a room.");
             Wrap("Edit opens the module as a small map, with every tool of the editor. Modules marked * are yours. They are kept on this computer for this game folder; the game files never change.");
         }
 

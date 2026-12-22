@@ -22,6 +22,24 @@ namespace OFFalloutEditor
             TestSaveSafety();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();
+            TestGridOpacity();
+        }
+
+        /// <summary>Each grid follows its own opacity and not the other one's.</summary>
+        private static void TestGridOpacity()
+        {
+            var map = FalloutMap.CreateNew("GRIDS.MAP", FalloutGame.Fallout2);
+            Color32[] Draw(bool hexGrid, float tile, float hex)
+            {
+                var canvas = new MapCanvasView { ShowHex = false, ShowGrid = !hexGrid, ShowHexGrid = hexGrid, GridOpacity = tile, HexGridOpacity = hex };
+                canvas.Redraw(new Rect(0f, 0f, 400f, 300f), map, 0, -1, null, true);
+                Color32[] px = canvas.Texture.GetPixels32();
+                canvas.Dispose();
+                return px;
+            }
+            bool Same(Color32[] a, Color32[] b) { return IdleWrong(a, b, 0) == 0; }
+            Check(!Same(Draw(true, 0.1f, 0.1f), Draw(true, 0.1f, 0.9f)) && Same(Draw(true, 0.1f, 0.1f), Draw(true, 0.9f, 0.1f)), "The hex grid follows its own opacity only");
+            Check(!Same(Draw(false, 0.1f, 0.1f), Draw(false, 0.9f, 0.1f)) && Same(Draw(false, 0.1f, 0.1f), Draw(false, 0.1f, 0.9f)), "The tile grid follows its own opacity only");
         }
 
         /// <summary>IMGUI Layout passes give a 1 x 1 dummy rect. They must not change how clicks map to hexes.</summary>

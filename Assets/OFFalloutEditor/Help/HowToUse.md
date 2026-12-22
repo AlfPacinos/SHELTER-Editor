@@ -13,7 +13,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
+This is version **0.6.1**. All drawing features (road brush, buildings, walls, doors, windows, streets, ruins and caves) are still work in progress.
 
 Start with **Load the game folder**, then **The screen at a glance**.
 
@@ -25,6 +25,7 @@ The editor opens with a start screen. It shows the version, the game folder in u
 - **World map**: change the places on the world map.
 - **Choose the folder...** or **Change folder...**: pick the Fallout folder. The game's maps and the world map need it.
 - **Go to the editor**, or the **Esc** key: close the screen and start on an empty map.
+- **Quit**: close the program.
 
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
@@ -40,8 +41,8 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
-- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Game Folder..., Test in Game, World Map and **Help**. The map name and "unsaved" show on the right.
-- **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches, and a summary of the loaded game data (click it for the full list). On the right, **UI size** (**-** and **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
+- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Game Folder..., Test in Game, World Map, **Help** and **Quit**. The map name and "unsaved" show on the right.
+- **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start), and a summary of the loaded game data (click it for the full list). On the right, **UI size** (**-** and **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
 - **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**. Drag the edge of the panel to make it wider.
 - **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show switches).
 - **Sprite strip** (bottom): the game's sprites, to pick what to place.
@@ -136,7 +137,7 @@ The templates:
 - For a vault or a cave, fill with **Dark rock** first. Then lay the floor in the rooms.
 
 ## Fill, Fill selection and Erase {fill}
-These are in the **Build** tab. Choose **Floor** or **Roof** under the tool list.
+These are in the **Build** tab. Choose **Floor** or **Roof** under the **Ground** tools.
 - **Fill**: click a square; the area of the same tile around it gets the brush tile.
 - **Fill selection**: drag a rectangle; all of it gets the brush tile.
 - **Erase**: drag to clear squares. **Brush size** sets how wide the brush is.
@@ -312,6 +313,8 @@ Adds your own critter to the game, with your own pictures. In the **Objects** ta
 ## Wall blockers {blockers}
 **Work in progress:** check the result; **Undo** takes it back.
 
+Every wall blocks its own hex, so a row of walls side by side needs no blockers. Pale orange hexes show this while you use the blocker tool or **Show: Wall blockers**. Wide walls also cover other hexes: the editor adds blockers there, and in a gap of one hex to the next wall.
+
 In the game, a wall, a table or a car blocks only one hex, however wide its picture is. A container (locker, desk, bookcase) blocks none. The other hexes need invisible blockers, or people walk through.
 - With **Wall blockers** on (in the sprite strip), the editor adds them when you place a wall, wide scenery or a container. Orange hexes show them before you click.
 - The places come from the original maps. For pictures those maps hardly use, the editor looks at the shape of the picture. Things the game leaves open, like trees, street lights and columns, get none.
@@ -320,7 +323,7 @@ In the game, a wall, a table or a car blocks only one hex, however wide its pict
 - Sometimes it says that it **left** some blockers. They were there before the object and may close a gap. Remove them by hand if you do not need them.
 - **Show: Wall blockers** on the map bar shows all of them in orange.
 
-**By hand:** pick the **Wall blocker** tool in the **Build** tab. **Add** blocks hexes, **Remove** frees them. Click or drag.
+**By hand:** pick the **Wall blocker** tool in the **Build** tab. **Add** blocks hexes, **Remove** frees them. Click, or drag to do every hex on the way. The status line says how many changed, or that they were blocked already. The hex of a wall cannot be freed: delete the wall.
 
 **A whole map:** with the **Wall blocker** tool, click **Block all scenery here**. It adds the missing blockers on the open elevation and asks first. Objects whose blockers would cut off a part of the map stay open; the question says how many. The game leaves some furniture open on purpose, so walk through the map after this.
 
@@ -329,28 +332,36 @@ In the game, a wall, a table or a car blocks only one hex, however wide its pict
 
 Places a piece of a ruined building copied from the city encounter maps: broken walls, rubble, weeds and sidewalk.
 1. Pick **Print ruin**. The first time, click **Learn ruins from the city maps**.
-2. Click a picture in the list, then click the map. A yellow outline shows where it goes.
+2. Click a picture in the list under the **Cave planner...** button, then click the map. A yellow outline shows where it goes.
 3. Turn on **Random piece after each click** for a different ruin every time.
 
 ## Cave planner {caveplanner}
 **Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
 
 Plan a cave from above, then let the editor build it in the style of a cave from the game (the caves under Arroyo, the cave encounters, the Abbey, the Vault 13 entrance and more).
-1. In the **Build** tab, click **Cave planner...** (under Streets, ruins and caves). A top view of the map opens. Each grid cell is 10 x 10 floor squares (one cave module), and the brush always fills whole cells. A line of cells becomes a tunnel; 2 x 2 cells or more become one open room.
-2. With the **Floor** brush, paint the rooms and tunnels where people walk. **Size** (1 to 3 cells) sets the brush. A light square shows what the brush will fill. Right click erases.
-3. In the **Entrance** list on the right, pick a cave mouth: each has a picture of how it looks in the game (Vault 13 entrance, Broken Hills mine, Umbra cave) and says which way the cave goes from it. Then click the grid: a green preview follows the mouse and shows where it opens. Click to place it, and paint a tunnel from the green opening into the cave. A cave needs at least one entrance; right click on one removes it. The player starts near an entrance.
+1. In the **Build** tab, click **Cave planner...** (under Streets, ruins and caves). A top view of the map opens. Each small grid cell is 5 x 5 floor squares; the stronger lines mark blocks of 2 x 2 cells.
+2. With the **Floor** brush, paint the rooms and tunnels where people walk. **Size** (1 to 4 cells) sets the brush: 1 makes a narrow tunnel, 2 a wide one. A light square shows what the brush will fill. Right click erases.
+3. In the **Entrance** list on the right, pick one of 20: 17 cave mouths, each with a picture of how it looks in the game and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room. Then click the grid: a green preview follows the mouse and shows where it opens. Click to place it, and paint a tunnel from the green opening into the cave. A cave needs at least one entrance; right click on one removes it. The player starts near an entrance.
 4. Pick the **Cave style** on the right. **Seed** gives a different cave from the same plan.
-5. Click **Generate cave** and confirm. The whole active elevation becomes rock; the painted floor opens up with cave walls, boulders and blockers from **cave modules**: tunnels, bends, junctions, dead ends and parts of rooms cut from the original caves. For each cell it picks a module that opens towards the painted cells around it, with walls that line up with its neighbours. Your cave style comes first; other caves with the same art fill in the shapes it does not have. The Vault 13 entrance has too few pieces, so it is built from small blocks instead. Then it checks the cave: every painted cell can be reached on foot, the player cannot walk into the rock, cliffs cut at a seam are finished, and lone cliff pieces and tiny rock islands go. A piece looks wrong? Change or hide it in **Edit cave modules**. Caves have no sky, except at the mouths.
+5. Click **Generate cave** and confirm. The whole active elevation becomes rock, and the painted floor opens up.
+
+**Cave walls** on the right says how:
+- **Cliff line** (the usual choice): one unbroken cliff goes round the floor. The editor learned from the original caves which cliff piece follows which, so there are no seams. Corners get round and the sides a little uneven. Boulders stand where the originals have them, and never close a way.
+- **Cave modules**: every block of 10 x 10 squares gets a piece cut from an original cave (see **Edit cave modules**). Use it when you made modules of your own.
+
+Every painted cell can be reached on foot, and the player cannot walk into the rock. An entrance that does not touch the floor gets a passage to it. With **Cliff line**, the cliffs of an entrance are drawn with the rest of the cave, so it can look different from its picture; its exit grids stay in place. Caves have no sky.
+
+Exit grids lead to the world map until you change them. A ladder or stairs lead nowhere yet: after Generate, select it with **Select**, open the **Objects** tab and look under **Type data**. **Leads to hex**, **Leads to level** and **Arrives facing** say where the player arrives. **Destination map** 0 means this map; another number is a map of the game's list. To come back, put a second ladder at the other end.
 
 **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back brush strokes, entrances and Clear plan. Critters and items on the elevation stay. After Generate, the map's **Undo** takes the whole cave back. The **Check** list on the right says what is missing, and warns about floor that cannot reach an entrance.
 
 ## Edit cave modules {cavemodules}
 **Work in progress:** this tool still changes and can leave odd seams or misplaced pieces. Check the result; **Undo** takes it back.
 
-The pieces Generate cave builds from can be changed, hidden or added to.
+With **Cave walls** set to **Cave modules**, the pieces Generate cave builds from can be changed, hidden or added to.
 1. In the cave planner, click **Cave modules...**. Every module of the cave style is shown with a picture. **Show** picks a kind: rooms, tunnels, dead ends, junctions, your own (**Mine**) or hidden ones.
 2. Click a module, then **Edit module** (or double click it). It opens as a small map, and all the tools of the editor work on it. **Edit a copy** starts a new module from it, and **New module** starts from plain floor.
-3. The yellow frame is the 10 x 10 squares that fill one grid cell. The floor inside must reach the edge of the frame on at least one side: that is where the module opens. Each side can have one opening, at least 3 squares wide. Openings in the middle of a side join tunnels; floor that reaches a corner makes a part of a room. The 2 squares of rock around the frame are used where the cave ends.
+3. The yellow frame is the 10 x 10 squares that fill one block of the grid (2 x 2 cells). The floor inside must reach the edge of the frame on at least one side: that is where the module opens. Each side can have one opening, at least 3 squares wide. Openings in the middle of a side join tunnels; floor that reaches a corner makes a part of a room. The 2 squares of rock around the frame are used where the cave ends.
 4. The line under the top bar says what the module is right now ("Reads as Tunnel: top, bottom"), or what is missing. If it reads the wrong side of a wall as the floor, use **Set entrance** on the real floor.
 5. Click **Save module**, then **Back to modules**. Your own map comes back exactly as you left it.
 
@@ -382,6 +393,15 @@ A map can have three levels, for example a house's ground floor and upstairs, or
 - Pick the level you work on in the **Build** tab (**Active elevation**).
 - Stairs and ladders between levels are objects: their data says where they lead.
 
+## The music of a map {music}
+Fallout 2 only. In the first Fallout the music is fixed inside the program.
+1. Load the game folder and open your map.
+2. In the **Map** tab, under **Music**, click the name beside **Map music** and pick another. **(no music)** makes the map silent.
+
+The game keeps this in its own list of maps, the file `data\maps.txt`, and not in the map. The editor changes that one line at once, and keeps a copy of the first file (`maps.txt.bak`). A map with a new name is not in the list yet: the editor offers to add it, and gives the map its number. Save the map after that.
+
+For music of your own, put an `.acm` file in the game's `sound\music` folder, with a name of 8 letters or less. **(no file)** beside a name means the game cannot find that music.
+
 ## Scripts and variables {scripts}
 - **Map script index** (Map tab) is the map's own script, by its line in `scripts.lst`. 0 means none.
 - Select an object to give it a script (**Objects** tab, **Script**).
@@ -402,6 +422,7 @@ Write a conversation with an NPC as a graph.
 - **Happier or angrier**: click a reply and choose how the NPC takes it. Blue replies make the NPC happier, green ones change nothing, red ones make the NPC angrier, as the Empathy perk shows them in the game.
 - **Run script**: click a reply, then **Add result** under **When chosen**, and pick **Run script**. Type your own script lines or load them from a file. Red text says what is wrong in them.
 - **Go back**: set **Goes to** to **[Go back]**, or click **Add go back reply**. The reply returns to what the NPC said before.
+- **Give the player an item**: click a reply, then **Add result** under **When chosen**. **Give item** makes a new item. **NPC hands over an item** takes it from what the NPC carries, so put the item in the NPC's inventory first. **Take item** takes one from the player.
 
 The dialogue window of the game holds nine lines of replies, or eight short replies. The editor measures them with the game's own font and warns when one does not fit: the player could never pick it. It also warns about a node with no reply for Intelligence 3 or less, because the talk ends there for that player.
 
@@ -509,6 +530,7 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **Delete**: delete the selected object, or the selected box or reply in the dialogue designer.
 - **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo. They work on the map, the cave plan, a cave module, the world map or the dialogue: whatever is open.
 - **Double click** a cave module: edit it.
+- **Ctrl+Q**: close the program, like **Quit** in the top bar. It asks first when something is not saved.
 - **F1**: open this help at the page for what you are doing.
 
 ## The map bar {mapbar}
@@ -516,10 +538,10 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **Hide:** **Walls**, **Roofs**, **Objects**, **Critters** hide a layer in the editor only (the map keeps it). A lit switch means hidden.
 - **Show:** **Hex grid**, **Scroll blockers**, **Wall blockers**, **Exit grids**, **Lights** show things the game does not draw. The status line says how many there are.
 - **Show: Idle**: critters on the map move now and then while they stand (see **Moving critters**).
-- The same switches are in the **Map** tab, with **Grid opacity**.
+- The same switches are in the **Map** tab. The two grids each have a slider there: **Tile grid opacity** and **Hex grid opacity**.
 
 ## The tabs {tabs}
-- **Map**: name, game, start point, map script, elevations, view switches, Hi-Res edges.
+- **Map**: name, game, start point, map script, music, elevations, view switches, Hi-Res edges.
 - **Build**: the active elevation, then the tools in five groups (Basics, Ground, Buildings, Streets ruins and caves, Make it playable), then a panel for the active tool and its settings.
 - **Objects**: find and place objects, the selected object, containers and inventories.
 - **Variables**: the map's variables and script lists.
@@ -534,7 +556,7 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **Exit grid**: an invisible object that moves the player to another map.
 - **Blocking Hex**: an invisible object that stops walking (and shots).
 - **Scroll blocker**: an invisible object that stops the screen from scrolling.
-- **Cave module**: a piece of cave, 10 x 10 squares, that fills one cell of the cave planner.
+- **Cave module**: a piece of cave, 10 x 10 squares, that fills one block (2 x 2 cells) of the cave planner.
 - **.MSG**: a game text file. **.SSL / .INT**: script source and compiled script.
 - **sfall**, **Hi-Res Patch**: popular add-ons for the game engine. Turn them on when your game uses them.
 
@@ -548,7 +570,7 @@ The game's own places cannot be removed (scripts find them by number); untick **
 - **A click picks the wrong thing**: right click to switch to **Select**, or check the tool in the top left hint.
 - **My tileset is not in the list**: open **Tilesets...** and look under **Not ready yet**: it says which sprites are missing.
 - **Generate cave will not start**: the **Check** list in the cave planner says what is missing (floor, or an entrance).
-- **A piece of my cave looks wrong**: try another **Seed**, or click **Cave modules...** and edit that piece or click **Do not use**, then generate again.
+- **A piece of my cave looks wrong**: try another **Seed**. With **Cave walls** set to **Cave modules**, you can also click **Cave modules...** and edit that piece or click **Do not use**, then generate again.
 - **I see "Not usable yet" while editing a cave module**: the line says why. Its floor must be one piece and reach the yellow frame with one opening, 3 squares or wider, on a side.
 - **New, Open and Save As are gone**: a cave module is open. Click **Back to modules** to get your own map back.
 - **The text is too small or too big**: **UI size** on the right of the line under the top bar.

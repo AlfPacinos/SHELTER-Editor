@@ -16,20 +16,24 @@ namespace OFFalloutEditor
             var plan = new CavePlan();
             Check(plan.Problems().Count == 2, "An empty cave plan cannot be generated: " + string.Join(" ", plan.Problems()));
             // Two rooms of 2 x 2 cells, a tunnel one cell wide, and the first entrance at the end of a tunnel going down.
-            plan.PaintCells(3, 4, 2, CavePlan.Floor);
-            plan.PaintCells(6, 5, 2, CavePlan.Floor);
-            plan.PaintCells(5, 5, 1, CavePlan.Floor);
-            for (int gy = 1; gy <= 3; gy++) plan.PaintCells(3, gy, 1, CavePlan.Floor);
-            Check(plan.Count(CavePlan.Floor) % 100 == 0, "The cave planner brush fills whole cells of 10 x 10 squares");
+            PaintBlock(plan, 3, 4, 2, CavePlan.Floor);
+            PaintBlock(plan, 6, 5, 2, CavePlan.Floor);
+            PaintBlock(plan, 5, 5, 1, CavePlan.Floor);
+            for (int gy = 1; gy <= 3; gy++) PaintBlock(plan, 3, gy, 1, CavePlan.Floor);
+            var brush = new CavePlan();
+            brush.PaintCells(3, 4, 1, CavePlan.Floor);
+            bool one = brush.Count(CavePlan.Floor) == 25 && brush.Get(15, 20) == CavePlan.Floor && brush.Get(19, 24) == CavePlan.Floor;
+            brush.PaintCells(3, 4, 4, CavePlan.Floor);
+            Check(one && brush.Count(CavePlan.Floor) == 400, "The cave planner brush fills cells of 5 x 5 squares, a quarter of a 10 x 10 block");
             CaveMouth mouth = caves.Mouths.FirstOrDefault(m => m.Dir == 2) ?? caves.Mouths.First();
             CavePlan.Entrance placed = plan.PlaceEntrance(mouth, 33, 8);
-            plan.PaintCells(3, 1, 1, CavePlan.Floor);
+            PaintBlock(plan, 3, 1, 1, CavePlan.Floor);
             Check(placed.Footprint().Where(s => s.open).All(s => plan.Get(s.x, s.y) == CavePlan.Exit), "A placed entrance marks its opening, and floor painting does not cover it");
             Check(plan.Problems().Count == 0 && plan.CutOffCells() == 0, "A plan with floor and an exit is ready (" + plan.Count(CavePlan.Floor) + " floor cells, " + plan.CutOffCells() + " cut off)");
             var undo = new SnapshotUndo<CavePlan>(p => p.Clone());
             undo.Push(plan);
             CavePlan painted = plan.Clone();
-            plan.PaintCells(8, 8, 1, CavePlan.Floor);
+            PaintBlock(plan, 8, 8, 1, CavePlan.Floor);
             plan.CopyFrom(undo.Undo(plan));
             Check(plan.Cells.SequenceEqual(painted.Cells) && plan.Entrances.Count == painted.Entrances.Count, "Undo in the cave planner takes back a brush stroke");
             plan.CopyFrom(undo.Redo(plan));
@@ -64,9 +68,9 @@ namespace OFFalloutEditor
             }
             // A plan drawn by hand: a room, an L-shaped tunnel and an entrance pushed into the corner of the map.
             var corner = new CavePlan();
-            corner.PaintCells(5, 3, 2, CavePlan.Floor);
-            for (int gy = 5; gy <= 8; gy++) corner.PaintCells(6, gy, 1, CavePlan.Floor);
-            for (int gx = 7; gx <= 9; gx++) corner.PaintCells(gx, 8, 1, CavePlan.Floor);
+            PaintBlock(corner, 5, 3, 2, CavePlan.Floor);
+            for (int gy = 5; gy <= 8; gy++) PaintBlock(corner, 6, gy, 1, CavePlan.Floor);
+            for (int gx = 7; gx <= 9; gx++) PaintBlock(corner, gx, 8, 1, CavePlan.Floor);
             CaveMouth cm = caves.Mouths.First();
             int ex = System.Math.Min(99 - cm.Squares.Max(s => s.dx), 98), ey = System.Math.Min(99 - cm.Squares.Max(s => s.dy), 98);
             corner.PlaceEntrance(cm, ex, ey);

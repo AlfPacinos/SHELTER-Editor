@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace OFFalloutEditor
+{
+    /// <summary>Closing the program, from the top bar, the start screen or Ctrl+Q.</summary>
+    public sealed partial class FalloutMapPlayEditor : MonoBehaviour
+    {
+        /// <summary>Set inside Unity, where there is no program to close: it ends Play mode.</summary>
+        public static System.Action LeavePlayMode;
+
+        /// <summary>What would be lost: only the map is kept by itself when the program closes.</summary>
+        private List<string> UnsavedWork()
+        {
+            var list = new List<string>();
+            if (graphDirty) list.Add("the dialogue");
+            if (questsDirty) list.Add("the quests");
+            if (worldDirty) list.Add("the world map");
+            if (chrDirty) list.Add("the character");
+            if (tilesetDirty) list.Add("the tileset");
+            if (ProtoDirty) list.Add("the item or scenery");
+            if (TextLinesUnsaved()) list.Add("the text lines");
+            if (cavePlan.Entrances.Count + cavePlan.Count(CavePlan.Floor) > 0 && !cavePlan.SameAs(generatedPlan)) list.Add("the cave plan (not generated yet)");
+            string unusable = moduleEdit != null && (dirty || pendingCommit) ? ModuleProblem() : null;
+            if (unusable != null) list.Add("the cave module (not usable yet: " + unusable.TrimEnd('.') + ")");
+            return list;
+        }
+
+        /// <summary>Why the module on screen could not be saved now; null when it can.</summary>
+        private string ModuleProblem()
+        {
+            try { return CaveModuleLibrary.Read(map, protos, caveBrushData.RockTiles, -1, null, out string why) != null ? null : why ?? "it cannot be read"; }
+            catch (System.Exception ex) { return ex.Message; }
+        }
+
+        private void AskClose()
+        {
+            List<string> lost = UnsavedWork();
+            bool mapToo = dirty || pendingCommit;
+            if (lost.Count == 0 && !mapToo) { CloseProgram(); return; }
+            string text = lost.Count > 0 ? "Not saved, and lost if you close: " + string.Join(", ", lost) + "." : "";
+            if (mapToo && (moduleEdit == null || ModuleProblem() == null)) text += (text.Length > 0 ? "\n\n" : "") + (moduleEdit != null ? "The cave module you are editing is saved for you." : map.Name + " is not saved. The editor keeps a copy and opens it again next time.");
+            ShowConfirm("Close S.H.E.L.T.E.R.?", text, CloseProgram);
+        }
+
+        private static void CloseProgram()
+        {
+            if (LeavePlayMode != null) LeavePlayMode();
+            else Application.Quit();
+        }
+
+        private void HandleCloseKey()
+        {
+            Event e = Event.current;
+            if (e.type != EventType.KeyDown || e.keyCode != KeyCode.Q || !(e.control || e.command)) return;
+            e.Use();
+            AskClose();
+        }
+    }
+}

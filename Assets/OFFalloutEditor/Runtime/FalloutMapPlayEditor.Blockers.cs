@@ -159,34 +159,50 @@ namespace OFFalloutEditor
                 blockersFor = key;
                 blockerHexes = map.Objects[activeElevation].Where(o => BuildingTemplate.IsBlocker(protos, o.Pid)).Select(o => o.Tile).Distinct().ToList();
             }
+            canvas.DrawWallHexes(canvasRect, map, activeElevation);
             canvas.DrawHexMarks(canvasRect, blockerHexes, BlockerMark);
         }
 
-        private void BlockerStroke(int tile)
+        private int strokeChanged, strokeSame;
+
+        /// <summary>A drag: every hex on the way from the last one, also when the mouse moves fast and skips some.</summary>
+        private void BlockerStroke(int from, int to)
+        {
+            if (from < 0) { strokeChanged = strokeSame = 0; from = to; }
+            if (from == to && strokeChanged + strokeSame > 0) return;
+            foreach (int tile in HexLattice.Line(from, to)) if (from == to || tile != from) BlockerHex(tile);
+            bool one = strokeChanged + strokeSame == 1;
+            if (strokeChanged == 0 && strokeSame == 0) return;
+            if (blockerRemove) statusMessage = strokeChanged == 0 ? "No blocker here. Walls block their own hex: delete the wall to open it." : "Removed " + Blockers(strokeChanged) + ".";
+            else statusMessage = strokeChanged == 0 ? (one ? "Hex " + to + " is" : "These hexes are") + " blocked already." : "Added " + Blockers(strokeChanged) + "." + (strokeSame > 0 ? " " + strokeSame + " hex(es) were blocked already." : "");
+        }
+
+        private void BlockerHex(int tile)
         {
             List<MapObject> here = map.Objects[activeElevation].Where(o => o.Tile == tile && BuildingTemplate.IsBlocker(protos, o.Pid)).ToList();
             if (blockerRemove)
             {
-                if (here.Count == 0) { statusMessage = "No blocker on hex " + tile + "."; return; }
+                if (here.Count == 0) { strokeSame++; return; }
                 foreach (MapObject b in here) { map.RemoveObject(b); if (selectedObject == b) selectedObject = null; }
-                statusMessage = "Removed the blocker from hex " + tile + ".";
+
             }
             else
             {
                 ProtoInfo blocker = SceneryBlockers.SeeThroughProto(protos);
                 if (blocker == null) { statusMessage = "No Blocking Hex prototype in the game data."; return; }
-                if (here.Count > 0) return;
+                if (here.Count > 0) { strokeSame++; return; }
                 MapObject added = MapObjectFactory.CreateFromProto(map, blocker, tile, activeElevation, 0, false);
                 map.Objects[activeElevation].Insert(0, added);
-                statusMessage = "Added a blocker at hex " + tile + ".";
             }
+            strokeChanged++;
+            blockersFor = default;
             MarkDirty();
         }
 
         private void DrawBlockerSettings()
         {
             blockerRemove = Pick("blockermode", blockerRemove ? 1 : 0, new[] { "Add", "Remove" }, 0) == 1;
-            Mini("Orange hexes are blocked. The game does not show them. Light, sight and shots pass.");
+            Mini("Orange: blockers. Pale: hexes that walls block themselves. The game shows neither. Light, sight and shots pass a blocker.");
             if (GUILayout.Button(Tip("Block all scenery here"))) { AskBlockAll(); GUIUtility.ExitGUI(); }
         }
 

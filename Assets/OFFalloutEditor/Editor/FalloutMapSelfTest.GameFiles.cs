@@ -38,6 +38,8 @@ namespace OFFalloutEditor
             Check(FrmAnimation.Read(new byte[40]) == null && FrmAnimation.Read(vfs.ReadFile("art/critters/hmjmpsaa.frm").Take(3000).ToArray()) == null, "A cut off animation file is refused");
             TestGameLists(vfs);
             TestDialogueSetup(vfs);
+            TestMapMusic(vfs);
+            TestClose();
         }
 
         private static bool SameFrame(FrmFrame a, FrmFrame b)

@@ -6,7 +6,7 @@ namespace OFFalloutEditor
     /// <summary>The entrance list of the cave planner: every real cave mouth, with a picture of it.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        private int caveMouthIndex;
+        private int caveMouthIndex, mouthPreviewFrame = -1;
         private Vector2 caveMouthScroll;
         private readonly Dictionary<CaveMouth, Texture2D> mouthPreviews = new Dictionary<CaveMouth, Texture2D>();
         private static readonly string[] OpensTowards = { "left", "right", "down", "up" };
@@ -23,7 +23,7 @@ namespace OFFalloutEditor
             if (caveBrushData.Mouths.Count == 0) { Wrap("No cave mouths were found in the game maps."); return; }
             const float w = 120f, h = 90f;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((Mathf.Clamp(UiWidth * 0.28f, 280f, 420f) - 40f) / (w + 6f)));
-            caveMouthScroll = GUILayout.BeginScrollView(caveMouthScroll, GUILayout.Height(Mathf.Min(2 * (h + 40f), UiHeight * 0.35f)));
+            caveMouthScroll = GUILayout.BeginScrollView(caveMouthScroll, GUILayout.Height(Mathf.Min(3 * (h + 40f), UiHeight * 0.38f)));
             for (int i = 0; i < caveBrushData.Mouths.Count; i += perRow)
             {
                 GUILayout.BeginHorizontal();
@@ -46,7 +46,7 @@ namespace OFFalloutEditor
                         Event.current.Use();
                     }
                     GUILayout.Label(m.Label, miniStyle);
-                    GUILayout.Label("Cave goes " + OpensTowards[m.Dir], miniStyle);
+                    GUILayout.Label(m.Way != null ? "Any side" : "Cave goes " + OpensTowards[m.Dir], miniStyle);
                     GUILayout.EndVertical();
                 }
                 GUILayout.EndHorizontal();
@@ -58,6 +58,9 @@ namespace OFFalloutEditor
         private Texture2D MouthPreview(CaveMouth m)
         {
             if (mouthPreviews.TryGetValue(m, out Texture2D cached)) return cached;
+            // One picture a frame, so that opening the planner does not hang.
+            if (mouthPreviewFrame == Time.frameCount) return null;
+            mouthPreviewFrame = Time.frameCount;
             Texture2D tex = null;
             if (canvas.Art != null)
             {

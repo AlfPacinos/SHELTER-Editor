@@ -45,6 +45,8 @@ namespace OFFalloutEditor
             int darkness = IntField("Darkness", map.Darkness);
             if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirty(); }
 
+            DrawMapMusic();
+            GUILayout.Space(6);
             int absent = map.Flags & MapConstants.ElevationAbsentMask;
             if (GUILayout.Button(Tip("Fit map to view"))) canvas.RequestFit();
             Mini("Header flags: 0x" + ((uint)(map.Flags & ~MapConstants.FlagSaved)).ToString("X2") + " (absent elevations: " + absent + "). Saved bit is cleared on save.");
@@ -84,19 +86,15 @@ namespace OFFalloutEditor
             if (newGrid != canvas.ShowGrid) { canvas.ShowGrid = newGrid; canvasDirty = true; }
             if (canvas.ShowGrid)
             {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("Grid opacity", GUILayout.Width(99));
-                float opacity = GUILayout.HorizontalSlider(canvas.GridOpacity, 0.05f, 1f, GUILayout.ExpandWidth(true));
-                GUILayout.Label(Mathf.RoundToInt(opacity * 100f) + "%", GUILayout.Width(44));
-                GUILayout.EndHorizontal();
-                if (Mathf.Abs(opacity - canvas.GridOpacity) > 0.001f) { canvas.GridOpacity = opacity; canvasDirty = true; }
+                canvas.GridOpacity = OpacitySlider("Tile grid opacity", canvas.GridOpacity);
             }
+            canvas.ShowHexGrid = ViewCheck(canvas.ShowHexGrid, " Show hex grid", true);
+            if (canvas.ShowHexGrid) canvas.HexGridOpacity = OpacitySlider("Hex grid opacity", canvas.HexGridOpacity);
             // The same switches as on the map bar.
             canvas.ShowRoofs = ViewCheck(canvas.ShowRoofs, " Show roofs", true);
             canvas.ShowWalls = ViewCheck(canvas.ShowWalls, " Show walls", true);
             canvas.ShowObjects = ViewCheck(canvas.ShowObjects, " Show objects", true);
             canvas.ShowCritters = ViewCheck(canvas.ShowCritters, " Show critters", true);
-            canvas.ShowHexGrid = ViewCheck(canvas.ShowHexGrid, " Show hex grid", true);
             canvas.ShowScrollBlockers = ViewCheck(canvas.ShowScrollBlockers, " Show scroll blockers", false);
             canvas.ShowWallBlockers = ViewCheck(canvas.ShowWallBlockers, " Show wall blockers", false);
             canvas.ShowExitGrids = ViewCheck(canvas.ShowExitGrids, " Show exit grids", false);
@@ -140,6 +138,18 @@ namespace OFFalloutEditor
 
         // ---------- Build tab ----------
 
+
+        private float OpacitySlider(string label, float value)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Tip(label), GUILayout.Width(125));
+            float now = GUILayout.HorizontalSlider(value, 0.05f, 1f, GUILayout.ExpandWidth(true));
+            GUILayout.Label(Mathf.RoundToInt(now * 100f) + "%", GUILayout.Width(44));
+            GUILayout.EndHorizontal();
+            if (Mathf.Abs(now - value) <= 0.001f) return value;
+            canvasDirty = true;
+            return now;
+        }
 
         private bool ViewCheck(bool value, string label, bool redraw)
         {

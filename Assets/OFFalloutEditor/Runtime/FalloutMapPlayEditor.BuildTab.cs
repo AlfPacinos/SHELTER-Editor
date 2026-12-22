@@ -20,8 +20,12 @@ namespace OFFalloutEditor
 
             GUILayout.Space(4);
             foreach (var group in ToolGroups) DrawToolGroup(group.Item1, group.Item2);
+            if (!ToolGroups.Any(g => g.Item2.Contains(tool))) DrawActiveTool();
+        }
 
-            // The active tool: what it does and its settings, in one panel.
+        /// <summary>The active tool: what it does and its settings, right under the group it belongs to.</summary>
+        private void DrawActiveTool()
+        {
             GUILayout.Space(6);
             GUILayout.BeginVertical(panelStyle);
             GUILayout.Label(ToolNames[(int)tool], accentStyle);
