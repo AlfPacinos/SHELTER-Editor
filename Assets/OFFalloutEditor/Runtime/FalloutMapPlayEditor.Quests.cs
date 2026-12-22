@@ -140,7 +140,8 @@ namespace OFFalloutEditor
         /// <summary>Writes quests.txt and quests.msg as loose files in the game folder, and vault13.gam when quests added variables.</summary>
         private void SaveQuests()
         {
-            List<string> issues = questBook.Validate(gameNames);
+            // Some games ship quests that look wrong here. Only new problems stop a save.
+            List<string> issues = questBook.Validate(gameNames).Except(QuestBook.Load(gameFs).Validate(gameNames)).ToList();
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues.Take(20))); return; }
             try
             {

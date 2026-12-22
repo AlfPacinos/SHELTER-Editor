@@ -52,24 +52,24 @@ namespace OFFalloutEditor
         /// The cheapest row of pieces along a closed outline in which every piece follows the one before it as it does in the
         /// originals. Null when no such row stays within the reach of the outline.
         /// </summary>
-        internal List<Step> Draw(List<int> loop, int reach, Random random)
+        internal List<Step> Draw(List<int> loop, int reach, Random random, float slack = 16f)
         {
             int n = loop.Count;
             if (n < 12) return null;
             // Once round freely to find a good place to start, then round again and back to the same piece.
-            var free = Run(loop, reach, 0, n + n / 2 + Window, -1, -1, random);
+            var free = Run(loop, reach, 0, n + n / 2 + Window, -1, -1, random, slack);
             if (free == null) return null;
             for (int tries = 0; tries < 6; tries++)
             {
                 int at = free.Count * (tries + 2) / 9;
                 (int t, Step s) = free[at];
-                var closed = Run(loop, reach, t, t + n, s.Kind, s.Tile, random);
+                var closed = Run(loop, reach, t, t + n, s.Kind, s.Tile, random, slack);
                 if (closed != null) return closed.Take(closed.Count - 1).Select(c => c.s).ToList();
             }
             return null;
         }
 
-        private List<(int t, Step s)> Run(List<int> loop, int reach, int from, int to, int kind, int tile, Random random)
+        private List<(int t, Step s)> Run(List<int> loop, int reach, int from, int to, int kind, int tile, Random random, float slack)
         {
             int n = loop.Count, length = to - from;
             var at = new Dictionary<int, State>[length + 1];
@@ -84,7 +84,7 @@ namespace OFFalloutEditor
             for (int i = 0; i < length; i++)
             {
                 if (at[i].Count == 0) continue;
-                float limit = at[i].Values.Min(s => s.Cost) + 16f;
+                float limit = at[i].Values.Min(s => s.Cost) + slack;
                 foreach (var st in at[i])
                 {
                     if (st.Value.Cost > limit) continue;

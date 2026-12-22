@@ -98,7 +98,7 @@ namespace OFFalloutEditor
             return g.Nodes.SelectMany(n => n.AllActions().Where(a => a.Kind == ActionKind.RunScript).Select(a => new KeyValuePair<DialogueNode, DialogueAction>(n, a))).ToList();
         }
 
-        public static string ProcedureName(DialogueGraph g, DialogueAction a) { return "OwnScript" + (All(g).FindIndex(p => ReferenceEquals(p.Value, a)) + 1); }
+        public static string ProcedureName(DialogueGraph g, DialogueAction a) { return DialogueExport.Own(g, "OwnScript" + (All(g).FindIndex(p => ReferenceEquals(p.Value, a)) + 1)); }
 
         /// <summary>One procedure for each script, so the variables of one do not mix with another's.</summary>
         public static void WriteBodies(DialogueGraph g, StringBuilder sb)

@@ -12,7 +12,7 @@ namespace OFFalloutEditor
     public enum ActionKind { GiveItem, TakeItem, SetGlobal, AddGlobal, SetLocal, AddLocal, Karma, GiveXp, SetQuest, Barter, Combat, StopTalking, RunScript,
         GlobalFlagOn, GlobalFlagOff, LocalFlagOn, LocalFlagOff, SetMapVar, AddMapVar, Caps, NpcCaps, FadeOut, FadeIn, PassTime, MarkArea, Heal, Poison, RadiationUp, RadiationDown, TrainSkill,
         JoinParty, LeaveParty, NpcHides, NpcShows, NpcDies, MoveNpc, MovePlayer, GoToMap, WorldMap, PlaySound, BarterWith, BarterPrices,
-        Message, FloatLine, SetVariable, AddVariable, Remember, RandomVariable, RollVariable, CallPart, DebugNote, SayAndWait, SayLine, GivePerk, NpcTeam, NpcFights, CurePoison, HandOver }
+        Message, FloatLine, SetVariable, AddVariable, Remember, RandomVariable, RollVariable, CallPart, DebugNote, SayAndWait, SayLine, GivePerk, NpcTeam, NpcFights, CurePoison, HandOver, SharedValue }
     public enum CheckKind { None, SkillRoll, StatRoll }
     public enum Reaction { Good, Neutral, Bad }
 

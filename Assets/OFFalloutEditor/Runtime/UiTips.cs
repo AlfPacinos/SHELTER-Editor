@@ -239,6 +239,7 @@ namespace OFFalloutEditor
             foreach (KeyValuePair<string, string> tip in UiTipsLinks.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsGroups.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsMods.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsFixboy.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsCheck.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsModExport.Text) Text[tip.Key] = tip.Value;
         }

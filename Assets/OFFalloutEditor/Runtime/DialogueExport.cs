@@ -21,12 +21,22 @@ namespace OFFalloutEditor
         public static int NodeMsg(DialogueGraph g, DialogueNode n) { return 200 + g.Nodes.IndexOf(n) * 20; }
         public static int ReplyMsg(DialogueGraph g, DialogueNode n, int i) { return NodeMsg(g, n) + 1 + i; }
         /// <summary>Some scripts of the game have a procedure NodeEnd themselves.</summary>
-        private static string EndName(DialogueGraph g) { return g.IsFromGame ? "NodeEnd_new" : "NodeEnd"; }
+        private static string EndName(DialogueGraph g) { return g.IsFromGame ? Own(g, "NodeEnd_new") : "NodeEnd"; }
+
+        /// <summary>A name for a part the export adds. A script that this editor made before can have that name already.</summary>
+        internal static string Own(DialogueGraph g, string name)
+        {
+            if (!g.IsFromGame) return name;
+            string free = name;
+            for (int i = 2; g.HasPart(free); i++) free = name + "_" + i;
+            return free;
+        }
+
         private static string Proc(DialogueGraph g, int nodeId)
         {
             if (nodeId < 0) return EndName(g);
             DialogueNode n = g.Find(nodeId);
-            return n != null && n.Procedure.Length > 0 ? n.Procedure : "Node" + nodeId + (g.IsFromGame ? "_new" : "");
+            return n != null && n.Procedure.Length > 0 ? n.Procedure : Own(g, "Node" + nodeId + (g.IsFromGame ? "_new" : ""));
         }
 
         public static DialogueDocument WriteMsg(DialogueGraph g) { return new DialogueTexts(g).Doc; }
@@ -95,9 +105,9 @@ namespace OFFalloutEditor
             return report + (compiled ? "\nCompiled " + output : "\nThe compiler reported a problem, so the dialogue in the game did not change:\n" + log);
         }
 
-        public static string RunCompiler(string compilerPath, string ssl, string output, out bool ok, int limitMs = 30000)
+        public static string RunCompiler(string compilerPath, string ssl, string output, out bool ok, int limitMs = 30000, int optimize = 2)
         {
-            var info = new ProcessStartInfo(compilerPath, "-q -p -l -O2 \"" + ssl + "\" -o \"" + output + "\"")
+            var info = new ProcessStartInfo(compilerPath, "-q -p -l -O" + optimize + " \"" + ssl + "\" -o \"" + output + "\"")
             {
                 UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, CreateNoWindow = true,
                 WorkingDirectory = Path.GetDirectoryName(ssl)

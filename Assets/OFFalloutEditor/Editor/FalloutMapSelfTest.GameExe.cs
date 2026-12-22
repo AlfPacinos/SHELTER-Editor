@@ -26,7 +26,7 @@ namespace OFFalloutEditor
                 {
                     hand.Set("gameFolder", a);
                     hand.Call("RunMapInGame");
-                    Check(hand.Get<string>("pendingModalTitle").Contains("Which program") && hand.Get<bool>("hasPendingTab") && !Directory.Exists(Path.Combine(a, "data")) && !GameTestRunner.HasSavedConfig(a), "Test in Game asks for the program first and changes nothing until it is chosen");
+                    Check(hand.Get<string>("pendingModalTitle").Contains("Which program") && hand.Get<string[]>("pendingModalChoices").Length == 3 && !Directory.Exists(Path.Combine(a, "data")) && !GameTestRunner.HasSavedConfig(a), "Test in Game asks for the program first, with a button for each, and changes nothing until it is chosen");
                 }
                 Ask("ChooseExe", a, "fallout2HR.exe");
                 Ask("ChooseExe", b, "my engine.exe");

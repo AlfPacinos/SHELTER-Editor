@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.3**
+**Version 0.6.4**
 
 ## About
 
@@ -14,19 +14,29 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.4-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.3
+## What's new in 0.6.4
 
 **New**
-- **Start new mod...**: give your mod a name, and it gets a folder of its own in the game's `mods` folder. Everything you save goes in there, the game plays it at once, and your normal game stays clean. Have several mods, open the one you work on, and switch each of them on or off with one click.
-- **Choose the program for Test in Game**: pick the `.exe` that starts your game in the **Check** tab, such as `fallout2HR.exe`. The editor remembers it for each game folder.
+- **Fix-Boy recipes...**: if your game has the EcCo mod, change what the player can craft in its Fix-Boy, make new recipes, and let NPCs teach them.
+- **Change single nodes of a game or mod dialogue**: only the nodes you edit go into the NPC's script. The rest of the script stays as it is, and your replies can lead back into the old talk. When the mod gets a new version, your changes can be put into it.
+
+**Improved and fixed**
+- Tested with the Restoration Project, Fallout Sonora, Fallout 1.5: Resurrection, Fallout Nevada (also with Nevada Mod Extended), Olympus 2207 and Story of the Jackal: all their maps open and save.
+- Mods that bring their own settings file, such as Nevada, Sonora and Resurrection, are read with those settings.
+- Dialogues of Nevada, Sonora and Resurrection that could not be opened now open.
+- The mod list of sfall 5 (`mods_order.ini`) is read, so the extra mods of Nevada, Sonora, Resurrection, Olympus 2207 and Story of the Jackal are loaded too.
+- The cave tools work in games with their own cave maps, such as Sonora.
+- Quests and the world map could not be saved in some mods, because of mistakes that were already in the mod. Now only mistakes you make yourself stop a save.
+- When you choose the folder of an add-on that needs another game, the editor says so.
+- **Test in Game** did not start the game until you had chosen its program in another tab. Now it shows the programs in your game folder: click yours once, and the test starts.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, and 6.3 is version 0.6.3. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, and 6.4 is version 0.6.4. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
@@ -37,6 +47,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Game data and mods
 - **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours.
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
+- **Fix-Boy recipes...**: for games with the EcCo mod, whose Fix-Boy lets the player craft things. See all its recipes by category, with the picture of what each one makes. Choose the item, how many, the components and tools (also "this one or that one"), the skills, the time it takes and what unlocks it. Make new recipes or copy one, and let an NPC teach a recipe in a dialogue. The button shows only when your game has the Fix-Boy. (6.4)
 - **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
 
 ### Open, save and share
@@ -113,6 +124,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Your own script lines**: run your own code when a reply is chosen or a line is spoken, typed in or loaded from a file. (6.0)
 - **Test / Simulate**: talk through the conversation inside the editor, with a test character whose skills, stats, items and perks you set. It tells you why a reply is hidden, and you can start at any box.
 - **Open the game's own dialogues**: load the talk of any character in the game, change it and write it back. What the editor cannot show stays as the game has it. (6.0)
+- **Change single nodes**: fix or add to a dialogue of the game or of another mod without replacing the whole script. Only the nodes you edit or add go into the NPC's script; every other part keeps its code. A reply of yours can lead to any node of the old talk. The editor keeps your changes, puts them into a newer version of that script when the mod is updated, tells you when the mod changed the same node, and can take them out again. (6.4)
 - **Export and Add to the game...**: writes the script and the text the game needs. With sfall's script compiler it also makes the finished script. For a new conversation, one click adds it to the game's list and gives it to the NPC you selected.
 
 ### Quest editor

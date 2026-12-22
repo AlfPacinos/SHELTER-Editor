@@ -21,6 +21,8 @@ namespace OFFalloutEditor
         private readonly Dictionary<object, string> spoken = new Dictionary<object, string>();
         private readonly DialogueGraph graph;
         private int next;
+        /// <summary>Lines that had no number of their own, by the number they get here.</summary>
+        internal readonly Dictionary<int, string> Given = new Dictionary<int, string>();
         /// <summary>The line an NPC floats that does not talk any more.</summary>
         public readonly int Quiet = DialogueExport.QuietMsg;
 
@@ -33,6 +35,7 @@ namespace OFFalloutEditor
             foreach (int id in g.Kept.Select(k => k.Id).Concat(g.Nodes.SelectMany(n => n.Lines.Select(l => l.Msg).Concat(n.Replies.Select(r => r.Msg)).Concat(n.Replies.SelectMany(r => r.Others.Select(o => o.Msg))).Concat(n.AllActions().Select(a => a.Msg)).Concat(new[] { n.Msg })))) next = Math.Max(next, id + 1);
             if (!g.IsFromGame) Add(DialogueExport.RefuseMsg, g.RefuseText);
             if (g.IsFromGame) Quiet = next++;
+
             if (g.UsesQuiet) Add(Quiet, g.QuietText);
             // A node kept whole names its lines by number, so it takes them first.
             foreach (DialogueNode n in g.Nodes.OrderBy(n => n.Code.Length > 0 ? 0 : 1))
@@ -75,7 +78,7 @@ namespace OFFalloutEditor
         {
             text = Clean(text);
             if (wanted <= 0 && graph.Kept.FirstOrDefault(k => Clean(k.Text) == text) is DialogueKeptLine old) wanted = old.Id;
-            if (wanted <= 0 || used.TryGetValue(wanted, out string there) && there != text) wanted = next++;
+            if (wanted <= 0 || used.TryGetValue(wanted, out string there) && there != text) { wanted = next++; Given[wanted] = text; }
             if (!used.ContainsKey(wanted)) Add(wanted, text);
             return wanted;
         }

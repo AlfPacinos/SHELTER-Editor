@@ -20,6 +20,7 @@ namespace OFFalloutEditor
             pendingModalTitle = title;
             pendingModalMessage = message;
             pendingModalYes = null;
+            pendingModalChoices = null;
             pendingModalHasCancel = false;
             hasPendingModal = true;
         }
@@ -29,6 +30,7 @@ namespace OFFalloutEditor
             pendingModalTitle = title;
             pendingModalMessage = message;
             pendingModalYes = onYes;
+            pendingModalChoices = null;
             pendingModalHasCancel = true;
             hasPendingModal = true;
         }
@@ -121,6 +123,8 @@ namespace OFFalloutEditor
             questBook = null;
             selQuest = -1;
             questsDirty = false;
+            fixBook = null;
+            fixDirty = false;
             addedGlobals.Clear();
         }
 
@@ -134,6 +138,8 @@ namespace OFFalloutEditor
                 var db = ProtoDatabase.Load(vfs);
                 if (db.LoadedFileCount == 0 && !vfs.HasArchives)
                     throw new InvalidDataException("No Fallout game data was found. Choose the game folder that contains master.dat and critter.dat (Fallout 1 or Fallout 2).");
+                if (vfs.HasArchives && !vfs.HasMaster && db.MissingFileCount > 0)
+                    throw new InvalidDataException("This folder has no master.dat, and files the mod needs are missing. It is an add-on for another game (Nevada Mod Extended, for example, needs Fallout Nevada). Install it into that game first, then choose that game's folder.");
                 if (gameFs != null) gameFs.Dispose();
                 if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
                 gameFs = vfs;
@@ -163,7 +169,7 @@ namespace OFFalloutEditor
                 gameStatus = "Game data: " + protos.LoadedFileCount + " prototypes, " + protos.ScriptNames.Length + " scripts, " + protos.TileNames.Length + " tile names (" + gameFs.ArchiveSummary + ")." + (gameFs.ModNames.Count > 0 ? " Mods: " + gameFs.ModSummary + "." : "");
                 canvasDirty = true;
                 if (showResult)
-                    ShowMessage("Game data loaded", protos.LoadedFileCount + " prototypes were loaded from:\n" + gameFolder + "\n\n" + (gameFs.ModNames.Count > 0 ? "Mods loaded from mods\\mods_order.txt: " + gameFs.ModSummary + "\n\n" : "") + "You can now open maps from the game and place real objects.");
+                    ShowMessage("Game data loaded", protos.LoadedFileCount + " prototypes were loaded from:\n" + gameFolder + "\n\n" + (gameFs.ModNames.Count > 0 ? "Mods loaded from mods\\" + ModOrder.FileName(gameFolder) + ": " + gameFs.ModSummary + "\n\n" : "") + "You can now open maps from the game and place real objects.");
             }
             catch (Exception ex)
             {

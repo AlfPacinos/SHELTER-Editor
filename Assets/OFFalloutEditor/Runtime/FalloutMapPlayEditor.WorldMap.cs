@@ -192,7 +192,8 @@ namespace OFFalloutEditor
 
         private void SaveWorldLocations()
         {
-            var issues = worldLocations.Validate();
+            // Some games ship places that look wrong here. Only new problems stop a save.
+            var issues = worldLocations.Validate().Except(WorldLocations.Load(gameFs).Validate()).ToList();
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues.Take(20))); return; }
             try
             {

@@ -73,7 +73,8 @@ namespace OFFalloutEditor
             foreach (List<int> loop in CaveLine.Outlines(inside))
             {
                 List<CaveLine.Step> row = null;
-                for (int reach = 2; reach <= 4 && row == null; reach++) row = kit.Line.Draw(loop, reach, random);
+                // A cave with few joins of its own needs a wider search: later goes keep dearer pieces too.
+                for (int go = 0; go < 9 && row == null; go++) row = kit.Line.Draw(loop, 2 + go % 3, random, 16f * (1 + go / 3 * 2));
                 if (row == null) { failed++; hidden.UnionWith(loop); continue; }
                 drawn++;
                 rows.AddRange(row);

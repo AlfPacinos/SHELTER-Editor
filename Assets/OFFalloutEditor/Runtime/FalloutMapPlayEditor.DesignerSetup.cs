@@ -58,6 +58,7 @@ namespace OFFalloutEditor
                     Mini(npc != null ? ObjectName(npc) + ", selected on the map, gets this script." : "Select an NPC on the map first to give it this script in the same click.");
                 }
             }
+            DrawPatch();
             int line = IntField("scripts.lst line", graph.ScriptIndex);
             if (line != graph.ScriptIndex) { graph.ScriptIndex = line; graphDirty = true; }
             GUILayout.EndVertical();
@@ -71,6 +72,7 @@ namespace OFFalloutEditor
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues)); return; }
             scriptLines = null;
             string[] lines = ScriptLines();
+            if (graph.IsFromGame && patchNodes) { ExportPatch(lines); return; }
             string name = graph.ScriptName.Trim().ToUpperInvariant();
             bool known = DialogueSetup.IsLineOf(lines, graph.ScriptIndex, name);
             var ask = new List<string>();
@@ -109,6 +111,7 @@ namespace OFFalloutEditor
                 bool compiler = !string.IsNullOrEmpty(compilerPath) && File.Exists(compilerPath);
                 string report = DialogueSetup.Export(gameFs, graph, gameFolder, compilerPath, out bool compiled);
                 bool added = graph.ScriptIndex != before;
+                if (compiled && graph.IsFromGame) { DialoguePatch.SetAside(gameFs, graph.ScriptName); hasPatch = false; }
                 if (added)
                 {
                     graphDirty = true;

@@ -54,7 +54,7 @@ namespace OFFalloutEditor
                 }
                 GameTestRunner.StartEngine(gameFolder, engine);
                 statusMessage = "Test map written to " + written + ". Started " + engine + ". Choose New Game in the game.";
-                string modsNote = gameFs != null && gameFs.ModNames.Count > 0 ? "The engine loads " + gameFs.ModNames.Count + " mod entries from mods\\mods_order.txt (" + gameFs.ModSummary + ").\n\n" : "";
+                string modsNote = gameFs != null && gameFs.ModNames.Count > 0 ? "The engine loads " + gameFs.ModNames.Count + " mod entries from mods\\" + ModOrder.FileName(gameFs.GameRoot) + " (" + gameFs.ModSummary + ").\n\n" : "";
                 ShowMessage("Map test started", "Wrote " + MapNaming.Normalize(map.Name) + " to the game folder and started " + engine + ".\n\n" + modsNote + "In the game main menu choose New Game. sfall StartingMap loads this map instead of the first map.\n\nThe editor keeps backups of ddraw.ini and of any game map file it replaced. Use Restore game files in the Check tab when you finish testing.");
             }
             catch (Exception ex)

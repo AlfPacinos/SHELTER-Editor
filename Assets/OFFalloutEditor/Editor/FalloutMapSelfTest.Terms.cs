@@ -71,6 +71,7 @@ namespace OFFalloutEditor
             if (a.HasWords) a.Text = "Words of " + k;
             else if (a.HasVariable) a.Text = "kept";
             else if (k == ActionKind.PlaySound) a.Text = "WHN1XXX1";
+            else if (k == ActionKind.SharedValue) a.Text = "CRFT_FOD";
             else if (k == ActionKind.RunScript) a.Text = "animate_stand_obj(self_obj);";
             else if (k == ActionKind.DebugNote) a.Script = "\"note\"";
             if (k == ActionKind.Remember) a.Tests.Add(Sample(CondKind.GlobalVar));

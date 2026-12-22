@@ -117,14 +117,10 @@ namespace OFFalloutEditor
             LastReport.Clear();
             var brush = new CaveBrush { Art = art };
             var byFamily = new Dictionary<string, Style>();
-            var maps = new List<(string, FalloutMap)>();
-            foreach (string name in vfs.ListMapNames().Where(n => CaveMaps.Contains(Path.GetFileNameWithoutExtension(n).ToUpperInvariant())))
-            {
-                try { maps.Add((Path.GetFileNameWithoutExtension(name).ToUpperInvariant(), FalloutMapIO.ReadBytes(vfs.ReadMapForEdit(name), db.SubtypeOf))); } catch (Exception) { }
-            }
+            List<(string, FalloutMap)> maps = CaveMapsOf(vfs, db);
             // Rock tops: floor tiles common in the caves that no critter or item ever stands on.
             var count = new Dictionary<int, int>();
-            var hosts = new HashSet<int>();
+            var hosts = new Dictionary<int, int>();
             int total = 0;
             foreach (var (_, map) in maps)
             for (int e = 0; e < 3; e++)
@@ -132,9 +128,13 @@ namespace OFFalloutEditor
                 if (!map.HasElevation(e)) continue;
                 for (int s = 0; s < 10000; s++) { int t = (int)(map.Tiles[e][s] & 0x0FFF); if (t > 1) { count[t] = count.TryGetValue(t, out int c) ? c + 1 : 1; total++; } }
                 foreach (MapObject o in map.Objects[e].Where(o => o.Tile >= 0 && (o.ObjectType == ObjectType.Critter || o.ObjectType == ObjectType.Item)))
-                    hosts.Add((int)(map.Tiles[e][SquareOf(o.Tile)] & 0x0FFF));
+                {
+                    int under = (int)(map.Tiles[e][SquareOf(o.Tile)] & 0x0FFF);
+                    hosts[under] = hosts.TryGetValue(under, out int h) ? h + 1 : 1;
+                }
             }
-            foreach (var kv in count) if (!hosts.Contains(kv.Key) && kv.Value * 50 >= total) brush.RockTiles.Add(kv.Key);
+            foreach (var kv in count) if (!hosts.ContainsKey(kv.Key) && kv.Value * 50 >= total) brush.RockTiles.Add(kv.Key);
+            brush.AddRock(count, hosts, total, db);
             // Every elevation: many caves are below a town or a desert (the Broken Hills mine, the Umbra cave).
             foreach (var (name, map) in maps)
             {
@@ -144,7 +144,7 @@ namespace OFFalloutEditor
                 if (any) brush.MapsRead++;
             }
             // Maps that are mostly desert with a cave mouth are not cave styles. The caves people know come first.
-            brush.Styles.AddRange(byFamily.Values.Where(s => s.Samples.Count >= 150 && s.Outdoor * 3 < s.Samples.Count(x => (x.Key & 256) == 0))
+            brush.Styles.AddRange(CavesOnly(byFamily.Values).Where(s => s.Samples.Count >= 150 && s.Outdoor * 3 < s.Samples.Count(x => (x.Key & 256) == 0))
                 .OrderBy(s => Array.IndexOf(Favourites, s.Maps.FirstOrDefault()) is int f && f >= 0 ? f : 99).ThenByDescending(s => s.Samples.Count));
             brush.Mouths.AddRange(CaveMouth.Learn(maps, new HashSet<string>(brush.Styles.SelectMany(s => s.Maps)), db, art, brush.RockTiles));
             return brush;
@@ -154,18 +154,7 @@ namespace OFFalloutEditor
         {
             if (!map.HasElevation(e)) return false;
             // Other elevations count only when they are mostly cave floor (not a town or a vault on top).
-            if (e != map.EnteringElevation)
-            {
-                int used = 0, cave = 0;
-                for (int s = 0; s < 10000; s++)
-                {
-                    int t = (int)(map.Tiles[e][s] & 0x0FFF);
-                    if (t <= 1 || t >= db.TileNames.Length) continue;
-                    used++;
-                    if ((db.TileNames[t] ?? "").StartsWith("cav", StringComparison.OrdinalIgnoreCase)) cave++;
-                }
-                if (used == 0 || cave * 2 < used) return false;
-            }
+            if (e != map.EnteringElevation && !MostlyCave(map.Tiles[e], db)) return false;
             uint[] tiles = map.Tiles[e];
             // Walkable floor: squares a critter can really reach in the original (boulders and cliffs block), else floor that is not a rock top.
             var open = WalkableSquares(map, e, db);

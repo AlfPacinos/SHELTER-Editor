@@ -62,6 +62,7 @@ namespace OFFalloutEditor
         {
             if (introOpen) return "start";
             if (modsOpen) return "mods";
+            if (fixboyOpen) return "fixboy";
             if (modExportOpen) return "modexport";
             if (worldMapOpen) return "worldmap";
             if (tilesetsOpen) return "tilesets";
@@ -130,7 +131,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
-            if (modExportOpen || modsOpen) GUI.enabled = false;
+            if (modExportOpen || modsOpen || fixboyOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             GUI.enabled = true;
             Divider();

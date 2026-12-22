@@ -13,7 +13,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.3**. **Select area**, tilesets, new pictures, new characters, cave modules and the blockers of scenery are still work in progress.
+This is version **0.6.4**. **Select area**, tilesets, new pictures, new characters, cave modules and the blockers of scenery are still work in progress.
 
 Start with **Load the game folder**, then **The screen at a glance**.
 
@@ -38,6 +38,7 @@ The editor needs the game's files to show the art and to know the objects.
 
 The editor remembers the folder. On the first start it also tries the usual places by itself.
 - Mods in `mods\mods_order.txt` are loaded too, in the game's order.
+- Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection work too: choose the folder with their `master.dat`. An add-on without a `master.dat` must first be installed into the game it belongs to.
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
@@ -117,9 +118,9 @@ It also walks the map from the player start, through doors, and warns when the s
 ## Test your map in the game {testgame}
 **Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall.
 
-1. In the **Check** tab, under **Test in Game**, choose the **program that starts your game**, such as `fallout2HR.exe`. You do this once: the editor remembers it for this game folder. If you skip it, **Test in Game** asks you.
-2. Fix all errors in the **Check** tab.
-3. Click **Test in Game**.
+1. Fix all errors in the **Check** tab.
+2. Click **Test in Game**.
+3. The first time, the editor asks which program starts your game. Click it, such as `fallout2HR.exe`, and the test goes on. The editor remembers it for this game folder. You can change it in the **Check** tab, under **Test in Game**.
 4. In the game's main menu click **New Game**. Your map loads instead of the first map.
 
 When you are done testing, click **Restore game files (undo Test in Game)** in the **Check** tab. Until then the game starts on your map, also in a normal game. Maps you saved yourself after the test stay as you saved them.
@@ -279,6 +280,30 @@ To open the screen, use one of these in the **Objects** tab:
 - The game knows some things by their number, for example the Stimpak or the car's trunk. A copy does not get what only that number does.
 - **Raw values** holds the numbers without a name. They stay as they are unless you change them.
 - Fallout 1: you can look at everything, but not save.
+
+## Fix-Boy recipes {fixboy}
+Change what the player can craft. This is only for a game with the EcCo mod: the Fix-Boy is its crafting window (Ctrl+C in the game). Without it you do not see the button.
+
+Open the **Objects** tab and click **Fix-Boy recipes...**.
+
+**Change a recipe**
+1. Click it in the list on the left. **Find recipe** looks for an item or a name.
+2. **Choose item...** picks what it makes, and **How many it makes** says how many.
+3. Under **Components** and **Tools**, add items by name. Items joined by "or" replace each other: one of them is enough. Components are used up, tools are kept.
+4. Under **Skills**, add a rule if the player must be good at something. The skills of one rule are added up.
+5. Click **Save recipes**. They go into your open mod, or into the `data` folder.
+
+**Make a new one**: click **New recipe**, or open one that is like it and click **Duplicate recipe**.
+
+**Let an NPC teach a recipe**
+1. In the recipe, type a name of exactly 8 letters in **Unlocked by variable**, for example `MY_SOUP1`.
+2. In the dialogue designer, add the result **Set a shared value (sfall)** to a reply, with the same name and the value 1.
+
+**Good to know**
+- **Undo** and **Redo** work inside the screen. **Reload** drops your changes.
+- What you do not change stays as it is in the file, also the notes.
+- Start the game again, or load a saved game, to see the new recipes.
+- **Export as a mod...** takes the recipes along. Players need the EcCo mod too.
 
 # Buildings, ruins and caves
 
@@ -511,6 +536,15 @@ You can open the talk of any character in the game and change it.
 1. In the dialogue designer click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
 2. Change it like your own dialogues.
 3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and the first old copy of each file is kept as `.bak`.
+
+**Change one node and leave the rest alone**
+
+This is how it works when **Change only the nodes I edited** is ticked. Click empty space to see it, under **In the game**.
+- Only your changed and new nodes go into the NPC's script. Every other part keeps the code it has. Your replies can lead back to any node of the old talk.
+- The box lists what you changed.
+- **A mod you patched has a new version?** Install it, open the dialogue with **From game...** and your changes are put into the new script. If the mod changed the same node too, the editor tells you. Click **Export to game** to use it.
+- **Take my changes out...** gives the game the old dialogue back.
+- The mod you share still holds this NPC's whole script file. Two mods that change the same NPC cannot both work: the later one wins.
 
 - **Green boxes** can open the talk. The game's script decides which one does.
 - **Blue boxes** say nothing: they decide where the talk goes on.

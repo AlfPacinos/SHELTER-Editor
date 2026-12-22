@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.3**. **Select area**, **Tilesets**, **New pictures**, **New character...**, **Cave modules** and the blockers of scenery are still work in progress: they are usable, but check what they make.
+This is the manual of version **0.6.4**. **Select area**, **Tilesets**, **New pictures**, **New character...**, **Cave modules** and the blockers of scenery are still work in progress: they are usable, but check what they make.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -322,6 +322,14 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 - **Export to game** needs sfall's **sslc.exe** to compile the script again. The compiled script and the text are written as loose files; files that were there are kept once as `.bak`.
 - Characters that only float text over their head have no dialogue window and are not opened.
 
+**Change only the nodes I edited** (on at first, under **In the game**) patches the script and does not write it again:
+
+- The dialogue is compiled as a whole, but only the changed and new nodes are taken from the result and joined into the original `.int`. All other procedures keep their code; only addresses move. The joined file is read back and compared before anything is written. In the `.msg` file only changed and new lines are written.
+- What the talk needs around the nodes comes along only when you use it: a fight after the talk, **Go back**, an NPC that stops talking, another head.
+- Your changes are kept in `scripts_src\<name>.patch.json` (with an open mod in `scripts_src\<mod>\`), together with the original files. When the script under your patch is a newer one, **From game...** puts your nodes into it. Nodes are matched by their name in the script. The editor lists nodes that both sides changed, and nodes that are gone.
+- **Take my changes out...** puts the original files back and renames the patch to `.patch.json.old`.
+- A script with a part the editor cannot read cannot be patched.
+
 **More conditions and results.** The lists have everything the game's own dialogues use often: caps, items worn or held, party members and party size, time, day and month, health and poison, map, town and known places, flags and parts of variables, map variables, and what the NPC has, is, sees and does; and results that heal, hurt, move or kill, pass time, mark places on the world map, change the party, float or log a message, change barter prices and more. Hold the mouse over one, or read the grey text beside it, to see what it does.
 
 - **and / or**: the button between two conditions joins them. Conditions joined with **or** make a group; one of the group must pass.
@@ -371,7 +379,7 @@ The map generator is not ready yet, so it is not in this version. Work on it con
 
 **Test in Game** runs the current map in the game engine.
 
-1. Load the game folder and open or make a map. The Check tab must show no errors. The first time, choose the **Program that starts your game** there; **Test in Game** asks for it when none is chosen.
+1. Load the game folder and open or make a map. The Check tab must show no errors. The first time, **Test in Game** shows the programs in your game folder: click the one that starts your game, and the test goes on. Change it later under **Program that starts your game** in the Check tab.
 2. Click **Test in Game**. The editor:
    - writes the map to `<game>\data\maps\<NAME>.MAP`,
    - writes `<NAME>.edg` there too when Hi-Res Patch is on,
@@ -427,12 +435,22 @@ The editor writes clean maps: it clears the saved-game flag, pads script extents
 
 It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods` folder.
 
+### Fix-Boy recipes
+
+**Fix-Boy recipes...** is in the **Objects** tab when the game data has `config\pbs_craft.ini`, which comes with the EcCo mod. The screen lists the recipes by category.
+
+- **Choose item...**, **How many it makes** — the `output` of the recipe. The picture sizes `pic_w` and `pic_h` are set from the item's inventory picture.
+- **Unlocked by variable** — the `gvar` line: the name of an sfall global (exactly 8 letters) or the number of a global variable. A dialogue sets the first kind with the result **Set a shared value (sfall)**.
+- **Components** (`input1`, `input2`...), **Tools** (`tool1`...) and **Skills** (`skill1`...) — each line is needed. Items of one line replace each other; skills of one line are added up.
+- **Needs a schematic** and **Can be taken apart again** — the `schema` and `undo` lines.
+- **Save recipes** writes the file into the open mod, or into the `data` folder. Lines that you did not change keep every byte, also their notes. New problems must be fixed before saving; problems the mod already had do not stop it.
+
 ### Export as a mod
 
 **Export as a mod...** is in the **Map** tab, the **Dialogue** tab and the quest editor. It gathers what you changed into a folder, a `.zip` or both. It only reads the game folder.
 
 - **What is listed** — every file in the folder of the open mod, or in the game's `data` folder when no mod is open, is compared byte by byte with the one in the game's `.dat` files and the installed mods. New and different files are listed by kind, with a tick, their size and the reason. The map on screen is listed too when it was saved outside the `data` folder. Music that a map in `maps.txt` plays is added. So are the files of installed mods that your maps use: pictures, prototypes, scripts, dialogue and talking heads.
-- **What is never listed** — saved games, backups, `.ini` and `.cfg` files, `.dat` files and programs.
+- **What is never listed** — saved games, backups, `.ini` and `.cfg` files (except the Fix-Boy recipes, `config\pbs_craft.ini`), `.dat` files and programs.
 - **No tick at first** — files of installed mods, scripts without a source, files of a kind this editor does not write, maps that come out different when they are saved again, maps saved without a change, files left by **Test in Game**, and sources (`.ssl`, `.character`, `.tileset`). Tick what is yours. The ticks you set stay when you click **Look again**. Pictures, English texts and lists that you copied into the data folder from another mod do start with a tick: the editor cannot know who made them. Take the tick away.
 - **Mod name**, **Mod author**, **About your mod** — for the folder, the `.zip` and the readme. The author is empty unless you fill it in.
 - **sfall mods folder** — files go to `mods\<name>\`. The player adds `<name>` as the last line of `mods\mods_order.txt`. This needs sfall 4.4 (or 3.8.40) or newer. Files in the player's `data` folder still win over it.

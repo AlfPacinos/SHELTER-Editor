@@ -178,6 +178,10 @@ namespace OFFalloutEditor
                 modalTitle = pendingModalTitle;
                 modalMessage = pendingModalMessage;
                 modalYes = pendingModalYes;
+                modalChoices = pendingModalChoices;
+                modalPick = pendingModalPick;
+                pendingModalChoices = null;
+                pendingModalPick = null;
                 modalHasCancel = pendingModalHasCancel;
                 hasPendingModal = false;
                 pendingModalTitle = null;

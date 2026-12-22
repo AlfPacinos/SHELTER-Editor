@@ -43,13 +43,15 @@ namespace OFFalloutEditor
         };
 
         // The lists the editor writes, or that a map maker changes by hand.
-        private static readonly string[] Lists = { "data/maps.txt", "data/city.txt", "data/worldmap.txt", "data/quests.txt", "data/vault13.gam", "scripts/scripts.lst" };
+        private static readonly string[] Lists = { "data/maps.txt", "data/city.txt", "data/worldmap.txt", "data/quests.txt", "data/vault13.gam", "scripts/scripts.lst", FixboyBook.File };
         private static readonly string[] ArtEndings = { ".frm", ".fr0", ".fr1", ".fr2", ".fr3", ".fr4", ".fr5", ".rix", ".pal", ".msk", ".mve" };
         private static readonly string[] NeverEndings = { ".db", ".tmp", ".sav", ".dat", ".cfg", ".ini", ".exe", ".dll", ".log", ".lnk", ".zip", ".7z", ".rar" };
 
         /// <summary>Saved games, backups, settings and archives never go into a mod.</summary>
         public static bool Never(string rel)
         {
+            // The recipes of the Fix-Boy are game data, though their name ends like a settings file.
+            if (rel == FixboyBook.File) return false;
             string name = System.IO.Path.GetFileName(rel);
             return rel == ModWork.InfoFile || name.EndsWith(ModWork.AsideEnding, StringComparison.Ordinal) || rel.StartsWith("savegame/", StringComparison.Ordinal) || name.EndsWith("bak", StringComparison.Ordinal) || name.Contains(".bak.") || name.StartsWith(".", StringComparison.Ordinal) || NeverEndings.Any(e => name.EndsWith(e, StringComparison.Ordinal));
         }

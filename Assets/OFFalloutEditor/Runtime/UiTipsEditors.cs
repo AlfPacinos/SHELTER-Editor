@@ -70,6 +70,8 @@ namespace OFFalloutEditor
             ["Export to game"] = "Put the dialogue, or your latest changes to it, in the game. A new script is also added to the game's list, once. Asks before it replaces files it did not write.",
             ["Add to the game..."] = "For a new dialogue, once: exports it, adds its script to the game's list and gives it to the critter selected on the map. Asks first.",
             ["Give it to"] = "Give this dialogue's script to the critter selected on the map. Save the map after it.",
+            ["Change only the nodes I edited"] = "For a dialogue of the game or a mod: puts just your changed and new nodes into its script. All other parts keep the code they have. Off: the whole script is written again.",
+            ["Take my changes out..."] = "Give the game the original dialogue back. Your changes are kept in a file. Asks first.",
             ["Restart"] = "Start the test talk again with the character's new values.",
             ["Show hidden replies and why"] = "Also list replies the test character cannot see, with the reason.",
             ["sslc.exe"] = "Where sfall's script compiler is. A new dialogue needs it, because the game only runs compiled scripts.",

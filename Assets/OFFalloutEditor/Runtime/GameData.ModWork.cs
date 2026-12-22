@@ -48,7 +48,7 @@ namespace OFFalloutEditor
             var hidden = files.Distinct(StringComparer.OrdinalIgnoreCase).Select(f => new KeyValuePair<string, string>(f, HiddenBy(f))).Where(h => h.Value != null).ToList();
             if (hidden.Count == 0) return;
             foreach (var h in hidden.Where(h => !ModPackage.Inside(h.Value, DataFolder)))
-                throw new IOException("Not saved. Another mod comes later in mods\\mods_order.txt and has its own " + h.Key + ", so the game would not use yours:\n" + h.Value + "\n\nOpen Mods... in the Map tab. Take the tick On in the game away from your mod, set it again and open the mod: that puts it last.");
+                throw new IOException("Not saved. Another mod comes later in mods\\" + ModOrder.FileName(GameRoot) + " and has its own " + h.Key + ", so the game would not use yours:\n" + h.Value + "\n\nOpen Mods... in the Map tab. Take the tick On in the game away from your mod, set it again and open the mod: that puts it last.");
             foreach (var h in hidden)
             {
                 string mine = GameList.PathOf(this, h.Key);

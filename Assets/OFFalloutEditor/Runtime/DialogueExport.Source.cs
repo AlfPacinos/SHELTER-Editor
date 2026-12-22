@@ -15,7 +15,7 @@ namespace OFFalloutEditor
 
         internal static bool HasProcedure(DialogueGraph g, string name) { return Regex.IsMatch(g.Rest, @"^(critical )?procedure " + name + @" begin", RegexOptions.Multiline | RegexOptions.IgnoreCase); }
         private static bool Wraps(DialogueGraph g, string name) { return g.IsFromGame && (name == "talk_p_proc" ? HasProcedure(g, name) : name == "damage_p_proc" ? g.QuietWhenAttacked : g.QuietWhenRobbed); }
-        private static string WasGame(DialogueGraph g, string name) { return g.IsFromGame && HasProcedure(g, name) ? "   call " + GamePrefix + name + ";\r\n" : ""; }
+        private static string WasGame(DialogueGraph g, string name) { return g.IsFromGame && HasProcedure(g, name) ? "   call " + Own(g, GamePrefix + name) + ";\r\n" : ""; }
 
         public static string WriteSsl(DialogueGraph g)
         {
@@ -69,7 +69,7 @@ namespace OFFalloutEditor
         private static void EndStart(DialogueGraph g, StringBuilder sb)
         {
             sb.Append("   if (fight_after) then attack_complex(dude_obj, 0, 1, 0, 0, 30000, 0, 0);\r\n");
-            if (g.UsesQuiet) sb.Append("   if (quiet_now) then call FloatQuiet;\r\n");
+            if (g.UsesQuiet) sb.Append("   if (quiet_now) then call " + Own(g, "FloatQuiet") + ";\r\n");
             sb.Append("end\r\n");
         }
 
@@ -77,17 +77,17 @@ namespace OFFalloutEditor
         private static void WriteGame(DialogueGraph g, StringBuilder sb)
         {
             string rest = g.Rest;
-            foreach (string p in Wrapped) if (Wraps(g, p)) rest = Regex.Replace(rest, @"\b" + p + @"\b", GamePrefix + p, RegexOptions.IgnoreCase);
+            foreach (string p in Wrapped) if (Wraps(g, p)) rest = Regex.Replace(rest, @"\b" + p + @"\b", Own(g, GamePrefix + p), RegexOptions.IgnoreCase);
             foreach (string p in Wrapped.Skip(1)) if (Wraps(g, p)) sb.Append("procedure ").Append(p).Append(";\r\n");
             sb.Append("\r\n// ---- The rest of the script, as the game has it ----\r\n").Append(rest.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             if (!Wraps(g, "talk_p_proc")) return;
             sb.Append("\r\n// ---- The dialogue ----\r\nprocedure talk_p_proc begin\r\n   fight_after := 0;\r\n");
-            if (StartQuiet(g, sb)) sb.Append("   end else begin\r\n      call game_talk_p_proc;\r\n   end\r\n");
-            else sb.Append("   call game_talk_p_proc;\r\n");
+            if (StartQuiet(g, sb)) sb.Append("   end else begin\r\n      call " + Own(g, GamePrefix + "talk_p_proc") + ";\r\n   end\r\n");
+            else sb.Append("   call " + Own(g, GamePrefix + "talk_p_proc") + ";\r\n");
             EndStart(g, sb);
         }
 
-        private static string ReplyProc(DialogueGraph g, DialogueNode n, int i) { return Proc(g, n.Id) + "_" + i; }
+        private static string ReplyProc(DialogueGraph g, DialogueNode n, int i) { return Own(g, Proc(g, n.Id) + "_" + i); }
 
         /// <summary>A reply that only goes on needs no procedure of its own.</summary>
         private static bool NeedsProcedure(DialogueGraph g, DialogueNode n, DialogueReply r)

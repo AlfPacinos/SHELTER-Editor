@@ -188,6 +188,13 @@ namespace OFFalloutEditor
             GUILayout.Space(8);
             pickerSideScroll = GUILayout.BeginScrollView(pickerSideScroll, GUILayout.ExpandHeight(true));
             GUILayout.Label(modalMessage ?? "", wrapStyle);
+            foreach (string choice in modalChoices ?? new string[0])
+                if (GUILayout.Button(choice, GUILayout.Height(26)))
+                {
+                    pendingCloseModal = true;
+                    modalPick(choice);
+                    GUIUtility.ExitGUI();
+                }
             GUILayout.EndScrollView();
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
@@ -199,7 +206,7 @@ namespace OFFalloutEditor
                 KeepTip(); GUILayout.EndArea();
                 return;
             }
-            if (GUILayout.Button(Tip("OK"), GUILayout.Width(110)))
+            if (modalChoices == null && GUILayout.Button(Tip("OK"), GUILayout.Width(110)))
             {
                 Action yes = modalYes;
                 pendingCloseModal = true;

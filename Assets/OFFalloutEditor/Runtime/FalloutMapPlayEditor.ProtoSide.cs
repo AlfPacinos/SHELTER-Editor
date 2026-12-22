@@ -73,7 +73,7 @@ namespace OFFalloutEditor
         /// <summary>The buttons of the Objects tab. Without a prototype it opens the screen on its list.</summary>
         private void DrawProtoButtons(ProtoInfo p)
         {
-            if (p == null) { if (GUILayout.Button(Tip("Items and scenery..."))) { OpenProtoEditor(null); GUIUtility.ExitGUI(); } return; }
+            if (p == null) { if (GUILayout.Button(Tip("Items and scenery..."))) { OpenProtoEditor(null); GUIUtility.ExitGUI(); } DrawFixboyButton(); return; }
             if (!ProtoWriter.CanEdit(p.Pid)) return;
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Edit...", "Edit prototype"))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }

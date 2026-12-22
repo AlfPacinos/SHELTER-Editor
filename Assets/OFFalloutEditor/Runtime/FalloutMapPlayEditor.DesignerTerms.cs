@@ -113,6 +113,7 @@ namespace OFFalloutEditor
                 DrawExtra(t, ref a.Extra, k);
                 if (t.Value != null) Number(t.Value, ref a.Value);
                 if (a.Kind == ActionKind.PlaySound) Words(k + "sound", ref a.Text);
+                if (a.Kind == ActionKind.SharedValue) DrawVariableName(ref a.Text, k);
                 return true;
             }
             if (a.HasWords)

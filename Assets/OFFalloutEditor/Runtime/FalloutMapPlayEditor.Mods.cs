@@ -68,7 +68,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Quests and the world map are read again from the other mod, so unsaved changes in them would be lost.</summary>
-        private void WhenGameEditsMayGo(Action action) { ConfirmLose(questsDirty || worldDirty, "quests or the world map have", action); }
+        private void WhenGameEditsMayGo(Action action) { ConfirmLose(questsDirty || worldDirty || fixDirty, "quests, the world map or the recipes have", action); }
 
         private void AskSwitchMod(string name) { WhenGameEditsMayGo(() => SwitchMod(name)); }
 
@@ -99,7 +99,7 @@ namespace OFFalloutEditor
             WhenGameEditsMayGo(() =>
             {
                 try { ModWork.SetOn(gameFs.GameRoot, mod.Name, on); }
-                catch (Exception ex) { ShowMessage("Could not change mods_order.txt", ex.Message); return; }
+                catch (Exception ex) { ShowMessage("Could not change " + ModOrder.FileName(gameFolder), ex.Message); return; }
                 string open = !on && OpenMod == mod.Name ? null : OpenMod;
                 if (SwitchMod(open)) statusMessage = mod.Name + (on ? " is on in the game." : " is off in the game.");
             });

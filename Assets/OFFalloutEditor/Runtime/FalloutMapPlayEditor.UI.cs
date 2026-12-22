@@ -42,6 +42,7 @@ namespace OFFalloutEditor
             if (tilesetsOpen) { DrawTilesets(); return; }
             if (protoEditorOpen) { DrawProtoEditor(); return; }
             if (charactersOpen) { DrawCharacters(); return; }
+            if (fixboyOpen) { DrawFixboy(); return; }
             if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }
             if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
             if (linkPickOpen && map != null) { DrawLinkPick(); return; }

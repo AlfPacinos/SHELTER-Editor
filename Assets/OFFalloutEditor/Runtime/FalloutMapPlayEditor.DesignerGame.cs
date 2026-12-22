@@ -67,7 +67,7 @@ namespace OFFalloutEditor
         {
             try
             {
-                graph = DialogueImport.Open(gameFs, index, ScriptsLst()[index], out DialogueImport import);
+                graph = OpenWithPatch(index, ScriptsLst()[index], out DialogueImport import, out string note);
                 otherTexts.Clear();
                 DialogueTexts.OtherLine = OtherLine;
                 graphPath = "";
@@ -77,7 +77,8 @@ namespace OFFalloutEditor
                 gameDialogues = null;
                 inspectorScroll = Vector2.zero;
                 FitGraph();
-                statusMessage = "Opened " + graph.ScriptName + ": " + graph.Nodes.Count + " nodes" + (import.Whole.Count > 0 ? ", " + import.Whole.Count + " kept whole" : "") + ".";
+                statusMessage = "Opened " + graph.ScriptName + ": " + graph.Nodes.Count + " nodes" + (import.Whole.Count > 0 ? ", " + import.Whole.Count + " kept whole" : "") + (hasPatch ? ", with your changes" : "") + ".";
+                if (note != null) { graphDirty = true; ShowMessage("A newer script", note); }
             }
             catch (Exception ex) { ShowMessage("Could not open this dialogue", ex.Message); }
         }

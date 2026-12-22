@@ -143,6 +143,7 @@ namespace OFFalloutEditor
             if (kind == ActionKind.RunScript) a.Text = DialogueScript.Example;
             else if (a.HasWords) { a.Text = "..."; a.Value = kind == ActionKind.SayAndWait ? 50 : 0; }
             else if (a.HasVariable) a.Text = "my_value";
+            else if (kind == ActionKind.SharedValue) { a.Text = "MY_VALUE"; a.Value = 1; }
             else if (kind == ActionKind.DebugNote) a.Script = "\"Hello\"";
             else if (kind == ActionKind.FadeIn || kind == ActionKind.FadeOut) a.Value = 600;
             else if (kind == ActionKind.PassTime) a.Value = 60;

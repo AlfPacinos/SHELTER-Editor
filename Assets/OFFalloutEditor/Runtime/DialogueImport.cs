@@ -95,7 +95,7 @@ namespace OFFalloutEditor
         /// <summary>Every procedure that says or offers something, itself or through another. The ones that open the window are not nodes.</summary>
         private void FindSpeakers()
         {
-            foreach (ScriptProcedure p in code.Procedures) if (AllSteps(p.Steps).Any(s => s.Kind == StepKind.Do && (s.Value.Is("start_gdialog") || s.Value.Is("gsay_start")))) entries.Add(p.Name);
+            foreach (ScriptProcedure p in code.Procedures) if (OpensWindow(p) || AllSteps(p.Steps).Any(s => s.Kind == StepKind.Do && s.Value.Is("gsay_start"))) entries.Add(p.Name);
             var calls = code.Procedures.Where(p => p.HasBody && !entries.Contains(p.Name)).ToDictionary(p => p, p => AllSteps(p.Steps).Where(s => s.Kind == StepKind.Do && s.Value.Kind == ExprKind.Procedure).Select(s => s.Value.Name).ToList());
             foreach (ScriptProcedure p in calls.Keys) if (AllSteps(p.Steps).Any(IsSpeech)) speakers.Add(p.Name);
             for (bool more = true; more;)
@@ -106,6 +106,8 @@ namespace OFFalloutEditor
             // A part of the script that the game starts itself is never a node.
             speakers.RemoveWhere(n => n.EndsWith("_p_proc", StringComparison.OrdinalIgnoreCase) || n.Equals("start", StringComparison.OrdinalIgnoreCase) || code.Find(n).ArgCount > 0);
         }
+
+        internal static bool OpensWindow(ScriptProcedure p) { return AllSteps(p.Steps).Any(s => s.Kind == StepKind.Do && s.Value.Is("start_gdialog")); }
 
         /// <summary>The talking head stands in the command that opens the window; there it becomes a name the designer can set.</summary>
         private void ReadHead()

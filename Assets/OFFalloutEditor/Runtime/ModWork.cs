@@ -20,7 +20,6 @@ namespace OFFalloutEditor
 
         public static string FolderOf(string gameRoot, string name) { return Path.Combine(gameRoot, "mods", name); }
         private static string InfoOf(string gameRoot, string name) { return Path.Combine(FolderOf(gameRoot, name), InfoFile); }
-        private static string OrderOf(string gameRoot) { return Path.Combine(gameRoot, "mods", "mods_order.txt"); }
         public static bool Exists(string gameRoot, string name) { return File.Exists(InfoOf(gameRoot, name)); }
 
         public static List<ModWork> All(string gameRoot)
@@ -62,23 +61,9 @@ namespace OFFalloutEditor
 
         private static string OneLine(string s) { return (s ?? "").Trim().Replace("\r", "").Replace("\n", "\\n"); }
 
-        private static bool IsLineOf(string line, string name) { return GameFileSystem.CleanListLine(line).TrimEnd('\\', '/').Equals(name, StringComparison.OrdinalIgnoreCase); }
+        public static bool IsOn(string gameRoot, string name) { return ModOrder.IsOn(gameRoot, name); }
 
-        public static bool IsOn(string gameRoot, string name)
-        {
-            string order = OrderOf(gameRoot);
-            return File.Exists(order) && File.ReadAllLines(order, Latin).Any(l => IsLineOf(l, name));
-        }
-
-        /// <summary>Adds the mod's line at the end of mods_order.txt, where it wins over the others, or takes it out. All other lines stay.</summary>
-        public static void SetOn(string gameRoot, string name, bool on)
-        {
-            if (IsOn(gameRoot, name) == on) return;
-            string order = OrderOf(gameRoot), text = File.Exists(order) ? File.ReadAllText(order, Latin) : "";
-            if (on) text += (text.Length > 0 && !text.EndsWith("\n") ? "\r\n" : "") + name + "\r\n";
-            else text = string.Concat(text.Split('\n').Select((l, i) => (i > 0 ? "\n" : "") + l).Where(l => !IsLineOf(l, name)));
-            SafeFile.WriteText(order, on ? text : text.TrimStart('\n'), true);
-        }
+        public static void SetOn(string gameRoot, string name, bool on) { ModOrder.SetOn(gameRoot, name, on); }
 
         /// <summary>Renames a file of the data folder, so that the game reads the mod's one. Returns false when an older one is already set aside.</summary>
         public static bool SetAside(string path)

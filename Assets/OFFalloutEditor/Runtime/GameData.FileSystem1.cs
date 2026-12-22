@@ -103,15 +103,7 @@ namespace OFFalloutEditor
 
             // sfall mods: mods/mods_order.txt is loaded top to bottom, so later lines override earlier lines.
             var modEntries = new List<string>();
-            string modOrderPath = System.IO.Path.Combine(root, "mods", "mods_order.txt");
-            if (File.Exists(modOrderPath))
-            {
-                foreach (string raw in File.ReadAllLines(modOrderPath))
-                {
-                    string line = CleanListLine(raw);
-                    if (line.Length > 0) modEntries.Add(line);
-                }
-            }
+            modEntries.AddRange(ModOrder.Entries(root));
             for (int i = modEntries.Count - 1; i >= 0; i--) vfs.AddModEntry(root, modEntries[i], true, modEntries[i]);
             vfs.ModNames.Reverse();
 
@@ -142,19 +134,19 @@ namespace OFFalloutEditor
 
             // Base archives in engine priority order: sfall.dat > critter.dat > f2_res_patches > f2_res_dat > master.dat.
             vfs.AddArchive(System.IO.Path.Combine(root, "sfall.dat"), null);
-            vfs.AddArchive(System.IO.Path.Combine(root, "critter.dat"), null);
+            vfs.AddBase(root, cfg, "critter_dat", "critter.dat");
             string f2ResPatches = CfgValue(IniValues(System.IO.Path.Combine(root, "f2_res.ini"), "MAIN"), "f2_res_patches", "");
             if (f2ResPatches.Length > 0) vfs.AddModEntry(root, f2ResPatches, false, null);
             string f2ResDat = CfgValue(cfg, "f2_res_dat", "");
             if (f2ResDat.Length > 0) vfs.AddModEntry(root, f2ResDat, false, null);
-            vfs.AddArchive(System.IO.Path.Combine(root, "master.dat"), null);
+            vfs.AddBase(root, cfg, "master_dat", "master.dat");
             vfs.IsFallout1 = vfs.archives.Any(a => a is Dat1Archive);
 
             // Loose files in the game root stay available (old behavior), below every archive.
             vfs.AddLooseDir(root);
 
             string summary = vfs.baseArchiveNames.Count == 0 ? "no DAT archives" : string.Join(", ", vfs.baseArchiveNames.ToArray());
-            if (vfs.ModNames.Count > 0) summary += " + " + vfs.ModNames.Count + " mod(s) from mods_order.txt";
+            if (vfs.ModNames.Count > 0) summary += " + " + vfs.ModNames.Count + " mod(s) from " + ModOrder.FileName(root);
             vfs.ArchiveSummary = summary;
             return vfs;
         }

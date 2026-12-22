@@ -148,6 +148,7 @@ namespace OFFalloutEditor
             [ActionKind.NpcTeam] = Do("Change the NPC's team", "critter_add_trait(self_obj, 1, 6, {v});", "The NPC joins team {v}", "Team"),
             [ActionKind.NpcFights] = Do("Change how the NPC fights", "critter_add_trait(self_obj, 1, 5, {v});", "The NPC fights like AI packet {v}", "AI packet"),
             [ActionKind.CurePoison] = Do("Cure poison", "poison(dude_obj, (-get_poison(dude_obj)));", "The poison is gone"),
+            [ActionKind.SharedValue] = Do("Set a shared value (sfall)", "set_sfall_global({s}, {v});", "Shared value {s} becomes {v}", "Value"),
         };
 
         /// <summary>Slots as the game counts them.</summary>

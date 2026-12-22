@@ -28,6 +28,20 @@ namespace OFFalloutEditor
         /// <summary>True for a dialogue read from a game script, which keeps its own start.</summary>
         public bool IsFromGame { get { return Rest.Length > 0; } }
 
+        [NonSerialized] private HashSet<string> parts;
+        [NonSerialized] private string partsOf;
+
+        /// <summary>True when the game's script has a procedure with this name.</summary>
+        internal bool HasPart(string name)
+        {
+            if (parts == null || partsOf != Rest)
+            {
+                partsOf = Rest;
+                parts = new HashSet<string>(System.Text.RegularExpressions.Regex.Matches(Rest, @"\bprocedure (\w+)").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).Concat(NodeProcedures), StringComparer.OrdinalIgnoreCase);
+            }
+            return parts.Contains(name);
+        }
+
         /// <summary>Every list of conditions in the dialogue.</summary>
         public IEnumerable<List<DialogueCondition>> AllConditionLists()
         {
@@ -58,6 +72,7 @@ namespace OFFalloutEditor
                     if (a.Kind == ActionKind.Remember && a.Tests.Count == 0) issues.Add(n.Title + ": \"Remember an answer\" has no question.");
                     if ((a.Kind == ActionKind.DebugNote || a.Script.Length > 0) && DialogueScript.TestProblem(a.Script) is string wrong) issues.Add(n.Title + ": a value in script cannot run: " + wrong + ".");
                     if (a.HasWords && a.Text.Length == 0 && a.Msg == 0) issues.Add(n.Title + ": a message has no words.");
+                    if (a.Kind == ActionKind.SharedValue && (a.Text.Length != 8 || a.Text.Contains("\""))) issues.Add(n.Title + ": the name of a shared value must have exactly 8 letters.");
                 }
         }
 

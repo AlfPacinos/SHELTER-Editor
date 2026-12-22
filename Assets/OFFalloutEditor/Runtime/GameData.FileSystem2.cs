@@ -132,6 +132,18 @@ namespace OFFalloutEditor
             }
         }
 
+        /// <summary>False for the folder of an add-on that was not installed into its game.</summary>
+        public bool HasMaster { get; private set; }
+
+        /// <summary>A main archive under the name the game's settings give it, else under its usual name.</summary>
+        private void AddBase(string root, Dictionary<string, string> cfg, string key, string usual)
+        {
+            string path = ResolvePath(root, CfgValue(cfg, key, usual));
+            if (!File.Exists(path)) path = System.IO.Path.Combine(root, usual);
+            if (key == "master_dat") HasMaster = File.Exists(path);
+            AddArchive(path, null);
+        }
+
         private void AddModEntry(string root, string entry, bool fromModsFolder, string label)
         {
             string[] bases = fromModsFolder
@@ -180,6 +192,9 @@ namespace OFFalloutEditor
         private static string GameConfigPath(string root)
         {
             bool fallout1 = Dat1Archive.HasDat1Header(System.IO.Path.Combine(root, "master.dat"));
+            // sfall can give the game another settings file: ddraw.ini, [Misc], ConfigFile (Fallout Nevada and Sonora do this).
+            string own = CleanListLine(CfgValue(IniValues(System.IO.Path.Combine(root, "ddraw.ini"), "Misc"), "ConfigFile", ""));
+            if (own.Length > 0 && File.Exists(System.IO.Path.Combine(root, own))) return System.IO.Path.Combine(root, own);
             string first = System.IO.Path.Combine(root, fallout1 ? "fallout.cfg" : "fallout2.cfg");
             string second = System.IO.Path.Combine(root, fallout1 ? "fallout2.cfg" : "fallout.cfg");
             return File.Exists(first) || !File.Exists(second) ? first : second;

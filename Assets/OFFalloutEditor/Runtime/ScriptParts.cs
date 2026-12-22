@@ -18,6 +18,8 @@ namespace OFFalloutEditor
         public ScriptExpr Picked;
         /// <summary>Where the number stands in the file; jumps are found by it.</summary>
         internal int At;
+        /// <summary>How many statements came before this value, when it is the result of something that was done.</summary>
+        internal int After = -1;
 
         public bool Is(string command, int args = -1) { return Kind == ExprKind.Command && Command.Name == command && (args < 0 || Args.Count == args); }
 

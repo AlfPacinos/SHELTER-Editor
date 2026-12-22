@@ -64,8 +64,9 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The start of the file: first values of the script's variables, and those it shares with other scripts.</summary>
-        private void ReadVariables(int at)
+        private void ReadVariables(int code)
         {
+            int at = code;
             var found = new List<ScriptExpr>();
             var shared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (Op(at) == SetGlobal) at += 2;
@@ -91,6 +92,7 @@ namespace OFFalloutEditor
                 }
                 else if (op == ExportProcedure && found.Count > 1) found.RemoveRange(found.Count - 2, 2);
             }
+            ReadEntry(code, at, found);
             if (found.Count > 0 && Op(at) == CriticalDone) found.RemoveAt(found.Count - 1);
             // Names of the script's own variables are kept, in order, but not which is which. What is left after the others is theirs.
             var others = new HashSet<string>(Procedures.Select(p => p.Name).Concat(shared), StringComparer.OrdinalIgnoreCase);

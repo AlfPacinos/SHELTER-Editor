@@ -21,6 +21,7 @@ namespace OFFalloutEditor
             TestTestMapBackups();
             TestEngineStart();
             TestGameExe();
+            TestFixboy();
             TestSaveSafety();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();

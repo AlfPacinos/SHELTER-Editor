@@ -12,6 +12,9 @@ namespace OFFalloutEditor
         private string[] exeNames = { NoExe };
         private string exeFolder, exeChosen;
         private float exeNext;
+        /// <summary>A question with a button for each answer instead of OK.</summary>
+        private string[] modalChoices, pendingModalChoices;
+        private Action<string> modalPick, pendingModalPick;
 
         private static string ExeKey(string folder) { return PrefGameExe + Path.GetFullPath(folder).TrimEnd('\\', '/').ToLowerInvariant(); }
 
@@ -30,7 +33,8 @@ namespace OFFalloutEditor
 
         private static string[] ExesIn(string folder)
         {
-            return Directory.GetFiles(folder, "*.exe").Select(Path.GetFileName).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray();
+            // Names that begin with "fallout" first: a game folder also holds setup and settings programs.
+            return Directory.GetFiles(folder, "*.exe").Select(Path.GetFileName).OrderBy(n => n.StartsWith("fallout", StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
         private void DrawGameExe()
@@ -57,14 +61,17 @@ namespace OFFalloutEditor
             exeChosen = usable ? ChosenExe(gameFolder) : null;
         }
 
-        /// <summary>Opens the list in the Check tab, for a test without a chosen program.</summary>
+        /// <summary>Asks for the program of a test, with a button for each, and goes on with the test.</summary>
         private void AskForExe()
         {
-            pendingTab = SideTab.Check;
-            hasPendingTab = true;
-            sideScroll = Vector2.zero;
-            openChoiceKey = ExeChoice;
-            ShowMessage("Which program starts your game?", "Choose it in the Check tab, under Test in Game, and click Test in Game again.\n\nThe editor remembers it for this game folder. You can change it there at any time.");
+            ShowConfirm("Which program starts your game?", "Click it to start the test. The editor remembers it for this game folder; you can change it in the Check tab.", null);
+            pendingModalChoices = ExesIn(gameFolder);
+            pendingModalPick = name =>
+            {
+                ChooseExe(gameFolder, name);
+                exeNext = 0f;
+                RunMapInGame();
+            };
         }
     }
 }
