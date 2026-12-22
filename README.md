@@ -104,7 +104,6 @@ A number at the end of a line, such as (5.2), is the update that added or fixed 
 - Right click switches to **Select** and back to the last tool.
 - Double click an exit grid to open the map it leads to, centered on its entrance.
 - **UI size** from 100% to 160% for all text, buttons and panels; the map stays sharp. (5.1)
-- Bigger text everywhere, on top of **UI size**. (5.2)
 - Resizable side panel, and a sprite strip with one or two rows.
 - **Critters move while they stand**: each one plays its idle animation every few seconds, and at once when you place it. **Idle** on the map bar turns it off. The map file never changes. (6.0)
 
