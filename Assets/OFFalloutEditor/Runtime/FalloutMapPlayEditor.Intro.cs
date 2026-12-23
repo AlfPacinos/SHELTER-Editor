@@ -75,9 +75,9 @@ namespace OFFalloutEditor
         {
             GUILayout.Label("Start", accentStyle);
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
-            if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) ConfirmDiscardThen(() => { introOpen = false; TryLoadMapFile(lastMapPath); });
+            if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) { introOpen = false; TryLoadMapFile(lastMapPath); }
             if (IntroButton("Tutorial", "Tutorial", false)) OpenTutorial();
-            if (IntroButton("New map", "New", !dirty && lastMapPath.Length == 0)) ConfirmDiscardThen(() => { introOpen = false; CreateMap(newMapGame); OfferGround(); });
+            if (IntroButton("New map", "New", !dirty && lastMapPath.Length == 0)) { introOpen = false; CreateMap(newMapGame); OfferGround(); }
             if (IntroButton("Open a map file...", "Open Map...", false)) OpenMapDialog();
             GUI.enabled = gameFs != null;
             if (IntroButton("Open one of the game's maps...", "Open from Game...", false)) { introOpen = false; showGameMapPicker = false; OpenGameMaps(); }

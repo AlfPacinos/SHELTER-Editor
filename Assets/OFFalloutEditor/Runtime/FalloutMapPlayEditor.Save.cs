@@ -24,7 +24,8 @@ namespace OFFalloutEditor
                 return;
             }
             if (string.IsNullOrEmpty(currentPath)) { SaveAs(); return; }
-            WriteCurrent(currentPath, map.Name);
+            string path = currentPath, name = map.Name;
+            AskSaveReview(() => WriteCurrent(path, name), path, name);
         }
 
         private void SaveAs()
@@ -48,7 +49,8 @@ namespace OFFalloutEditor
                     ShowMessage("Invalid map file name", nameError + "\n\nUse a DOS 8.3 name, for example NEWTOWN.MAP.");
                     return;
                 }
-                if (WriteCurrent(path, MapNaming.Normalize(fileName))) PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(path) ?? "");
+                string target = path, normalized = MapNaming.Normalize(fileName);
+                AskSaveReview(() => { if (WriteCurrent(target, normalized)) PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(target) ?? ""); }, target, normalized);
             });
         }
 
@@ -89,6 +91,9 @@ namespace OFFalloutEditor
                 currentPath = path;
                 statusMessage = "Saved " + Path.GetFileName(path) + " (" + data.Length + " bytes)." + (hiRes ? " Also wrote the .edg file." : "");
                 RefreshValidation();
+                savedMap = map.Clone();
+                savedEdges = MapHistory.CloneEdges(edges);
+                StoreActiveTab();
                 return true;
             }
             catch (Exception ex)

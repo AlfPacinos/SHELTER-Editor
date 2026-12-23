@@ -63,6 +63,9 @@ namespace OFFalloutEditor
                 case "exits": return CountObjects(o => PidUtil.IsExitGrid(o.Pid));
                 case "ladders": return CountObjects(IsWayObject);
                 case "carried": return map == null ? 0 : map.Objects[activeElevation].Sum(o => o.Inventory.Sum(i => i.Quantity));
+                case "stamped": return stampsSaved;
+                case "tabbed": return tabSwitches;
+                case "found": return findsDone;
                 case "start": return map == null ? 0 : map.EnteringTile;
                 case "levels": return map == null ? 0 : map.PresentElevations().Length;
                 case "selected": return OneIf(selectedObject != null);
@@ -124,6 +127,7 @@ namespace OFFalloutEditor
             usesOpen = cavePlannerOpen = caveModulesOpen = dayOpen = dayPicking = false;
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
+            findOpen = false;
         }
 
         private void ShowLessonStep(string what)
@@ -138,7 +142,7 @@ namespace OFFalloutEditor
                 case "map": break;
                 case "folder": OpenFolderDialog(); break;
                 case "opengame": showGameMapPicker = false; OpenGameMaps(); break;
-                case "new": ConfirmDiscardThen(() => { CreateMap(FalloutGame.Fallout2); OfferGround(); }); break;
+                case "new": CreateMap(FalloutGame.Fallout2); OfferGround(); break;
                 case "ground": OfferGround(); tool = ToolMode.Select; statusMessage = "Click Fill in the panel on the left."; break;
                 case "people": LessonList(ObjectType.Critter, ""); LessonPictures(StripCategory.Critters, ""); break;
                 case "items": LessonList(ObjectType.Item, ""); break;
@@ -148,6 +152,7 @@ namespace OFFalloutEditor
                 case "objects": LessonTab(SideTab.Objects); break;
                 case "maptab": LessonTab(SideTab.Map); break;
                 case "check": LessonTab(SideTab.Check); break;
+                case "findtext": OpenFindText(); break;
                 case "save": SaveCurrent(); break;
                 case "saveas": SaveAs(); break;
                 case "test": RunMapInGame(); break;

@@ -42,7 +42,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 
 ### Game data and mods
-- **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours.
+- **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes are kept in a cache file, so the next start is faster. (6.7)
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
 - **Fix-Boy recipes...**: for games with the EcCo mod, whose Fix-Boy lets the player craft things. See all its recipes by category, with the picture of what each one makes. Choose the item, how many, the components and tools (also "this one or that one"), the skills, the time it takes and what unlocks it. Make new recipes or copy one, and let an NPC teach a recipe in a dialogue. The button shows only when your game has the Fix-Boy. (6.4)
 - **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
@@ -51,7 +51,8 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Open any map**: search the list of all maps in the game, or open a `.MAP` or `.SAV` file from disk. A picture shows you each map before you open it.
 - **New maps for both games**: start an empty map in the Fallout 1 or the Fallout 2 format, or change a map from one format to the other.
 - **Clean saving**: the editor gives objects their own numbers, tidies the script data and checks the map before it writes the file. The map edges of the Hi-Res Patch are saved next to it.
-- **Unsaved work is kept**: if the editor closes before you saved, your map comes back the next time.
+- **See what Save writes**: before a map is written, the editor lists the files and what changed since it was loaded or saved last: the header, floor and roof squares, objects added, removed or changed, and the map edges. (6.7)
+- **Unsaved work is kept**: if the editor closes before you saved, every open map that has unsaved changes comes back the next time.
 - **Start new mod...**: keep your work apart from the game. Give your mod a name, an author and a few words, and the editor makes a folder for it in the game's `mods` folder and adds it to the game's list of mods. From then on maps, dialogues, quests, items, characters and pictures are saved in that folder, and the game plays them at once. You can have several mods, open the one you want to work on, and switch each of them on or off in the game with one click. If an old file in the game's data folder would hide a file of your mod, the editor tells you and can set it aside. Needs sfall or Fallout 2 CE. (6.3)
 - **Move old work into a mod**: put maps, dialogues and lists that you saved in the game's data folder into one of your mods. The editor lists what is new or changed, you tick what is yours, and each file is copied, compared and only then set aside. Nothing is deleted, and you can put it all back. (6.6)
 - **Export as a mod...**: turns your work into a mod you can share. The editor compares your files with the game, lists every map, dialogue, script, quest, item, picture and music file you added or changed, and says why each one is there. Tick what belongs to the mod, and it writes a folder, a `.zip` or both, for sfall's `mods` folder or as loose files, with a readme that tells players how to install and remove it. Then it reads the mod back to check it. (6.2)
@@ -59,6 +60,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Map view
 - **Move around the map**: zoom with the mouse wheel, drag to pan, **Fit** to see all of it, and switch between the three elevations.
 - **Hex grid and tile grid**: see the hexes that people walk on and the squares that hold the floor, each with its own opacity.
+- **Map tabs**: several maps open at once, as tabs under the Hide row. Click a tab to switch; each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. (6.7)
 - **Hide and show**: hide walls, roofs, objects or critters to work on what is under them. Show the things the game never draws: scroll blockers, wall blockers, exit grids and lights.
 - **Living critters**: people and animals on the map play their idle animation every few seconds, as in the game. (6.0)
 - **Follow the exits**: double click an exit grid, a ladder or stairs to open the map it leads to, at the place where the player arrives.
@@ -97,6 +99,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
 - **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
 - **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
+- **Stamps**: save the selection as a stamp, with its floor, roof, objects, items and scripts, and put it down on any map, also after a new start. Each stamp is a small `.map` file; remove one from the list with its ×. (6.7)
 - **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
 - **Items and scenery...**: change every value of any item or piece of scenery, such as its name, description, pictures, price, damage, armor and light, all with plain names. **Duplicate...** makes a new one from an existing one, with its own name and description. **Restore the original** brings the old values back. (6.0)
 - **Blockers for walls and scenery**: walls, tables, beds, cars and other wide things get the invisible blockers that keep the player from walking through them. Coloured hexes show what will be blocked before you click, and the blockers move and go with their object.
@@ -144,12 +147,13 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files
+- **Find text...**: search every dialogue `.MSG` and script `.INT` of the open game folder and its mods for a word or a name. Dialogue matches show the line number and text; click the file name to open its text. Script matches show the words around them. (6.7)
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
 ### Help and safety
 - **Help (F1)**: a manual inside the program, with an index of 10 chapters, over 60 how-to pages and a search. **F1** opens the page about the tool you are using.
 - **Tooltips**: hold the mouse over any button, tool, tab, switch or field to read what it does.
-- **Undo and redo**: take back your last 40 steps on the map. The cave planner, the world map editor and the dialogue designer have their own undo.
+- **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 10 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
 - **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
 
 ### Not ready yet

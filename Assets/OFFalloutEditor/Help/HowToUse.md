@@ -56,7 +56,7 @@ The editor needs the game's files to show the art and to know the objects.
 2. Go to the folder that holds `master.dat` (for example `D:\Games\Fallout 2`). Click a folder to go into it, **Up** to go back, or type the path and click **Go**.
 3. Click **Use this folder**.
 
-The editor remembers the folder. On the first start it also tries the usual places by itself.
+The editor remembers the folder. On the first start it also tries the usual places by itself. The first time, reading the prototypes takes a moment; after that the editor keeps them in a cache file and opens the same game folder faster. A change in the game folder or in a mod makes a new cache.
 - Mods in `mods\mods_order.txt` are loaded too, in the game's order.
 - Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection and the Megamod work too: choose the folder with their `master.dat`. It can also be a folder with that name, with the unpacked files in it. An add-on without a `master.dat` must first be installed into the game it belongs to.
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
@@ -65,7 +65,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Game Folder..., Test in Game, World Map, **Help** and **Quit**. The map name and "unsaved" show on the right.
 - **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start), and a summary of the loaded game data (click it for the full list). On the right, **UI size** (**-** and **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
 - **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**. Drag the edge of the panel to make it wider.
-- **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show switches).
+- **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show) and the **Maps** tabs under it, one for each open map.
 - **Sprite strip** (bottom): the game's sprites, to pick what to place.
 - **Status line** (bottom left of the map): what the last action did. The **top left** of the map shows a hint for the active tool.
 
@@ -87,11 +87,19 @@ The buttons have short names. The full name of the tool, what it does and its se
 - The yellow hexagon under the mouse is the hex your next click acts on.
 
 ## Undo, save and unsaved changes {undo}
-- **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) take back the last 40 steps. Undo also covers the Hi-Res map edges. One drag, one house or one typed value is one step.
+- **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) take back the last 200 steps. Undo also covers the Hi-Res map edges. One drag, one house or one typed value is one step. Each open map tab has its own steps. When the editor keeps an unsaved map tab for the next start, it also keeps its last 10 undo steps, and Undo works again when the map comes back.
 - The **cave planner** and the **world map editor** have their own undo, with the same keys. A cave module you are editing has its own steps too; your map's steps come back when you close it.
 - The top bar says **unsaved** when the map has changes.
 - If Unity stops or closes with unsaved changes, the editor keeps a copy and opens it again next time. If that copy cannot be opened, for example because the game folder moved, it stays on disk and the editor says where. Choose the game folder again and the editor retries.
-- **New**, **Open** and **Reload** ask first when a dialogue, the text lines, the quests or the world map have unsaved changes. Save those before you close: only the map is kept for the next start.
+- **New**, **Open** and **Reload** ask first when a dialogue, the text lines, the quests or the world map have unsaved changes. Save those before you close: only the maps are kept for the next start, and the editor keeps each open tab that has unsaved changes.
+
+## Map tabs {maptabs}
+Several maps can be open at once. They show as tabs in the row under **Hide** and **Show**, on the map bar.
+- **Open another map**: **New**, **Open Map...**, **Open from Game...** and a double click on an exit open the map in a new tab. The map on screen stays in its tab. An empty new map that was never changed makes room instead.
+- **Switch**: click a tab. Each tab keeps its own map, file, view, elevation, selection, undo steps and unsaved state. A `*` after the name means unsaved changes.
+- **Close**: click the small **×** on the tab, or press the middle mouse button on it. The editor **always asks first**, also when the map is saved. The last tab starts a new empty map when it closes.
+- **Go back to the map first**: a cave module is closed by **< Back**, not by the tabs. Close a module before you switch or close its tab.
+- **Unsaved maps at the end**: when the editor closes, every tab with unsaved changes is kept and comes back next time.
 
 # Open and save maps
 
@@ -115,6 +123,7 @@ Game maps open as a copy: **Save As...** writes your edited copy, the game's fil
 
 ## Save your map {save}
 - **Save** writes the map back to its file. **Save As...** writes it to a folder you choose. If the file is already there, the editor asks first and keeps the old one once as `.bak`.
+- Before it writes, the editor shows what the save does: the files it writes (the map, the `.edg` edges with Hi-Res Patch, your mod), and what changed since the map was loaded or saved last: the header, the floor and roof squares of each elevation, objects added, removed or changed, and the map edges. Click **OK** to write, **Cancel** to stop. When nothing changed, it says so.
 - With **Hi-Res Patch** on, a `.edg` file is written next to the map. Keep the two together.
 - Errors (see **Check your map**) stop the save, so the game never gets a broken map.
 
@@ -136,6 +145,14 @@ Open the **Check** tab. **Problems** lists what is wrong, as **Error**, **Warnin
 **Fix** on the hint about a strip of bare ground lays the floor of a house on under its back wall. Houses drawn with version 0.6.7.2 or older need it. Some houses of the game have such a strip on purpose, so this is left out of **Fix all simple problems** too.
 
 It also walks the map from the player start, through doors, and warns when the start is blocked or no exit can be reached. Critters nobody can walk to are listed as a note: on many maps that is on purpose. Art past line 4096 of its list is a warning too, because maps cannot name it.
+
+## Find text in dialogues and scripts {findtext}
+1. In the **Check** tab, click **Find text...**.
+2. Type a word or a name under **Text to find** and pick **Look in**: **Dialogues**, **Scripts**, or **Dialogues and scripts**.
+3. Click **Find now**. The list shows each line that has it: the file name, and for a dialogue the line number and the text.
+4. Click the file name of a dialogue to open its text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around the match.
+
+The search goes through every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and shows at most 200 lines. Type at least 2 characters.
 
 ## Test your map in the game {testgame}
 **Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall.
@@ -244,6 +261,12 @@ What you can do with it:
 - **Duplicate** (Ctrl+D): a second one, without changing what you copied.
 - **Turn** (R): people, scenery and items turn by 60 degrees around the middle. Walls, floors and roofs have one fixed picture in this game, so a house cannot turn.
 - **Delete** (Delete key).
+
+**Stamps** (same panel): a stamp is a saved part of a map, such as a house or a camp.
+- Type a **Stamp name**, then click **Save as stamp**. The selection is saved with its floor, roof, objects, the items in them and their scripts.
+- Click **Place** beside a stamp in the list: it follows the mouse, and a click puts it down, also after a new start and on any map of the same game format. **Esc** or a right click stops.
+- The **×** beside a stamp removes it from the list. Maps that use it do not change. A stamp is a small `.map` file in `Stamps` in the editor's data folder.
+- A stamp cannot be put down on a map of the other game format, or when the open game folder does not have its objects.
 
 **Good to know**
 - With walls, floor or roof in it, a selection moves by whole squares. Loose objects move by one hex: switch off **Floor** to move furniture that way.

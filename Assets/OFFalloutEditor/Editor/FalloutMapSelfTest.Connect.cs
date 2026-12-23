@@ -189,10 +189,12 @@ namespace OFFalloutEditor
                 PickLink(hand, stairs, "DENBUS1.MAP", 0, 20100);
                 hand.Call("ApplyLinkPick");
                 FalloutMap mine = hand.Map;
+                hand.Call("AddActiveTab");
                 hand.Call("FollowFrom", top);
-                bool asked = hand.Map == mine && hand.Get<bool>("hasPendingModal");
-                hand.Get<Action>("pendingModalYes")();
-                Check(asked && hand.Map != mine && hand.Map.Name.Equals("DENBUS1.MAP", StringComparison.OrdinalIgnoreCase) && hand.Status.Contains("hex 20100") && hand.Status.Contains("It comes from KLATOXCV.MAP"), "Connections: following to another map asks about unsaved work first, then opens it there. " + hand.Status);
+                var tabs = hand.Get<List<MapTab>>("mapTabs");
+                bool kept = tabs.Count == 2 && tabs[0].Map == mine && tabs[0].Dirty;
+                foreach (MapTab t in tabs) t.Dirty = false;
+                Check(kept && hand.Map != mine && hand.Map.Name.Equals("DENBUS1.MAP", StringComparison.OrdinalIgnoreCase) && hand.Status.Contains("hex 20100") && hand.Status.Contains("It comes from KLATOXCV.MAP"), "Connections: following to another map asks about unsaved work first, then opens it there. " + hand.Status);
                 hand.Set("gameFs", null);
             }
         }

@@ -68,6 +68,9 @@ namespace OFFalloutEditor
 
         public static ProtoDatabase Load(GameFileSystem vfs)
         {
+            // One key for the files the prototypes come from: the same for the cache read and the cache write.
+            string key = vfs.Fingerprint();
+            if (ProtoCache.TryLoad(key, out ProtoDatabase kept)) return kept;
             var db = new ProtoDatabase();
             bool isFallout1 = vfs.IsFallout1;
             db.LoadScriptList(vfs);
@@ -120,6 +123,7 @@ namespace OFFalloutEditor
             AddBuiltin(db, 0x0500000C, 0x05000001, "Scroll Blocker");
             for (int i = 0; i < 8; i++) AddBuiltin(db, 0x05000010 + i, 0x05000011 + i, "Exit Grid " + (i + 1));
             db.Catalog.Sort((a, b) => a.Pid.CompareTo(b.Pid));
+            ProtoCache.Save(key, db);
             return db;
         }
 

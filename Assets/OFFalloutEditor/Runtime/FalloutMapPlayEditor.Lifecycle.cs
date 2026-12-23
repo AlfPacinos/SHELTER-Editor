@@ -77,39 +77,26 @@ namespace OFFalloutEditor
             string source, error;
             if (MapRecovery.TryLoad(dir, SubtypeResolver, out recovered, out recoveredEdges, out source, out error))
             {
-                map = recovered;
-                edges = recoveredEdges;
-                currentPath = source;
-                activeElevation = map.HasElevation(0) ? 0 : map.PresentElevations().FirstOrDefault();
-                history.Reset(map, edges);
-                dirty = true;
+                ReleasePristineTab();
+                history = new MapHistory();
+                ShowMap(recovered, recoveredEdges, source, true, recovered.HasElevation(0) ? 0 : recovered.PresentElevations().FirstOrDefault());
+                transferTarget = null;
+                var keptUndo = new List<(FalloutMap Map, List<EdgeBlock> Edges)>();
+                if (MapRecovery.TryLoadUndo(dir, 0, map.Name, SubtypeResolver, keptUndo, out _) && keptUndo.Count > 0) history.RestoreUndo(map, edges, keptUndo);
                 canvas.RequestFit();
                 if (canvas.Art != null) canvas.Art.Preload(map);
-                RefreshCanvas();
-                statusMessage = "Recovered the unsaved map " + map.Name + ". Save it to keep it.";
+                statusMessage = "Recovered the unsaved map " + map.Name + ". Save it to keep it." + (keptUndo.Count > 0 ? " Undo works back " + keptUndo.Count + " step(s) from before." : "");
+                savedMap = null; savedEdges = null;
+                AddActiveTab();
                 recoveryFailed = false;
-                MapRecovery.Clear(dir);
+                // A tab that cannot be read stays on disk, in a folder of its own.
+                if (RecoverExtraTabs(dir)) MapRecovery.Clear(dir); else MapRecovery.SetAside(dir);
             }
             else
             {
                 recoveryFailed = true;
                 ShowMessage("Your unsaved map could not be opened", error + "\n\nThe copy is safe in:\n" + dir + "\n\nIt needs the game folder it was made with. Choose it with Game Folder... and the editor tries again.");
             }
-        }
-
-        private void KeepUnsavedMap(string dir)
-        {
-            if (moduleEdit != null)
-            {
-                if (dirty || pendingCommit) SaveModule(true);
-                EndModuleEdit();
-            }
-            if (!dirty || map == null) return;
-            CommitPendingEdit();
-            string error;
-            if (recoveryFailed) MapRecovery.SetAside(dir);
-            if (MapRecovery.Save(dir, map, edges, currentPath, SubtypeResolver, out error)) dirty = false;
-            else Debug.LogWarning("S.H.E.L.T.E.R.: could not keep a copy of the unsaved map: " + error);
         }
 
         private void OnApplicationQuit()
@@ -257,6 +244,7 @@ namespace OFFalloutEditor
 
         private void CreateMap(FalloutGame game)
         {
+            ReleasePristineTab();
             map = FalloutMap.CreateNew("NEWMAP.MAP", game);
             mapsMade++;
             newMapGame = game;
@@ -271,10 +259,15 @@ namespace OFFalloutEditor
             edges = MapEdgeFile.CreateDefault(map);
             lastIssues = new List<ValidationIssue>();
             pendingCommit = false;
+            // A new map gets a history of its own: the other tabs keep theirs.
+            history = new MapHistory();
             history.Reset(map, edges);
             canvas.RequestFit();
             RefreshCanvas();
             statusMessage = "New " + (game == FalloutGame.Fallout1 ? "Fallout 1" : "Fallout 2") + " map created. Set a name, then paint tiles or place objects.";
+            savedMap = map.Clone();
+            savedEdges = MapHistory.CloneEdges(edges);
+            AddActiveTab();
         }
 
     }

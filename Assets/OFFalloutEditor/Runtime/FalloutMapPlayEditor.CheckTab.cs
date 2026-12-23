@@ -30,6 +30,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("User manual"))) OpenUserManual();
             GUILayout.EndHorizontal();
             if (GUILayout.Button(Tip("Check my mod..."))) { OpenModCheck(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Find text..."))) { OpenFindText(); GUIUtility.ExitGUI(); }
             DrawGameExe();
             DrawTestStart();
             if (GameTestRunner.HasSavedConfig(gameFolder) && GUILayout.Button(Tip(narrow ? "Restore game files" : "Restore game files (undo Test in Game)", "Restore game files (undo Test in Game)")))

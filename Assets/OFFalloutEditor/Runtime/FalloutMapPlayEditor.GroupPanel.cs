@@ -46,6 +46,8 @@ namespace OFFalloutEditor
             if (GroupButton("Deselect", g != null || pasting != null)) { if (!StopGroupAction()) SetGroup(null); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             Mini("Arrow keys move it: by one square, or by one hex when it has no walls, floor or roof.");
+            GUILayout.Space(6);
+            DrawStampPanel();
         }
 
         private static bool GroupButton(string label, bool on)

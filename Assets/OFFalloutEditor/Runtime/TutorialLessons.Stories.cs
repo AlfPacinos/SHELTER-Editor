@@ -147,7 +147,8 @@ namespace OFFalloutEditor
                     new TutorialStep("Save your map into it", "The editor suggests the maps folder of the mod.", "saveas", "inmod", StepRule.On).Do(
                         "Is no map of yours open? Click *< Back*, then *Open Map...* at the top, and choose it. Or click Skip.",
                         "Click *Show me*. Leave the folder as it is.",
-                        "Type a name at *File name* and click *Save* at the bottom right."),
+                        "Type a name at *File name* and click *Save* at the bottom right.",
+                        "A box lists what will be written. Click *OK*."),
                     new TutorialStep("Move old work", "Only if you saved maps or talks before you had a mod.", "mods").Do(
                         "Click *Show me*. On the left, under *Work from before*, click the button that begins with Move old work into.",
                         "On the right, tick your own files.",
@@ -159,6 +160,10 @@ namespace OFFalloutEditor
                         "What stands under *Fix these* breaks something in the game. If the screen is closed, click *Show me*.",
                         "*Open map* and *Show* take you to the place.",
                         "When you have repaired something, come back and click *Check again*."),
+                    new TutorialStep("Find a word", "Who talks about a place, a person or an item? The editor looks in all talks and scripts.", "findtext", "found", StepRule.Up).Do(
+                        "Click *Show me*. On the map you find it in the *Check* tab: *Find text...*.",
+                        "At *Text to find* type a word, for example Klamath. At *Look in* choose where to look.",
+                        "Click *Find now*. The lines come up on the right. A click on a file name that ends in .MSG opens that talk."),
                     new TutorialStep("Share it", "You get a folder or a .zip with a readme for players.", "modexport", "modexport", StepRule.On).Do(
                         "Click *Show me* and wait until the list of files is there.",
                         "On the right, tick what belongs to your mod. Share only your own work.",

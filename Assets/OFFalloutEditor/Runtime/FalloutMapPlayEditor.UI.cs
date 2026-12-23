@@ -40,6 +40,7 @@ namespace OFFalloutEditor
             if (modsOpen) { DrawMods(); return; }
             if (modExportOpen) { DrawModExport(); return; }
             if (modCheckOpen) { DrawModCheck(); return; }
+            if (findOpen) { DrawFindText(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
@@ -108,7 +109,8 @@ namespace OFFalloutEditor
 
         private void OpenMapDialog()
         {
-            ConfirmDiscardThen(() => StartPicker(PickerMode.OpenMap, "Open Fallout map", DefaultMapDir(), "", path => { introOpen = false; TryLoadMapFile(path); }));
+            // The map on screen stays open in its tab, so nothing is thrown away here.
+            StartPicker(PickerMode.OpenMap, "Open Fallout map", DefaultMapDir(), "", path => { introOpen = false; TryLoadMapFile(path); });
         }
 
         private void OpenFolderDialog()
@@ -122,22 +124,20 @@ namespace OFFalloutEditor
 
         private void OpenGameMaps()
         {
-            ConfirmDiscardThen(() =>
+            // The map on screen stays open in its tab, so nothing is thrown away here.
+            if (gameFs == null)
             {
-                if (gameFs == null)
+                StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
                 {
-                    StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
-                    {
-                        TryLoadGameFolder(folder, true);
-                        if (gameFs != null) { gameMapNames = gameFs.ListMapNames(); gameMapSearch = ""; pendingShowGameMapPicker = true; hasPendingShowGameMapPicker = true; }
-                    });
-                    return;
-                }
-                gameMapNames = gameFs.ListMapNames();
-                gameMapSearch = "";
-                pendingShowGameMapPicker = !showGameMapPicker;
-                hasPendingShowGameMapPicker = true;
-            });
+                    TryLoadGameFolder(folder, true);
+                    if (gameFs != null) { gameMapNames = gameFs.ListMapNames(); gameMapSearch = ""; pendingShowGameMapPicker = true; hasPendingShowGameMapPicker = true; }
+                });
+                return;
+            }
+            gameMapNames = gameFs.ListMapNames();
+            gameMapSearch = "";
+            pendingShowGameMapPicker = !showGameMapPicker;
+            hasPendingShowGameMapPicker = true;
         }
 
         private void DrawProfileBar()

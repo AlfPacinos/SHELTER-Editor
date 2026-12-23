@@ -10,7 +10,7 @@ namespace OFFalloutEditor
     /// </summary>
     public sealed class MapHistory
     {
-        public const int MaxSteps = 40;
+        public const int MaxSteps = 200;
         private const double GroupSeconds = 1.0;
 
         private sealed class Step
@@ -80,6 +80,20 @@ namespace OFFalloutEditor
 
         /// <summary>The state after the last edit; another object after every edit, undo or new map.</summary>
         public object State { get { return baseline; } }
+
+        /// <summary>The undo steps, oldest first, as copies. Used to keep them on disk when the editor closes.</summary>
+        public List<(FalloutMap Map, List<EdgeBlock> Edges)> Snapshots()
+        {
+            return undo.Select(s => (s.Map.Clone(), CloneEdges(s.Edges))).ToList();
+        }
+
+        /// <summary>Fills the undo history with steps read from disk, with the given map as the state after them.</summary>
+        public void RestoreUndo(FalloutMap current, IList<EdgeBlock> edges, IEnumerable<(FalloutMap Map, List<EdgeBlock> Edges)> steps)
+        {
+            Reset(current, edges);
+            foreach (var s in steps) undo.Add(new Step { Map = s.Map, Edges = CloneEdges(s.Edges) });
+            if (undo.Count > MaxSteps) undo.RemoveRange(0, undo.Count - MaxSteps);
+        }
 
         /// <summary>Records the map as the new outcome of the last step, without another step.</summary>
         public void Amend(FalloutMap current, IList<EdgeBlock> edges = null)

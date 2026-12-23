@@ -59,6 +59,8 @@ namespace OFFalloutEditor
             SetIdle(ShowToggle(canvas.ShowIdle, "Idle", false));
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
+            // Third row, under Hide and Show: the open maps as tabs.
+            DrawMapTabBar();
 
             Rect canvasRect = GUILayoutUtility.GetRect(200f, 120f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)); // small minimum keeps the sprite strip on screen
             DrawSpriteStrip();

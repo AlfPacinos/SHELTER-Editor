@@ -68,6 +68,7 @@ namespace OFFalloutEditor
             if (dayOpen) return "critterday";
             if (modExportOpen) return modMoveTo != null ? "modmove" : "modexport";
             if (modCheckOpen) return "modcheck";
+            if (findOpen) return "findtext";
             if (worldMapOpen) return encountersOpen ? "encounters" : "worldmap";
             if (tilesetsOpen) return "tilesets";
             if (protoEditorOpen) return "protos";
@@ -135,7 +136,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
-            if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen) GUI.enabled = false;
+            if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen || findOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();
             GUI.enabled = true;

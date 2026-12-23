@@ -72,7 +72,8 @@ namespace OFFalloutEditor
                     new TutorialStep("Save the map", "The map is a file in the game's maps folder.", "save", "saved", StepRule.On).Do(
                         "Click *Show me*, or *Save* at the top. A window opens. Leave the folder as it is.",
                         "At *File name* type a name of up to 8 letters, for example mytown.map.",
-                        "Click *Save* at the bottom right of that window."),
+                        "Click *Save* at the bottom right of that window.",
+                        "A box lists what will be written. Click *OK*."),
                     new TutorialStep("Start it in the game", "The game starts, and the player begins on your map. This needs Fallout 2 with sfall.", "test", "tested", StepRule.Up).Do(
                         "Click *Show me*, or *Test in Game* at the top.",
                         "The first time you are asked which program starts your game. Click the one you always play with."),
@@ -81,7 +82,7 @@ namespace OFFalloutEditor
                         "Walk around, then close the game and come back here. Click *OK* if a message is open.",
                         "Click *Show me*. In the *Check* tab click *Restore game files*.")),
 
-                new TutorialLesson("change", "Change what is on the map", "Select, move, turn, copy and undo, and fill a locker.", "select",
+                new TutorialLesson("change", "Change what is on the map", "Select, move, copy and undo, fill a locker, and keep a house as a stamp.", "select",
                     Folder(), Practice(),
                     new TutorialStep("Move around", "Learn to look at every part of the map.", "map").Do(
                         "Click *Show me* to see the map.",
@@ -99,7 +100,7 @@ namespace OFFalloutEditor
                         "To turn it, click the button beside *Rotation* and choose another direction.",
                         "To move it, point at free ground. Above the map, at the right, you read tile # and a number.",
                         "Type that number in the field *Tile* on the left and press Enter."),
-                    new TutorialStep("Take it back", "The map remembers your last 40 steps.", "map", "undone", StepRule.Up).Do(
+                    new TutorialStep("Take it back", "The map remembers your last 200 steps.", "map", "undone", StepRule.Up).Do(
                         "Click *Show me* to see the map.",
                         "Click *Undo* at the top, or press Ctrl+Z. *Redo* brings the change back."),
                     new TutorialStep("Place something", "Everything you can place has a picture below the map.", "scenery", "objects", StepRule.Up).Do(
@@ -118,7 +119,19 @@ namespace OFFalloutEditor
                     new TutorialStep("Put the copy down", "The copy hangs on the mouse until you click.", "tool:Area", "objects", StepRule.Up).Do(
                         "Press Ctrl+V. If nothing happens, click *Show me* and press it again.",
                         "Move the mouse to free ground. Red hexes show that something is in the way.",
-                        "Click to put it down.")),
+                        "Click to put it down."),
+                    new TutorialStep("Keep it as a stamp", "A stamp is a copy that you can use on every map, also tomorrow.", "tool:Area", "stamped", StepRule.Up).Do(
+                        "Click *Show me*, then drag a box round a house again.",
+                        "In the *Build* tab on the left, scroll down to *Stamps*. Type a name at *Stamp name*, for example my house.",
+                        "Click *Save as stamp*."),
+                    new TutorialStep("Use the stamp", "It also works on another map.", "tool:Area", "objects", StepRule.Up).Do(
+                        "Click *Show me*, then drag a box round anything. The list of stamps is in the *Build* tab, under *Stamps*.",
+                        "Click the button that begins with *Place* and has the name of your stamp.",
+                        "Click free ground on the map to put it down."),
+                    new TutorialStep("Two maps at once", "Every open map has a tab, and nothing is lost when you change.", "opengame", "tabbed", StepRule.Up).Do(
+                        "Click *Show me*. Choose another map in the list on the left and click it twice.",
+                        "Above the map, in the line that begins with *Maps:*, there are two tabs now.",
+                        "Click the tab of your first map to go back to it. The *×* on a tab closes that map, and always asks first.")),
 
                 new TutorialLesson("town", "Streets, walls and ruins", "Ground, roads, city streets, rooms and broken buildings.", "street",
                     Folder(), Empty(), Ground(),

@@ -9,10 +9,10 @@ namespace OFFalloutEditor
 {
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
+        /// <summary>Kept for the flows that open another map: with map tabs nothing is thrown away, because the map on screen stays open in its tab.</summary>
         private void ConfirmDiscardThen(Action action)
         {
-            if (!dirty) { action(); return; }
-            ShowConfirm("Discard unsaved changes?", "The current map has unsaved changes. Discard them?", action);
+            action();
         }
 
         private void ShowMessage(string title, string message)
@@ -73,6 +73,7 @@ namespace OFFalloutEditor
         {
             if (moduleEdit != null) throw new InvalidOperationException("A cave module is open. Save it or go back to the modules first.");
             if (data == null) throw new InvalidDataException("The map file is empty.");
+            ReleasePristineTab();
             FalloutMap loaded = FalloutMapIO.ReadBytes(data, SubtypeResolver);
             // Some mods have another name inside the map than the file has, too long to be saved. The game goes by the file.
             string fileName = sourcePath != null ? Path.GetFileNameWithoutExtension(sourcePath) + ".MAP" : openingName;
@@ -103,6 +104,8 @@ namespace OFFalloutEditor
                 RememberMap(sourcePath);
             }
             pendingCommit = false;
+            // An opened map gets a history of its own: the other tabs keep theirs.
+            history = new MapHistory();
             history.Reset(map, edges);
             canvas.RequestFit();
             if (canvas.Art != null) canvas.Art.Preload(map);
@@ -110,6 +113,10 @@ namespace OFFalloutEditor
             statusMessage = "Loaded " + map.Name + " (version " + map.Version + ", " + map.AllTopLevelObjects().Count() + " objects).";
             if (map.IsSavedState) statusMessage += " This is a saved-state file. Saving writes a clean map.";
             if (edgNote != null) statusMessage += edgNote;
+            // What it was when it came in, to list what a save writes.
+            savedMap = loaded.Clone();
+            savedEdges = MapHistory.CloneEdges(edges);
+            AddActiveTab();
         }
 
         private bool keepGameEdits;

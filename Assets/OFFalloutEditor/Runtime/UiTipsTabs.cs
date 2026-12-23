@@ -1,0 +1,22 @@
+using System.Collections.Generic;
+
+namespace OFFalloutEditor
+{
+    /// <summary>Tooltips of the map tabs, stamps and Find text; UiTips adds them to its list.</summary>
+    internal static class UiTipsTabs
+    {
+        public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
+        {
+            ["Map tab"] = "The open maps. Click a tab to switch to that map. A * means it has unsaved changes. The middle mouse button closes a tab, after a warning.",
+            ["Map tab close"] = "Close this map. The editor always asks first, also when the map is saved.",
+            ["Stamp:Save"] = "Save what is selected as a stamp, so you can put it down again on any map, also after a new start.",
+            ["Stamp:Place"] = "Put this stamp down: it follows the mouse, and a click puts it there. Esc or a right click stops.",
+            ["Stamp:Delete"] = "Remove this stamp from the list. Maps that used it do not change.",
+            ["Find text..."] = "Search every dialogue and script of the game and its mods for a word or a name.",
+            ["Text to find"] = "The word or name to look for. Upper and lower case letters count the same.",
+            ["Look in"] = "Search in dialogue texts, in compiled scripts, or in both.",
+            ["Find now"] = "Start the search. It can take a few seconds.",
+            ["< Back"] = "Go back to the map."
+        };
+    }
+}

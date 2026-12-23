@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -39,10 +40,10 @@ namespace OFFalloutEditor
         private void AskClose()
         {
             List<string> lost = UnsavedWork();
-            bool mapToo = dirty || pendingCommit;
+            bool mapToo = dirty || pendingCommit || mapTabs.Any(t => t.Dirty || t.PendingCommit);
             if (lost.Count == 0 && !mapToo) { CloseProgram(); return; }
             string text = lost.Count > 0 ? "Not saved, and lost if you close: " + string.Join(", ", lost) + "." : "";
-            if (mapToo && (moduleEdit == null || ModuleProblem() == null)) text += (text.Length > 0 ? "\n\n" : "") + (moduleEdit != null ? "The cave module you are editing is saved for you." : map.Name + " is not saved. The editor keeps a copy and opens it again next time.");
+            if (mapToo && (moduleEdit == null || ModuleProblem() == null)) text += (text.Length > 0 ? "\n\n" : "") + (moduleEdit != null ? "The cave module you are editing is saved for you." : mapTabs.Count > 1 ? "The open maps with unsaved changes are kept: the editor opens every tab again next time." : map.Name + " is not saved. The editor keeps a copy and opens it again next time.");
             ShowConfirm("Close S.H.E.L.T.E.R.?", text, CloseProgram);
         }
 
