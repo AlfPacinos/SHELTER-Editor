@@ -274,16 +274,6 @@ namespace OFFalloutEditor
             }
         }
 
-        private const int MaxScriptLines = 300;
-
-        private static string[] ScriptsOverLineLimit()
-        {
-            string dir = Path.Combine(UnityEngine.Application.dataPath, "OFFalloutEditor");
-            return Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories)
-                .Select(f => (name: Path.GetFileName(f), lines: File.ReadAllLines(f).Length)).Where(f => f.lines > MaxScriptLines)
-                .Select(f => f.name + " " + f.lines).ToArray();
-        }
-
         private static string[] RuntimeFilesUsingUnityEditor()
         {
             string dir = Path.Combine(UnityEngine.Application.dataPath, "OFFalloutEditor", "Runtime");

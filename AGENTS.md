@@ -15,7 +15,13 @@ Every time you add a new feature, or change an editor behavior, a button, a fiel
 
 ## Keep scripts short
 
-No script may be longer than 300 lines. Split it by feature before it gets there. The self test checks every `.cs` file of the project.
+These rules are for new code and for files you change anyway. Do not rewrite old code only for them.
+
+1. **Length.** Aim for at most 300 lines in a script. 400 is the limit. Between 300 and 400 a file is fine when it does one job. Split by topic, never only to reach the number.
+2. **Line length.** A new line of code has at most 160 letters. Texts between quotes do not count. Never put more code on a line to make a file shorter.
+3. **Own classes.** Put a new feature in a class of its own, as `Stamps` and `LearnCache` are, and test it without the editor window. `FalloutMapPlayEditor` gets only what draws the feature and calls it. A new `FalloutMapPlayEditor.*.cs` file is still the same big class: every field in it is shared with all the others.
+
+The self test (`FalloutMapSelfTest.CodeRules.cs`) checks rules 1 and 2 in every `.cs` file of the project. It knows how many old lines are too long (`OldLongLines`). That number only goes down: lower it when you split old lines, never raise it.
 
 ## Write simple English
 
