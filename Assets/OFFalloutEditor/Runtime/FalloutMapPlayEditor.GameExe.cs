@@ -42,7 +42,7 @@ namespace OFFalloutEditor
             // Read the folder only before a frame is laid out, and not in every frame.
             if (Event.current.type == EventType.Layout && (exeFolder != gameFolder || Time.realtimeSinceStartup > exeNext)) RefreshExes();
             Section("Test in Game");
-            if (exeNames.Length < 2) { Mini("Load a Fallout 2 folder first."); return; }
+            if (exeNames.Length < 2) { Mini("Load a Fallout game folder first."); return; }
             GUILayout.Label("Program that starts your game", wrapStyle);
             int was = Mathf.Max(0, Array.IndexOf(exeNames, exeChosen)), now = Pick(ExeChoice, was, exeNames, 0);
             if (now == was) return;
@@ -56,7 +56,7 @@ namespace OFFalloutEditor
         {
             exeFolder = gameFolder;
             exeNext = Time.realtimeSinceStartup + 3f;
-            bool usable = !string.IsNullOrEmpty(gameFolder) && Directory.Exists(gameFolder) && (gameFs == null || !gameFs.IsFallout1);
+            bool usable = !string.IsNullOrEmpty(gameFolder) && Directory.Exists(gameFolder);
             exeNames = usable ? new[] { NoExe }.Concat(ExesIn(gameFolder)).ToArray() : new[] { NoExe };
             exeChosen = usable ? ChosenExe(gameFolder) : null;
         }

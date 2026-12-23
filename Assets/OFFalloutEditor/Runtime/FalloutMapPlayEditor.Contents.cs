@@ -115,7 +115,7 @@ namespace OFFalloutEditor
             Mini(WeightText(entry.Item.Pid, entry.Quantity) + (protos.TryGet(entry.Item.Pid, out ProtoInfo p) ? ", worth " + p.Cost * entry.Quantity : ""));
             GUILayout.EndVertical();
             int count = Mathf.Max(1, IntBox(entry.Quantity));
-            if (count != entry.Quantity) { entry.Quantity = count; MarkDirty(); }
+            if (count != entry.Quantity) { entry.Quantity = count; MarkDirtyAs("Inventory"); }
             if (InventorySorter.IsStorage(entry.Item, protos) && GUILayout.Button(Tip("Open", "Contents:Open"), GUILayout.Width(50)))
             {
                 contentsInside.Add(entry.Item);
@@ -126,7 +126,7 @@ namespace OFFalloutEditor
             {
                 map.DetachScriptsRecursive(entry.Item);
                 owner.Inventory.RemoveAt(i);
-                MarkDirty();
+                MarkDirtyAs("Inventory");
                 statusMessage = "Took " + ObjectName(entry.Item) + " out of " + ObjectName(owner) + ".";
                 GUIUtility.ExitGUI();
             }

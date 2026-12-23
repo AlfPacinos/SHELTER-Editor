@@ -15,11 +15,7 @@ namespace OFFalloutEditor
                 ShowMessage("No game folder", "Set the Fallout game folder first with Game Folder...");
                 return;
             }
-            if (gameFs != null && gameFs.IsFallout1)
-            {
-                ShowMessage("Test in Game needs Fallout 2", "Test in Game writes StartingMap in ddraw.ini and starts the engine with sfall. Fallout 1 has no sfall StartingMap setting, so the editor cannot start the Fallout 1 engine on a test map. Fallout 1 game data, map editing and validation work in the other tabs.");
-                return;
-            }
+            if (gameFs != null && gameFs.IsFallout1) { RunMapInGame1(); return; }
             if (map.Version != 20)
             {
                 ShowMessage("Wrong map format", "The Fallout 2 engine needs a Fallout 2 map (version 20). Change Game format to Fallout 2, or load a Fallout 1 game folder.");

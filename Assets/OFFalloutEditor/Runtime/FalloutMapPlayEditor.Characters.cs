@@ -207,6 +207,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Save character"))) { SaveCharacter(); GUIUtility.ExitGUI(); }
             bool there = chrStanding != CharacterImport.Standing.New;
             if (GUILayout.Button(there ? Tip("Update in the game...") : Tip("Add to the game..."), accentStyleButton)) { AskAddCharacter(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Check moves..."))) { OpenCharacterCheck(); GUIUtility.ExitGUI(); }
             Divider();
             GUI.enabled = chr != null && (chrUndo.CanUndo || chrTouched);
             if (GUILayout.Button(Tip("Undo", "Undo character"))) { UndoCharacter(false); GUIUtility.ExitGUI(); }
@@ -221,6 +222,7 @@ namespace OFFalloutEditor
 
         private void CloseCharacters()
         {
+            CloseCharacterCheck();
             charactersOpen = false;
             if (chrDirty) { chr = chrSaved = null; chrDirty = chrTouched = false; }
             DropCharacterPictures();

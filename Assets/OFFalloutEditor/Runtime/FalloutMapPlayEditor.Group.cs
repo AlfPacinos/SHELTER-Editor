@@ -142,7 +142,7 @@ namespace OFFalloutEditor
         {
             blockersFor = default;
             MapEdgeFile.EnsureBlocks(edges, map);
-            MarkDirty();
+            MarkDirtyAs("Move selection");
             CommitPendingEdit();
             RememberGroup();
             if (join) groupNudge = history.State; else history.BreakGroup();

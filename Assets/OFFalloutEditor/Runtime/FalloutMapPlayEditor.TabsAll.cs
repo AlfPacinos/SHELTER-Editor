@@ -180,6 +180,7 @@ namespace OFFalloutEditor
             tabFirst = 0;
             tabRects = new Rect[0];
             tabListOpen = false;
+            historyOpen = false;
             CreateMap(newMapGame);
             statusMessage = "Closed all maps. A new empty map is open.";
         }

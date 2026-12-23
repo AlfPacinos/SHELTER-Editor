@@ -32,14 +32,14 @@ The editor opens with a start screen. It shows the version, the game folder in u
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
 ## Tutorial {tutorial}
-Learn the editor in 14 short lessons. You work with the real editor, so what you make is yours to keep.
+Learn the editor in 15 short lessons. You work with the real editor, so what you make is yours to keep.
 1. Click **Tutorial** on the start screen, or press **F1** and click **Tutorial**.
 2. Click **Start** beside a lesson. The next one for you is lit up.
 3. A strip at the bottom says what the step is for and lists every click in order. The names of buttons, tabs and fields are in colour. **Show me** opens the tool or screen for it; you do the step yourself.
 4. When a step is done, the next one comes by itself. Steps that only explain something have **Next**.
 5. The **checklist** at the top right shows all steps of the lesson and ticks them off. Click a step to go to it. Drag its title to move the list, and click **-** to fold it.
 
-**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write a talk, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod.
+**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write a talk, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod; handy tools, such as history, move checks, replace, cache and error reports.
 
 - A house, door, person, exit or ladder that you make before its step comes counts too.
 - On screens that are full of lists the checklist is hidden; the strip stays.
@@ -159,8 +159,10 @@ It also walks the map from the player start, through doors, and warns when the s
 
 The search goes through every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and through every map: its name, its map script and the names of the objects placed on it. It shows at most 200 lines. Type at least 2 characters.
 
+**Replace words.** Type the new word at **Replace with**. Click **Preview replace** to see the files and count. If it is right, click **Replace all** and confirm. It changes only dialogue and text `.MSG` files. Old files stay as `.bak`.
+
 ## Test your map in the game {testgame}
-**Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall.
+**Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall. With Fallout 1 it writes the map as `V13ENT.MAP` and starts `falloutw.exe`; start a new game in Vault 13. Test items and the start hex are not available for Fallout 1.
 
 1. Fix all errors in the **Check** tab.
 2. Click **Test in Game**.
@@ -828,13 +830,34 @@ Put maps, dialogues and lists that you made before **Start new mod...** into a m
 - A file that the mod already has in another version is not moved, and the editor tells you.
 - Music and script sources stay where they are: they do not work in a mod's folder.
 
+## Undo history, autosave and recent files {handy}
+- **History** in the top bar lists the undo and redo steps of the open map by name. Click a step to go back before it, or to do it again.
+- **Autosave** writes changed maps and open work every 3 minutes to the editor's own folder. If the editor closed without a save, the next start offers it. A normal save removes it.
+- The editor remembers the open maps and screen. It reopens them on the next start.
+- The start screen lists **recent files**. Click one to open it.
+
+## Check a character's moves {crittermoves}
+On the character screen, click **Check moves...**. The screen checks the needed moves, six facings, equal frames, palette colours 1 to 228, pictures at the edge, the stand pose, get-up poses, bleed and dead stills.
+- Click a move on the left to see all six facings.
+- Use the arrows to step through the frames.
+- The findings and the **Critter check** text tell you what to fix.
+
+## Cache and error report {cache}
+**Cache...** on the start screen lists the prototype and learned-data cache files and their size. **Clear cache** deletes them. The next start reads prototypes and learns map data again. Maps and mods do not change.
+
+**Report a problem...** on the start screen saves a text file with the version, open maps, mods, screen and last errors. Read it before you share it.
+
+## Fallout 1 world map {fallout1world}
+With a Fallout 1 folder, **World map** shows a read-only list of Fallout 1 locations. Fallout 1 keeps locations inside the program, so entrances cannot be edited.
+**Open** opens the map file of a place, so you can look at it and plan your way in.
+
 ## Check a whole mod {modcheck}
 **Check my mod...** in the **Map** tab checks everything you changed together, not only the map on screen.
 1. Click it and wait a moment. The list shows errors first, then what may be wrong, by kind.
 2. **Show** opens the map at the place. **Open map** opens the map.
 3. Repair, save, and click **Check again**.
 
-It looks for maps that use scripts, art or items nobody has, scripts without their text, exits to maps that do not exist, dialogue lines that are missing, and quests that cannot start or end. **The whole game, not only my files** checks every map and script of the game too; the original game has some findings of its own.
+It looks for maps that use scripts, art or items nobody has, scripts without their text, exits to maps that do not exist, dialogue lines that are missing, and quests that cannot start or end. Under **Mods and load order** it says which other mod your files need, and when a file in the data folder hides one of yours. **The whole game, not only my files** checks every map and script of the game too; the original game has some findings of its own.
 
 It does not play the game: try your work with **Test in Game** as well.
 

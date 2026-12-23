@@ -20,8 +20,10 @@ The editor opens with the **Start screen**: the program's name and version, the 
 
 - **Back to <map> (not saved)** — go on with a map that was not saved when the editor last closed. It shows only when there is one.
 - **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
-- **Tutorial** — 14 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art and mods. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, **-** folds it. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
+- **Tutorial** — 15 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods and handy tools. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, **-** folds it. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
 - **New map**, **Open a map file...**, **Open one of the game's maps...**, **World map** and **How to use the editor** — the same as the toolbar buttons. The game's maps and the world map need a game folder.
+- **Recent files** — the last map files you opened, also after a restart. Click one to open it.
+- **Cache...** — see and clear the cache files. **Report a problem...** saves a small text file with the version and last errors.
 - **Choose the folder...** or **Change folder...** — the same as **Game Folder...**.
 - **Go to the editor**, or **Esc** — close the screen.
 - **Show this screen at start** — turn it off to go straight to the editor. **Help (F1)** > **Start screen** opens it again.
@@ -279,7 +281,7 @@ Deleting an object, **Clear objects** and removing an elevation also delete the 
 - **Validate now** — run the checks again. The lists also follow every change to the map.
 - **Fit map** — fit the map on the canvas.
 - **User manual** — open this manual.
-- **Find text...** — search every dialogue `.MSG`, script `.INT` and map of the open game folder and its mods for a word or a name. Pick **Look in** (Dialogues, Scripts, **Maps**, or the combined choices), type at least 2 characters and click **Find now**. The list shows the file and, for a dialogue, the line number and text; click the file name to open that dialogue's text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around it. With **Maps**, the editor looks in the map name, the map script and the names of the objects placed on the map; click the map name to open that map and go to the object. At most 200 lines are shown. Streets, ruins, caves, house styles, ground and encounter maps are read from the game maps once and then kept in the cache file, so later starts have them ready.
+- **Find text...** — search every dialogue `.MSG`, script `.INT` and map of the open game folder and its mods for a word or a name. Pick **Look in** (Dialogues, Scripts, **Maps**, or the combined choices), type at least 2 characters and click **Find now**. The list shows the file and, for a dialogue, the line number and text; click the file name to open that dialogue's text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around it. With **Maps**, the editor looks in the map name, the map script and the names of the objects placed on the map; click the map name to open that map and go to the object. At most 200 lines are shown. **With** and **Replace with** plus **Preview replace** show what **Replace all** will change in dialogue and text `.MSG` files. The old files are kept as `.bak`.
 - **Program that starts your game** — the `.exe` in the game folder that **Test in Game** starts. The list shows every program in that folder. The editor remembers your choice for each game folder.
 - **Restore game files (undo Test in Game)** — shown after **Test in Game** changed the game folder. See section 12.
 - **Problems** — each entry is an Error, a Warning or a Note. Errors block saving. Warnings report unusual data, for example missing Hi-Res edges, a saved-game flag, or a No Save object. Notes are normal on many game maps, for example duplicate object IDs. Issues of the same kind are one entry with a count.
@@ -492,8 +494,8 @@ The editor reads and writes `ddraw.ini` byte for byte, so comments in other lang
 
 Notes:
 
-- **Test in Game** works with Fallout 2 and sfall only. It needs sfall (a `ddraw.ini` with a `[Misc]` section).
-- With a Fallout 1 folder, the editor finds `falloutw.exe` but does not start it. It shows a message that Fallout 1 has no sfall `StartingMap` setting. Fallout 1 game data, map editing, saving and validation work in the other tabs.
+- **Test in Game** works with Fallout 2 and sfall, and with Fallout 1. Fallout 2 needs sfall (a `ddraw.ini` with a `[Misc]` section).
+- With Fallout 1, **Test in Game** writes the map as `V13ENT.MAP` and starts `falloutw.exe`. Start a new game in Vault 13. Test equipment and start hex are not available for Fallout 1. **Restore game files** puts the old map back.
 - A Fallout 2 engine needs a Fallout 2 map (version 20).
 - Until you click **Restore game files**, the game uses the test map instead of the original map with the same name, also in a normal game.
 - Close the game before you run **Test in Game** again on a changed map.
@@ -527,7 +529,7 @@ It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods
 
 ### Check my mod
 
-**Check my mod...** in the **Map** tab reads all files you added or changed: maps, scripts, texts and quests. It reports what they use and nobody has, exits to maps that are not there, dialogue lines without a text, and quests that nothing starts or finishes. **The whole game, not only my files** does it for everything; the original game has findings too. It does not play the game.
+**Check my mod...** in the **Map** tab reads all files you added or changed: maps, scripts, texts and quests. It reports what they use and nobody has, exits to maps that are not there, dialogue lines without a text, and quests that nothing starts or finishes. Findings under **Mods and load order** say which other mod your files need, or when a file in the data folder hides one of yours. **The whole game, not only my files** does it for everything; the original game has findings too. It does not play the game.
 
 ### Fix-Boy recipes
 
@@ -555,6 +557,25 @@ It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods
 - Afterwards the editor reads the folder and the `.zip` back, compares every file and opens every map. This does not replace a test in the game.
 
 Music with the name of an original one is not found, because the game keeps its music outside the `.dat` files and there is nothing to compare it with.
+
+## 13b. Autosave, restore and undo history
+
+- **Autosave** writes a copy of changed maps and other open work to the editor's own folder every 3 minutes. On the next start the editor offers to open it when the last session ended without a save. Successful saves and closing the editor normally remove the autosave.
+- **Session restore** remembers the open maps and the screen. On the next start the editor reopens the same maps in tabs and the last screen.
+- **Recent files** on the start screen list the last map files you opened.
+- **History** in the top bar lists the undo steps of the open map by name. Click a step to go back before it. Redo steps are below; click one to do it again.
+
+## 13c. Cache
+
+**Cache...** on the start screen lists the prototype and learned-data cache files with their size. **Clear cache** deletes them. The next start reads prototypes and learns map data again. Maps and mods do not change.
+
+## 13d. Report a problem
+
+**Report a problem...** on the start screen saves a small text file to the folder you choose. It has the editor version, the open maps, the mods, the current screen and the last 40 errors. It does not have your full folder paths. Read it before you share it.
+
+## 13e. Fallout 1 world map
+
+With a Fallout 1 game folder, **World map** shows the Fallout 1 world map locations in a read-only list. Fallout 1 keeps its locations inside the program, so entrances cannot be edited. **Open map** opens the map file of a location.
 
 ## 14. Menu commands
 
@@ -706,6 +727,7 @@ Rules the editor follows:
 - **Limits:** a frame is at most 250 x 250 pixels, a move at most 30 frames and 3 MB, a sheet at most 4096 x 4096 pixels.
 - **Add to the game...** asks first. It writes the pictures to `data\art\critters`, a read-only prototype to `data\proto\critters` (the game deletes others when it starts), the name to `pro_crit.msg`, and one line at the end of both `critters.lst` files. Old copies are kept as `.bak`. Close the game first. If it stops half way, try again: it goes on with what is there. Then the character is picked, ready to place.
 - **Update in the game...** writes later changes over the same character. Its numbers stay, so maps that use it stay right. A prototype you changed is kept, unless you choose another critter to copy.
+- **Check moves...** checks the character against the creature animation guide: the needed moves, six facings, equal frames, palette colours 1 to 228, no picture touching the edge, the standing pose, get-up poses, bleed and dead stills. Click a move to see all six facings; step through the frames with **<** and **>**.
 - A character cannot be taken out of the game here. The critter lists in `data` hide those of a mod you add later.
 - **Save character** keeps it, with its pictures, in `Characters` in the editor's data folder. **Save a copy...** makes a `.character` file for other people. Borrowed pictures are art of the game: think of that before you share files made with them.
 

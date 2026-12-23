@@ -27,7 +27,7 @@ namespace OFFalloutEditor
         private void RunFind()
         {
             string term = (findText ?? "").Trim();
-            findHits.Clear(); findCut = false;
+            findHits.Clear(); findCut = false; ResetReplacePreview();
             if (term.Length < 2) { findStatus = "Type at least 2 characters."; return; }
             if (gameFs == null) { findStatus = "Load the game folder first."; return; }
             int hits = 0;
@@ -91,13 +91,36 @@ namespace OFFalloutEditor
                 for (int e = 0; e < m.Objects.Length && !findCut; e++)
                     foreach (MapObject o in m.Objects[e])
                     {
-                        if (o == null || protos == null || !protos.TryGet(o.Pid, out ProtoInfo p) || string.IsNullOrEmpty(p.Name)) continue;
-                        if (p.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                        AddFindHit(mapName, p.Name + " (elevation " + e + ")", o.Tile, e, o.Pid, ref hits);
+                        if (o == null || protos == null) continue;
+                        FindObjectInMap(mapName, o, term, e, 0, ref hits);
                         if (findCut) break;
                     }
                 if (findCut) break;
             }
+            if (!findCut && protos != null && !gameFs.IsFallout1)
+            {
+                WorldLocations w = WorldLocations.Load(gameFs);
+                foreach (WorldLocation loc in w.Locations)
+                {
+                    if ((loc.Name ?? "").IndexOf(term, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    AddFindHit("World map", "location: " + loc.Name, -1, 0, 0, ref hits);
+                    if (findCut) break;
+                }
+            }
+        }
+
+        /// <summary>Searches an object and what it carries (bags, boxes and their contents).</summary>
+        private void FindObjectInMap(string mapName, MapObject o, string term, int elevation, int depth, ref int hits)
+        {
+            if (o == null || findCut || depth > 4) return;
+            if (protos.TryGet(o.Pid, out ProtoInfo p) && !string.IsNullOrEmpty(p.Name))
+            {
+                if (p.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                    AddFindHit(mapName, (depth == 0 ? "" : "inside a container: ") + p.Name + " (elevation " + elevation + ")", o.Tile, elevation, o.Pid, ref hits);
+            }
+            if (findCut) return;
+            foreach (InventoryEntry inv in o.Inventory)
+                if (inv.Item != null) FindObjectInMap(mapName, inv.Item, term, elevation, depth + 1, ref hits);
         }
 
         private void AddFindHit(string where, string line, int tile, int elevation, int pid, ref int hits)
@@ -157,7 +180,8 @@ namespace OFFalloutEditor
             findKind = Choice("findkind", "Look in", findKind, new[] { "Dialogues", "Scripts", "Dialogues and scripts", "Maps", "Dialogues, scripts and maps" });
             if (GUILayout.Button(Tip("Find now"))) RunFind();
             Mini(findStatus);
-            Wrap("Searches every dialogue .MSG and every script .INT of the open game folder and its mods, and the maps: the map script and the names of the objects placed on them. A dialogue line shows its number; click the file name to open its text. A script shows the words around the match. A map hit opens the map and goes to the object.");
+            DrawFindReplaceBlock();
+            Wrap("Searches every dialogue .MSG and every script .INT of the open game folder and its mods, and the maps: the map script and the names of objects placed on them or inside containers. Fallout 2 also searches world map location names. A dialogue line shows its number; click the file name to open its text. A script shows the words around the match. A map hit opens the map and goes to the object. Replace with preview changes only dialogue and text .MSG files.");
             KeepTip(); GUILayout.EndArea();
 
             GUILayout.BeginArea(new Rect(sideW + 4f, top, UiWidth - sideW - 4f, UiHeight - top), panelStyle);

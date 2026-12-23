@@ -254,7 +254,7 @@ namespace OFFalloutEditor
                         string blockers = RemoveBlockersOf(hit);
                         map.RemoveObject(hit);
                         if (selectedObject == hit) selectedObject = null;
-                        MarkDirty();
+                        MarkDirtyAs("Move object");
                         statusMessage = "Deleted " + ObjectName(hit) + " (id " + hit.Id + ") from hex " + tile + "." + blockers;
                         break;
                     }
@@ -263,7 +263,7 @@ namespace OFFalloutEditor
                         if (!map.HasElevation(activeElevation)) { map.EnsureElevation(activeElevation); MapEdgeFile.EnsureBlocks(edges, map); }
                         map.EnteringTile = tile;
                         map.EnteringElevation = activeElevation;
-                        MarkDirty();
+                        MarkDirtyAs("Move object");
                         statusMessage = "Entering point set to hex " + tile + " (" + hx + ", " + hy + "), elevation " + activeElevation + ".";
                         break;
                     }

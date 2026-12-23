@@ -73,6 +73,7 @@ namespace OFFalloutEditor
             if (i == activeTab || i < 0 || i >= mapTabs.Count) return;
             if (moduleEdit != null) { ShowMessage("Go back to the map first", "A cave module is open. Click < Back at the top, then switch the map."); return; }
             CommitPendingEdit();
+            historyOpen = false;
             StoreActiveTab();
             LoadTab(i);
             tabSwitches++;

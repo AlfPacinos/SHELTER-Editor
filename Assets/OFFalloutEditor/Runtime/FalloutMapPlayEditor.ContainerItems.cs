@@ -50,7 +50,7 @@ namespace OFFalloutEditor
             {
                 if (!GUILayout.Button(p.Name + "   " + p.Weight + " lb, value " + p.Cost + "  [" + p.SubtypeName + "]")) continue;
                 MapObjectFactory.AddInventoryItem(map, owner, p, addItemCount);
-                MarkDirty();
+                MarkDirtyAs("Inventory");
                 statusMessage = "Added " + addItemCount + " x " + p.Name + " to " + ObjectName(owner) + " (id " + owner.Id + ").";
             }
         }

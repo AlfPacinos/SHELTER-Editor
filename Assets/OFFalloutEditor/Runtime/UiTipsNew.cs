@@ -1,0 +1,30 @@
+using System.Collections.Generic;
+
+namespace OFFalloutEditor
+{
+    /// <summary>Tooltips of the new tools: history, critter check, replace, cache, error report and session.</summary>
+    internal static class UiTipsNew
+    {
+        public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
+        {
+            ["History"] = "List the undo and redo steps of this map by name. Click one to go back or forward several steps.",
+            ["History close"] = "Close the history list. Esc does the same.",
+            ["History step"] = "Go back to the map as it was before this step. All newer steps go to Undo as well.",
+            ["History redo"] = "Do this undone step again, and every step before it in the list.",
+            ["Check moves..."] = "Check the character against the creature animation guide: all moves, six facings, palette colours, edges, poses and dead pictures.",
+            ["Check moves back"] = "Return to the character screen. Nothing is lost.",
+            ["Check moves again"] = "Run the checks again after a change.",
+            ["Check move row"] = "Show this move with all six facings and its findings.",
+            ["Check frame back"] = "Show the frame before this one in all six facings.",
+            ["Check frame forward"] = "Show the next frame in all six facings.",
+            ["Preview replace"] = "Look for the text in dialogue and text .MSG files and show what Replace all will change. Nothing is written yet.",
+            ["Replace all"] = "Write the replacement after one question. The old files are kept once as .bak.",
+            ["Cache..."] = "See the prototype and learned-data cache files, their size, and clear them.",
+            ["Refresh cache list"] = "Read the cache folder again.",
+            ["Clear cache"] = "Delete the cache files. The next start reads prototypes and learns map data again. Maps and mods do not change.",
+            ["Report a problem..."] = "Save a small text file with the version, open maps, mods and the last errors, to a folder you choose.",
+            ["Recent:Open"] = "Open this recent map file again in a new tab.",
+            ["Cache"] = "Prototype and learned map data cache files kept by the editor.",
+        };
+    }
+}

@@ -194,7 +194,7 @@ namespace OFFalloutEditor
             }
             strokeChanged++;
             blockersFor = default;
-            MarkDirty();
+            MarkDirtyAs("Blockers");
         }
 
         private void DrawBlockerSettings()

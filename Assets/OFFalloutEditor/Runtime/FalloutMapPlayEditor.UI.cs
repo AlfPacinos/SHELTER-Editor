@@ -41,11 +41,14 @@ namespace OFFalloutEditor
             if (modExportOpen) { DrawModExport(); return; }
             if (modCheckOpen) { DrawModCheck(); return; }
             if (findOpen) { DrawFindText(); return; }
+            if (cacheOpen) { DrawCache(); return; }
+            if (f1WorldOpen) { DrawF1World(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
             if (tilesetsOpen) { DrawTilesets(); return; }
             if (protoEditorOpen) { DrawProtoEditor(); return; }
+            if (chrCheckOpen) { DrawCharacterCheck(); return; }
             if (charactersOpen) { DrawCharacters(); return; }
             if (fixboyOpen) { DrawFixboy(); return; }
             if (encounterOpen) { DrawEncounterPlanner(); return; }
@@ -76,6 +79,7 @@ namespace OFFalloutEditor
             KeepTip(); GUILayout.EndArea();
             DrawContents(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
             DrawTabList(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
+            DrawHistoryWindow(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
         }
 
         private const float TopBarHeight = 66f;
@@ -97,6 +101,7 @@ namespace OFFalloutEditor
             GUI.enabled = history.CanRedo;
             if (GUILayout.Button(Tip("Redo"), GUILayout.Width(55))) UndoEdit(true);
             GUI.enabled = true;
+            if (GUILayout.Button(Tip("History"), historyOpen ? accentStyleButton : GUI.skin.button, GUILayout.Width(64))) historyOpen = !historyOpen;
             Divider();
             if (GUILayout.Button(Tip("Game Folder..."), GUILayout.Width(108)))
                 OpenFolderDialog();

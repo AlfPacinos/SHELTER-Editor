@@ -43,6 +43,7 @@ namespace OFFalloutEditor
         {
             var mapFiles = new List<string>();
             var scriptFiles = new List<string>();
+            ModScan scan = null;
             bool quests = all;
             if (all)
             {
@@ -51,7 +52,7 @@ namespace OFFalloutEditor
             }
             else
             {
-                var scan = new ModScan(fs, openMap);
+                scan = new ModScan(fs, openMap);
                 for (IEnumerator<string> run = scan.Run(); run.MoveNext();) yield return run.Current;
                 foreach (ModFile f in scan.Files.Where(f => !f.Foreign))
                 {
@@ -85,6 +86,7 @@ namespace OFFalloutEditor
                 Say(true, lost.ToUpperInvariant() + ".INT", "It has no line in scripts.lst, so the game never runs it.");
             yield return "Checking the quests";
             CheckQuests(quests, all, mine);
+            ModDeps.Check(fs, Findings, all, scan);
             Findings.Sort((a, b) => a.Error != b.Error ? (a.Error ? -1 : 1) : string.CompareOrdinal(a.Where, b.Where));
             Done = true;
         }

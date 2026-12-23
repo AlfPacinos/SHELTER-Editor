@@ -17,6 +17,7 @@ namespace OFFalloutEditor
         {
             public FalloutMap Map;
             public List<EdgeBlock> Edges;
+            public string Label = "Map edit";
         }
 
         private readonly List<Step> undo = new List<Step>();
@@ -29,12 +30,16 @@ namespace OFFalloutEditor
         public bool CanRedo { get { return redo.Count > 0; } }
         public int UndoCount { get { return undo.Count; } }
 
+        /// <summary>Short names of the undo steps, oldest first, and of the redo steps, next first.</summary>
+        public List<string> UndoLabels { get { return undo.Select(s => s.Label).ToList(); } }
+        public List<string> RedoLabels { get { return redo.AsEnumerable().Reverse().Select(s => s.Label).ToList(); } }
+
         /// <summary>The edges of the step the last Undo or Redo went to (a copy), or null when none were stored.</summary>
         public List<EdgeBlock> RestoredEdges { get; private set; }
 
-        private static Step Snap(FalloutMap map, IList<EdgeBlock> edges)
+        private static Step Snap(FalloutMap map, IList<EdgeBlock> edges, string label = null)
         {
-            return new Step { Map = map.Clone(), Edges = CloneEdges(edges) };
+            return new Step { Map = map.Clone(), Edges = CloneEdges(edges), Label = string.IsNullOrEmpty(label) ? "Map edit" : label };
         }
 
         public static List<EdgeBlock> CloneEdges(IList<EdgeBlock> edges)
@@ -62,16 +67,18 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Records the map after an edit. The state before the edit becomes an undo step.</summary>
-        public void Commit(FalloutMap current, IList<EdgeBlock> edges = null)
+        public void Commit(FalloutMap current, IList<EdgeBlock> edges = null, string label = null)
         {
             if (current == null) return;
             DateTime now = DateTime.UtcNow;
             bool newStep = groupBroken || (now - lastCommit).TotalSeconds > GroupSeconds;
             if (newStep && baseline != null)
             {
+                baseline.Label = string.IsNullOrEmpty(label) ? (string.IsNullOrEmpty(baseline.Label) ? "Map edit" : baseline.Label) : label;
                 undo.Add(baseline);
                 if (undo.Count > MaxSteps) undo.RemoveAt(0);
             }
+            else if (!string.IsNullOrEmpty(label) && undo.Count > 0) undo[undo.Count - 1].Label = label;
             redo.Clear();
             baseline = Snap(current, edges);
             lastCommit = now;
@@ -91,7 +98,7 @@ namespace OFFalloutEditor
         public void RestoreUndo(FalloutMap current, IList<EdgeBlock> edges, IEnumerable<(FalloutMap Map, List<EdgeBlock> Edges)> steps)
         {
             Reset(current, edges);
-            foreach (var s in steps) undo.Add(new Step { Map = s.Map, Edges = CloneEdges(s.Edges) });
+            foreach (var s in steps) undo.Add(new Step { Map = s.Map, Edges = CloneEdges(s.Edges), Label = "Earlier edit" });
             if (undo.Count > MaxSteps) undo.RemoveRange(0, undo.Count - MaxSteps);
         }
 
@@ -99,7 +106,8 @@ namespace OFFalloutEditor
         public void Amend(FalloutMap current, IList<EdgeBlock> edges = null)
         {
             redo.Clear();
-            baseline = Snap(current, edges);
+            string label = baseline == null ? null : baseline.Label;
+            baseline = Snap(current, edges, label);
         }
 
         /// <summary>Returns the map before the last step, or null when there is nothing to undo.</summary>
@@ -117,9 +125,10 @@ namespace OFFalloutEditor
         private FalloutMap Move(List<Step> from, List<Step> to)
         {
             if (from.Count == 0) return null;
-            if (baseline != null) to.Add(baseline);
-            baseline = from[from.Count - 1];
+            Step moved = from[from.Count - 1];
             from.RemoveAt(from.Count - 1);
+            if (baseline != null) { baseline.Label = moved.Label; to.Add(baseline); }
+            baseline = moved;
             groupBroken = true;
             RestoredEdges = CloneEdges(baseline.Edges);
             return baseline.Map.Clone();

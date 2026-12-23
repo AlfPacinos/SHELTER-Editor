@@ -13,7 +13,7 @@ namespace OFFalloutEditor
         {
             Section("Map header");
             string newName = TextField("Map name (8.3)", map.Name);
-            if (newName != map.Name) { map.Name = newName; MarkDirty(); }
+            if (newName != map.Name) { map.Name = newName; MarkDirtyAs("Map setting"); }
             string nameError;
             if (!MapNaming.IsValidMapName(map.Name, out nameError)) Box(nameError);
             else Mini("Header file name: " + MapNaming.Normalize(map.Name));
@@ -29,21 +29,21 @@ namespace OFFalloutEditor
             Box(map.Version == 19 ? "Fallout 1 format: version 19." : "Fallout 2 format: version 20. Use this format with Sfall and the Hi-Res Patch.");
 
             int entering = IntField("Entering tile", map.EnteringTile);
-            if (entering != map.EnteringTile) { map.EnteringTile = entering; MarkDirty(); }
+            if (entering != map.EnteringTile) { map.EnteringTile = entering; MarkDirtyAs("Map setting"); }
             int enteringElev = Choice("entelev", "Entering elevation", Mathf.Clamp(map.EnteringElevation, 0, 2), MapConstants.ElevationNames);
-            if (enteringElev != map.EnteringElevation) { map.EnteringElevation = enteringElev; MarkDirty(); }
+            if (enteringElev != map.EnteringElevation) { map.EnteringElevation = enteringElev; MarkDirtyAs("Map setting"); }
             int enteringRot = Choice("entrot", "Entering rotation", Mathf.Clamp(map.EnteringRotation, 0, 5), MapConstants.RotationNames);
-            if (enteringRot != map.EnteringRotation) { map.EnteringRotation = enteringRot; MarkDirty(); }
+            if (enteringRot != map.EnteringRotation) { map.EnteringRotation = enteringRot; MarkDirtyAs("Map setting"); }
             Mini("Entering tile XY: " + (map.EnteringTile % MapConstants.HexWidth) + ", " + (map.EnteringTile / MapConstants.HexWidth) + "  (tile = y * 200 + x)");
 
             int scriptIndex = IntField("Map script index", map.ScriptIndex);
-            if (scriptIndex != map.ScriptIndex) { map.ScriptIndex = scriptIndex; MarkDirty(); }
+            if (scriptIndex != map.ScriptIndex) { map.ScriptIndex = scriptIndex; MarkDirtyAs("Map setting"); }
             if (protos != null && map.ScriptIndex > 0 && protos.ScriptName(map.ScriptIndex - 1) != null)
                 Mini("Map script: " + protos.ScriptName(map.ScriptIndex - 1) + ".int");
             int mapIndex = IntField("Map index (maps.txt)", map.MapIndex);
-            if (mapIndex != map.MapIndex) { map.MapIndex = mapIndex; MarkDirty(); }
+            if (mapIndex != map.MapIndex) { map.MapIndex = mapIndex; MarkDirtyAs("Map setting"); }
             int darkness = IntField("Darkness", map.Darkness);
-            if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirty(); }
+            if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirtyAs("Map setting"); }
 
             DrawMapMusic();
             DrawEncounterJoin();
@@ -66,7 +66,7 @@ namespace OFFalloutEditor
                     map.EnsureElevation(elev);
                     MapEdgeFile.EnsureBlocks(edges, map);
                     statusMessage = "Elevation " + elev + " added with 10000 empty tiles.";
-                    MarkDirty();
+                    MarkDirtyAs("Map setting");
                     GUIUtility.ExitGUI();
                 }
                 else if (map.Objects[elev].Count == 0)
@@ -116,9 +116,9 @@ namespace OFFalloutEditor
                     int top = IntField("North (top)", b.Top);
                     int right = IntField("East (right)", b.Right);
                     int bottom = IntField("South (bottom)", b.Bottom);
-                    if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom) { b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom; MarkDirty(); }
+                    if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom) { b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom; MarkDirtyAs("Map setting"); }
                 }
-                if (GUILayout.Button(Tip("Reset edges to full map"))) { edges = MapEdgeFile.CreateDefault(map); MarkDirty(); }
+                if (GUILayout.Button(Tip("Reset edges to full map"))) { edges = MapEdgeFile.CreateDefault(map); MarkDirtyAs("Map setting"); }
             }
             else if ((compat & CompatibilityOptions.Sfall) != 0)
             {
@@ -135,7 +135,7 @@ namespace OFFalloutEditor
             MapEdgeFile.EnsureBlocks(edges, map);
             if (activeElevation == e) activeElevation = map.PresentElevations().FirstOrDefault();
             if (map.EnteringElevation == e && map.PresentElevations().Length > 0) map.EnteringElevation = map.PresentElevations()[0];
-            MarkDirty();
+            MarkDirtyAs("Map setting");
         }
 
         // ---------- Build tab ----------

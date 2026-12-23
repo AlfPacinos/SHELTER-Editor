@@ -48,7 +48,7 @@ namespace OFFalloutEditor
             if (kinds.Count == 0) { statusMessage = "No streets were found in the game maps."; return; }
             if (!kinds.Contains(streetKind)) streetKind = kinds[0];
             int changed = tileBlend.Streets.Draw(map, activeElevation, streetKind, from, to, toolRandom);
-            MarkDirty();
+            MarkDirtyAs("Terrain");
             statusMessage = "Drew: " + tileBlend.Streets.Label(streetKind) + " (" + changed + " squares)." + (StreetStyles.IsOwn(streetKind) ? "" : " Where streets meet, their curbs turn round the corner. For a bend, start on the end of another street.");
         }
 
@@ -80,7 +80,7 @@ namespace OFFalloutEditor
             SceneryBlockers.BlockAgain(map, staying, protos, canvas.Art);
             caveStroke.Clear();
             MapEdgeFile.EnsureBlocks(edges, map);
-            MarkDirty();
+            MarkDirtyAs("Terrain");
             statusMessage = "Cave of " + open.Count + " walkable squares, with the cliffs of " + style.Label + ". Paint again to widen it.";
         }
 

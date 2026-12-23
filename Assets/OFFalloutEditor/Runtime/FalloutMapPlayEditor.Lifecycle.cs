@@ -48,9 +48,13 @@ namespace OFFalloutEditor
                     }
                 }
             }
+            ErrorLog.Install();
+            LoadRecentMaps();
             CreateMap(newMapGame);
             if (!string.IsNullOrEmpty(gameFolder) && Directory.Exists(gameFolder)) TryLoadGameFolder(gameFolder, false);
             RecoverUnsavedMap(RecoveryDir);
+            RecoverAutosave(AutosaveDir);
+            RestoreSession();
             OpenIntroAtStart();
         }
 
@@ -58,6 +62,7 @@ namespace OFFalloutEditor
         {
             CommitPendingEdit();
             EnsureBuildingStyles();
+            AutosaveTick();
         }
 
         private static string RecoveryDir
@@ -104,14 +109,20 @@ namespace OFFalloutEditor
         private void OnApplicationQuit()
         {
             KeepUnsavedMap(RecoveryDir);
+            SaveSession();
+            ClearAutosaveIfSaved();
         }
 
         private void CommitPendingEdit()
         {
             if (!pendingCommit) return;
             pendingCommit = false;
-            history.Commit(map, edges);
+            string label = pendingLabel;
+            pendingLabel = null;
+            history.Commit(map, edges, label);
         }
+
+        private string pendingLabel;
 
         private void UndoEdit(bool redo)
         {
@@ -212,6 +223,8 @@ namespace OFFalloutEditor
         private void OnDestroy()
         {
             KeepUnsavedMap(RecoveryDir);
+            SaveSession();
+            ClearAutosaveIfSaved();
             canvas.Dispose();
             linkCanvas.Dispose();
             thumbs.Clear();
@@ -234,10 +247,13 @@ namespace OFFalloutEditor
             get { return protos == null ? (Func<int, int?>)null : protos.SubtypeOf; }
         }
 
-        private void MarkDirty()
+        private void MarkDirty() { MarkDirtyAs(null); }
+
+        private void MarkDirtyAs(string label)
         {
             dirty = true;
             pendingCommit = true;
+            if (!string.IsNullOrEmpty(label)) pendingLabel = label;
             canvasDirty = true;
         }
 

@@ -69,6 +69,9 @@ namespace OFFalloutEditor
             if (modExportOpen) return modMoveTo != null ? "modmove" : "modexport";
             if (modCheckOpen) return "modcheck";
             if (findOpen) return "findtext";
+            if (cacheOpen) return "cache";
+            if (f1WorldOpen) return "fallout1world";
+            if (chrCheckOpen) return "crittermoves";
             if (worldMapOpen) return encountersOpen ? "encounters" : "worldmap";
             if (tilesetsOpen) return "tilesets";
             if (protoEditorOpen) return "protos";
@@ -137,8 +140,8 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
-            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
-            if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen || findOpen) GUI.enabled = false;
+            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen && !cacheOpen && !f1WorldOpen && !chrCheckOpen;
+            if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();
             GUI.enabled = true;

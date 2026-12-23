@@ -169,7 +169,7 @@ namespace OFFalloutEditor
             string report = CaveGenerator.Generate(map, activeElevation, protos, kit, cavePlan, cavePlanSeed, null, out int start, canvas.Art, caveByModules);
             SceneryBlockers.BlockAgain(map, staying, protos, canvas.Art);
             MapEdgeFile.EnsureBlocks(edges, map);
-            MarkDirty();
+            MarkDirtyAs("Cave plan");
             cavePlannerOpen = false;
             generatedPlan = cavePlan.Clone();
             if (start >= 0) canvas.CenterOnHex(start);

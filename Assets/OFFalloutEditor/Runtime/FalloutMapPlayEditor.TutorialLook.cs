@@ -140,6 +140,7 @@ namespace OFFalloutEditor
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
             findOpen = contentsOpen = false;
+            cacheOpen = f1WorldOpen = chrCheckOpen = false;
         }
 
         private void ShowLessonStep(string what)

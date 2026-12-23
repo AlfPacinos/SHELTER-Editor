@@ -20,7 +20,7 @@ namespace OFFalloutEditor
             }
             bool roof = tool == ToolMode.Roof;
             map.SetTileArtId(activeElevation, sy * MapConstants.SquareWidth + sx, roof, BrushTileAt(sy * MapConstants.SquareWidth + sx, roof), brushFlags, keepTileFlags);
-            MarkDirty();
+            MarkDirtyAs("Paint");
             statusMessage = "Painted " + (roof ? "roof" : "floor") + " tile " + brushArtId + " at square " + sx + ", " + sy + " (elevation " + activeElevation + ").";
         }
 

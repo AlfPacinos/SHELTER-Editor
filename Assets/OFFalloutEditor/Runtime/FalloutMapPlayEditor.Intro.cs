@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -28,13 +29,14 @@ namespace OFFalloutEditor
         {
             lastMapPath = PlayerPrefs.GetString(PrefLastMap, "");
             if (lastMapPath.Length > 0 && !File.Exists(lastMapPath)) lastMapPath = "";
+            LoadRecentMaps();
             helpOpen = false;
             introOpen = true;
         }
 
         private static void RememberMap(string path)
         {
-            if (!string.IsNullOrEmpty(path) && path.EndsWith(".map", StringComparison.OrdinalIgnoreCase)) PlayerPrefs.SetString(PrefLastMap, path);
+            if (!string.IsNullOrEmpty(path) && path.EndsWith(".map", StringComparison.OrdinalIgnoreCase)) { PlayerPrefs.SetString(PrefLastMap, path); SessionStore.RememberRecent(path); }
         }
 
         private void EnsureIntroStyles()
@@ -67,7 +69,9 @@ namespace OFFalloutEditor
             GUI.Label(new Rect(x, box.yMax - 52f, inner, 46f), "Fan-made. Needs your own copy of Fallout 1 or 2. Not affiliated with or endorsed by Bethesda or Interplay.", introSmall);
 
             GUILayout.BeginArea(new Rect(box.x + left + 24f, box.y + 24f, w - left - 48f, h - 36f));
+            introScroll = GUILayout.BeginScrollView(introScroll);
             DrawIntroButtons();
+            GUILayout.EndScrollView();
             KeepTip(); GUILayout.EndArea();
         }
 
@@ -76,6 +80,12 @@ namespace OFFalloutEditor
             GUILayout.Label("Start", accentStyle);
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
             if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) { introOpen = false; TryLoadMapFile(lastMapPath); }
+            if (!dirty) foreach (string recent in recentMaps.Take(4))
+            {
+                if (recent == lastMapPath) continue;
+                string path = recent;
+                if (IntroButton("Recent: " + Path.GetFileName(path), "Recent:Open", false)) { introOpen = false; TryLoadMapFile(path); }
+            }
             if (IntroButton("Tutorial", "Tutorial", false)) OpenTutorial();
             if (IntroButton("New map", "New", !dirty && lastMapPath.Length == 0)) { introOpen = false; CreateMap(newMapGame); OfferGround(); }
             if (IntroButton("Open a map file...", "Open Map...", false)) OpenMapDialog();
@@ -85,6 +95,8 @@ namespace OFFalloutEditor
             if (IntroButton("Start a new mod...", "Start new mod...", false)) OpenMods();
             if (IntroButton("World map", "World Map", false)) { introOpen = false; OpenWorldMapEditor(); }
             GUI.enabled = true;
+            if (IntroButton("Cache...", "Cache...", false)) { introOpen = false; OpenCache(); }
+            if (IntroButton("Report a problem...", "Report a problem...", false)) AskErrorReport();
             if (IntroButton("How to use the editor", "Help (F1)", false)) { introOpen = false; OpenHelp(null); }
 
             GUILayout.Space(12);

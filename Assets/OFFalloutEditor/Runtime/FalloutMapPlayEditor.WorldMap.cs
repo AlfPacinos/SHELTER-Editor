@@ -35,6 +35,7 @@ namespace OFFalloutEditor
         private void OpenWorldMapEditor()
         {
             if (gameFs == null) { ShowMessage("World map editor", "Load the game folder first: the world map lives in the game data."); return; }
+            if (gameFs.IsFallout1) { OpenF1World(); return; }
             if (worldLocations == null) worldLocations = WorldLocations.Load(gameFs);
             if (worldLocations.Locations.Count == 0)
             {

@@ -158,7 +158,7 @@ namespace OFFalloutEditor
                 statusMessage = result.Message;
                 if (!result.Done) return;
                 MapEdgeFile.EnsureBlocks(edges, map);
-                MarkDirty();
+                MarkDirtyAs("Build");
             }
             catch (Exception ex) { ShowMessage("Could not build", ex.Message); }
         }
@@ -167,7 +167,7 @@ namespace OFFalloutEditor
         {
             if (buildingStyles == null) { stylesRequested = true; statusMessage = "Reading house styles first. Click again in a moment."; return; }
             BuildingEdit result = BuildingTemplates.AddOpening(map, activeElevation, protos, StripStylesAll, tile, tool == ToolMode.Door);
-            if (result.Done) MarkDirty();
+            if (result.Done) MarkDirtyAs("Build");
             statusMessage = result.Message;
         }
 

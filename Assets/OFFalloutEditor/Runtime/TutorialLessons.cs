@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// </summary>
     public static partial class TutorialLessons
     {
-        public static readonly TutorialLesson[] All = Maps().Concat(Talks()).Concat(Stories()).ToArray();
+        public static readonly TutorialLesson[] All = Maps().Concat(Talks()).Concat(Stories()).Concat(Extras()).ToArray();
 
         private static TutorialStep Folder()
         {
