@@ -10,6 +10,9 @@ namespace OFFalloutEditor
         private readonly List<MapTab> mapTabs = new List<MapTab>();
         private int activeTab = -1;
         private int tabSwitches;
+        private int tabDragFrom = -1;
+        private float tabDragStartX;
+        private bool tabDragMoved;
 
         /// <summary>Copies what the editor holds for the open map into its tab.</summary>
         private void StoreActiveTab()
@@ -119,7 +122,7 @@ namespace OFFalloutEditor
             return (on ? map.Name : t.Name) + (changed ? " *" : "");
         }
 
-        /// <summary>The tab bar: one tab per open map. Click a tab to switch. Middle click or x closes it, after a warning.</summary>
+        /// <summary>The tab bar: one tab per open map. Click a tab to switch. Drag it left or right to move it. Middle click or x closes it, after a warning.</summary>
         private void DrawMapTabBar()
         {
             if (mapTabs.Count == 0) return;
@@ -128,20 +131,73 @@ namespace OFFalloutEditor
             GUILayout.Label("Maps:", miniStyle, GUILayout.Width(40));
             Event e = Event.current;
             int closeAt = -1, switchTo = -1;
+            var rects = new Rect[mapTabs.Count];
             for (int i = 0; i < mapTabs.Count; i++)
             {
                 GUI.enabled = TabsUsable;
                 bool on = i == activeTab;
                 if (GUILayout.Button(Tip(TabTitle(i), "Map tab"), on ? accentStyleButton : GUI.skin.button, GUILayout.ExpandWidth(false), GUILayout.Height(22))) switchTo = i;
                 Rect r = GUILayoutUtility.GetLastRect();
+                rects[i] = r;
                 if (e.type == EventType.MouseDown && e.button == 2 && r.Contains(e.mousePosition)) { e.Use(); closeAt = i; }
                 if (GUILayout.Button(Tip("×", "Map tab close"), GUI.skin.button, GUILayout.Width(22), GUILayout.Height(22))) closeAt = i;
                 GUI.enabled = true;
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
+            DragTabs(e, rects, ref switchTo);
             if (switchTo >= 0) { SwitchToTab(switchTo); GUIUtility.ExitGUI(); }
             if (closeAt >= 0) { RequestCloseTab(closeAt); GUIUtility.ExitGUI(); }
+        }
+
+        /// <summary>Drag a tab left or right: it changes places with the neighbour whose middle the mouse passed. A click without a drag is not a move.</summary>
+        private void DragTabs(Event e, Rect[] rects, ref int switchTo)
+        {
+            if (!TabsUsable) { tabDragFrom = -1; return; }
+            if (e.type == EventType.MouseDown && e.button == 0)
+            {
+                tabDragFrom = -1;
+                for (int i = 0; i < rects.Length; i++)
+                    if (rects[i].Contains(e.mousePosition)) { tabDragFrom = i; tabDragStartX = e.mousePosition.x; tabDragMoved = false; break; }
+                return;
+            }
+            if (tabDragFrom < 0) return;
+            if (e.type == EventType.MouseDrag && e.button == 0)
+            {
+                if (!tabDragMoved && Mathf.Abs(e.mousePosition.x - tabDragStartX) < 8f) return;
+                tabDragMoved = true;
+                int from = tabDragFrom;
+                if (from + 1 < rects.Length && e.mousePosition.x > rects[from + 1].center.x) tabDragFrom++;
+                else if (from > 0 && e.mousePosition.x < rects[from - 1].center.x) tabDragFrom--;
+                if (tabDragFrom != from)
+                {
+                    MoveTab(from, tabDragFrom);
+                    e.Use();
+                    GUIUtility.ExitGUI();
+                }
+            }
+            else if (e.type == EventType.MouseUp && e.button == 0)
+            {
+                // A drag does not also switch to the tab under the mouse.
+                if (tabDragMoved) switchTo = -1;
+                tabDragFrom = -1;
+                tabDragMoved = false;
+            }
+        }
+
+        /// <summary>Moves a tab to another place in the bar. The open map stays the open map.</summary>
+        private bool MoveTab(int from, int to)
+        {
+            if (from == to || from < 0 || to < 0 || from >= mapTabs.Count || to >= mapTabs.Count) return false;
+            StoreActiveTab();
+            MapTab moved = mapTabs[from];
+            mapTabs.RemoveAt(from);
+            mapTabs.Insert(to, moved);
+            if (activeTab == from) activeTab = to;
+            else if (from < activeTab && to >= activeTab) activeTab--;
+            else if (from > activeTab && to <= activeTab) activeTab++;
+            statusMessage = "Moved the tab " + moved.Name + ".";
+            return true;
         }
     }
 }

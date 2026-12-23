@@ -94,6 +94,7 @@ Several maps can be open at once. Each map shows as a tab in the row under **Hid
 
 - **New**, **Open Map...**, **Open from Game...** and a double click on an exit open the map in a new tab. An empty new map that was never changed makes room instead.
 - Click a tab to switch to that map. Each tab keeps its own file, view, elevation, selection, undo steps and unsaved state. A `*` after the name means unsaved changes.
+- Drag a tab left or right to move it. It changes places with the tab you pass. The open map stays open.
 - Close a tab with its small **×**, or with the **middle mouse button** on the tab. The editor always asks first, also when the map is saved. Closing the last tab starts a new empty map.
 - A cave module is closed with **< Back** first; the tabs wait while a module is open.
 

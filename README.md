@@ -60,7 +60,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Map view
 - **Move around the map**: zoom with the mouse wheel, drag to pan, **Fit** to see all of it, and switch between the three elevations.
 - **Hex grid and tile grid**: see the hexes that people walk on and the squares that hold the floor, each with its own opacity.
-- **Map tabs**: several maps open at once, as tabs under the Hide row. Click a tab to switch; each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. (6.7)
+- **Map tabs**: several maps open at once, as tabs under the Hide row. Click a tab to switch; drag a tab left or right to move it. Each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. (6.7)
 - **Hide and show**: hide walls, roofs, objects or critters to work on what is under them. Show the things the game never draws: scroll blockers, wall blockers, exit grids and lights.
 - **Living critters**: people and animals on the map play their idle animation every few seconds, as in the game. (6.0)
 - **Follow the exits**: double click an exit grid, a ladder or stairs to open the map it leads to, at the place where the player arrives.

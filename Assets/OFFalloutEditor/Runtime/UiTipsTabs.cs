@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["Map tab"] = "The open maps. Click a tab to switch to that map. A * means it has unsaved changes. The middle mouse button closes a tab, after a warning.",
+            ["Map tab"] = "The open maps. Click a tab to switch to that map. Drag a tab left or right to move it to another place. A * means it has unsaved changes. The middle mouse button closes a tab, after a warning.",
             ["Map tab close"] = "Close this map. The editor always asks first, also when the map is saved.",
             ["Stamp:Save"] = "Save what is selected as a stamp, so you can put it down again on any map, also after a new start.",
             ["Stamp:Place"] = "Put this stamp down: it follows the mouse, and a click puts it there. Esc or a right click stops.",
