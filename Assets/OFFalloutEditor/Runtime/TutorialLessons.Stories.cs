@@ -160,10 +160,10 @@ namespace OFFalloutEditor
                         "What stands under *Fix these* breaks something in the game. If the screen is closed, click *Show me*.",
                         "*Open map* and *Show* take you to the place.",
                         "When you have repaired something, come back and click *Check again*."),
-                    new TutorialStep("Find a word", "Who talks about a place, a person or an item? The editor looks in all talks and scripts.", "findtext", "found", StepRule.Up).Do(
+                    new TutorialStep("Find a word", "Who talks about a place, a person or an item? The editor looks in all talks, scripts and maps.", "findtext", "found", StepRule.Up).Do(
                         "Click *Show me*. On the map you find it in the *Check* tab: *Find text...*.",
-                        "At *Text to find* type a word, for example Klamath. At *Look in* choose where to look.",
-                        "Click *Find now*. The lines come up on the right. A click on a file name that ends in .MSG opens that talk."),
+                        "At *Text to find* type a word, for example Klamath. At *Look in* choose where to look, also *Maps*.",
+                        "Click *Find now*. The lines come up on the right. A click on a file name that ends in .MSG opens that talk. A click on a map name opens the map at the object."),
                     new TutorialStep("Share it", "You get a folder or a .zip with a readme for players.", "modexport", "modexport", StepRule.On).Do(
                         "Click *Show me* and wait until the list of files is there.",
                         "On the right, tick what belongs to your mod. Share only your own work.",

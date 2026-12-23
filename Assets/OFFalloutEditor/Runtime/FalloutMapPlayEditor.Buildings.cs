@@ -33,11 +33,19 @@ namespace OFFalloutEditor
             stylesRequested = false;
             try
             {
+                if (LearnCache.TryLoad("buildingstyles", gameFs, out BuildingStyleCache cached) && cached.Styles != null)
+                {
+                    buildingStyles = cached.Styles;
+                    ApplyBuildingTilesets();
+                    statusMessage = "House styles ready. Pick one in the strip.";
+                    return;
+                }
                 var tents = new TentFinder();
                 buildingStyles = BuildingTemplates.Learn(gameFs, protos, canvas.Art, tents: tents);
                 int houses = buildingStyles.Count;
                 buildingStyles.AddRange(tents.Styles());
                 ApplyBuildingTilesets();
+                LearnCache.Save("buildingstyles", gameFs, new BuildingStyleCache { Styles = buildingStyles });
                 statusMessage = "Found " + houses + " house styles and " + (buildingStyles.Count - houses) + " tents in the game's maps. Pick one in the strip.";
             }
             catch (Exception ex)

@@ -9,6 +9,12 @@ namespace OFFalloutEditor
         {
             ["Map tab"] = "The open maps. Click a tab to switch to that map. Drag a tab left or right to move it to another place. A * means it has unsaved changes. The middle mouse button closes a tab, after a warning.",
             ["Map tab close"] = "Close this map. The editor always asks first, also when the map is saved.",
+            ["Map tab left"] = "Show the tabs to the left.",
+            ["Map tab right"] = "Show the tabs to the right.",
+            ["Map tab list"] = "A list of every open tab. Click one to switch to it.",
+            ["Map tab reopen"] = "Open the last closed tab again, with its undo steps (Ctrl+Shift+T).",
+            ["Map tabs save all"] = "Save every open map that has unsaved changes. The editor asks once (Ctrl+Shift+S). A new map is saved first with Save As.",
+            ["Map tabs close all"] = "Close every open map and start a new empty map. The editor asks first and names the maps with unsaved changes.",
             ["Stamp:Save"] = "Save what is selected as a stamp, so you can put it down again on any map, also after a new start.",
             ["Stamp:Place"] = "Put this stamp down: it follows the mouse, and a click puts it there. Esc or a right click stops.",
             ["Stamp:Delete"] = "Remove this stamp from the list. Maps that used it do not change.",

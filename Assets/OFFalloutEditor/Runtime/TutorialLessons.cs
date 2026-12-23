@@ -134,6 +134,7 @@ namespace OFFalloutEditor
                         "Click *Show me*. Choose another map in the list on the left and click it twice.",
                         "Above the map, in the line that begins with *Maps:*, there are two tabs now.",
                         "To change their order, hold the left mouse button on a tab and pull it left or right, past the other one.",
+                        "With many maps, the tabs *<* and *>* scroll the line, and *All* lists every open map. *Reopen* (Ctrl+Shift+T) opens the last closed map again. *Save all* (Ctrl+Shift+S) saves every changed map after one question, and *Close all* closes every map after one question.",
                         "Click the tab of your first map to go back to it. The *×* on a tab closes that map, and always asks first.")),
 
                 new TutorialLesson("town", "Streets, walls and ruins", "Ground, roads, city streets, rooms and broken buildings.", "street",

@@ -20,7 +20,12 @@ namespace OFFalloutEditor
         private void EnsureCaveBrush()
         {
             if (caveBrushData != null || gameFs == null || protos == null || canvas.Art == null) return;
-            caveBrushData = CaveBrush.Learn(gameFs, protos, canvas.Art);
+            if (!LearnCache.TryLoad("cavebrush", gameFs, out caveBrushData))
+            {
+                caveBrushData = CaveBrush.Learn(gameFs, protos, canvas.Art);
+                LearnCache.Save("cavebrush", gameFs, caveBrushData);
+            }
+            caveBrushData.Art = canvas.Art;
             ApplyCaveTilesets();
         }
 

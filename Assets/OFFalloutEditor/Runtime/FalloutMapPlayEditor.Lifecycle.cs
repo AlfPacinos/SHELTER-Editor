@@ -150,6 +150,8 @@ namespace OFFalloutEditor
             if (e.type != EventType.KeyDown || !(e.control || e.command) || GUIUtility.keyboardControl != 0) return;
             if (e.keyCode == KeyCode.Z) { UndoEdit(e.shift); e.Use(); }
             else if (e.keyCode == KeyCode.Y) { UndoEdit(true); e.Use(); }
+            else if (e.keyCode == KeyCode.T && e.shift) { ReopenClosedTab(); e.Use(); }
+            else if (e.keyCode == KeyCode.S && e.shift) { RequestSaveAll(); e.Use(); }
         }
 
         private void ApplyPendingState()

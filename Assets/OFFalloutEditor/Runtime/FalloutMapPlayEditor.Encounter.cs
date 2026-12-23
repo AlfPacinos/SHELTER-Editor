@@ -46,7 +46,29 @@ namespace OFFalloutEditor
                 EnsureGroundLibrary();
                 EnsureTileBlend();
                 EnsureRuins();
-                encounterKit = EncounterKit.Learn(gameFs, protos, canvas.Art, groundLibrary, ruins, tileBlend == null ? null : tileBlend.Streets);
+                if (LearnCache.TryLoad("encounterkit", gameFs, out encounterKit))
+                {
+                    // The game data, art and the other learned sets are attached again, and the grass is tied to the ground patches of the ground library.
+                    encounterKit.Db = protos;
+                    encounterKit.Art = canvas.Art;
+                    encounterKit.Library = groundLibrary;
+                    encounterKit.Pieces = ruins;
+                    encounterKit.Streets = tileBlend == null ? null : tileBlend.Streets;
+                    if (groundLibrary != null && encounterKit.Grass.Count > 0)
+                    {
+                        var known = new Dictionary<string, GroundPatch>();
+                        foreach (GroundPatch patch in groundLibrary.Patches) if (!known.ContainsKey(patch.Key())) known[patch.Key()] = patch;
+                        var tied = new Dictionary<GroundPatch, List<(MapObject o, int x, int y)>>();
+                        foreach (var pair in encounterKit.Grass) tied[known.TryGetValue(pair.Key.Key(), out GroundPatch real) ? real : pair.Key] = pair.Value;
+                        encounterKit.Grass.Clear();
+                        foreach (var pair in tied) encounterKit.Grass[pair.Key] = pair.Value;
+                    }
+                }
+                else
+                {
+                    encounterKit = EncounterKit.Learn(gameFs, protos, canvas.Art, groundLibrary, ruins, tileBlend == null ? null : tileBlend.Streets);
+                    LearnCache.Save("encounterkit", gameFs, encounterKit);
+                }
                 if (encounterKit.Backdrops.Count == 0) throw new InvalidOperationException("No random encounter maps were found in this game.");
                 if (EncounterTerrains().IndexOf(encounterWish.Terrain) < 0) encounterWish.Terrain = EncounterTerrains()[0];
                 NewEncounterPlan(false);

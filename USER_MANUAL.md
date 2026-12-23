@@ -30,7 +30,7 @@ The editor has a toolbar at the top, a side panel on the left and the map canvas
 
 ## 2. Load the game folder
 
-The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives. The first read of a game folder is kept in a cache file (`Cache` in the editor's data folder), so the next start reads the prototypes in one go. A change in the game folder or in a mod makes a new cache file.
+The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives. The first read of a game folder is kept in a cache file (`Cache` in the editor's data folder), so the next start reads the prototypes in one go. What the editor learns from the game maps — streets, road edges, ruins, caves, house styles, ground and encounter pieces — is kept there too, so those tools are ready after the first read. A change in the game folder or in a mod makes a new cache file.
 
 1. Click **Game Folder...** in the toolbar.
 2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`).
@@ -81,7 +81,7 @@ Toolbar buttons:
 - **New** — make a new empty map in the selected game format.
 - **Open Map...** — open a `.MAP` or `.SAV` file from disk. A map opened from a `.SAV` has no file yet: **Save** asks for a new `.MAP`, so a saved game is never written over. Gzip `.SAV` files are unpacked when read. When the file is inside another game install (for example a mod folder such as `FOC Demo\mods\foc\maps`), the editor first loads that install as the game folder, because the map needs that game's own prototypes.
 - **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to see a picture of the whole map with its elevations and object count; click it again, or press **Open**, to open it. **Open Map...** in Play mode shows the same picture when you click a .MAP file. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
-- **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 200 steps. Each open map tab has its own history. For every unsaved map tab the last 10 steps are kept with its recovery copy, so Undo works again after a restart. Undo works for map data and the Hi-Res map edges. Dialogue text is not part of it; the dialogue designer has its own Undo.
+- **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 200 steps. Each open map tab has its own history. For every unsaved map tab the last 50 steps are kept with its recovery copy, so Undo works again after a restart. Undo works for map data and the Hi-Res map edges. Dialogue text is not part of it; the dialogue designer has its own Undo.
 - **Save** — write the current map. Errors block saving. Before it writes, the editor lists the files and what changed since the map was loaded or saved last (header, floor and roof squares, objects added, removed or changed, map edges). Click **OK** to write.
 - **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose, after the same list. If a file with that name is already there, the editor asks first and keeps the old file once as `<name>.bak`. Saves go to a temporary file first, so a failed save never leaves a half-written map.
 - **Game Folder...** — choose the Fallout game folder.
@@ -94,6 +94,11 @@ Several maps can be open at once. Each map shows as a tab in the row under **Hid
 
 - **New**, **Open Map...**, **Open from Game...** and a double click on an exit open the map in a new tab. An empty new map that was never changed makes room instead.
 - Click a tab to switch to that map. Each tab keeps its own file, view, elevation, selection, undo steps and unsaved state. A `*` after the name means unsaved changes.
+- Drag a tab left or right to move it. It changes places with the tab you pass. The open map stays open.
+- The tab bar shows up to eight tabs. Use **<** and **>** to scroll through them when more are open. **All** opens a list of every open tab; click one to switch to it. The tab that is open is always on screen.
+- **Reopen** (or **Ctrl+Shift+T**) opens the last closed tab again, at its old place, with its undo steps. The editor remembers the last ten closed tabs.
+- **Save all** (or **Ctrl+Shift+S**) saves every open map that has unsaved changes and asks once. If an open map has errors, that map is shown and nothing is saved. A new map with no file yet is saved first with Save As.
+- **Close all** closes every open map after one question, names the maps with unsaved changes, and starts a new empty map.
 - Drag a tab left or right to move it. It changes places with the tab you pass. The open map stays open.
 - Close a tab with its small **×**, or with the **middle mouse button** on the tab. The editor always asks first, also when the map is saved. Closing the last tab starts a new empty map.
 - A cave module is closed with **< Back** first; the tabs wait while a module is open.
@@ -274,7 +279,7 @@ Deleting an object, **Clear objects** and removing an elevation also delete the 
 - **Validate now** — run the checks again. The lists also follow every change to the map.
 - **Fit map** — fit the map on the canvas.
 - **User manual** — open this manual.
-- **Find text...** — search every dialogue `.MSG` and script `.INT` of the open game folder and its mods for a word or a name. Pick **Look in** (Dialogues, Scripts, or both), type at least 2 characters and click **Find now**. The list shows the file and, for a dialogue, the line number and text; click the file name to open that dialogue's text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around it. At most 200 lines are shown.
+- **Find text...** — search every dialogue `.MSG`, script `.INT` and map of the open game folder and its mods for a word or a name. Pick **Look in** (Dialogues, Scripts, **Maps**, or the combined choices), type at least 2 characters and click **Find now**. The list shows the file and, for a dialogue, the line number and text; click the file name to open that dialogue's text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around it. With **Maps**, the editor looks in the map name, the map script and the names of the objects placed on the map; click the map name to open that map and go to the object. At most 200 lines are shown. Streets, ruins, caves, house styles, ground and encounter maps are read from the game maps once and then kept in the cache file, so later starts have them ready.
 - **Program that starts your game** — the `.exe` in the game folder that **Test in Game** starts. The list shows every program in that folder. The editor remembers your choice for each game folder.
 - **Restore game files (undo Test in Game)** — shown after **Test in Game** changed the game folder. See section 12.
 - **Problems** — each entry is an Error, a Warning or a Note. Errors block saving. Warnings report unusual data, for example missing Hi-Res edges, a saved-game flag, or a No Save object. Notes are normal on many game maps, for example duplicate object IDs. Issues of the same kind are one entry with a count.

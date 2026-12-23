@@ -17,7 +17,11 @@ namespace OFFalloutEditor
         private void EnsureRuins()
         {
             if (ruins != null || gameFs == null || protos == null || canvas.Art == null) return;
-            ruins = RuinFragments.Learn(gameFs, protos, canvas.Art);
+            if (!LearnCache.TryLoad("ruins", gameFs, out ruins))
+            {
+                ruins = RuinFragments.Learn(gameFs, protos, canvas.Art);
+                LearnCache.Save("ruins", gameFs, ruins);
+            }
         }
 
         private void ResetRuins()

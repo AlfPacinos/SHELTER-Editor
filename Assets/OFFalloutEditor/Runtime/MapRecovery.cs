@@ -15,7 +15,7 @@ namespace OFFalloutEditor
         private const string MapFile = "recovery.map", EdgeFile = "recovery.edg", InfoFile = "recovery.txt";
 
         /// <summary>At most this many undo steps of each kept unsaved map are kept on disk.</summary>
-        public const int MostUndo = 10;
+        public const int MostUndo = 50;
 
         public static bool Exists(string dir)
         {

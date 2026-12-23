@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ namespace OFFalloutEditor
         private int findKind;
         private bool findCut;
         private int findsDone;
-        private List<(string where, string line)> findHits = new List<(string, string)>();
+        private List<(string where, string line, int tile, int elevation)> findHits = new List<(string, string, int, int)>();
         private Vector2 findScroll;
         private const int FindMost = 200;
 
@@ -31,7 +32,10 @@ namespace OFFalloutEditor
             if (gameFs == null) { findStatus = "Load the game folder first."; return; }
             int hits = 0;
             findsDone++;
-            if (findKind != 1)
+            bool doDialogue = findKind == 0 || findKind == 2 || findKind == 4;
+            bool doScripts = findKind == 1 || findKind == 2 || findKind == 4;
+            bool doMaps = findKind == 3 || findKind == 4;
+            if (doDialogue)
                 foreach (string name in dialogueNames)
                 {
                     byte[] data = gameFs.ReadFile(DialogueDocument.Folder + "/" + name.ToLowerInvariant());
@@ -43,11 +47,11 @@ namespace OFFalloutEditor
                         int at = text.IndexOf(term, StringComparison.OrdinalIgnoreCase);
                         if (at < 0) continue;
                         if (++hits > FindMost) { findCut = true; break; }
-                        findHits.Add((doc.Name, "{" + e.Id + "} " + Around(text, at, term.Length)));
+                        findHits.Add((doc.Name, "{" + e.Id + "} " + Around(text, at, term.Length), -1, 0));
                     }
                     if (findCut) break;
                 }
-            if (findKind != 0 && !findCut && protos != null)
+            if (doScripts && !findCut && protos != null)
                 foreach (string script in protos.ScriptNames)
                 {
                     byte[] data = gameFs.ReadFile("scripts/" + script.ToLowerInvariant() + ".int");
@@ -57,11 +61,51 @@ namespace OFFalloutEditor
                         int at = run.IndexOf(term, StringComparison.OrdinalIgnoreCase);
                         if (at < 0) continue;
                         if (++hits > FindMost) { findCut = true; break; }
-                        findHits.Add((script + ".int", Around(run, at, term.Length)));
+                        findHits.Add((script + ".int", Around(run, at, term.Length), -1, 0));
                     }
                     if (findCut) break;
                 }
+            if (doMaps && !findCut) FindInMaps(term, ref hits);
             findStatus = hits == 0 ? "No line has: " + term : (findCut ? "The first " + FindMost + " lines that have: " : hits + (hits == 1 ? " line has: " : " lines have: ")) + term;
+        }
+
+        /// <summary>Looks in every map of the game for the map script, and for the names of the objects on it.</summary>
+        private void FindInMaps(string term, ref int hits)
+        {
+            List<string> names = gameMapNames ?? (gameMapNames = gameFs.ListMapNames());
+            foreach (string name in names)
+            {
+                if (hits >= FindMost) { findCut = true; break; }
+                string mapName = name.ToUpperInvariant();
+                if (mapName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                    AddFindHit(mapName, "map name", -1, 0, ref hits);
+                byte[] data;
+                FalloutMap m;
+                try { data = gameFs.ReadMapForEdit(name); m = data == null ? null : FalloutMapIO.ReadBytes(data, protos.SubtypeOf); }
+                catch (Exception) { continue; }
+                if (m == null) continue;
+                if (protos != null && m.ScriptIndex >= 0 && m.ScriptIndex < protos.ScriptNames.Length)
+                {
+                    string script = protos.ScriptNames[m.ScriptIndex] ?? "";
+                    if (script.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                        AddFindHit(mapName, "map script: " + script, -1, 0, ref hits);
+                }
+                for (int e = 0; e < m.Objects.Length && !findCut; e++)
+                    foreach (MapObject o in m.Objects[e])
+                    {
+                        if (o == null || protos == null || !protos.TryGet(o.Pid, out ProtoInfo p) || string.IsNullOrEmpty(p.Name)) continue;
+                        if (p.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                        AddFindHit(mapName, p.Name + " (elevation " + e + ")", o.Tile, e, ref hits);
+                        if (findCut) break;
+                    }
+                if (findCut) break;
+            }
+        }
+
+        private void AddFindHit(string where, string line, int tile, int elevation, ref int hits)
+        {
+            if (++hits > FindMost) { findCut = true; hits = FindMost + 1; return; }
+            findHits.Add((where, line, tile, elevation));
         }
 
         /// <summary>The match with a few words on each side.</summary>
@@ -97,19 +141,21 @@ namespace OFFalloutEditor
             float sideW = Mathf.Clamp(UiWidth * 0.3f, 300f, 460f), top = TopBarHeight - 24f;
             GUILayout.BeginArea(new Rect(0, top, sideW, UiHeight - top), panelStyle);
             findText = TextField("Text to find", findText);
-            findKind = Choice("findkind", "Look in", findKind, new[] { "Dialogues", "Scripts", "Dialogues and scripts" });
+            if (findKind < 0 || findKind > 4) findKind = 2;
+            findKind = Choice("findkind", "Look in", findKind, new[] { "Dialogues", "Scripts", "Dialogues and scripts", "Maps", "Dialogues, scripts and maps" });
             if (GUILayout.Button(Tip("Find now"))) RunFind();
             Mini(findStatus);
-            Wrap("Searches every dialogue .MSG and every script .INT of the open game folder and its mods. A dialogue line shows its number; click the file name to open its text. A script shows the words around the match.");
+            Wrap("Searches every dialogue .MSG and every script .INT of the open game folder and its mods, and the maps: the map script and the names of the objects placed on them. A dialogue line shows its number; click the file name to open its text. A script shows the words around the match. A map hit opens the map and goes to the object.");
             KeepTip(); GUILayout.EndArea();
 
             GUILayout.BeginArea(new Rect(sideW + 4f, top, UiWidth - sideW - 4f, UiHeight - top), panelStyle);
             findScroll = GUILayout.BeginScrollView(findScroll);
             string picked = null;
+            int pickedTile = -1, pickedElevation = 0;
             foreach (var hit in findHits)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(hit.where, GUILayout.Width(150))) picked = hit.where;
+                if (GUILayout.Button(hit.where, GUILayout.Width(150))) { picked = hit.where; pickedTile = hit.tile; pickedElevation = hit.elevation; }
                 GUILayout.Label(hit.line, wrapStyle);
                 GUILayout.EndHorizontal();
             }
@@ -123,6 +169,18 @@ namespace OFFalloutEditor
                     pendingTab = SideTab.Dialogue; hasPendingTab = true; sideScroll = Vector2.zero;
                     // Text lines edited in the dialogue tab are not thrown away without a question.
                     ConfirmLose(TextLinesUnsaved(), "text lines have", () => { OpenDialogue(picked); statusMessage = dialogueStatus; });
+                }
+                else if (picked.EndsWith(".MAP", StringComparison.OrdinalIgnoreCase))
+                {
+                    findOpen = false;
+                    OpenFromGame(picked);
+                    if (pickedTile >= 0 && map != null)
+                    {
+                        if (pickedElevation >= 0 && pickedElevation < MapConstants.ElevationCount) activeElevation = pickedElevation;
+                        selectedObject = map.AllTopLevelObjects().FirstOrDefault(o => o.Tile == pickedTile);
+                        canvas.CenterOnHex(pickedTile);
+                        RefreshCanvas();
+                    }
                 }
                 GUIUtility.ExitGUI();
             }

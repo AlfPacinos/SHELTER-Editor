@@ -21,14 +21,14 @@ Windows: get **SHELTER-0.6.7.12-windows.zip** from the [releases page](https://g
 - **Enemies for your encounter**: choose a group, how many come, the chance and the player's level, and pick the areas of the world map where it can happen. They always come with your map. Put guards or a boss at exact places yourself.
 - **Your map as a random encounter**: one button puts any map in the game's list for desert, mountain, coast or city, so the player can run into it while travelling.
 - **Contents window**: double-click a locker, a chest or a person on the map to see everything inside, with pictures. Add items, change how many there are, take them out, and look into bags inside it.
-- **Map tabs**: keep several maps open at once. Click a tab under the Hide row to switch. Drag a tab left or right to move it. Close a tab with its x or the middle mouse button: the editor always asks first.
+- **Map tabs**: keep several maps open at once. Click a tab under the Hide row to switch. Drag a tab left or right to move it. With many tabs, use < and >, or All for the full list. Close a tab with its x or the middle mouse button: the editor always asks first. Reopen opens the last closed tab again (Ctrl+Shift+T). Save all saves every changed map after one question (Ctrl+Shift+S). Close all closes every map after one question.
 - **Stamps**: select a house or a camp, save it as a stamp, and put it down again on any map, also after a new start.
-- **Find text...**: search every dialogue and script of the game and its mods for a word or a name.
+- **Find text...**: search every dialogue, script and map of the game and its mods for a word or a name. Map hits open the map at the object.
 - **See the save first**: before **Save** writes the file, it lists the files and what changed since the last save.
 
 **Improved and fixed**
-- **Undo** keeps 200 steps, and every open map tab keeps its own steps. For every unsaved map tab the editor also keeps the last 10 steps on disk, so Undo works after a restart.
-- **Faster start**: the prototypes read from a game folder are kept in a cache file, so the next start reads them in one go. A change in the game folder or a mod makes a new cache.
+- **Undo** keeps 200 steps, and every open map tab keeps its own steps. For every unsaved map tab the editor also keeps the last 50 steps on disk, so Undo works after a restart.
+- **Faster start**: the prototypes read from a game folder are kept in a cache file, so the next start reads them in one go. What the editor learns from the maps — streets, road edges, ruins, caves, house styles, ground and encounter pieces — is kept there too. A change in the game folder or a mod makes a new cache.
 - **No lost work with tabs**: when the program closes, the editor now keeps every open map that has unsaved changes, not only the one on screen.
 - **Encounters in the World Map**: a new field for what the player reads. When you added or deleted an encounter, the game could show "Error" or the text of another encounter; now the texts stay with their encounters.
 - **New groups**: the check knows that the game cuts names after 28 letters.
@@ -47,7 +47,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 
 ### Game data and mods
-- **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes are kept in a cache file, so the next start is faster. (6.7)
+- **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes and what the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) are kept in a cache file, so the next start has them ready. (6.7)
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
 - **Fix-Boy recipes...**: for games with the EcCo mod, whose Fix-Boy lets the player craft things. See all its recipes by category, with the picture of what each one makes. Choose the item, how many, the components and tools (also "this one or that one"), the skills, the time it takes and what unlocks it. Make new recipes or copy one, and let an NPC teach a recipe in a dialogue. The button shows only when your game has the Fix-Boy. (6.4)
 - **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
@@ -65,7 +65,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Map view
 - **Move around the map**: zoom with the mouse wheel, drag to pan, **Fit** to see all of it, and switch between the three elevations.
 - **Hex grid and tile grid**: see the hexes that people walk on and the squares that hold the floor, each with its own opacity.
-- **Map tabs**: several maps open at once, as tabs under the Hide row. Click a tab to switch; drag a tab left or right to move it. Each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. (6.7)
+- **Map tabs**: several maps open at once, as tabs under the Hide row. Click a tab to switch; drag a tab left or right to move it. With many tabs, use < and >, or All for the full list. Each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. Reopen opens the last closed tab again (Ctrl+Shift+T); Save all saves every changed map after one question (Ctrl+Shift+S); Close all closes every map after one question. (6.7)
 - **Hide and show**: hide walls, roofs, objects or critters to work on what is under them. Show the things the game never draws: scroll blockers, wall blockers, exit grids and lights.
 - **Living critters**: people and animals on the map play their idle animation every few seconds, as in the game. (6.0)
 - **Follow the exits**: double click an exit grid, a ladder or stairs to open the map it leads to, at the place where the player arrives.
@@ -158,13 +158,13 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files
-- **Find text...**: search every dialogue `.MSG` and script `.INT` of the open game folder and its mods for a word or a name. Dialogue matches show the line number and text; click the file name to open its text. Script matches show the words around them. (6.7)
+- **Find text...**: search every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and the maps, for a word or a name. Dialogue matches show the line number and text; click the file name to open its text. Script matches show the words around them. Map matches find the map script and the names of the objects on the map; click one to open the map at that object. (6.7)
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
 ### Help and safety
 - **Help (F1)**: a manual inside the program, with an index of 10 chapters, over 60 how-to pages and a search. **F1** opens the page about the tool you are using.
 - **Tooltips**: hold the mouse over any button, tool, tab, switch or field to read what it does.
-- **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 10 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
+- **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 50 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
 - **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
 
 ### Not ready yet

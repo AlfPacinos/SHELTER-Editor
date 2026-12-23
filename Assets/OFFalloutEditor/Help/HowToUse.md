@@ -56,7 +56,7 @@ The editor needs the game's files to show the art and to know the objects.
 2. Go to the folder that holds `master.dat` (for example `D:\Games\Fallout 2`). Click a folder to go into it, **Up** to go back, or type the path and click **Go**.
 3. Click **Use this folder**.
 
-The editor remembers the folder. On the first start it also tries the usual places by itself. The first time, reading the prototypes takes a moment; after that the editor keeps them in a cache file and opens the same game folder faster. A change in the game folder or in a mod makes a new cache.
+The editor remembers the folder. On the first start it also tries the usual places by itself. The first time, reading the prototypes takes a moment; after that the editor keeps them in a cache file and opens the same game folder faster. What it learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too. A change in the game folder or in a mod makes a new cache.
 - Mods in `mods\mods_order.txt` are loaded too, in the game's order.
 - Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection and the Megamod work too: choose the folder with their `master.dat`. It can also be a folder with that name, with the unpacked files in it. An add-on without a `master.dat` must first be installed into the game it belongs to.
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
@@ -87,7 +87,7 @@ The buttons have short names. The full name of the tool, what it does and its se
 - The yellow hexagon under the mouse is the hex your next click acts on.
 
 ## Undo, save and unsaved changes {undo}
-- **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) take back the last 200 steps. Undo also covers the Hi-Res map edges. One drag, one house or one typed value is one step. Each open map tab has its own steps. When the editor keeps an unsaved map tab for the next start, it also keeps its last 10 undo steps, and Undo works again when the map comes back.
+- **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y or Ctrl+Shift+Z) take back the last 200 steps. Undo also covers the Hi-Res map edges. One drag, one house or one typed value is one step. Each open map tab has its own steps. When the editor keeps an unsaved map tab for the next start, it also keeps its last 50 undo steps, and Undo works again when the map comes back.
 - The **cave planner** and the **world map editor** have their own undo, with the same keys. A cave module you are editing has its own steps too; your map's steps come back when you close it.
 - The top bar says **unsaved** when the map has changes.
 - If Unity stops or closes with unsaved changes, the editor keeps a copy and opens it again next time. If that copy cannot be opened, for example because the game folder moved, it stays on disk and the editor says where. Choose the game folder again and the editor retries.
@@ -98,6 +98,10 @@ Several maps can be open at once. They show as tabs in the row under **Hide** an
 - **Open another map**: **New**, **Open Map...**, **Open from Game...** and a double click on an exit open the map in a new tab. The map on screen stays in its tab. An empty new map that was never changed makes room instead.
 - **Switch**: click a tab. Each tab keeps its own map, file, view, elevation, selection, undo steps and unsaved state. A `*` after the name means unsaved changes.
 - **Move a tab**: drag it left or right. It changes places with the tab you pass. The open map stays open.
+- **Many tabs**: the bar shows up to eight tabs. Click **<** and **>** to scroll, or **All** for a list of every open tab. The open tab always stays on screen.
+- **Reopen**: click **Reopen** (or press **Ctrl+Shift+T**) to open the last closed tab again, with its undo steps. The editor remembers the last ten closed tabs.
+- **Save all**: click **Save all** (or press **Ctrl+Shift+S**). The editor asks once and saves every open map with unsaved changes. A map with errors is shown and nothing is saved.
+- **Close all**: click **Close all**. The editor asks once, names the maps with unsaved changes and starts a new empty map.
 - **Close**: click the small **×** on the tab, or press the middle mouse button on it. The editor **always asks first**, also when the map is saved. The last tab starts a new empty map when it closes.
 - **Go back to the map first**: a cave module is closed by **< Back**, not by the tabs. Close a module before you switch or close its tab.
 - **Unsaved maps at the end**: when the editor closes, every tab with unsaved changes is kept and comes back next time.
@@ -147,13 +151,13 @@ Open the **Check** tab. **Problems** lists what is wrong, as **Error**, **Warnin
 
 It also walks the map from the player start, through doors, and warns when the start is blocked or no exit can be reached. Critters nobody can walk to are listed as a note: on many maps that is on purpose. Art past line 4096 of its list is a warning too, because maps cannot name it.
 
-## Find text in dialogues and scripts {findtext}
+## Find text in dialogues, scripts and maps {findtext}
 1. In the **Check** tab, click **Find text...**.
-2. Type a word or a name under **Text to find** and pick **Look in**: **Dialogues**, **Scripts**, or **Dialogues and scripts**.
+2. Type a word or a name under **Text to find** and pick **Look in**: **Dialogues**, **Scripts**, **Maps**, or a combined choice.
 3. Click **Find now**. The list shows each line that has it: the file name, and for a dialogue the line number and the text.
-4. Click the file name of a dialogue to open its text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around the match.
+4. Click the file name of a dialogue to open its text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around the match. With **Maps**, click the map name to open the map and go to the object.
 
-The search goes through every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and shows at most 200 lines. Type at least 2 characters.
+The search goes through every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and through every map: its name, its map script and the names of the objects placed on it. It shows at most 200 lines. Type at least 2 characters.
 
 ## Test your map in the game {testgame}
 **Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall.

@@ -100,7 +100,12 @@ namespace OFFalloutEditor
 
         private void EnsureGroundLibrary()
         {
-            if (groundLibrary == null && gameFs != null && protos != null) groundLibrary = GroundLibrary.Learn(gameFs, protos);
+            if (groundLibrary != null || gameFs == null || protos == null) return;
+            if (!LearnCache.TryLoad("groundlibrary", gameFs, out groundLibrary))
+            {
+                groundLibrary = GroundLibrary.Learn(gameFs, protos);
+                LearnCache.Save("groundlibrary", gameFs, groundLibrary);
+            }
         }
 
         /// <summary>The new floor for the chosen template, or null with the reason in the status line.</summary>

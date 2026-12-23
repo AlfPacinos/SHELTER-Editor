@@ -28,7 +28,11 @@ namespace OFFalloutEditor
         private void EnsureTileBlend()
         {
             if (tileBlend != null || gameFs == null || protos == null) return;
-            tileBlend = TileBlend.Learn(gameFs, protos);
+            if (!LearnCache.TryLoad("tileblend", gameFs, out tileBlend))
+            {
+                tileBlend = TileBlend.Learn(gameFs, protos);
+                LearnCache.Save("tileblend", gameFs, tileBlend);
+            }
             ApplyRoadTilesets();
             roadKinds = tileBlend.BrushKinds();
             if (!roadKinds.Contains(roadKind)) roadKind = roadKinds.FirstOrDefault() ?? "";

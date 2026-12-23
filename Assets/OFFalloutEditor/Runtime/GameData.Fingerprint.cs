@@ -49,6 +49,8 @@ namespace OFFalloutEditor
                 files.Sort(StringComparer.OrdinalIgnoreCase);
                 foreach (string file in files)
                 {
+                    // The editor's own list of files written by Test in Game changes when the editor writes, not the game data.
+                    if (string.Equals(Path.GetFileName(file), "ofeditor_test_files.txt", StringComparison.OrdinalIgnoreCase)) continue;
                     try
                     {
                         var info = new FileInfo(file);
