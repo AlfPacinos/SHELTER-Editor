@@ -97,8 +97,11 @@ namespace OFFalloutEditor
             int[] places = questBook.Places.Keys.ToArray();
             GUILayout.BeginHorizontal();
             GUILayout.Label("Listed under", GUILayout.Width(fieldLabelWidth));
-            int at = Pick("qplace", Math.Max(0, Array.IndexOf(places, q.Location)), questBook.Places.Values.ToArray(), 0);
+            string[] placeNames = questBook.Places.Values.ToArray();
+            int at = Math.Max(0, Array.IndexOf(places, q.Location));
+            if (places.Length > 0) PickRow("qplace", placeNames[at], 0); else GUILayout.Label("(none)", miniStyle);
             GUILayout.EndHorizontal();
+            at = PickList("qplace", at, placeNames);
             if (places.Length > 0 && places[at] != q.Location) { q.Location = places[at]; questsDirty = true; }
             GUILayout.Label("Variable: " + q.Gvar + "  " + gameNames.Global(q.Gvar), boldStyle);
             int gvar = RefEditor(CondKind.GlobalVar, q.Gvar, "qgvar");

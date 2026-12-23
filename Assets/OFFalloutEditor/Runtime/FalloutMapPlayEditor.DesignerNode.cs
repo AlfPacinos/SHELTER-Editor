@@ -49,10 +49,12 @@ namespace OFFalloutEditor
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("Go to", GUILayout.Width(50));
                 string[] titles = new[] { "[End dialogue]" }.Concat(graph.Nodes.Select(o => o.Title)).ToArray();
-                int now = graph.Nodes.FindIndex(o => o.Id == s.Node) + 1, pick = Pick("route" + i, now, titles, 0);
-                if (pick != now) { s.Node = pick == 0 ? -1 : graph.Nodes[pick - 1].Id; graphDirty = true; }
+                int now = graph.Nodes.FindIndex(o => o.Id == s.Node) + 1;
+                PickRow("route" + i, titles[now], 0);
                 if (GUILayout.Button(Tip("x", "Delete rule"), GUILayout.Width(24))) { n.Routes.RemoveAt(i); graphDirty = true; GUIUtility.ExitGUI(); }
                 GUILayout.EndHorizontal();
+                int pick = PickList("route" + i, now, titles);
+                if (pick != now) { s.Node = pick == 0 ? -1 : graph.Nodes[pick - 1].Id; graphDirty = true; }
                 DrawConditions(s.Conditions, "route" + i);
                 GUILayout.EndVertical();
             }

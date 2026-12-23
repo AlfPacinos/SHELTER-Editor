@@ -17,10 +17,16 @@ namespace OFFalloutEditor
         {
             if (options == null || options.Length == 0) { GUILayout.Label("(none)", miniStyle); return index; }
             index = Mathf.Clamp(index, 0, options.Length - 1);
-            GUIContent shown = Tip(options[index], "Pick:" + (key.StartsWith("start") ? "start" : key.StartsWith("route") ? "route" : key.StartsWith("wm") ? "wm" : key.StartsWith("enc") ? "enc" : key));
+            PickRow(key, options[index], width);
+            return PickList(key, index, options);
+        }
+
+        /// <summary>The button of a list, for a row with other things in it. PickList then goes after the row: inside it, long names are cut off.</summary>
+        private void PickRow(string key, string text, float width)
+        {
+            GUIContent shown = Tip(text, "Pick:" + (key.StartsWith("start") ? "start" : key.StartsWith("route") ? "route" : key.StartsWith("wm") ? "wm" : key.StartsWith("enc") ? "enc" : key));
             bool clicked = width > 0 ? GUILayout.Button(shown, GUILayout.Width(width)) : GUILayout.Button(shown);
             if (clicked) openChoiceKey = openChoiceKey == key ? null : key;
-            return PickList(key, index, options);
         }
 
         /// <summary>The first half of Pick, for a button in a narrow place: PickList draws its list on a row of its own.</summary>

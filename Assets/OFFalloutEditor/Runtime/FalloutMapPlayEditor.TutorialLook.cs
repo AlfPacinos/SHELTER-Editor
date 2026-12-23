@@ -66,6 +66,7 @@ namespace OFFalloutEditor
                 case "contents": return contentsSeen;
                 case "stamped": return stampsSaved;
                 case "tabbed": return tabSwitches;
+                case "reopened": return tabReopens;
                 case "found": return findsDone;
                 case "start": return map == null ? 0 : map.EnteringTile;
                 case "levels": return map == null ? 0 : map.PresentElevations().Length;

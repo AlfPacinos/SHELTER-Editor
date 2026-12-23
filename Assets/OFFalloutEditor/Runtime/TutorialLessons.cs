@@ -134,8 +134,12 @@ namespace OFFalloutEditor
                         "Click *Show me*. Choose another map in the list on the left and click it twice.",
                         "Above the map, in the line that begins with *Maps:*, there are two tabs now.",
                         "To change their order, hold the left mouse button on a tab and pull it left or right, past the other one.",
-                        "With many maps, the tabs *<* and *>* scroll the line, and *All* lists every open map. *Reopen* (Ctrl+Shift+T) opens the last closed map again. *Save all* (Ctrl+Shift+S) saves every changed map after one question, and *Close all* closes every map after one question.",
-                        "Click the tab of your first map to go back to it. The *×* on a tab closes that map, and always asks first.")),
+                        "Click the tab of your first map to go back to it. The *×* on a tab closes that map, and always asks first."),
+                    new TutorialStep("Closed the wrong map?", "The last ten closed maps can come back, with their undo steps.", "map", "reopened", StepRule.Up).Do(
+                        "*Save all* at the right of the tabs (Ctrl+Shift+S) saves every changed map after one question, and *Close all* closes them all.",
+                        "Click *Show me* to see the map. When the tabs do not fit, *<* and *>* move them, and *All* lists every open map.",
+                        "Click the *×* on a tab, then *OK*. The map is closed.",
+                        "Click *Reopen* (Ctrl+Shift+T). The map is back.")),
 
                 new TutorialLesson("town", "Streets, walls and ruins", "Ground, roads, city streets, rooms and broken buildings.", "street",
                     Folder(), Empty(), Ground(),

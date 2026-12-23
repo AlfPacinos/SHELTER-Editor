@@ -19,6 +19,9 @@ namespace OFFalloutEditor
                 TestContents(db, new GameArt(fs));
                 TestTabRecovery(db, new GameArt(fs));
                 TestTabMouse(db, new GameArt(fs));
+                TestManyTabs(db, new GameArt(fs));
+                TestFindInMaps(fs, db, new GameArt(fs));
+                TestLearnCache(fs, db);
             }
         }
 

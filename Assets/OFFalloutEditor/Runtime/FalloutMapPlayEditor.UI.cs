@@ -75,6 +75,7 @@ namespace OFFalloutEditor
             DrawCanvasArea();
             KeepTip(); GUILayout.EndArea();
             DrawContents(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
+            DrawTabList(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
         }
 
         private const float TopBarHeight = 66f;

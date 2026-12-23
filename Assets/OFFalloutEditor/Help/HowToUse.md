@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.7.12**.
+This is version **0.6.7.14**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -98,7 +98,7 @@ Several maps can be open at once. They show as tabs in the row under **Hide** an
 - **Open another map**: **New**, **Open Map...**, **Open from Game...** and a double click on an exit open the map in a new tab. The map on screen stays in its tab. An empty new map that was never changed makes room instead.
 - **Switch**: click a tab. Each tab keeps its own map, file, view, elevation, selection, undo steps and unsaved state. A `*` after the name means unsaved changes.
 - **Move a tab**: drag it left or right. It changes places with the tab you pass. The open map stays open.
-- **Many tabs**: the bar shows up to eight tabs. Click **<** and **>** to scroll, or **All** for a list of every open tab. The open tab always stays on screen.
+- **Many tabs**: the bar shows as many tabs as fit. When there are more, click **<** and **>** to scroll, or **All** for a list of every open tab. When you switch to a map, its tab comes on screen.
 - **Reopen**: click **Reopen** (or press **Ctrl+Shift+T**) to open the last closed tab again, with its undo steps. The editor remembers the last ten closed tabs.
 - **Save all**: click **Save all** (or press **Ctrl+Shift+S**). The editor asks once and saves every open map with unsaved changes. A map with errors is shown and nothing is saved.
 - **Close all**: click **Close all**. The editor asks once, names the maps with unsaved changes and starts a new empty map.

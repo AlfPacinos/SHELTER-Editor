@@ -58,10 +58,13 @@ namespace OFFalloutEditor
                 GUILayout.BeginVertical(boxStyle);
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("Rule " + (i + 1) + ": open at", GUILayout.Width(121));
-                int pick = Pick("start" + i, graph.Nodes.FindIndex(n => n.Id == s.Node), graph.Nodes.Select(n => n.Title).ToArray(), 160);
-                if (pick >= 0 && pick < graph.Nodes.Count && graph.Nodes[pick].Id != s.Node) { s.Node = graph.Nodes[pick].Id; graphDirty = true; }
+                string[] titles = graph.Nodes.Select(n => n.Title).ToArray();
+                int pick = Mathf.Max(0, graph.Nodes.FindIndex(n => n.Id == s.Node));
+                if (titles.Length > 0) PickRow("start" + i, titles[pick], 160); else GUILayout.Label("(none)", miniStyle);
                 if (GUILayout.Button(Tip("x"), GUILayout.Width(24))) { graph.Starts.RemoveAt(i); graphDirty = true; GUILayout.EndHorizontal(); GUILayout.EndVertical(); GUIUtility.ExitGUI(); break; }
                 GUILayout.EndHorizontal();
+                pick = PickList("start" + i, pick, titles);
+                if (pick < graph.Nodes.Count && graph.Nodes[pick].Id != s.Node) { s.Node = graph.Nodes[pick].Id; graphDirty = true; }
                 DrawConditions(s.Conditions, "start" + i);
                 GUILayout.EndVertical();
             }

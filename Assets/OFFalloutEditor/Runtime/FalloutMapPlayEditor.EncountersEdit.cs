@@ -89,11 +89,12 @@ namespace OFFalloutEditor
             GUILayout.Label(label, GUILayout.Width(60));
             int at = Array.FindIndex(names, n => n.Equals(now, StringComparison.OrdinalIgnoreCase));
             string[] shown = new[] { now.Length == 0 ? "(choose)" : "(" + now + ")" }.Concat(names).ToArray();
-            int to = Pick(key, at + 1, shown, 0);
+            PickRow(key, shown[at + 1], 0);
             GUI.enabled = at >= 0;
             if (GUILayout.Button(Tip("Edit...", "Edit group"), GUILayout.Width(64))) { editGroup = encounters.Groups[at]; GUIUtility.ExitGUI(); }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
+            int to = PickList(key, at + 1, shown);
             if (GUILayout.Button(Tip("New group...", "New group")))
             {
                 string name = encounters.FreeName("My_Group", names);

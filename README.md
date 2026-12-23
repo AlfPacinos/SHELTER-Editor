@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.7.12**
+**Version 0.6.7.14**
 
 ## About
 
@@ -12,9 +12,9 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.7.12-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.7.14-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.7.12
+## What's new in 0.6.7.14
 
 **New**
 - **Encounter planner**: make new maps for random encounters from whole pieces of the game's own: tent camps, farms, corrals, gardens, forests, coasts, mountains and ruined cities. The picture is the real map. Drag the tents and houses where you want them, paint the forest, and turn it into a map with one click.
@@ -28,9 +28,10 @@ Windows: get **SHELTER-0.6.7.12-windows.zip** from the [releases page](https://g
 
 **Improved and fixed**
 - **Undo** keeps 200 steps, and every open map tab keeps its own steps. For every unsaved map tab the editor also keeps the last 50 steps on disk, so Undo works after a restart.
-- **Faster start**: the prototypes read from a game folder are kept in a cache file, so the next start reads them in one go. What the editor learns from the maps — streets, road edges, ruins, caves, house styles, ground and encounter pieces — is kept there too. A change in the game folder or a mod makes a new cache.
+- **Faster start**: the prototypes read from a game folder are kept in a cache file, so the next start reads them in one go. What the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too. A change in the game folder or a mod makes a new cache.
 - **No lost work with tabs**: when the program closes, the editor now keeps every open map that has unsaved changes, not only the one on screen.
 - **Encounters in the World Map**: a new field for what the player reads. When you added or deleted an encounter, the game could show "Error" or the text of another encounter; now the texts stay with their encounters.
+- **Long lists**: the lists of groups, quest places and dialogue nodes open at full width, so the names are no longer cut off.
 - **New groups**: the check knows that the game cuts names after 28 letters.
 
 Everything the editor does is in the full list under **Features** below.

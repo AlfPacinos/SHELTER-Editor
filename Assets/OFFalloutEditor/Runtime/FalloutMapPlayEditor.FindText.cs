@@ -14,7 +14,7 @@ namespace OFFalloutEditor
         private int findKind;
         private bool findCut;
         private int findsDone;
-        private List<(string where, string line, int tile, int elevation)> findHits = new List<(string, string, int, int)>();
+        private List<(string where, string line, int tile, int elevation, int pid)> findHits = new List<(string, string, int, int, int)>();
         private Vector2 findScroll;
         private const int FindMost = 200;
 
@@ -47,7 +47,7 @@ namespace OFFalloutEditor
                         int at = text.IndexOf(term, StringComparison.OrdinalIgnoreCase);
                         if (at < 0) continue;
                         if (++hits > FindMost) { findCut = true; break; }
-                        findHits.Add((doc.Name, "{" + e.Id + "} " + Around(text, at, term.Length), -1, 0));
+                        findHits.Add((doc.Name, "{" + e.Id + "} " + Around(text, at, term.Length), -1, 0, 0));
                     }
                     if (findCut) break;
                 }
@@ -61,7 +61,7 @@ namespace OFFalloutEditor
                         int at = run.IndexOf(term, StringComparison.OrdinalIgnoreCase);
                         if (at < 0) continue;
                         if (++hits > FindMost) { findCut = true; break; }
-                        findHits.Add((script + ".int", Around(run, at, term.Length), -1, 0));
+                        findHits.Add((script + ".int", Around(run, at, term.Length), -1, 0, 0));
                     }
                     if (findCut) break;
                 }
@@ -72,13 +72,11 @@ namespace OFFalloutEditor
         /// <summary>Looks in every map of the game for the map script, and for the names of the objects on it.</summary>
         private void FindInMaps(string term, ref int hits)
         {
-            List<string> names = gameMapNames ?? (gameMapNames = gameFs.ListMapNames());
-            foreach (string name in names)
+            foreach (string name in gameFs.ListMapNames())
             {
-                if (hits >= FindMost) { findCut = true; break; }
                 string mapName = name.ToUpperInvariant();
                 if (mapName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
-                    AddFindHit(mapName, "map name", -1, 0, ref hits);
+                    AddFindHit(mapName, "map name", -1, 0, 0, ref hits);
                 byte[] data;
                 FalloutMap m;
                 try { data = gameFs.ReadMapForEdit(name); m = data == null ? null : FalloutMapIO.ReadBytes(data, protos.SubtypeOf); }
@@ -88,24 +86,38 @@ namespace OFFalloutEditor
                 {
                     string script = protos.ScriptNames[m.ScriptIndex] ?? "";
                     if (script.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
-                        AddFindHit(mapName, "map script: " + script, -1, 0, ref hits);
+                        AddFindHit(mapName, "map script: " + script, -1, 0, 0, ref hits);
                 }
                 for (int e = 0; e < m.Objects.Length && !findCut; e++)
                     foreach (MapObject o in m.Objects[e])
                     {
                         if (o == null || protos == null || !protos.TryGet(o.Pid, out ProtoInfo p) || string.IsNullOrEmpty(p.Name)) continue;
                         if (p.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                        AddFindHit(mapName, p.Name + " (elevation " + e + ")", o.Tile, e, ref hits);
+                        AddFindHit(mapName, p.Name + " (elevation " + e + ")", o.Tile, e, o.Pid, ref hits);
                         if (findCut) break;
                     }
                 if (findCut) break;
             }
         }
 
-        private void AddFindHit(string where, string line, int tile, int elevation, ref int hits)
+        private void AddFindHit(string where, string line, int tile, int elevation, int pid, ref int hits)
         {
             if (++hits > FindMost) { findCut = true; hits = FindMost + 1; return; }
-            findHits.Add((where, line, tile, elevation));
+            findHits.Add((where, line, tile, elevation, pid));
+        }
+
+        /// <summary>Opens the map of a hit and selects the object that was found, not another one on the same hex.</summary>
+        private void ShowFound(string name, int tile, int elevation, int pid)
+        {
+            FalloutMap before = map;
+            OpenFromGame(name);
+            if (map == before || tile < 0 || !map.HasElevation(elevation)) return;
+            activeElevation = elevation;
+            selectedObject = map.Objects[elevation].FirstOrDefault(o => o.Tile == tile && o.Pid == pid);
+            pendingTab = SideTab.Objects;
+            hasPendingTab = true;
+            canvas.CenterOnHex(tile);
+            RefreshCanvas();
         }
 
         /// <summary>The match with a few words on each side.</summary>
@@ -151,11 +163,11 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(new Rect(sideW + 4f, top, UiWidth - sideW - 4f, UiHeight - top), panelStyle);
             findScroll = GUILayout.BeginScrollView(findScroll);
             string picked = null;
-            int pickedTile = -1, pickedElevation = 0;
+            int pickedTile = -1, pickedElevation = 0, pickedPid = 0;
             foreach (var hit in findHits)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(hit.where, GUILayout.Width(150))) { picked = hit.where; pickedTile = hit.tile; pickedElevation = hit.elevation; }
+                if (GUILayout.Button(hit.where, GUILayout.Width(150))) { picked = hit.where; pickedTile = hit.tile; pickedElevation = hit.elevation; pickedPid = hit.pid; }
                 GUILayout.Label(hit.line, wrapStyle);
                 GUILayout.EndHorizontal();
             }
@@ -173,14 +185,7 @@ namespace OFFalloutEditor
                 else if (picked.EndsWith(".MAP", StringComparison.OrdinalIgnoreCase))
                 {
                     findOpen = false;
-                    OpenFromGame(picked);
-                    if (pickedTile >= 0 && map != null)
-                    {
-                        if (pickedElevation >= 0 && pickedElevation < MapConstants.ElevationCount) activeElevation = pickedElevation;
-                        selectedObject = map.AllTopLevelObjects().FirstOrDefault(o => o.Tile == pickedTile);
-                        canvas.CenterOnHex(pickedTile);
-                        RefreshCanvas();
-                    }
+                    ShowFound(picked, pickedTile, pickedElevation, pickedPid);
                 }
                 GUIUtility.ExitGUI();
             }

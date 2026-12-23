@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.7.12**.
+This is the manual of version **0.6.7.14**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -30,7 +30,7 @@ The editor has a toolbar at the top, a side panel on the left and the map canvas
 
 ## 2. Load the game folder
 
-The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives. The first read of a game folder is kept in a cache file (`Cache` in the editor's data folder), so the next start reads the prototypes in one go. What the editor learns from the game maps — streets, road edges, ruins, caves, house styles, ground and encounter pieces — is kept there too, so those tools are ready after the first read. A change in the game folder or in a mod makes a new cache file.
+The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives. The first read of a game folder is kept in a cache file (`Cache` in the editor's data folder), so the next start reads the prototypes in one go. What the editor learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too, so those tools are ready after the first read. A change in the game folder or in a mod makes a new cache file.
 
 1. Click **Game Folder...** in the toolbar.
 2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`).
@@ -95,7 +95,7 @@ Several maps can be open at once. Each map shows as a tab in the row under **Hid
 - **New**, **Open Map...**, **Open from Game...** and a double click on an exit open the map in a new tab. An empty new map that was never changed makes room instead.
 - Click a tab to switch to that map. Each tab keeps its own file, view, elevation, selection, undo steps and unsaved state. A `*` after the name means unsaved changes.
 - Drag a tab left or right to move it. It changes places with the tab you pass. The open map stays open.
-- The tab bar shows up to eight tabs. Use **<** and **>** to scroll through them when more are open. **All** opens a list of every open tab; click one to switch to it. The tab that is open is always on screen.
+- The tab bar shows as many tabs as fit. When there are more, **<** and **>** appear and scroll through them. **All** opens a list of every open tab; click one to switch to it. When you switch to a map, its tab comes on screen.
 - **Reopen** (or **Ctrl+Shift+T**) opens the last closed tab again, at its old place, with its undo steps. The editor remembers the last ten closed tabs.
 - **Save all** (or **Ctrl+Shift+S**) saves every open map that has unsaved changes and asks once. If an open map has errors, that map is shown and nothing is saved. A new map with no file yet is saved first with Save As.
 - **Close all** closes every open map after one question, names the maps with unsaved changes, and starts a new empty map.

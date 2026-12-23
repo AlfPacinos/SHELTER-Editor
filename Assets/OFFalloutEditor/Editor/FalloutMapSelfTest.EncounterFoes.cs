@@ -97,6 +97,7 @@ namespace OFFalloutEditor
                         Check(there && rest && saved && changed && gone, "Encounters: a map with its own enemies is written for the picked areas only, changes and goes (" + there + " " + rest + " " + saved + " " + changed + " " + gone + ") " + hand.Status);
                     }
                     TestSaid(fs);
+                    TestListRows();
                 }
             }
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
@@ -116,6 +117,27 @@ namespace OFFalloutEditor
             b.Save(fs);
             EncounterBook now = EncounterBook.Load(fs);
             Check(string.Join("|", now.TableOf(name).Lines.Select(l => l.Said)) == rest && string.Join("|", now.TableOf(other.Name).Lines.Select(l => l.Said)) == others, "Encounters: what the player reads stays with its encounter when one before it goes");
+        }
+
+        /// <summary>A list that opens inside a row is squeezed by the things beside it, and its names are cut off.</summary>
+        private static void TestListRows()
+        {
+            string dir = Path.Combine(UnityEngine.Application.dataPath, "OFFalloutEditor", "Runtime");
+            // Short words only: these still fit.
+            string[] fit = { "\"dayface\"", "\"encoften\" + i", "k + \"op\"", "\"pickind\"" };
+            var wrong = new List<string>();
+            foreach (string file in Directory.GetFiles(dir, "FalloutMapPlayEditor*.cs"))
+            {
+                int row = 0;
+                foreach (string line in File.ReadAllLines(file))
+                {
+                    if (line.StartsWith("        private ") || line.StartsWith("        public ")) row = 0;
+                    if (line.Contains("GUILayout.BeginHorizontal(")) row++;
+                    if (row > 0 && System.Text.RegularExpressions.Regex.IsMatch(line, @"\b(Pick|PickList)\((""|k|key)") && !fit.Any(f => line.Contains("Pick(" + f))) wrong.Add(Path.GetFileName(file) + ": " + line.Trim());
+                    if (line.Contains("GUILayout.EndHorizontal(") && !line.Contains("ExitGUI") && row > 0) row--;
+                }
+            }
+            Check(wrong.Count == 0, "Lists: one with long names opens under its row, not squeezed inside it" + (wrong.Count > 0 ? " WRONG: " + string.Join("; ", wrong) : ""));
         }
     }
 }
