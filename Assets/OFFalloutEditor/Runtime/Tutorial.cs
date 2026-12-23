@@ -54,7 +54,7 @@ namespace OFFalloutEditor
         /// <summary>Changes when another map or dialogue is opened: numbers of the old one say nothing about it.</summary>
         public const string MapKey = "map";
         /// <summary>These count what happened, on any map. Opening a map is one of them, so another map never starts them again.</summary>
-        private static readonly string[] Events = { "made", "tested", "undone", "moved", "caves", "copied", "linked", "stamped", "tabbed", "found" };
+        private static readonly string[] Events = { "made", "tested", "undone", "moved", "caves", "copied", "linked", "contents", "stamped", "tabbed", "found" };
         /// <summary>Things on the map that also count when they are made before their step comes.</summary>
         private static readonly string[] Early = { "walls", "doors", "people", "start", "exits", "ladders" };
 

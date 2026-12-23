@@ -75,9 +75,11 @@ namespace OFFalloutEditor
             if (charactersOpen) return "characters";
             if (moduleEdit != null || (cavePlannerOpen && caveModulesOpen)) return "cavemodules";
             if (cavePlannerOpen) return "caveplanner";
+            if (encounterOpen) return "encounterplanner";
             if (linkPickOpen) return "connect";
             if (designerOpen) return "dialogue";
             if (questEditorOpen) return "quests";
+            if (contentsOpen) return "containers";
             if (groundOpen && tab == SideTab.Build && tool == ToolMode.Select) return "groundfill";
             switch (tool)
             {
@@ -135,7 +137,7 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
-            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
+            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
             if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen || findOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();

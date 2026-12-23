@@ -35,7 +35,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Type part of an item name to list matching items with their weight and price; click one to add it.</summary>
-        private void DrawAddItemSearch()
+        private void DrawAddItemSearch(MapObject owner)
         {
             if (protos == null) return;
             GUILayout.BeginHorizontal();
@@ -49,9 +49,9 @@ namespace OFFalloutEditor
             foreach (ProtoInfo p in protos.Catalog.Where(p => PidUtil.TypeOf(p.Pid) == (int)ObjectType.Item && (p.Name ?? "").ToLowerInvariant().Contains(s)).Take(10))
             {
                 if (!GUILayout.Button(p.Name + "   " + p.Weight + " lb, value " + p.Cost + "  [" + p.SubtypeName + "]")) continue;
-                MapObjectFactory.AddInventoryItem(map, selectedObject, p, addItemCount);
+                MapObjectFactory.AddInventoryItem(map, owner, p, addItemCount);
                 MarkDirty();
-                statusMessage = "Added " + addItemCount + " x " + p.Name + " to object " + selectedObject.Id + ".";
+                statusMessage = "Added " + addItemCount + " x " + p.Name + " to " + ObjectName(owner) + " (id " + owner.Id + ").";
             }
         }
     }

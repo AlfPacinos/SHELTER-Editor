@@ -28,6 +28,7 @@ namespace OFFalloutEditor
         {
             ResetRuins();
             ResetGround();
+            ResetEncounterPlanner();
             caveBrushData = null;
             ResetCaveModules();
             ClearMouthPreviews();

@@ -9,6 +9,10 @@ namespace OFFalloutEditor
     {
         public int Chance = 10, Min = 1, Max = 3, Min2 = 1, Max2 = 3;
         public string Group = "", With = "";
+        /// <summary>The map it always happens on, by its lookup name in maps.txt; empty takes one of the terrain.</summary>
+        public string Map = "";
+        /// <summary>What the player reads after "You encounter:". It is in worldmap.msg, by the place of the line. Null: no text is there.</summary>
+        public string Said;
         /// <summary>0: they do nothing; 1: they attack the player; 2: they fight the group in With.</summary>
         public int Does = 1;
         /// <summary>Levels of the player, 0 for no limit. From and to are both included.</summary>
@@ -19,7 +23,7 @@ namespace OFFalloutEditor
         /// <summary>The text when it says more than these fields can; then the fields do not count.</summary>
         public string Raw;
 
-        private static readonly Regex Whole = new Regex(@"^chance:(\d+)%,\s*enc:\s*(?:\((\d+)-(\d+)\)\s*)?(\S+?)(?:\s+(ambush)\s+player|\s+(fighting)\s+(?:\((\d+)-(\d+)\)\s*)?(\S+?))?\s*(?:,\s*(if\s*\(.*\)))?\s*,?\s*$", RegexOptions.IgnoreCase);
+        private static readonly Regex Whole = new Regex(@"^chance:(\d+)%,\s*(?:map:\s*(?<map>[^,]+?)\s*,\s*)?enc:\s*(?:\((\d+)-(\d+)\)\s*)?(\S+?)(?:\s+(ambush)\s+player|\s+(fighting)\s+(?:\((\d+)-(\d+)\)\s*)?(\S+?))?\s*(?:,\s*(if\s*\(.*\)))?\s*,?\s*$", RegexOptions.IgnoreCase);
         private static readonly Regex When = new Regex(@"^if\s*\(\s*(player\(level\)|global\((\d+)\))\s*([<>])\s*(-?\d+)\s*\)$", RegexOptions.IgnoreCase);
 
         public static EncounterLine Read(string text)
@@ -27,7 +31,7 @@ namespace OFFalloutEditor
             var e = new EncounterLine { Raw = text };
             Match m = Whole.Match(text);
             if (!m.Success || m.Groups[9].Value.ToLowerInvariant() == "player") return e;
-            var r = new EncounterLine { Chance = int.Parse(m.Groups[1].Value), Group = m.Groups[4].Value, Does = m.Groups[5].Success ? 1 : m.Groups[6].Success ? 2 : 0, With = m.Groups[9].Value };
+            var r = new EncounterLine { Chance = int.Parse(m.Groups[1].Value), Group = m.Groups[4].Value, Does = m.Groups[5].Success ? 1 : m.Groups[6].Success ? 2 : 0, With = m.Groups[9].Value, Map = m.Groups["map"].Value };
             void Count(Group a, Group b, out int least, out int most) { least = a.Success ? int.Parse(a.Value) : 1; most = b.Success ? int.Parse(b.Value) : 1; }
             Count(m.Groups[2], m.Groups[3], out r.Min, out r.Max);
             Count(m.Groups[7], m.Groups[8], out r.Min2, out r.Max2);
@@ -48,7 +52,7 @@ namespace OFFalloutEditor
         public string Write()
         {
             if (Raw != null) return Raw;
-            string s = "Chance:" + Chance + "%,Enc:(" + Min + "-" + Max + ") " + Group + (Does == 1 ? " AMBUSH Player" : Does == 2 ? " FIGHTING (" + Min2 + "-" + Max2 + ") " + With : "");
+            string s = "Chance:" + Chance + "%," + (Map.Length > 0 ? "Map:" + Map + "," : "") + "Enc:(" + Min + "-" + Max + ") " + Group + (Does == 1 ? " AMBUSH Player" : Does == 2 ? " FIGHTING (" + Min2 + "-" + Max2 + ") " + With : "");
             var when = new List<string>();
             if (Global >= 0) when.Add("If(Global(" + Global + (Below ? ") < " : ") > ") + Above + ")");
             if (LevelFrom > 0) when.Add("If(Player(Level) > " + (LevelFrom - 1) + ")");

@@ -19,7 +19,7 @@ namespace OFFalloutEditor
             if (helpOpen || modsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen || charactersOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen) return false;
             if (designerOpen) corner = new Vector2(graphArea.xMax, graphArea.y);
             else if (worldMapOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), TopBarHeight - 24f);
-            else if (cavePlannerOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.28f, 280f, 420f), TopBarHeight - 24f);
+            else if (cavePlannerOpen || encounterOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.28f, 280f, 420f), TopBarHeight - 24f);
             else corner = new Vector2(UiWidth, TopBarHeight + (showGameDetails ? 64f : 0f) + lastCanvasRect.y);
             return true;
         }

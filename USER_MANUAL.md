@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.7.5**.
+This is the manual of version **0.6.7.12**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -20,7 +20,7 @@ The editor opens with the **Start screen**: the program's name and version, the 
 
 - **Back to <map> (not saved)** — go on with a map that was not saved when the editor last closed. It shows only when there is one.
 - **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
-- **Tutorial** — 13 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art and mods. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, **-** folds it. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
+- **Tutorial** — 14 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art and mods. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, **-** folds it. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
 - **New map**, **Open a map file...**, **Open one of the game's maps...**, **World map** and **How to use the editor** — the same as the toolbar buttons. The game's maps and the world map need a game folder.
 - **Choose the folder...** or **Change folder...** — the same as **Game Folder...**.
 - **Go to the editor**, or **Esc** — close the screen.
@@ -238,7 +238,9 @@ A storage container is a Fallout container prototype (an Item prototype with sub
 3. To place it by hand instead, click **Pick for placing** and click the canvas.
 4. **Storage containers on elevation N** lists the containers on the active elevation. Click one to select it.
 
-Select a container (or a critter) to see what is inside it:
+**Double-click** a container or a critter on the map with the **Select** tool to open the **Contents** window: a picture, the count, the weight and the value of each item. Change a count, **Remove** an item, or type a name at **Add item**. **Open** looks into a bag or box inside. The window follows the object you select; **×** or **Esc** closes it. **Contents...** in the Objects tab opens it too.
+
+Or select it to see what is inside in the Objects tab:
 
 - Each stack shows its count, its name and its weight (per item and for the stack). Type a new count in the box to change how many there are.
 - The line under the title shows the total weight and value, and for containers the volume used against how much the container holds (for example **volume 40 of 500**). Over the limit, the game may not show every item.
@@ -435,9 +437,20 @@ Click **World Map** in the top bar to edit the locations of the Fallout 2 world 
 
 The file uses the `{id}{sound}{text}` format with CRLF line ends. The editor keeps comment lines that start with `#`, empty lines and the original line wrapping: a file you open and save without changes stays the same byte for byte. A message you change is written on one line. Comments above a line you remove are removed with it.
 
-## 11. Map generator
+## 11. Encounter planner
 
-The map generator is not ready yet, so it is not in this version. Work on it continues on the `feature/map-generator` branch.
+**Encounter planner...** (Build tab, group **Build**; **New encounter map...** on the start screen) makes a new map for random encounters from whole pieces of the encounter maps of the open game. It is for Fallout 2 only.
+
+- **Terrain** (Desert, Mountain, Ocean, City, as in `data\worldmap.txt`) and **Frame of** (the map that gives the exits, black covers, scroll blockers, cliff or shore; **Any** takes one of them).
+- **Plan seed**, **Lots**, **Small things**, **Forest, %** and **Rough ground, %**; for a city also **Streets** and **Ruins**. The picture is the real map and changes at once. The same settings and seed give the same plan. **New plan** takes another seed.
+- **Move** (drag lots, small things and the player's start; right click removes), **Place** (pick a picture under **Kind of lot**, then click the map), **Forest** and **Clear forest** with a **Size**. **Undo plan** and **Redo plan** go back and forth. After a change by hand, the settings wait for **Plan again with these settings**.
+- The mouse wheel zooms at the mouse, as do **Zoom -** and **Zoom +**. The middle button moves the view; with **Move**, dragging empty ground does too. **Fit** shows the whole map.
+- **Enemies** (beside **Land**): **Add a group** sets who comes, how many, what they do, the chance, the level and what the player reads. **Pick areas on the world map...** chooses the squares. **Put them on the map yourself** places single people or animals of a group with the tool **Enemy**: they get the weapon, the things, the script and the team that the group has in `data\worldmap.txt`.
+- **New map name** and **Make this map**: the map opens in the editor. It has one elevation, the map script of the terrain, and a sealed border: the player can only leave over the exit grids.
+
+**Random encounters** (Map tab), **With its own enemies**: **Add this encounter to the game** writes the encounter for the open, saved map. It goes as a line with `Map:` in the encounter tables of the picked squares in `data\worldmap.txt`. A table that other squares use too is copied first, so nothing changes for them. The text after "You encounter:" goes in `text\english\game\worldmap.msg`. **Change...** and **Take out** work on it later.
+
+**Add to random encounters** (Map tab) puts the open map in the game's list, also a map you drew yourself. Save it first. The editor adds the map to `data\maps.txt` when it is not there, sets it up as an encounter (not saved, no resting, music and sounds of that terrain, up to six `random_start_point` hexes on open ground with a way to the exits) and adds it to the list of the terrain in `data\worldmap.txt`. Copies of both files are kept. The game has room for 20 maps of one terrain. **Take out of random encounters** removes it from `worldmap.txt`; its entry in `maps.txt` stays, so the numbers of other maps do not change.
 
 ## 12. Test in Game
 

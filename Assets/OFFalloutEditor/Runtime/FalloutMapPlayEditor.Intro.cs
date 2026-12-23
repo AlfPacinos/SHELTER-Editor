@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.6.7.5";
+        public const string Version = "0.6.7.12";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
         private const float IntroButtonHeight = 32f;
@@ -81,6 +81,7 @@ namespace OFFalloutEditor
             if (IntroButton("Open a map file...", "Open Map...", false)) OpenMapDialog();
             GUI.enabled = gameFs != null;
             if (IntroButton("Open one of the game's maps...", "Open from Game...", false)) { introOpen = false; showGameMapPicker = false; OpenGameMaps(); }
+            if (IntroButton("New encounter map...", "Encounter planner...", false)) { introOpen = false; OpenEncounterPlanner(); }
             if (IntroButton("Start a new mod...", "Start new mod...", false)) OpenMods();
             if (IntroButton("World map", "World Map", false)) { introOpen = false; OpenWorldMapEditor(); }
             GUI.enabled = true;

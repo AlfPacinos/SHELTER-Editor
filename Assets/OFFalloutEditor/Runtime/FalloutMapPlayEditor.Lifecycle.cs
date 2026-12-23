@@ -81,6 +81,8 @@ namespace OFFalloutEditor
                 history = new MapHistory();
                 ShowMap(recovered, recoveredEdges, source, true, recovered.HasElevation(0) ? 0 : recovered.PresentElevations().FirstOrDefault());
                 transferTarget = null;
+                // Without this the first edit after the start could not be undone when the copy has no undo steps.
+                history.Reset(map, edges);
                 var keptUndo = new List<(FalloutMap Map, List<EdgeBlock> Edges)>();
                 if (MapRecovery.TryLoadUndo(dir, 0, map.Name, SubtypeResolver, keptUndo, out _) && keptUndo.Count > 0) history.RestoreUndo(map, edges, keptUndo);
                 canvas.RequestFit();

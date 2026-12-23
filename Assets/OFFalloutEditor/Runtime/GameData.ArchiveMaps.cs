@@ -10,11 +10,12 @@ namespace OFFalloutEditor
     /// </summary>
     public sealed partial class GameFileSystem
     {
-        public IEnumerable<(string name, byte[] data)> EveryArchiveMap()
+        public IEnumerable<(string name, byte[] data)> EveryArchiveMap(Func<string, bool> wanted = null)
         {
             foreach (IArchive archive in archives)
                 foreach (string key in archive.Keys.Where(k => k.StartsWith("maps/", StringComparison.Ordinal) && k.EndsWith(".map", StringComparison.Ordinal) && k.IndexOf('/', 5) < 0).OrderBy(k => k, StringComparer.Ordinal))
                 {
+                    if (wanted != null && !wanted(key.Substring(5))) continue;
                     byte[] data;
                     // One damaged map in a mod must not stop the others.
                     try { data = archive.Read(key); } catch (Exception) { continue; }

@@ -27,7 +27,7 @@ namespace OFFalloutEditor
             ResetEncounters();
             encounters = EncounterBook.Load(gameFs);
             encountersOpen = open && encounters != null;
-            if (encounters != null) encounterText = encounters.Write();
+            if (encounters != null) encounterText = encounters.Snapshot();
         }
 
         private void DrawEncounterSwitch()
@@ -51,7 +51,7 @@ namespace OFFalloutEditor
             if (encounters == null || !encounterChanged) return;
             if (!now && (Event.current.type != EventType.Repaint || squarePainting || GUIUtility.keyboardControl != 0)) return;
             encounterChanged = false;
-            string text = encounters.Write();
+            string text = encounters.Snapshot();
             if (text == encounterText) return;
             encounterUndo.Push(encounterText);
             encounterText = text;
@@ -102,6 +102,7 @@ namespace OFFalloutEditor
                 Vector2 p = WorldToScreen(local, s.X * EncounterBook.SquareSize, s.Y * EncounterBook.SquareSize);
                 if (p.x > local.width || p.y > local.height || p.x + size < 0 || p.y + size < 0) continue;
                 DrawRect(new Rect(p.x + 0.5f, p.y + 0.5f, size - 1f, size - 1f), OftenColor(s));
+                if (areaMeet != null) { if (areaMeet.Areas.Contains((s.X, s.Y))) DrawRect(new Rect(p.x + 0.5f, p.y + 0.5f, size - 1f, size - 1f), new Color(1f, 1f, 1f, 0.62f)); continue; }
                 if (s.Table.Equals(table, StringComparison.OrdinalIgnoreCase)) Frame(new Rect(p.x + 1f, p.y + 1f, size - 2f, size - 2f), new Color(1f, 1f, 1f, 0.55f), 1f);
                 if (selSquare == (s.X, s.Y)) Frame(new Rect(p.x, p.y, size, size), new Color(1f, 0.6f, 0.15f), 3f);
             }
@@ -116,6 +117,7 @@ namespace OFFalloutEditor
         /// <summary>Left click picks a square, or paints with the picked one. The other buttons move the map as always.</summary>
         private bool HandleSquareInput(Rect view)
         {
+            if (areaMeet != null) return HandleAreaInput(view);
             Event e = Event.current;
             if (e.type == EventType.MouseUp && squarePainting) { squarePainting = false; e.Use(); return true; }
             bool down = e.type == EventType.MouseDown && e.button == 0 && view.Contains(e.mousePosition);
@@ -136,7 +138,8 @@ namespace OFFalloutEditor
         private void DrawEncounterPanel()
         {
             encounterScroll = GUILayout.BeginScrollView(encounterScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle);
-            if (editGroup != null) DrawGroup();
+            if (areaMeet != null) DrawAreaPanel();
+            else if (editGroup != null) DrawGroup();
             else if (!encounters.Squares.TryGetValue(selSquare, out EncounterBook.Square s)) Box("Click a square of the world map to see whom one can meet there. Colours: grey nothing, blue rare, green uncommon, yellow common, orange frequent, red always.");
             else { DrawSquare(s); if (editTable != null) DrawTable(); }
             GUILayout.EndScrollView();

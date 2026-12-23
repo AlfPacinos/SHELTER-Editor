@@ -107,10 +107,12 @@ namespace OFFalloutEditor
                         "Click *Show me*. Below the map *Scenery* is chosen. *Walls*, *Items* and *Critters* stand beside it.",
                         "Click a picture. To look for something, type a part of its name at *Find*, for example barrel.",
                         "Press R if you want to turn it. Then click the map where it goes."),
-                    new TutorialStep("Fill a locker", "Containers and people can carry items.", "select", "carried", StepRule.Up).Do(
-                        "Click *Show me*, then click a locker, a chest or a person on the map.",
-                        "In the *Objects* tab on the left, scroll down to the part about the inventory.",
-                        "At *Add item* type a part of a name, for example stimpak. The small number beside it is how many.",
+                    new TutorialStep("Look inside a locker", "Containers and people can carry items.", "select", "contents", StepRule.Up).Do(
+                        "Click *Show me*. It picks the tool *Select*.",
+                        "Double-click a locker, a chest or a person on the map. A window with its contents opens."),
+                    new TutorialStep("Put something in", "What is inside is what the player finds there.", "select", "carried", StepRule.Up).Do(
+                        "Is the window closed? Click *Show me*, then double-click the locker or the person again.",
+                        "In the window, at *Add item* type a part of a name, for example stimpak. The small number beside it is how many.",
                         "Click the item in the list that comes up below."),
                     new TutorialStep("Copy a whole house", "You can copy everything in a box at once.", "tool:Area", "copied", StepRule.Up).Do(
                         "Click *Show me*. It picks the tool *Select area* in the *Build* tab.",
@@ -131,6 +133,7 @@ namespace OFFalloutEditor
                     new TutorialStep("Two maps at once", "Every open map has a tab, and nothing is lost when you change.", "opengame", "tabbed", StepRule.Up).Do(
                         "Click *Show me*. Choose another map in the list on the left and click it twice.",
                         "Above the map, in the line that begins with *Maps:*, there are two tabs now.",
+                        "To change their order, hold the left mouse button on a tab and pull it left or right, past the other one.",
                         "Click the tab of your first map to go back to it. The *×* on a tab closes that map, and always asks first.")),
 
                 new TutorialLesson("town", "Streets, walls and ruins", "Ground, roads, city streets, rooms and broken buildings.", "street",
@@ -193,6 +196,48 @@ namespace OFFalloutEditor
                         "If the panel shows a button that begins with Learn caves, click it and wait a few seconds.",
                         "At the top of the tab, click the button at *Active elevation* and choose another one. It is empty.",
                         "Hold the left button and drag over the map. When you let go, cliffs form round the floor.")),
+
+                new TutorialLesson("encounter", "A map for random encounters", "Plan a camp, a farm or a ruined city, and let the player run into it.", "encounterplanner",
+                    Folder(),
+                    new TutorialStep("Open the encounter planner", "It builds with pieces of the game's own encounter maps. This lesson needs Fallout 2.", "encplanner", "encplanner", StepRule.On).Do(
+                        "Click *Show me*, or *Encounter planner...* in the *Build* tab.",
+                        "Wait a few seconds: the editor reads the encounter maps of the game, once."),
+                    new TutorialStep("Try some plans", "The picture is the real map, as the player will see it.", "encplanner", "encseed", StepRule.Change).Do(
+                        "Click *Show me*. On the right, click the button at *Terrain* and choose a land.",
+                        "Drag the sliders *Lots* and *Forest, %*. The picture changes at once.",
+                        "Click *New plan* at the top until you like what you see."),
+                    new TutorialStep("Change it by hand", "Lots are whole groups: a tent with its things, a house, a corral.", "encplanner", "enchand", StepRule.Change).Do(
+                        "Turn the mouse wheel to look closer. *Fit* at the top shows the whole map again.",
+                        "Click *Show me*, then *Move* at the top. Drag a tent or a house to another place. Green means it fits, red means it does not.",
+                        "On the right, click the button at *Kind of lot* and choose a kind. Click a picture below it.",
+                        "Click the map where it should stand. *Deselect*, a right click or Esc lets go of it.",
+                        "A right click with *Move* takes a lot away. *Undo plan* brings it back."),
+                    new TutorialStep("Paint a forest", "Trees and grass come from the forests of the game.", "encplanner", "encwoods", StepRule.Change).Do(
+                        "Click *Show me*, then *Forest* at the top. At *Size* click 2.",
+                        "Hold the left button and drag over the picture. The right button takes trees away."),
+                    new TutorialStep("Bring enemies", "The game puts this group near the player, each time a little different.", "encenemies", "encmeet", StepRule.On).Do(
+                        "Click *Show me*. On the right, *Enemies* is chosen.",
+                        "Click *Add a group*. If the fields are there already, go on.",
+                        "Click the button beside *Who* and choose a group, for example DEN_Slavers.",
+                        "Type how many at *At least* and *At most*. *Chance, %* says how often it is them and not somebody else.",
+                        "At *Player reads*, type what the game says, for example: Some slavers."),
+                    new TutorialStep("Choose where", "The world map is made of squares. Your encounter happens only in those you pick.", "encenemies", "encareas", StepRule.Up).Do(
+                        "Click *Show me*, then *Pick areas on the world map...* on the right.",
+                        "Click a square, or hold the left button and drag over some. They turn white.",
+                        "Click *Done* on the right."),
+                    new TutorialStep("Put somebody on the map", "This one is always there: a guard at the tent, or the boss.", "encenemies", "encpeople", StepRule.Up).Do(
+                        "Click *Show me*. On the right, go down to *Put them on the map yourself*.",
+                        "Click the button below *From the group* and choose a group. Click a picture below it.",
+                        "Click on the map beside a tent or a house. Green means there is room.",
+                        "With *Move* you can drag them, and a right click takes them away."),
+                    new TutorialStep("Make the map", "Now it becomes a normal map, and every tool works on it.", "encplanner", "encmade", StepRule.Up).Do(
+                        "Click *Show me*. On the right, go down to *New map name* and type a name: up to 8 letters, then .MAP.",
+                        "Click *Make this map* at the top. Your old map stays open in its own tab."),
+                    new TutorialStep("Let the player meet it", "Only now does the game know your encounter.", "maptab").Do(
+                        "Click *Save* at the top, then *OK*. The map must be in the game folder, or in your mod.",
+                        "Click *Show me*. In the *Map* tab, go down to *Random encounters*. Your group and your areas are there.",
+                        "Click *Add this encounter to the game*, then *OK*.",
+                        "Start a new game and travel through your areas. *Take out* removes the encounter again.")),
 
                 new TutorialLesson("ways", "Exits, ladders and levels", "Lead the player out, down, and to other maps, with music.", "connect",
                     Folder(), Practice(),

@@ -90,6 +90,7 @@ namespace OFFalloutEditor
             GUI.enabled = moduleEdit == null;
             if (title == HelpersGroup && GUILayout.Button(Tip("Tilesets..."))) { OpenTilesets(); GUIUtility.ExitGUI(); }
             if (title == BuildGroup && GUILayout.Button(Tip("Cave planner..."))) { OpenCavePlanner(); GUIUtility.ExitGUI(); }
+            if (title == BuildGroup && GUILayout.Button(Tip("Encounter planner..."))) { OpenEncounterPlanner(); GUIUtility.ExitGUI(); }
             GUI.enabled = true;
             if (tools.Contains(tool)) DrawActiveTool();
             GUILayout.Space(5);

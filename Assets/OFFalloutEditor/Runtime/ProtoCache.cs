@@ -113,7 +113,7 @@ namespace OFFalloutEditor
             w.Write(p.LightDistance); w.Write(p.LightIntensity); w.Write(p.MaxHp); w.Write(p.MaxAp); w.Write(p.AiPacket); w.Write(p.Team);
             w.Write(p.AmmoTypePid); w.Write(p.AmmoCapacity); w.Write(p.Quantity); w.Write(p.Charges);
             w.Write(p.Weight); w.Write(p.Cost); w.Write(p.Size); w.Write(p.Capacity);
-            w.Write(p.KeyCode); w.Write(p.OpenFlags); w.Write(p.DestBuiltTile); w.Write(p.DestMap);
+            w.Write(p.WeaponLook); w.Write(p.KeyCode); w.Write(p.OpenFlags); w.Write(p.DestBuiltTile); w.Write(p.DestMap);
         }
 
         private static ProtoInfo Read(BinaryReader r)
@@ -125,7 +125,7 @@ namespace OFFalloutEditor
             p.LightDistance = r.ReadInt32(); p.LightIntensity = r.ReadInt32(); p.MaxHp = r.ReadInt32(); p.MaxAp = r.ReadInt32(); p.AiPacket = r.ReadInt32(); p.Team = r.ReadInt32();
             p.AmmoTypePid = r.ReadInt32(); p.AmmoCapacity = r.ReadInt32(); p.Quantity = r.ReadInt32(); p.Charges = r.ReadInt32();
             p.Weight = r.ReadInt32(); p.Cost = r.ReadInt32(); p.Size = r.ReadInt32(); p.Capacity = r.ReadInt32();
-            p.KeyCode = r.ReadInt32(); p.OpenFlags = r.ReadInt32(); p.DestBuiltTile = r.ReadInt32(); p.DestMap = r.ReadInt32();
+            p.WeaponLook = r.ReadInt32(); p.KeyCode = r.ReadInt32(); p.OpenFlags = r.ReadInt32(); p.DestBuiltTile = r.ReadInt32(); p.DestMap = r.ReadInt32();
             return p;
         }
     }

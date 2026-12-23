@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.7.5**
+**Version 0.6.7.12**
 
 ## About
 
@@ -12,21 +12,26 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.7.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.7.12-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.7.5
+## What's new in 0.6.7.12
 
 **New**
-- **Tutorial**: a new button on the start screen. 13 short lessons teach the whole editor, from your first map to your own mod: houses, streets, caves, exits, dialogues from the first line to the finished script, quests, shops, daily plans, the world map and new art. A strip at the bottom of the screen lists every click of a step in order, opens the right tool for you, and sees when you have done it. A checklist at the top right ticks off your steps, like the objectives of a game.
+- **Encounter planner**: make new maps for random encounters from whole pieces of the game's own: tent camps, farms, corrals, gardens, forests, coasts, mountains and ruined cities. The picture is the real map. Drag the tents and houses where you want them, paint the forest, and turn it into a map with one click.
+- **Enemies for your encounter**: choose a group, how many come, the chance and the player's level, and pick the areas of the world map where it can happen. They always come with your map. Put guards or a boss at exact places yourself.
+- **Your map as a random encounter**: one button puts any map in the game's list for desert, mountain, coast or city, so the player can run into it while travelling.
+- **Contents window**: double-click a locker, a chest or a person on the map to see everything inside, with pictures. Add items, change how many there are, take them out, and look into bags inside it.
+- **Map tabs**: keep several maps open at once. Click a tab under the Hide row to switch. Drag a tab left or right to move it. Close a tab with its x or the middle mouse button: the editor always asks first.
+- **Stamps**: select a house or a camp, save it as a stamp, and put it down again on any map, also after a new start.
+- **Find text...**: search every dialogue and script of the game and its mods for a word or a name.
+- **See the save first**: before **Save** writes the file, it lists the files and what changed since the last save.
 
 **Improved and fixed**
-- **Undo after typing**: Ctrl+Z works right after you type a new Tile for an object and press Enter.
-- **Open a dialogue**: Open... starts in the folder where you last saved or opened one.
-- **Back walls**: no strip of bare ground shows any more between the back wall of a house and its floor. For houses you drew before, the Check tab lists them and Fix repairs them.
-- **Sprites** no longer lose their last line of pixels at some zoom levels, which showed as thin lines in walls and floors.
-- **Merging buildings** works with every style: adobe houses join with rounded corners as in the game and can share a wall, and tents open into the building they touch.
-- **Megamod**: a game whose master.dat is an unpacked folder can be opened. Scripts with loose bytes at the end open in the dialogue designer, and maps with a name inside that is too long can be saved.
-- **Damaged maps**: the message says after which object reading went wrong.
+- **Undo** keeps 200 steps, and every open map tab keeps its own steps. For every unsaved map tab the editor also keeps the last 10 steps on disk, so Undo works after a restart.
+- **Faster start**: the prototypes read from a game folder are kept in a cache file, so the next start reads them in one go. A change in the game folder or a mod makes a new cache.
+- **No lost work with tabs**: when the program closes, the editor now keeps every open map that has unsaved changes, not only the one on screen.
+- **Encounters in the World Map**: a new field for what the player reads. When you added or deleted an encounter, the game could show "Error" or the text of another encounter; now the texts stay with their encounters.
+- **New groups**: the check knows that the game cuts names after 28 letters.
 
 Everything the editor does is in the full list under **Features** below.
 
@@ -37,7 +42,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or choose the game folder. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 13 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing a talk, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, and your own mod. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Tutorial**: learn the editor in 14 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing a talk, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, and your own mod. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
 - **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 
@@ -90,6 +95,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Cave entrances**: 20 to pick from, with pictures: 17 ways out from the original caves, towards every side, and a ladder up, a ladder down and stairs. Desert sand runs from the exit into the cave, as in the game.
 - **Cave modules**: see every tunnel, bend, junction, dead end and room that caves can be built from. Edit them with all the editor's tools, copy or hide them, or make your own.
 
+### Random encounter maps
+- **Encounter planner**: make a new map for random encounters without drawing it. Choose the land (desert, mountain, coast or city) and how many lots, how much forest and rough ground it has. The editor puts it together from whole pieces of the game's own encounter maps: the border with its exits, sand with grass, forest, a tent with everything round it, a farm house, a corral, a garden, or old streets with ruins. The picture is the real map: drag lots to another place, add others from a list with pictures, paint or clear forest, and move the player's start. **Make this map** opens it in the editor, where every tool works on it. (6.7)
+- **Enemies of an encounter**: a group that the game puts near the player, each time a little different, and people or animals that you place yourself, with the weapons and the behaviour of the game's own groups. Say how many come, what they do, how likely it is, from which level of the player, and what the player reads. Pick the squares of the world map where it can happen by dragging over them: the other encounters there stay. It works with every map, also one you drew yourself. (6.7)
+- **Your map as a random encounter**: put any map in the game's list of random encounters for a land, also one you drew yourself. The editor sets it up like the game's own encounter maps: music, sounds, and good places where the player can appear. Take it out again with one click. (6.7)
+
 ### Your own art
 - **Tilesets**: make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
 - **New pictures**: add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
@@ -100,6 +110,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
 - **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
 - **Stamps**: save the selection as a stamp, with its floor, roof, objects, items and scripts, and put it down on any map, also after a new start. Each stamp is a small `.map` file; remove one from the list with its ×. (6.7)
+- **Contents window**: double-click a container or a critter on the map, and a window shows what it holds: a picture of each item, how many, the weight and the value. You can add, change and remove items there, and open a bag or box that lies inside. (6.7)
 - **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
 - **Items and scenery...**: change every value of any item or piece of scenery, such as its name, description, pictures, price, damage, armor and light, all with plain names. **Duplicate...** makes a new one from an existing one, with its own name and description. **Restore the original** brings the old values back. (6.0)
 - **Blockers for walls and scenery**: walls, tables, beds, cars and other wide things get the invisible blockers that keep the player from walking through them. Coloured hexes show what will be blocked before you click, and the blockers move and go with their object.
@@ -157,7 +168,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
 
 ### Not ready yet
-- A map generator (desert encounters, towns and ruined cities) is in progress on the `feature/map-generator` branch.
+- A map generator for towns and villages. For random encounters there is the **Encounter planner**.
 
 See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with the **User manual** button in the Check tab, or read the in-tool **Help (F1)**. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
 

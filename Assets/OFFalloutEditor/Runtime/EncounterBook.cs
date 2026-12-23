@@ -11,7 +11,7 @@ namespace OFFalloutEditor
     /// The random encounters of the world map, data/worldmap.txt: the groups one can meet, the tables with who is met how often, and
     /// which table each square of the map uses. Lines that are not changed stay exactly as they are.
     /// </summary>
-    public sealed class EncounterBook
+    public sealed partial class EncounterBook
     {
         public const string List = "data/worldmap.txt";
         public const int MostLines = 41, MostCritters = 10, SquareSize = 50, Across = 7, Down = 6;
@@ -19,8 +19,8 @@ namespace OFFalloutEditor
         public static readonly string[] Times = { "Morning", "Afternoon", "Night" };
         private static readonly Encoding Latin = Encoding.GetEncoding(28591);
 
-        public sealed class Table { internal string Was; public string Name = "", About = "", Section = ""; public List<EncounterLine> Lines = new List<EncounterLine>(); }
-        public sealed class Group { internal string Was; internal string Section; public bool IsNew = true; public string Name = "", Position = ""; public List<EncounterCritter> Critters = new List<EncounterCritter>(); }
+        public sealed class Table { internal string Was, WasSaid, Maps; public string Name = "", About = "", Section = ""; public List<EncounterLine> Lines = new List<EncounterLine>(); }
+        public sealed class Group { internal string Was; internal int Team = -1; internal string Section; public bool IsNew = true; public string Name = "", Position = ""; public List<EncounterCritter> Critters = new List<EncounterCritter>(); }
         /// <summary>One square of the world map, 50 pixels wide: its ground, how often something happens by time of day, and its table.</summary>
         public sealed class Square { public int Line, X, Y; public string Terrain = "", Fill = "", Table = ""; public string[] Often = { "None", "None", "None" }; }
 
@@ -31,13 +31,15 @@ namespace OFFalloutEditor
         private HashSet<string> given, first;
         private string end = "\r\n";
 
-        public static EncounterBook Load(GameFileSystem fs) { byte[] d = fs.ReadFile(List); return d == null ? null : Read(Latin.GetString(d)); }
+        public static EncounterBook Load(GameFileSystem fs) { byte[] d = fs.ReadFile(List); if (d == null) return null; EncounterBook b = Read(Latin.GetString(d)); b.LoadSaid(fs); return b; }
 
         private static string Bare(string line) { int at = line.IndexOf(';'); return (at < 0 ? line : line.Substring(0, at)).Trim(); }
 
         /// <summary>Undo reads older text: from says how things were when the file was opened.</summary>
         public static EncounterBook Read(string text, EncounterBook from = null)
         {
+            string[] parts = text.Split(SaidMark);
+            text = parts[0];
             var b = new EncounterBook { end = text.Contains("\r\n") ? "\r\n" : "\n" };
             b.lines = text.Replace("\r\n", "\n").Split('\n').ToList();
             int across = 4, tile = -1;
@@ -61,8 +63,10 @@ namespace OFFalloutEditor
                 string key = line.Substring(0, at).Trim().ToLowerInvariant(), value = line.Substring(at + 1).Trim();
                 if (key == "num_horizontal_tiles" && int.TryParse(value, out int n) && n > 0) across = n;
                 else if (table != null && key == "lookup_name") { table.Name = value; int c = b.lines[i].IndexOf(';'); table.About = c < 0 ? "" : b.lines[i].Substring(c + 1).Trim(); }
+                else if (table != null && key == "maps") table.Maps = Bare(b.lines[i]);
                 else if (table != null && key.StartsWith("enc_")) table.Lines.Add(EncounterLine.Read(value));
                 else if (group != null && key.StartsWith("type_")) group.Critters.Add(EncounterCritter.Read(value));
+                else if (group != null && key == "team_num") { if (int.TryParse(value, out int team)) group.Team = team; }
                 else if (group != null && key == "position") group.Position = value;
                 else if (tile >= 0 && Regex.IsMatch(key, @"^\d+_\d+$"))
                 {
@@ -73,6 +77,7 @@ namespace OFFalloutEditor
                 }
             }
             foreach (Table t in b.Tables) t.Was = b.Text(t);
+            b.ReadSaid(parts, from);
             b.given = from != null ? from.given : new HashSet<string>(b.Tables.Select(t => t.Name + "\n" + t.Was).Concat(b.Groups.Select(g => g.Name + "\n" + b.Text(g))));
             b.first = from != null ? from.first : new HashSet<string>(b.Groups.Select(g => g.Name));
             foreach (Group g in b.Groups) g.IsNew = !b.first.Contains(g.Name);
@@ -90,7 +95,7 @@ namespace OFFalloutEditor
         /// <summary>A table of its own for a place, as a copy of the one it has.</summary>
         public Table CopyTable(Table from, string name)
         {
-            var t = new Table { Name = name, About = "Copy of " + from.Name, Lines = from.Lines.Select(l => EncounterLine.Read(l.Write())).ToList() };
+            var t = new Table { Name = name, About = "Copy of " + from.Name, Maps = from.Maps, Lines = from.Lines.Select(Copy).ToList() };
             Tables.Add(t);
             return t;
         }
@@ -112,7 +117,7 @@ namespace OFFalloutEditor
             }
             foreach (Group g in Groups.Where(g => !given.Contains(g.Name + "\n" + Text(g))))
             {
-                if (!Regex.IsMatch(g.Name, @"^[A-Za-z0-9_]{1,39}$")) list.Add("Group " + g.Name + ": the name can have letters, numbers and _, without spaces.");
+                if (!Regex.IsMatch(g.Name, @"^[A-Za-z0-9_]{1,28}$")) list.Add("Group " + g.Name + ": the name can have up to 28 letters, numbers and _, without spaces.");
                 if (g.Critters.Count == 0) list.Add("Group " + g.Name + ": add a critter.");
                 if (g.Critters.Count > MostCritters) list.Add("Group " + g.Name + ": there is room for " + MostCritters + " kinds of critters.");
                 if (g.Critters.Any(c => c.Raw == null && c.Pid <= 0)) list.Add("Group " + g.Name + ": choose the critter for every row.");
@@ -142,17 +147,15 @@ namespace OFFalloutEditor
             int next = Tables.Where(t => t.Section.Length > 0).Select(t => int.Parse(Regex.Match(t.Section, @"\d+").Value)).DefaultIfEmpty(-1).Max() + 1;
             foreach (Table t in Tables.Where(t => t.Was == null))
             {
-                Table from = Tables.Find(o => "Copy of " + o.Name == t.About && o.Section.Length > 0);
                 now.AddRange(new[] { "", "[Encounter Table " + next++ + "]", "lookup_name=" + t.Name });
-                string maps = from == null ? null : SectionLines(lines, "[" + from.Section + "]").FirstOrDefault(l => Bare(l).StartsWith("maps", StringComparison.OrdinalIgnoreCase));
-                if (maps != null) now.Add(Bare(maps));
+                if (t.Maps != null) now.Add(t.Maps);
                 now.AddRange(t.Lines.Select((l, i) => "enc_" + i.ToString("00") + "=" + l.Write()));
             }
             foreach (Group g in Groups.Where(g => g.Was == null))
             {
                 now.AddRange(new[] { "", "[Encounter: " + g.Name + "]" });
                 now.AddRange(g.Critters.Select((c, i) => "type_" + i.ToString("00") + "=" + c.Write()));
-                now.Add("team_num=" + (200 + Groups.IndexOf(g) % 50));
+                now.Add("team_num=" + TeamOf(g));
                 now.Add("position=" + (g.Position.Length == 0 ? "huddle, spacing:3" : g.Position));
             }
             return string.Join(end, now);
@@ -179,7 +182,9 @@ namespace OFFalloutEditor
         {
             List<string> bad = Problems();
             if (bad.Count > 0) throw new InvalidOperationException(string.Join("\n", bad.Take(20)));
+            byte[] texts = SaidBytes(fs);
             GameList.Write(fs, List, Latin.GetBytes(Write()), true, false);
+            if (texts != null) GameList.Write(fs, SaidList, texts, true, false);
         }
     }
 }

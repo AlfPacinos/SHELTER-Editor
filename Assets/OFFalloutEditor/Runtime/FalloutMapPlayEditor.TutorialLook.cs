@@ -63,6 +63,7 @@ namespace OFFalloutEditor
                 case "exits": return CountObjects(o => PidUtil.IsExitGrid(o.Pid));
                 case "ladders": return CountObjects(IsWayObject);
                 case "carried": return map == null ? 0 : map.Objects[activeElevation].Sum(o => o.Inventory.Sum(i => i.Quantity));
+                case "contents": return contentsSeen;
                 case "stamped": return stampsSaved;
                 case "tabbed": return tabSwitches;
                 case "found": return findsDone;
@@ -71,6 +72,14 @@ namespace OFFalloutEditor
                 case "selected": return OneIf(selectedObject != null);
                 case "roofs": return OneIf(canvas.ShowRoofs);
                 case "planner": return OneIf(cavePlannerOpen);
+                case "encplanner": return OneIf(encounterOpen);
+                case "enchand": return encounterPlan == null ? TutorialRun.Unknown : encounterPlan.Lots.Sum(l => (l.X * 100 + l.Y) * 7 + l.Lot.Count) & 0x7FFFFFFF;
+                case "encwoods": return encounterPlan == null ? TutorialRun.Unknown : encounterPlan.Woods.Count(x => x);
+                case "encseed": return encounterPlan == null ? TutorialRun.Unknown : encounterPlan.Seed;
+                case "encmeet": return OneIf(planMeet != null && planMeet.Line.Group.Length > 0);
+                case "encareas": return planMeet == null ? 0 : planMeet.Areas.Count;
+                case "encpeople": return encounterPlan == null ? TutorialRun.Unknown : encounterPlan.People.Count;
+                case "encmade": return encountersMade;
                 case "planfloor": return cavePlan.Count(CavePlan.Floor);
                 case "planways": return cavePlan.Entrances.Count;
                 case "designer": return OneIf(designerOpen);
@@ -124,10 +133,12 @@ namespace OFFalloutEditor
         private void CloseScreens()
         {
             introOpen = tutorialOpen = helpOpen = modsOpen = modCheckOpen = designerOpen = questEditorOpen = worldMapOpen = fixboyOpen = false;
-            usesOpen = cavePlannerOpen = caveModulesOpen = dayOpen = dayPicking = false;
+            usesOpen = encounterOpen = cavePlannerOpen = caveModulesOpen = dayOpen = dayPicking = false;
+            CloseAreas();
+            editGroup = null;
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
-            findOpen = false;
+            findOpen = contentsOpen = false;
         }
 
         private void ShowLessonStep(string what)
@@ -161,6 +172,8 @@ namespace OFFalloutEditor
                     if (cavePlannerOpen && lesson != null && lesson.Step != null && lesson.Step.Key == "planner" && cavePlan.Count(CavePlan.Floor) + cavePlan.Entrances.Count > 0)
                         ShowConfirm("Clear the old plan?", "A cave plan from before is still here. Start with an empty one? Undo plan brings it back.", () => { planUndo.Push(cavePlan); cavePlan.Clear(); });
                     break;
+                case "encplanner": encounterSide = 0; OpenEncounterPlanner(); break;
+                case "encenemies": encounterSide = 1; OpenEncounterPlanner(); break;
                 case "designer":
                     OpenDesigner();
                     // While a test runs, the panel of the talk is hidden. Steps that only explain may be about the test.

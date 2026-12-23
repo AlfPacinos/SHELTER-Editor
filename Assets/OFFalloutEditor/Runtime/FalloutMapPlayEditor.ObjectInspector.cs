@@ -84,6 +84,7 @@ namespace OFFalloutEditor
             bool isStorage = InventorySorter.IsStorage(selectedObject, protos);
             Section((isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id);
             if (holder) Mini(InventoryTotals(selectedObject));
+            if (holder && GUILayout.Button(Tip("Contents..."))) { OpenContents(new Vector2(40f, 40f)); GUIUtility.ExitGUI(); }
             List<MapObject> storageTargets = map.AllTopLevelObjects()
                 .Where(o => o != selectedObject && InventorySorter.IsStorage(o, protos))
                 .OrderBy(o => o.Id).ToList();
@@ -120,7 +121,7 @@ namespace OFFalloutEditor
                     break;
                 }
             }
-            if (holder) DrawAddItemSearch();
+            if (holder) DrawAddItemSearch(selectedObject);
             if (holder)
             {
                 GUILayout.BeginHorizontal();

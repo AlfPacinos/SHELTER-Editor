@@ -86,8 +86,9 @@ namespace OFFalloutEditor
             TrackEncounters(false);
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("< Back"))) worldMapOpen = false;
+            if (GUILayout.Button(Tip("< Back"))) { worldMapOpen = false; CloseAreas(); editGroup = null; }
             Divider();
+            GUI.enabled = areaMeet == null;
             DrawEncounterSwitch();
             GUI.enabled = !encountersOpen;
             if (GUILayout.Button(Tip("New location"))) NewLocation();
@@ -133,7 +134,7 @@ namespace OFFalloutEditor
                     GUI.Label(new Rect(c.x - 80f, c.y + r + 1f, 160f, 18f), l.Name, i == selLocation ? accentStyle : overlaySmallStyle);
             }
             GUI.EndClip();
-            GUI.Label(new Rect(view.x + 8f, view.yMax - 22f, view.width - 16f, 20f), encountersOpen ? "Click a square to see whom one can meet there. Right drag pans, wheel zooms." : "Click a circle to pick it, drag to move it. Right drag pans, wheel zooms. Green: known at start, grey: hidden at start.", overlaySmallStyle);
+            GUI.Label(new Rect(view.x + 8f, view.yMax - 22f, view.width - 16f, 20f), areaMeet != null ? "Click or drag over the squares where it should happen. Right drag pans, wheel zooms." : encountersOpen ? "Click a square to see whom one can meet there. Right drag pans, wheel zooms." : "Click a circle to pick it, drag to move it. Right drag pans, wheel zooms. Green: known at start, grey: hidden at start.", overlaySmallStyle);
             HandleWorldInput(view);
         }
 

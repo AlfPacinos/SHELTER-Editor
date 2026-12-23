@@ -103,7 +103,7 @@ namespace OFFalloutEditor
                     GUIUtility.keyboardControl = 0;
                     if (e.button == 0 && !e.alt)
                     {
-                        if (e.clickCount != 2 || !TryFollowLink(canvasRect, mouse)) HandleCanvasClick(canvasRect, mouse);
+                        if (e.clickCount != 2 || !TryFollowLink(canvasRect, mouse) && !TryOpenContents(canvasRect, mouse)) HandleCanvasClick(canvasRect, mouse);
                         e.Use();
                     }
                     else if (e.button == 1 || e.button == 2 || (e.button == 0 && e.alt))

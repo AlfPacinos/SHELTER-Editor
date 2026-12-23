@@ -57,7 +57,12 @@ namespace OFFalloutEditor
         /// </summary>
         public static int[] Desert(uint[] now, GroundLibrary lib, int seed, int amount, bool onlyEmpty)
         {
-            (int x, int y) place = GroundLibrary.PlaceOf(lib.Sand, now, out _, out _);
+            return Desert(now, lib, seed, amount, onlyEmpty, GroundLibrary.PlaceOf(lib.Sand, now, out _, out _), null);
+        }
+
+        /// <summary>The same, with the desert picture at a known place. The list gets each patch and the square it is counted from.</summary>
+        public static int[] Desert(uint[] now, GroundLibrary lib, int seed, int amount, bool onlyEmpty, (int x, int y) place, List<(GroundPatch patch, int x, int y)> laidAt)
+        {
             var floor = new int[now.Length];
             var closed = new bool[now.Length];   // no patch may cover this square
             var foreign = new bool[now.Length];  // no patch may stand beside this square either
@@ -123,6 +128,7 @@ namespace OFFalloutEditor
                         floor[s] = p.Tiles[i];
                         closed[s] = foreign[s] = true;
                     }
+                    laidAt?.Add((p, x, y));
                     return true;
                 }
                 return false;

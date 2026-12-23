@@ -10,7 +10,7 @@ namespace OFFalloutEditor
     /// The music of a map. Fallout 2 does not keep it in the map file: the game looks for the map's name in data\maps.txt and
     /// plays the "music=" of that entry. Only the lines that change are touched, so comments and other settings stay.
     /// </summary>
-    public sealed class MapMusic
+    public sealed partial class MapMusic
     {
         public const string ListPath = "data/maps.txt";
         private readonly List<string> lines;

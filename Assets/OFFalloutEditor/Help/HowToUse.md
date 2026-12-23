@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.7.5**.
+This is version **0.6.7.12**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -32,7 +32,7 @@ The editor opens with a start screen. It shows the version, the game folder in u
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
 ## Tutorial {tutorial}
-Learn the editor in 13 short lessons. You work with the real editor, so what you make is yours to keep.
+Learn the editor in 14 short lessons. You work with the real editor, so what you make is yours to keep.
 1. Click **Tutorial** on the start screen, or press **F1** and click **Tutorial**.
 2. Click **Start** beside a lesson. The next one for you is lit up.
 3. A strip at the bottom says what the step is for and lists every click in order. The names of buttons, tabs and fields are in colour. **Show me** opens the tool or screen for it; you do the step yourself.
@@ -294,10 +294,12 @@ A critter on the map plays its standing animation every 2 to 5 seconds. A critte
 
 ## Containers and what is inside {containers}
 Lockers, chests, desks and other containers hold items. Critters carry items too. In Fallout 2 this is all the loot there is: there are no separate loot tables.
-1. Select the container or critter.
-2. In the **Objects** tab, **Inventory** lists what it holds, with the weight of each stack and the total weight, value and space used.
-3. Type a new number to change a count. **Add item**: type part of a name, set how many, click the item.
-4. **Sort inventory** puts the items in order and joins equal stacks.
+1. With **Select**, **double-click** the container or critter on the map. The **Contents** window opens. It shows a picture of each item, how many there are, the weight and the value.
+2. Type a new number to change a count. **Remove** takes an item out. **Add item**: type part of a name, set how many, click the item.
+3. A bag or box inside has a button **Open**, to look into that one too.
+4. Drag the window by its title. While it is open, a click on another container or critter shows that one. **×** or **Esc** closes it.
+
+The **Objects** tab shows the same list for the selected object, and more: **Contents...** opens the window, **Sort inventory** puts the items in order and joins equal stacks, and **Move** puts items into another container.
 
 To add a new container: **Objects** tab, **Storage container asset**, pick one and click **Add storage container to map**.
 
@@ -512,6 +514,38 @@ Entrances with **desert sand** bring their own passage: the green part of the pr
 Exit grids lead to the world map until you change them. A ladder or stairs lead nowhere yet: after Generate, select it with **Select**, open the **Objects** tab and click **Pick on the map...** (see **Connect ladders, stairs and exits**). Or type the numbers under **Type data**: **Leads to hex**, **Leads to level** and **Arrives facing** say where the player arrives. **Destination map** 0 means this map; another number is a map of the game's list. **Make the way back** puts a second ladder at the other end.
 
 **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back brush strokes, entrances and Clear plan. Critters and items on the elevation stay. After Generate, the map's **Undo** takes the whole cave back. The **Check** list on the right says what is missing, and warns about floor that cannot reach an entrance.
+
+## Encounter planner {encounterplanner}
+Make a new map for random encounters. It is put together from whole pieces of the encounter maps of your game: the border with its exits, sand with grass, forest, and lots, such as a tent with everything round it. Only for Fallout 2.
+1. In the **Build** tab, click **Encounter planner...**, or **New encounter map...** on the start screen. The first time, the editor reads the encounter maps for a few seconds.
+2. On the right, choose the **Terrain**: desert, mountain, ocean (the coast) or city. **Frame of** is the map that gives the border and, on coast and mountain, the shore or the cliff. **Any** takes one of them.
+3. Set how many **Lots** and **Small things** there are, how much **Forest** and how much **Rough ground**. A city also has **Streets** and **Ruins**. The picture is the real map and changes at once. **New plan** gives another one with the same settings.
+4. Change it by hand:
+- **Move**: drag a lot or a small thing. Green fits, red does not, and the line at the bottom says why. Drag the green mark to move the player's start. Right click takes a lot away.
+- **Place**: pick a picture under **Kind of lot**, then click the map, as often as you like. **Deselect**, a right click, **Esc** or a second click on the picture lets go of it. People are let go in the same way.
+- **Forest** and **Clear forest**: paint with the mouse. **Size** sets the brush.
+- **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take changes back.
+- **Look closer**: the mouse wheel zooms at the mouse, or use **Zoom -** and **Zoom +**. Drag with the middle button to move the view; with **Move** you can also drag empty ground. **Fit** shows the whole map again.
+5. Type a **New map name** and click **Make this map**. The map opens in the editor, and all tools work on it.
+
+After a change by hand, the settings wait until you click **Plan again with these settings**, so your work is not lost.
+
+**Enemies**
+Click **Enemies** at the top of the right side. There are two ways, and you can use both.
+- **The game brings a group**: click **Add a group** and choose who, how many, what they do, the chance and the level of the player. Each time the game puts them near the player, a little different. **Player reads** is what the game says after "You encounter:". **Edit...** shows who is in the group, and **New group...** makes one of your own; each critter gets the script it usually has in the game, so it knows how to fight.
+- **Pick areas on the world map...**: click or drag over the squares where it can happen, then **Done**. The other encounters there stay. The panel says how likely yours is.
+- **Put them on the map yourself**: choose a group, click a picture, then the map. They always stand there, with the weapons and the behaviour of their group. Drag them with **Move**; a right click takes them away.
+
+**Put it in the game**
+1. Click **Make this map**, then **Save**. The map must be in the game folder or in your open mod.
+2. In the **Map** tab, under **Random encounters**, click **Add this encounter to the game**. The map is saved once more by itself, because it has a number of its own now.
+3. Start a new game and travel through your areas.
+
+**Change...** and **Take out** change the encounter later. **New encounter on this map...** adds one more, also on a map you drew yourself.
+
+Without enemies of its own, a map can still be used by the game: choose the **Terrain** and click **Add to random encounters**. Then the player can meet any group of that land there. The game has room for 20 maps of each land. **Take out of random encounters** ends it.
+
+The editor also writes down up to six good places where the player can appear: open ground with a way to the exits. As with all encounters, the game does not keep the map after the player leaves.
 
 ## Edit cave modules {cavemodules}
 With **Cave walls** set to **Cave modules**, the pieces Generate cave builds from can be changed, hidden or added to.

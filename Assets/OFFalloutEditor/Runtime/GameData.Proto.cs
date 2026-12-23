@@ -30,6 +30,8 @@ namespace OFFalloutEditor
         public int Team;
         public int AmmoTypePid;
         public int AmmoCapacity;
+        /// <summary>Weapons: which of the critter's pictures shows it in the hand, 0 for none.</summary>
+        public int WeaponLook;
         public int Quantity;
         public int Charges;
         /// <summary>Items: weight in pounds, base price, volume; containers: how much volume they hold.</summary>
@@ -223,6 +225,7 @@ namespace OFFalloutEditor
                 if (p.Subtype.Value == 1 && raw.Length >= 0x3D) p.Capacity = ReadI32(raw, 0x39);
                 if (p.Subtype.Value == 3)
                 {
+                    p.WeaponLook = ReadI32(raw, 0x39);
                     p.AmmoTypePid = ReadI32(raw, 0x39 + 14 * 4);
                     p.AmmoCapacity = ReadI32(raw, 0x39 + 15 * 4);
                 }

@@ -28,6 +28,7 @@ namespace OFFalloutEditor
             public T Get<T>(string name) { return (T)typeof(FalloutMapPlayEditor).GetField(name, Any).GetValue(ed); }
             public void Set(string name, object value) { typeof(FalloutMapPlayEditor).GetField(name, Any).SetValue(ed, value); }
             public void SetTool(string mode) { FieldInfo f = typeof(FalloutMapPlayEditor).GetField("tool", Any); f.SetValue(ed, Enum.Parse(f.FieldType, mode)); }
+            public void SetEnum(string name, string value) { FieldInfo f = typeof(FalloutMapPlayEditor).GetField(name, Any); f.SetValue(ed, Enum.Parse(f.FieldType, value)); }
             public object Call(string name, params object[] args) { return typeof(FalloutMapPlayEditor).GetMethod(name, Any).Invoke(ed, args); }
             public MapObject Place(ProtoInfo p, int tile)
             {

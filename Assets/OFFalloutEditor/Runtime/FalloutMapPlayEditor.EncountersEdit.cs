@@ -60,6 +60,9 @@ namespace OFFalloutEditor
             graphDirty = false;
             Number("Chance, %", ref l.Chance);
             Number("At least", ref l.Min); Number("At most", ref l.Max);
+            string said = TextField("Player reads", l.Said ?? "");
+            if (said != (l.Said ?? "")) { l.Said = said; EncounterEdited(); }
+            if (l.Map.Length > 0) Mini("Always on the map " + l.Map + ".");
             string group = GroupPicker("Who", l.Group, "encwho");
             int does = Pick("encdoes", l.Does, MeetDoes, 0);
             string with = l.With;
@@ -103,7 +106,7 @@ namespace OFFalloutEditor
         private void DrawGroup()
         {
             EncounterBook.Group g = editGroup;
-            if (GUILayout.Button(Tip("< Back to the table"))) { editGroup = null; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(worldMapOpen ? Tip("< Back to the table") : Tip("< Back to the encounter"))) { editGroup = null; GUIUtility.ExitGUI(); }
             Bold("Group " + g.Name);
             if (g.IsNew)
             {
@@ -148,7 +151,7 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             if (search.Trim().Length > 0 && protos != null)
                 foreach (ProtoInfo p in protos.Catalog.Where(p => PidUtil.TypeOf(p.Pid) == (int)ObjectType.Critter && (p.Name ?? "").ToLowerInvariant().Contains(search.Trim().ToLowerInvariant())).Take(8))
-                    if (GUILayout.Button(p.Name + "  [" + p.Pid + "]")) { ruleSearch[key] = ""; c.Pid = p.Pid; }
+                    if (GUILayout.Button(p.Name + "  [" + p.Pid + "]")) { ruleSearch[key] = ""; c.Pid = p.Pid; if (c.Script < 0) c.Script = encounters.UsualScript(p.Pid); }
             Number("Part of group, %", ref c.Ratio);
             c.Dead = GUILayout.Toggle(c.Dead, Tip(" Already dead"));
             GUILayout.Label("In the hand: " + (c.Weapon < 0 ? "nothing" : ItemNameOf(c.Weapon) ?? "item " + c.Weapon));
@@ -168,6 +171,7 @@ namespace OFFalloutEditor
             Number("Script, 0 for none", ref script);
             c.Script = script == 0 ? -1 : script;
             if (script > 0) Mini(protos != null && protos.ScriptName(script - 1) is string s ? "Script: " + s : "There is no script with this number.");
+            else if (!c.Dead && c.Pid > 0) Mini("Without a script it may only stand there. The script of a similar critter in another group is a good start.");
             graphDirty = was;
             return c.Write() != before;
         }

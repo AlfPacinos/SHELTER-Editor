@@ -10,6 +10,8 @@ namespace OFFalloutEditor
         private readonly List<MapTab> mapTabs = new List<MapTab>();
         private int activeTab = -1;
         private int tabSwitches;
+        // Where the tabs were drawn last. The mouse is read before the buttons are drawn, because a button takes the press for itself.
+        private Rect[] tabRects = new Rect[0];
         private int tabDragFrom = -1;
         private float tabDragStartX;
         private bool tabDragMoved;
@@ -130,59 +132,64 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal(GUILayout.Height(24));
             GUILayout.Label("Maps:", miniStyle, GUILayout.Width(40));
             Event e = Event.current;
-            int closeAt = -1, switchTo = -1;
-            var rects = new Rect[mapTabs.Count];
+            int switchTo = -1, closeAt = TabMouse(e, e.type);
+            if (tabRects.Length != mapTabs.Count) tabRects = new Rect[mapTabs.Count];
             for (int i = 0; i < mapTabs.Count; i++)
             {
                 GUI.enabled = TabsUsable;
                 bool on = i == activeTab;
                 if (GUILayout.Button(Tip(TabTitle(i), "Map tab"), on ? accentStyleButton : GUI.skin.button, GUILayout.ExpandWidth(false), GUILayout.Height(22))) switchTo = i;
-                Rect r = GUILayoutUtility.GetLastRect();
-                rects[i] = r;
-                if (e.type == EventType.MouseDown && e.button == 2 && r.Contains(e.mousePosition)) { e.Use(); closeAt = i; }
+                if (e.type == EventType.Repaint) tabRects[i] = GUILayoutUtility.GetLastRect();
                 if (GUILayout.Button(Tip("×", "Map tab close"), GUI.skin.button, GUILayout.Width(22), GUILayout.Height(22))) closeAt = i;
                 GUI.enabled = true;
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
-            DragTabs(e, rects, ref switchTo);
             if (switchTo >= 0) { SwitchToTab(switchTo); GUIUtility.ExitGUI(); }
             if (closeAt >= 0) { RequestCloseTab(closeAt); GUIUtility.ExitGUI(); }
         }
 
-        /// <summary>Drag a tab left or right: it changes places with the neighbour whose middle the mouse passed. A click without a drag is not a move.</summary>
-        private void DragTabs(Event e, Rect[] rects, ref int switchTo)
+        /// <summary>
+        /// Reads the mouse for the tab bar. Drag a tab left or right: it changes places with the neighbour whose middle the mouse passed.
+        /// A click without a drag is left to the button. Returns the tab that a middle click wants to close, or -1.
+        /// </summary>
+        private int TabMouse(Event e, EventType type)
         {
-            if (!TabsUsable) { tabDragFrom = -1; return; }
-            if (e.type == EventType.MouseDown && e.button == 0)
+            if (!TabsUsable || tabRects.Length != mapTabs.Count) { tabDragFrom = -1; return -1; }
+            if (type == EventType.MouseDown)
             {
+                int hit = System.Array.FindIndex(tabRects, r => r.Contains(e.mousePosition));
                 tabDragFrom = -1;
-                for (int i = 0; i < rects.Length; i++)
-                    if (rects[i].Contains(e.mousePosition)) { tabDragFrom = i; tabDragStartX = e.mousePosition.x; tabDragMoved = false; break; }
-                return;
+                tabDragMoved = false;
+                if (hit >= 0 && e.button == 2) { e.Use(); return hit; }
+                if (hit >= 0 && e.button == 0) { tabDragFrom = hit; tabDragStartX = e.mousePosition.x; }
+                return -1;
             }
-            if (tabDragFrom < 0) return;
-            if (e.type == EventType.MouseDrag && e.button == 0)
+            if (tabDragFrom < 0) return -1;
+            if (type == EventType.MouseDrag && e.button == 0)
             {
-                if (!tabDragMoved && Mathf.Abs(e.mousePosition.x - tabDragStartX) < 8f) return;
+                if (!tabDragMoved && Mathf.Abs(e.mousePosition.x - tabDragStartX) < 8f) return -1;
                 tabDragMoved = true;
-                int from = tabDragFrom;
-                if (from + 1 < rects.Length && e.mousePosition.x > rects[from + 1].center.x) tabDragFrom++;
-                else if (from > 0 && e.mousePosition.x < rects[from - 1].center.x) tabDragFrom--;
-                if (tabDragFrom != from)
+                int from = tabDragFrom, to = from;
+                if (from + 1 < tabRects.Length && e.mousePosition.x > tabRects[from + 1].center.x) to++;
+                else if (from > 0 && e.mousePosition.x < tabRects[from - 1].center.x) to--;
+                if (to != from)
                 {
-                    MoveTab(from, tabDragFrom);
-                    e.Use();
-                    GUIUtility.ExitGUI();
+                    MoveTab(from, to);
+                    tabDragFrom = to;
+                    // The new places are known after the next drawing; until then no other move.
+                    tabRects = new Rect[0];
                 }
+                e.Use();
             }
-            else if (e.type == EventType.MouseUp && e.button == 0)
+            else if (e.rawType == EventType.MouseUp)
             {
                 // A drag does not also switch to the tab under the mouse.
-                if (tabDragMoved) switchTo = -1;
+                if (tabDragMoved) { GUIUtility.hotControl = 0; if (type == EventType.MouseUp) e.Use(); }
                 tabDragFrom = -1;
                 tabDragMoved = false;
             }
+            return -1;
         }
 
         /// <summary>Moves a tab to another place in the bar. The open map stays the open map.</summary>

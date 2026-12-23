@@ -48,10 +48,12 @@ namespace OFFalloutEditor
             if (protoEditorOpen) { DrawProtoEditor(); return; }
             if (charactersOpen) { DrawCharacters(); return; }
             if (fixboyOpen) { DrawFixboy(); return; }
+            if (encounterOpen) { DrawEncounterPlanner(); return; }
             if (usesOpen && map != null) { DrawUses(); return; }
             if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }
             if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
             if (linkPickOpen && map != null) { DrawLinkPick(); return; }
+            HandleContentsKey();
             HandleUndoKeys();
             HandleGroupKeys();
             HandleStripKeys();
@@ -72,6 +74,7 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
             DrawCanvasArea();
             KeepTip(); GUILayout.EndArea();
+            DrawContents(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
         }
 
         private const float TopBarHeight = 66f;

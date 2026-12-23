@@ -46,6 +46,7 @@ namespace OFFalloutEditor
             if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirty(); }
 
             DrawMapMusic();
+            DrawEncounterJoin();
             DrawModButtons();
             GUILayout.Space(6);
             int absent = map.Flags & MapConstants.ElevationAbsentMask;
