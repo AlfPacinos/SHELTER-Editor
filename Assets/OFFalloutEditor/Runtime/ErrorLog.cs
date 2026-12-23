@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -45,9 +46,13 @@ namespace OFFalloutEditor
             sb.AppendLine("Errors (" + entries.Count + "):");
             if (entries.Count == 0) sb.AppendLine("None recorded.");
             foreach (string e in entries) { sb.AppendLine(e); sb.AppendLine(); }
-            return sb.ToString();
+            return HidePaths(sb.ToString());
         }
 
-        public static void Clear() { entries.Clear(); }
+        /// <summary>Leaves only the file name of every path: folders often hold the name of the user.</summary>
+        public static string HidePaths(string text)
+        {
+            return Regex.Replace(text ?? "", @"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\)[^\r\n:""<>|*?]*[\\/]", "...\\");
+        }
     }
 }

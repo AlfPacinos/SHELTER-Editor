@@ -15,6 +15,8 @@ namespace OFFalloutEditor
         public int Fps = 10;
         /// <summary>The frame where the blow lands or the shot leaves.</summary>
         public int Action;
+        /// <summary>Pixels of a sheet that touch the edge of their cell: there the figure is probably cut off.</summary>
+        public int AtCellEdge;
         public readonly FrmFrame[][] Dirs = new FrmFrame[Directions][];
         public int Count { get { return Dirs[0] == null ? 0 : Dirs[0].Length; } }
 

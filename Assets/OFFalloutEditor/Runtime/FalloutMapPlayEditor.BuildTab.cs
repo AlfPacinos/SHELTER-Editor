@@ -140,7 +140,7 @@ namespace OFFalloutEditor
             for (int i = 0; i < MapConstants.SquareCount; i++)
                 map.SetTileArtId(activeElevation, i, roof, BrushTileAt(i, roof), brushFlags, keepTileFlags);
             MapEdgeFile.EnsureBlocks(edges, map);
-            MarkDirty();
+            MarkDirtyAs("Fill");
             statusMessage = (roof ? "Roof" : "Floor") + " filled on elevation " + activeElevation + " with " + (ActivePattern != null ? "the pattern " + ActivePattern.Name + "." : sandPlace.HasValue ? "lined-up desert sand." : "tile " + brushArtId + ".");
         }
 
@@ -148,7 +148,7 @@ namespace OFFalloutEditor
         {
             if (!map.HasElevation(activeElevation)) return;
             map.Tiles[activeElevation] = FalloutMap.CreateEmptyTileBlock();
-            MarkDirty();
+            MarkDirtyAs("Clear tiles");
             statusMessage = "Tiles cleared on elevation " + activeElevation + ".";
         }
 
@@ -156,7 +156,7 @@ namespace OFFalloutEditor
         {
             foreach (var obj in map.Objects[activeElevation].ToList()) map.RemoveObject(obj);
             selectedObject = null;
-            MarkDirty();
+            MarkDirtyAs("Clear objects");
             statusMessage = "Objects deleted on elevation " + activeElevation + ".";
         }
 

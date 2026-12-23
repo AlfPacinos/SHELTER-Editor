@@ -7,19 +7,33 @@ namespace OFFalloutEditor
         {
             return new[]
             {
-                new TutorialLesson("extras", "Handy tools", "See the history, check critter moves, replace words in texts, and find the cache and error report.", "handy",
-                    new TutorialStep("See the history", "Undo keeps more than one step. The list shows each step by its name.", "map").Do(
-                        "Click *Show me*. At the top bar click *History*.",
-                        "Click a step in the list to go back before it. Steps you took back are below and can be clicked again."),
-                    new TutorialStep("Check a character's moves", "The character checker looks at all moves, facings, colours, edges and poses.", "characters").Do(
-                        "Click *Show me*. On the character screen click *Check moves...*.",
-                        "Click a move on the left. Step through its frames with the arrows in the middle. Findings are on the right."),
-                    new TutorialStep("Replace words in texts", "You can change a word in dialogue and text files. Look first, then write.", "findtext").Do(
-                        "Click *Show me*. Type the old word at *Text to find* and the new word at *Replace with*.",
-                        "Click *Preview replace*. If the list is right, click *Replace all* and then *OK*. Old files stay as .bak."),
-                    new TutorialStep("Clean the cache or save a report", "Cache files are safe to remove. A report helps when something goes wrong.", "map").Do(
-                        "Click *Show me*. On the start screen, click *Cache...* to see the cache files and *Clear cache*.",
-                        "If something goes wrong, click *Report a problem...* on the start screen. Read the file before you share it.")),
+                new TutorialLesson("extras", "Handy tools", "See the history, check critter moves, replace words in texts, and find the cache and error report.", "handy", Folder(),
+                    new TutorialStep("Change something", "The history needs a step to show.", "map", "objects", StepRule.Up).Do(
+                        "Click *Show me* to see the map.",
+                        "In the pictures below the map, click any object. Then click a free place on the map to put it there."),
+                    new TutorialStep("See the history", "Undo takes back one step. The list goes back many steps at once.", "map", "history", StepRule.On).Do(
+                        "Click *Show me* to see the map.",
+                        "In the top bar, beside Undo and Redo, click *History*."),
+                    new TutorialStep("Go back in it", "Every line is one change. The newest is on top.", "map", "undone", StepRule.Up).Do(
+                        "In the list, click the top line. It starts with Back 1. Not on the map? Click *Show me* first.",
+                        "Open *History* again to see the step under Undone. Click it there and it comes back."),
+                    new TutorialStep("Check a character's moves", "The editor compares your own critter with how the game makes its critters.", "characters", "movecheck", StepRule.On).Do(
+                        "Click *Show me*. In the list on the left, click a character. You made one in the lesson about your own items and looks.",
+                        "At the top, click *Check moves...*. No character yet? Skip this step."),
+                    new TutorialStep("Read the findings", "! is wrong, ? is worth a look, - is not there. The game does without many moves.", "characters").Do(
+                        "Closed it? *Show me* opens the character screen again. On the left, click a move. The six pictures show it from all sides.",
+                        "Click *Frame +* and *Frame -* to step through it. What to fix stands below the pictures.",
+                        "Click *< Back to character*, then *< Back*. Then click *Next*."),
+                    new TutorialStep("Replace a word in all texts", "Rename a person or a place in every dialogue at once. Look first: the preview writes nothing.", "findtext", "replaceseen", StepRule.Up).Do(
+                        "Click *Show me*. Type the old word at *Text to find*.",
+                        "At *Replace with*, type the new word.",
+                        "Click *Preview replace*. It lists the files. Only *Replace all* would write them, after a question."),
+                    new TutorialStep("Look at the cache", "The editor keeps what it learned from the game, so it starts faster. It is safe to clear.", "startscreen", "cache", StepRule.On).Do(
+                        "Click *Show me*. The start screen opens.",
+                        "Click *Cache...*. *Clear cache* would delete the files; the next start makes them again."),
+                    new TutorialStep("When something goes wrong", "A report says what was open and which errors came up.", "startscreen").Do(
+                        "Click *Show me*. On the start screen, click *Report a problem...* and choose a folder.",
+                        "Read the file before you share it. Then click *Next*.")),
             };
         }
     }

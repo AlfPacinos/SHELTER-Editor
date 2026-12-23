@@ -122,7 +122,7 @@ namespace OFFalloutEditor
                 int changed = tileBlend.Paint(map, activeElevation, squares, roadKind, toolRandom);
                 statusMessage = "Painted " + roadKind.ToLowerInvariant() + " with its edges (" + changed + " square(s)).";
             }
-            MarkDirty();
+            MarkDirtyAs("Fill");
         }
 
         /// <summary>Fills the area of same tiles around the square with the brush tile (floor or roof), like a paint bucket.</summary>
@@ -149,7 +149,7 @@ namespace OFFalloutEditor
                 foreach (int n in new[] { x > 0 ? s - 1 : -1, x < 99 ? s + 1 : -1, y > 0 ? s - 100 : -1, y < 99 ? s + 100 : -1 })
                     if (n >= 0 && !seen.Contains(n) && Same(idAt(n))) { seen.Add(n); queue.Enqueue(n); }
             }
-            MarkDirty();
+            MarkDirtyAs("Fill");
             statusMessage = "Filled " + filled + " " + (roof ? "roof" : "floor") + " square(s) with " + BrushName + ".";
         }
 
@@ -160,7 +160,7 @@ namespace OFFalloutEditor
             int x0 = Math.Min(a % 100, b % 100), x1 = Math.Max(a % 100, b % 100), y0 = Math.Min(a / 100, b / 100), y1 = Math.Max(a / 100, b / 100);
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++) map.SetTileArtId(activeElevation, y * 100 + x, toolOnRoof, BrushTileAt(y * 100 + x, toolOnRoof), brushFlags, keepTileFlags);
-            MarkDirty();
+            MarkDirtyAs("Fill");
             statusMessage = "Filled " + (x1 - x0 + 1) * (y1 - y0 + 1) + " " + (toolOnRoof ? "roof" : "floor") + " square(s) with " + BrushName + ".";
         }
 
@@ -189,7 +189,7 @@ namespace OFFalloutEditor
                 map.Objects[activeElevation].Add(o);
                 placed++;
             }
-            MarkDirty();
+            MarkDirtyAs("Exit grid");
             statusMessage = "Placed " + placed + " exit grid(s) leading to " + (exitMap == -2 ? "the world map" : "map " + exitMap + ", hex " + exitTile + ", elevation " + exitElevation) + ".";
         }
 

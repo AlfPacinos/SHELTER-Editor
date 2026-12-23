@@ -18,11 +18,13 @@ namespace OFFalloutEditor
                 foreach (var g in scan.Files.Where(f => !f.Foreign && f.Mod.Length > 0).GroupBy(f => f.Mod, StringComparer.OrdinalIgnoreCase))
                     Say(true, g.Count() + " of your file(s), such as " + g.First().Name + ", were made from files of the mod " + g.Key + ". Players need " + g.Key + " too. Name it in the text about your mod.");
                 var onNames = new HashSet<string>(scan.Files.Where(f => f.On).Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
-                foreach (var g in scan.Files.Where(f => !f.On && !f.InGame && f.Kind == ModKind.OtherMod && f.UsedBy.Any(onNames.Contains)).GroupBy(f => f.Mod.Length > 0 ? f.Mod : "another mod"))
+                var needed = scan.Files.Where(f => !f.On && !f.InGame && f.Kind == ModKind.OtherMod && f.UsedBy.Any(onNames.Contains));
+                foreach (var g in needed.GroupBy(f => f.Mod.Length > 0 ? f.Mod : "another mod"))
                     Say(true, "Your files use " + g.Count() + " file(s) of " + g.Key + ", such as " + g.First().Rel + ". Players need that mod too.");
                 foreach (ModFile f in scan.Files.Where(f => !f.Foreign && !f.AtRoot && f.Rel.Length > 0))
                 {
-                    List<string> owners = fs.Under(f.Rel).Where(c => c.Owner == FileOwner.Mod).Select(c => c.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                    List<string> owners = fs.Under(f.Rel).Where(c => c.Owner == FileOwner.Mod).Select(c => c.Name)
+                        .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                     if (owners.Count > 0 && !owners.Contains(fs.OpenModName ?? "", StringComparer.OrdinalIgnoreCase))
                         Say(false, f.Name + " also belongs to " + string.Join(", ", owners.Take(4).ToArray()) + ". Your copy in data is used first; with that mod alone the player sees its version.");
                 }

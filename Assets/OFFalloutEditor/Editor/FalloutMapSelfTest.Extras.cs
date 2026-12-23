@@ -33,7 +33,8 @@ namespace OFFalloutEditor
                 string err;
                 bool saved = SessionStore.Save(dir, data, out err);
                 SessionStore.Data back = SessionStore.Load(dir);
-                bool same = saved && back != null && back.Active == 1 && back.Tabs.Count == 2 && back.Tabs[0].Path == "C:/a.map" && back.Tabs[0].Zoom == 1.5f && back.Tabs[1].MapName == "ARTEMPLE.MAP";
+                bool same = saved && back != null && back.Active == 1 && back.Tabs.Count == 2
+                    && back.Tabs[0].Path == "C:/a.map" && back.Tabs[0].Zoom == 1.5f && back.Tabs[1].MapName == "ARTEMPLE.MAP";
                 SessionStore.Clear(dir);
                 Check(same && SessionStore.Load(dir) == null, "Session: tabs, view and active tab are saved, read back and cleared" + (err == null ? "" : " (" + err + ")"));
             }
@@ -42,7 +43,7 @@ namespace OFFalloutEditor
             string report = ErrorLog.Build("9.9.9", "C:/Games/Fallout 2", false, new[] { "RPU" }, new[] { "ARTEMPLE.MAP *" }, "Map editor", "Ready");
             Check(report.Contains("Version: 9.9.9") && report.Contains("Open maps: ARTEMPLE.MAP *") && report.Contains("Errors ("), "Error report: has the version, open maps and an error list");
 
-            Check(CritterCheck.Core.Length >= 21 && CritterCheck.Core.Contains("aa") && CritterCheck.Core.Contains("ch") && CritterCheck.Core.Contains("cj") && CritterCheck.Core.Contains("bp"),
+            Check(CritterCheck.Core.Length >= 21 && new[] { "aa", "ch", "cj", "bp" }.All(CritterCheck.Core.Contains),
                 "Critter check: lists the needed moves (" + CritterCheck.Core.Length + ")");
             string fo1 = Environment.GetEnvironmentVariable("OF_FALLOUT1_GAME") ?? "C:/Program Files (x86)/Steam/steamapps/common/Fallout";
             if (Directory.Exists(fo1))

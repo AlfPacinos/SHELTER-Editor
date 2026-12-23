@@ -16,13 +16,13 @@ namespace OFFalloutEditor
             if (moduleEdit != null) { historyOpen = false; return; }
             Event e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { historyOpen = false; e.Use(); return; }
-            var at = new Rect(area.x + 46f, area.y + 40f, 310f, Mathf.Min(360f, area.height - 60f));
+            var at = new Rect(area.x + 46f, area.y + lastCanvasRect.y + 8f, 310f, Mathf.Min(360f, lastCanvasRect.height - 16f));
             GUI.Window(HistoryWindowId, at, DrawHistoryBody, GUIContent.none, GUIStyle.none);
         }
 
         private void DrawHistoryBody(int id)
         {
-            float high = Mathf.Min(360f, lastCanvasRect.height);
+            float high = Mathf.Min(360f, lastCanvasRect.height - 16f);
             DrawRect(new Rect(0, 0, 310f, high), ThemeAccent);
             DrawRect(new Rect(1, 1, 308f, high - 2f), ThemePanel);
             GUILayout.BeginArea(new Rect(8f, 6f, 294f, high - 12f));

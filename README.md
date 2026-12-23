@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.7.14**
+**Version 0.6.7.15**
 
 ## About
 
@@ -12,27 +12,24 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.7.14-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.7.15-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.7.14
+## What's new in 0.6.7.15
 
 **New**
-- **Encounter planner**: make new maps for random encounters from whole pieces of the game's own: tent camps, farms, corrals, gardens, forests, coasts, mountains and ruined cities. The picture is the real map. Drag the tents and houses where you want them, paint the forest, and turn it into a map with one click.
-- **Enemies for your encounter**: choose a group, how many come, the chance and the player's level, and pick the areas of the world map where it can happen. They always come with your map. Put guards or a boss at exact places yourself.
-- **Your map as a random encounter**: one button puts any map in the game's list for desert, mountain, coast or city, so the player can run into it while travelling.
-- **Contents window**: double-click a locker, a chest or a person on the map to see everything inside, with pictures. Add items, change how many there are, take them out, and look into bags inside it.
-- **Map tabs**: keep several maps open at once. Click a tab under the Hide row to switch. Drag a tab left or right to move it. With many tabs, use < and >, or All for the full list. Close a tab with its x or the middle mouse button: the editor always asks first. Reopen opens the last closed tab again (Ctrl+Shift+T). Save all saves every changed map after one question (Ctrl+Shift+S). Close all closes every map after one question.
-- **Stamps**: select a house or a camp, save it as a stamp, and put it down again on any map, also after a new start.
-- **Find text...**: search every dialogue, script and map of the game and its mods for a word or a name. Map hits open the map at the object.
-- **See the save first**: before **Save** writes the file, it lists the files and what changed since the last save.
+- **History**: a list of your changes on the map by name, such as Paint, Build or Place object. Click a line to go back many steps at once, or forward again.
+- **Check moves...**: see every move of your own character from all six sides, frame by frame, and get a list of what is wrong: missing moves, uneven frames, colours that flicker, figures cut off by their cell, and falls that do not fit the way the body lies or gets up.
+- **Replace words in all texts**: rename a person or a place in every dialogue and game text at once. A preview shows the files and the number of places before anything is written.
+- **Go on where you stopped**: the maps you had open come back as tabs, each with its zoom and place. The start screen lists your recent maps.
+- **Autosave**: every three minutes the editor keeps a copy of your unsaved maps and of other open work, so a crash costs you little.
+- **Test in Game for Fallout 1**: your map takes the place of the first map, and the game starts. Restore game files puts everything back.
+- **Maps of Fallout 1**: the World Map button lists all maps of the first game by number. Click one to open it.
+- **Report a problem...**: saves a small text file with the version, the open maps, your mods and the last errors. The folders of your computer are left out.
+- **Cache...**: shows what the editor keeps on disk to start faster, and clears it with one click.
 
 **Improved and fixed**
-- **Undo** keeps 200 steps, and every open map tab keeps its own steps. For every unsaved map tab the editor also keeps the last 50 steps on disk, so Undo works after a restart.
-- **Faster start**: the prototypes read from a game folder are kept in a cache file, so the next start reads them in one go. What the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too. A change in the game folder or a mod makes a new cache.
-- **No lost work with tabs**: when the program closes, the editor now keeps every open map that has unsaved changes, not only the one on screen.
-- **Encounters in the World Map**: a new field for what the player reads. When you added or deleted an encounter, the game could show "Error" or the text of another encounter; now the texts stay with their encounters.
-- **Long lists**: the lists of groups, quest places and dialogue nodes open at full width, so the names are no longer cut off.
-- **New groups**: the check knows that the game cuts names after 28 letters.
+- **Find text...** also looks inside containers and at what people carry, and finds places of the world map. Click a place to go to it.
+- **Check my mod...** also says which other mods your files need, and when another file hides one of yours.
 
 Everything the editor does is in the full list under **Features** below.
 
@@ -46,6 +43,9 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Tutorial**: learn the editor in 15 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing a talk, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
 - **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
+- **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (6.7)
+- **Report a problem...**: save a small text file with the version, the open maps, the mods, the screen and the last errors, for when something goes wrong. The folders of your computer are left out. (6.7)
+- **Cache...**: see the files the editor keeps to start faster, how large they are, and clear them. Maps and mods do not change. (6.7)
 
 ### Game data and mods
 - **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes and what the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) are kept in a cache file, so the next start has them ready. (6.7)
@@ -59,6 +59,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Clean saving**: the editor gives objects their own numbers, tidies the script data and checks the map before it writes the file. The map edges of the Hi-Res Patch are saved next to it.
 - **See what Save writes**: before a map is written, the editor lists the files and what changed since it was loaded or saved last: the header, floor and roof squares, objects added, removed or changed, and the map edges. (6.7)
 - **Unsaved work is kept**: if the editor closes before you saved, every open map that has unsaved changes comes back the next time.
+- **Autosave**: every three minutes a copy of your unsaved maps, dialogue, character, tileset, quests and other open work is kept, so a crash or a power cut costs you little. Maps come back by themselves at the next start; for the rest the editor tells you where the files are. (6.7)
 - **Start new mod...**: keep your work apart from the game. Give your mod a name, an author and a few words, and the editor makes a folder for it in the game's `mods` folder and adds it to the game's list of mods. From then on maps, dialogues, quests, items, characters and pictures are saved in that folder, and the game plays them at once. You can have several mods, open the one you want to work on, and switch each of them on or off in the game with one click. If an old file in the game's data folder would hide a file of your mod, the editor tells you and can set it aside. Needs sfall or Fallout 2 CE. (6.3)
 - **Move old work into a mod**: put maps, dialogues and lists that you saved in the game's data folder into one of your mods. The editor lists what is new or changed, you tick what is yours, and each file is copied, compared and only then set aside. Nothing is deleted, and you can put it all back. (6.6)
 - **Export as a mod...**: turns your work into a mod you can share. The editor compares your files with the game, lists every map, dialogue, script, quest, item, picture and music file you added or changed, and says why each one is there. Tick what belongs to the mod, and it writes a folder, a `.zip` or both, for sfall's `mods` folder or as loose files, with a readme that tells players how to install and remove it. Then it reads the mod back to check it. (6.2)
@@ -105,6 +106,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Tilesets**: make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
 - **New pictures**: add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
 - **New character**: add your own critter from sprite sheets or FRM files. One sheet with the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
+- **Check moves...**: every move of your character from all six sides, frame by frame, with a list of what to fix: missing moves, uneven frames, colours that flicker, figures cut off by their cell, moves that do not start like the standing pose, get-ups and bleeding that do not fit the fall. (6.7)
 
 ### Objects, items and people
 - **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
@@ -127,6 +129,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Check tab**: looks for everything that could break the map: broken data, missing scripts, a blocked start, exits nobody can reach. **Show** takes you to the place and **Fix** repairs simple problems. **What is missing** gives friendly hints, such as no music or a ladder that leads nowhere.
 - **Check my mod...**: checks everything you changed together, not only the open map. It finds maps that use scripts, art or items nobody has, exits to maps that do not exist, dialogue lines without a text and quests that cannot start or end, and takes you to each place with one click. (6.6)
 - **Test in Game**: one click puts the map into your Fallout 2 folder and starts the game on it. You choose which program it starts, such as `fallout2.exe`, `fallout2HR.exe`, Fallout 2 CE or the one of your mod, and the editor remembers it for each game folder. **Restore game files** puts everything back afterwards.
+- **Test in Game for Fallout 1**: the map is written under its own name and in place of the first map, `V13ENT.MAP`, and your game starts. Choose New Game to stand on it. **Restore game files** puts the old map back. (6.7)
 - **Test from here**: point at a hex and press **T** to start the game right there. Give the player what the test needs: items, skills, SPECIAL, experience, and quests at the stage you want to try. Your own map does not change. (6.6)
 
 ### Dialogue designer
@@ -155,17 +158,20 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Find who uses it**: see which scripts of the game start a quest, move it on and finish it, and get a warning when a stage can never be reached. (6.6)
 
 ### World map editor
+- **Maps of Fallout 1**: the first game keeps the places of its world map inside the program, so they cannot be changed. The editor lists all its maps by number, and opens the one you click. (6.7)
 - **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones.
 - **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files
 - **Find text...**: search every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and the maps, for a word or a name. Dialogue matches show the line number and text; click the file name to open its text. Script matches show the words around them. Map matches find the map script and the names of the objects on the map; click one to open the map at that object. (6.7)
+- **Replace words in all texts**: type the old and the new word, look at the list of files and places, and write them all after one question. It works in dialogues and the texts of the game, never in scripts or maps, and keeps the old files as `.bak`. (6.7)
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
 ### Help and safety
 - **Help (F1)**: a manual inside the program, with an index of 10 chapters, over 60 how-to pages and a search. **F1** opens the page about the tool you are using.
 - **Tooltips**: hold the mouse over any button, tool, tab, switch or field to read what it does.
 - **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 50 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
+- **History**: all steps of the open map in a list, by name and newest first. Click one to go back before it, however many steps that is, and forward again. (6.7)
 - **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
 
 ### Not ready yet
@@ -262,6 +268,6 @@ The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEdi
 - The self test covers the map canvas math with a test texture: fit centering, texture row orientation, marker positions for objects and the entrance, elevation filtering, screen-to-hex and screen-to-square clicks, zoom anchor and pan delta.
 - The self test covers the inventory sorter and storage containers with test prototypes: sorting and stack merge, partial stack move with a new object ID, move all, equip flag clear, collecting loose items, validation, and map write/read round trip. Collecting items was not tried in the game engine.
 - The self test also passes with the Fallout 1 game folder. Fallout 1 DAT1 archives load 2684 prototypes, 960 scripts, 1621 tile names, 621 dialogue names, 77 storage container prototypes and 72 map names with 0 missing prototypes. It reads a real Fallout 1 dialogue file (`ABEL.MSG`), and all 72 Fallout 1 maps (version 19) parse, rewrite with all their data, are byte-stable after the first rewrite, and validate with no errors. It finds `falloutw.exe` and confirms that it is not used for **Test in Game**.
-- **Test in Game** works with Fallout 2 only. Fallout 1 was tested for game data loading, map reading, writing and validation, not in the Fallout 1 engine.
+- **Test in Game** for Fallout 1 was tested for the files it writes and puts back, not in the Fallout 1 engine.
 - A GUI test (`FalloutMapGuiTest`, see the manual, section 16) passes in the Unity 6000.6.12f1 editor with the Fallout 2 folder: in Play mode the editor starts, loads the game data, opens the map, paints and undoes, and keeps a copy of the unsaved map when Play mode stops.
 - The GUI test sends events to the window; it does not press real keys. The Delete key, the Dialogue tab and Test in Game were not tried in the GUI test. A map made with 0.6.2 (street, house, doors, ladder, cave, dialogue) was loaded and walked through by a script in Fallout 2 CE, also from an exported mod. It was not played by hand, and not tried in the original engine.

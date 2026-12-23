@@ -140,7 +140,7 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
-            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen && !cacheOpen && !f1WorldOpen && !chrCheckOpen;
+            GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
             if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();

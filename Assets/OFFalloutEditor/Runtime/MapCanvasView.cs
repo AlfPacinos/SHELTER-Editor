@@ -62,6 +62,13 @@ namespace OFFalloutEditor
         /// <summary>The next event draws the map again.</summary>
         public void Touch() { dirty = true; }
 
+        /// <summary>The zoom and place set now stay, also when a fit was asked for before.</summary>
+        public void KeepView()
+        {
+            fitPending = false;
+            dirty = true;
+        }
+
         public void RequestFit()
         {
             fitPending = true;

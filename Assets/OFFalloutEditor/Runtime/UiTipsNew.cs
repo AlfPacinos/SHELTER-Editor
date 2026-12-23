@@ -11,7 +11,7 @@ namespace OFFalloutEditor
             ["History close"] = "Close the history list. Esc does the same.",
             ["History step"] = "Go back to the map as it was before this step. All newer steps go to Undo as well.",
             ["History redo"] = "Do this undone step again, and every step before it in the list.",
-            ["Check moves..."] = "Check the character against the creature animation guide: all moves, six facings, palette colours, edges, poses and dead pictures.",
+            ["Check moves..."] = "Check the character against how the game's own critters are made: all moves, six facings, palette colours, edges, poses and dead pictures.",
             ["Check moves back"] = "Return to the character screen. Nothing is lost.",
             ["Check moves again"] = "Run the checks again after a change.",
             ["Check move row"] = "Show this move with all six facings and its findings.",

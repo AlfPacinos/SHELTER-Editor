@@ -27,7 +27,7 @@ namespace OFFalloutEditor
                 selectedObject = obj;
                 scriptIndexInput = obj.ScriptIndex.ToString();
                 tool = ToolMode.Select;
-                MarkDirty();
+                MarkDirtyAs("Place object");
                 statusMessage = "Added storage container " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ". Select it on the map to add items." + AddedBlockers(blockers);
             }
             catch (Exception ex)
@@ -91,7 +91,7 @@ namespace OFFalloutEditor
                 int blockers = AddBlockersFor(obj);
                 selectedObject = obj;
                 scriptIndexInput = obj.ScriptIndex.ToString();
-                MarkDirty();
+                MarkDirtyAs("Place object");
                 canvas.Idle.PlayNow(obj);
                 statusMessage = "Placed " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ", rotation " + placeRotation + "."
                     + AddedBlockers(blockers) + (cleared > 0 ? " Took away the blocker that closed the doorway." : "");

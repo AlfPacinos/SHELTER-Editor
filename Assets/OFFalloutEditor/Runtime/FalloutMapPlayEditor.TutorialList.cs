@@ -16,7 +16,8 @@ namespace OFFalloutEditor
         private bool ChecklistPlace(out Vector2 corner)
         {
             corner = Vector2.zero;
-            if (helpOpen || modsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen || charactersOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen) return false;
+            if (helpOpen || modsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen
+                || charactersOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen || cacheOpen || f1WorldOpen) return false;
             if (designerOpen) corner = new Vector2(graphArea.xMax, graphArea.y);
             else if (worldMapOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), TopBarHeight - 24f);
             else if (cavePlannerOpen || encounterOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.28f, 280f, 420f), TopBarHeight - 24f);

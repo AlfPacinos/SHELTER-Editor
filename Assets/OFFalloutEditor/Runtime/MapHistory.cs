@@ -74,7 +74,7 @@ namespace OFFalloutEditor
             bool newStep = groupBroken || (now - lastCommit).TotalSeconds > GroupSeconds;
             if (newStep && baseline != null)
             {
-                baseline.Label = string.IsNullOrEmpty(label) ? (string.IsNullOrEmpty(baseline.Label) ? "Map edit" : baseline.Label) : label;
+                baseline.Label = string.IsNullOrEmpty(label) ? "Map edit" : label;
                 undo.Add(baseline);
                 if (undo.Count > MaxSteps) undo.RemoveAt(0);
             }

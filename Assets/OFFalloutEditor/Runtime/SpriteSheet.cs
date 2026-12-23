@@ -86,11 +86,19 @@ namespace OFFalloutEditor
                 if (d > 0 && one) { a.Dirs[d] = a.Dirs[0]; continue; }
                 bool mirror = s.Mirror[d];
                 List<byte[]> frames = Enumerable.Range(0, s.Frames).Select(i => Cell(s, p, s.RowOf[d], i, w, h, mirror)).ToList();
+                a.AtCellEdge += frames.Sum(c => AtEdge(c, w, h));
                 a.Dirs[d] = Trim(frames, w, h, mirror ? w - 1 - footX : footX, footY);
                 if (a.Dirs[d] == null) { problem = "nothing to see for " + DirectionNames[d].ToLowerInvariant() + " (row " + (s.RowOf[d] + 1) + ")."; return null; }
                 if (walk) SetMoves(a.Dirs[d], SheetTravel.Moves(d, s.Step, s.Frames));
             }
             return a;
+        }
+
+        private static int AtEdge(byte[] cell, int w, int h)
+        {
+            int n = 0;
+            for (int i = 0; i < cell.Length; i++) if (cell[i] != 0 && (i < w || i >= cell.Length - w || i % w == 0 || i % w == w - 1)) n++;
+            return n;
         }
 
         public static void SetMoves(FrmFrame[] frames, Vector2Int[] moves)

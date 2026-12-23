@@ -22,7 +22,12 @@ namespace OFFalloutEditor
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Add global var"))) { map.GlobalVars.Add(0); MarkDirtyAs("Variables"); }
-            if (GUILayout.Button(Tip("Remove last")) && map.GlobalVars.Count > 0) { map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1); MarkDirtyAs("Variables"); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Remove last")) && map.GlobalVars.Count > 0)
+            {
+                map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1);
+                MarkDirtyAs("Variables");
+                GUIUtility.ExitGUI();
+            }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
@@ -37,7 +42,12 @@ namespace OFFalloutEditor
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Add local var"))) { map.LocalVars.Add(0); MarkDirtyAs("Variables"); }
-            if (GUILayout.Button(Tip("Remove last")) && map.LocalVars.Count > 0) { map.LocalVars.RemoveAt(map.LocalVars.Count - 1); MarkDirtyAs("Variables"); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Remove last")) && map.LocalVars.Count > 0)
+            {
+                map.LocalVars.RemoveAt(map.LocalVars.Count - 1);
+                MarkDirtyAs("Variables");
+                GUIUtility.ExitGUI();
+            }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);

@@ -25,14 +25,14 @@ namespace OFFalloutEditor
             int newRotation = Choice("objrot", "Rotation", Mathf.Clamp(selectedObject.Rotation, 0, 5), MapConstants.RotationNames);
             if (newRotation != selectedObject.Rotation) ChangeWithBlockers(selectedObject, () => selectedObject.Rotation = newRotation);
             int newFrame = IntField("Frame", selectedObject.Frame);
-            if (newFrame != selectedObject.Frame) { selectedObject.Frame = newFrame; MarkDirty(); }
+            if (newFrame != selectedObject.Frame) { selectedObject.Frame = newFrame; MarkDirtyAs("Object setting"); }
 
             DrawTypedField(TypedFlags, "Flags (hex)", "Flags (hex)", "0x" + ((uint)selectedObject.Flags).ToString("X8"));
             DrawTypedField(TypedArt, "Art FID (hex)", "Art FID (hex)", "0x" + ((uint)selectedObject.Fid).ToString("X8"));
             int newLightDist = IntField("Light distance", selectedObject.LightDistance);
-            if (newLightDist != selectedObject.LightDistance) { selectedObject.LightDistance = Mathf.Clamp(newLightDist, 0, 8); MarkDirty(); }
+            if (newLightDist != selectedObject.LightDistance) { selectedObject.LightDistance = Mathf.Clamp(newLightDist, 0, 8); MarkDirtyAs("Object setting"); }
             int newLightInt = IntField("Light intensity", selectedObject.LightIntensity);
-            if (newLightInt != selectedObject.LightIntensity) { selectedObject.LightIntensity = newLightInt; MarkDirty(); }
+            if (newLightInt != selectedObject.LightIntensity) { selectedObject.LightIntensity = newLightInt; MarkDirtyAs("Object setting"); }
 
             GUILayout.Space(6);
             Section("Type data");
@@ -46,7 +46,7 @@ namespace OFFalloutEditor
                     int value = i < selectedObject.Data.Length ? selectedObject.Data[i] : 0;
                     int newValue = labels[i] == "Destination built tile" ? DrawPlace(value) : IntField(labels[i], value);
                     if (newValue == value) continue;
-                    if (i < selectedObject.Data.Length) { selectedObject.Data[i] = newValue; MarkDirty(); }
+                    if (i < selectedObject.Data.Length) { selectedObject.Data[i] = newValue; MarkDirtyAs("Object setting"); }
                 }
                 if (labels.Length == 0) Mini("No type data words.");
                 if (labels.Contains("Destination built tile")) Mini("Hex -1: leads nowhere yet. Map 0 (stairs: -1): a place on this map.");
@@ -95,7 +95,7 @@ namespace OFFalloutEditor
                 var entry = selectedObject.Inventory[i];
                 GUILayout.BeginHorizontal();
                 int qty = Mathf.Max(1, IntBox(entry.Quantity));
-                if (qty != entry.Quantity) { entry.Quantity = qty; MarkDirty(); }
+                if (qty != entry.Quantity) { entry.Quantity = qty; MarkDirtyAs("Inventory"); }
                 GUILayout.Label(ObjectName(entry.Item) + "  " + WeightText(entry.Item.Pid, entry.Quantity), miniStyle);
                 GUILayout.FlexibleSpace();
                 bool moved = false;
@@ -116,7 +116,7 @@ namespace OFFalloutEditor
                         map.DetachScriptsRecursive(selectedObject.Inventory[removeIndex].Item);
                         selectedObject.Inventory.RemoveAt(removeIndex);
                     }
-                    MarkDirty();
+                    MarkDirtyAs("Inventory");
                     GUIUtility.ExitGUI();
                     break;
                 }
@@ -128,13 +128,13 @@ namespace OFFalloutEditor
                 if (GUILayout.Button(Tip("Sort inventory")))
                 {
                     int merged = InventorySorter.Sort(selectedObject, protos);
-                    MarkDirty();
+                    MarkDirtyAs("Inventory");
                     statusMessage = "Sorted " + selectedObject.Inventory.Count + " stack(s) on object " + selectedObject.Id + (merged > 0 ? ", merged " + merged + " stack(s)." : ".");
                 }
                 if (isStorage && GUILayout.Button(Tip("Collect loose items")))
                 {
                     int collected = InventorySorter.CollectLooseItems(map, protos, selectedObject);
-                    MarkDirty();
+                    MarkDirtyAs("Inventory");
                     statusMessage = collected == 0 ? "No loose items on elevation " + selectedObject.Elevation + " to collect." : "Collected " + collected + " loose item(s) into storage object " + selectedObject.Id + " and sorted the inventory.";
                 }
                 GUILayout.EndHorizontal();
@@ -157,7 +157,7 @@ namespace OFFalloutEditor
                         int moved = InventorySorter.MoveAll(map, protos, selectedObject, transferTarget);
                         if (moved > 0)
                         {
-                            MarkDirty();
+                            MarkDirtyAs("Inventory");
                             statusMessage = "Moved " + moved + " stack(s) to storage object " + transferTarget.Id + ".";
                         }
                     }
@@ -171,7 +171,7 @@ namespace OFFalloutEditor
                 if (GUILayout.Button(Tip("Add " + selectedProto.Name + " to inventory", "Add to inventory")))
                 {
                     MapObjectFactory.AddInventoryItem(map, selectedObject, selectedProto, inventoryQuantity, isCritter ? inventoryEquip : 0);
-                    MarkDirty();
+                    MarkDirtyAs("Inventory");
                     statusMessage = "Added " + inventoryQuantity + " x " + selectedProto.Name + " to object " + selectedObject.Id + ".";
                 }
             }
@@ -212,7 +212,7 @@ namespace OFFalloutEditor
                 }
             }
             scriptIndexInput = obj.ScriptIndex.ToString();
-            MarkDirty();
+            MarkDirtyAs("Object script");
         }
 
         private void DeleteSelectedObject()
@@ -222,7 +222,7 @@ namespace OFFalloutEditor
             selectedObject = null;
             string blockers = RemoveBlockersOf(victim);
             map.RemoveObject(victim);
-            MarkDirty();
+            MarkDirtyAs("Delete object");
             statusMessage = "Object " + victim.Id + " deleted." + blockers;
         }
 

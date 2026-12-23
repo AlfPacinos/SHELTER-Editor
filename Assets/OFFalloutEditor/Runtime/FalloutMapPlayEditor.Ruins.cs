@@ -48,7 +48,7 @@ namespace OFFalloutEditor
             BuildingEdit result = ruins.Place(map, activeElevation, f, move);
             BlockRuinEdge(f, move, before);
             MapEdgeFile.EnsureBlocks(edges, map);
-            MarkDirty();
+            MarkDirtyAs("Ruin");
             statusMessage = result.Message;
             if (ruinRandom) ruinIndex = toolRandom.Next(ruins.Fragments.Count);
         }

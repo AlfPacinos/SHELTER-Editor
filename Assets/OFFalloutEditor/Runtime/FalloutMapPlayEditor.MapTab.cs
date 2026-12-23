@@ -116,7 +116,11 @@ namespace OFFalloutEditor
                     int top = IntField("North (top)", b.Top);
                     int right = IntField("East (right)", b.Right);
                     int bottom = IntField("South (bottom)", b.Bottom);
-                    if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom) { b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom; MarkDirtyAs("Map setting"); }
+                    if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom) 
+                    {
+                        b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom;
+                        MarkDirtyAs("Map setting");
+                    }
                 }
                 if (GUILayout.Button(Tip("Reset edges to full map"))) { edges = MapEdgeFile.CreateDefault(map); MarkDirtyAs("Map setting"); }
             }

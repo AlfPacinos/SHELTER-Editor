@@ -117,6 +117,10 @@ namespace OFFalloutEditor
                 case "square": return OneIf(encountersOpen && selSquare.x >= 0);
                 case "tables": return encounters == null ? TutorialRun.Unknown : encounters.Tables.Count;
                 case "protos": return OneIf(protoEditorOpen);
+                case "history": return OneIf(historyOpen);
+                case "movecheck": return OneIf(chrCheckOpen);
+                case "replaceseen": return replacesSeen;
+                case "cache": return OneIf(cacheOpen);
                 case "openmod": return OneIf(OpenMod != null);
                 case "modcheck": return OneIf(modCheckOpen);
                 case "modexport": return OneIf(modExportOpen && modWritten.Length > 0);
@@ -140,7 +144,7 @@ namespace OFFalloutEditor
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
             findOpen = contentsOpen = false;
-            cacheOpen = f1WorldOpen = chrCheckOpen = false;
+            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = false;
         }
 
         private void ShowLessonStep(string what)
@@ -186,6 +190,7 @@ namespace OFFalloutEditor
                 case "encounters": OpenWorldMapEditor(); if (worldMapOpen) { if (encounters == null) LoadEncounters(); encountersOpen = encounters != null; } break;
                 case "tilesets": OpenTilesets(); break;
                 case "characters": OpenCharacters(); break;
+                case "startscreen": OpenIntro(); break;
                 case "mods": OpenMods(); break;
                 case "modcheck": OpenModCheck(); break;
                 case "modexport": OpenModExport(); break;

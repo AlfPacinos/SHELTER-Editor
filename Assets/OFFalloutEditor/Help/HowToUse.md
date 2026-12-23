@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.7.14**.
+This is version **0.6.7.15**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -162,7 +162,7 @@ The search goes through every dialogue `.MSG` and script `.INT` of the open game
 **Replace words.** Type the new word at **Replace with**. Click **Preview replace** to see the files and count. If it is right, click **Replace all** and confirm. It changes only dialogue and text `.MSG` files. Old files stay as `.bak`.
 
 ## Test your map in the game {testgame}
-**Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall. With Fallout 1 it writes the map as `V13ENT.MAP` and starts `falloutw.exe`; start a new game in Vault 13. Test items and the start hex are not available for Fallout 1.
+**Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall. With Fallout 1 it writes the map as `V13ENT.MAP` and starts the program you chose. Click New Game to stand on it, and **Restore game files** to put the old map back. Test items and the start hex are not available for Fallout 1.
 
 1. Fix all errors in the **Check** tab.
 2. Click **Test in Game**.
@@ -831,25 +831,26 @@ Put maps, dialogues and lists that you made before **Start new mod...** into a m
 - Music and script sources stay where they are: they do not work in a mod's folder.
 
 ## Undo history, autosave and recent files {handy}
-- **History** in the top bar lists the undo and redo steps of the open map by name. Click a step to go back before it, or to do it again.
-- **Autosave** writes changed maps and open work every 3 minutes to the editor's own folder. If the editor closed without a save, the next start offers it. A normal save removes it.
-- The editor remembers the open maps and screen. It reopens them on the next start.
-- The start screen lists **recent files**. Click one to open it.
+- **History** in the top bar lists the changes of the open map by name, the newest on top. Click a line to go back before it. Under **Undone** are the steps you took back; click one to do it again.
+- **Autosave** keeps a copy of unsaved maps and other open work every 3 minutes. After a crash the maps come back by themselves. Other work, such as a dialogue, is kept as a file, and a message tells you where.
+- **Open maps come back.** Saved maps that were open are opened again at the next start, with their zoom and place.
+- The start screen lists **recent** map files. Click one to open it. A map that is open already comes to the front.
 
 ## Check a character's moves {crittermoves}
-On the character screen, click **Check moves...**. The screen checks the needed moves, six facings, equal frames, palette colours 1 to 228, pictures at the edge, the stand pose, get-up poses, bleed and dead stills.
-- Click a move on the left to see all six facings.
-- Use the arrows to step through the frames.
-- The findings and the **Critter check** text tell you what to fix.
+On the character screen, choose a character and click **Check moves...**.
+- Click a move on the left to see it from all six sides. **Frame -** and **Frame +** step through it.
+- **!** is wrong, **?** is worth a look, **-** is not there. The game needs only a few moves; it does without the others.
+- Below the pictures stands what to fix: a missing move, facings with different numbers of frames, colours above 228 (the game moves them, so they flicker), a figure that touches the edge of its cell, a move that does not start like the standing pose, a get-up or bleeding that does not fit the fall.
+- Many good moves of the game start a little away from the standing pose, so **?** is a hint, not a fault.
 
 ## Cache and error report {cache}
 **Cache...** on the start screen lists the prototype and learned-data cache files and their size. **Clear cache** deletes them. The next start reads prototypes and learns map data again. Maps and mods do not change.
 
-**Report a problem...** on the start screen saves a text file with the version, open maps, mods, screen and last errors. Read it before you share it.
+**Report a problem...** on the start screen saves a text file with the version, open maps, mods, screen and last errors. Folders of your computer are left out. Read it before you share it.
 
 ## Fallout 1 world map {fallout1world}
-With a Fallout 1 folder, **World map** shows a read-only list of Fallout 1 locations. Fallout 1 keeps locations inside the program, so entrances cannot be edited.
-**Open** opens the map file of a place, so you can look at it and plan your way in.
+With a Fallout 1 folder, **World Map** lists the maps of the game by number. Fallout 1 keeps the places of its world map inside the program, so they cannot be changed.
+**Open** opens a map in a new tab. The game's own file does not change.
 
 ## Check a whole mod {modcheck}
 **Check my mod...** in the **Map** tab checks everything you changed together, not only the map on screen.

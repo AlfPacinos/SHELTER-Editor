@@ -213,7 +213,7 @@ namespace OFFalloutEditor
                 encountersMade++;
                 joinTerrain = encounterPlan.Backdrop.Terrain;
                 mapMeet = planMeet?.For(map);
-                MarkDirty();
+                MarkDirtyAs("Encounter");
                 canvas.CenterOnHex(map.EnteringTile);
                 RefreshCanvas();
                 savedMap = null; savedEdges = null;

@@ -92,7 +92,7 @@ namespace OFFalloutEditor
                     foreach (MapObject o in m.Objects[e])
                     {
                         if (o == null || protos == null) continue;
-                        FindObjectInMap(mapName, o, term, e, 0, ref hits);
+                        FindObjectInMap(mapName, o, term, o.Tile, e, 0, ref hits);
                         if (findCut) break;
                     }
                 if (findCut) break;
@@ -103,25 +103,27 @@ namespace OFFalloutEditor
                 foreach (WorldLocation loc in w.Locations)
                 {
                     if ((loc.Name ?? "").IndexOf(term, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                    AddFindHit("World map", "location: " + loc.Name, -1, 0, 0, ref hits);
+                    AddFindHit("World map", FoundPlace + loc.Name, -1, 0, 0, ref hits);
                     if (findCut) break;
                 }
             }
         }
 
-        /// <summary>Searches an object and what it carries (bags, boxes and their contents).</summary>
-        private void FindObjectInMap(string mapName, MapObject o, string term, int elevation, int depth, ref int hits)
+        /// <summary>Searches an object and what it carries. What is carried has no hex of its own: tile is the hex of the carrier.</summary>
+        private void FindObjectInMap(string mapName, MapObject o, string term, int tile, int elevation, int depth, ref int hits)
         {
             if (o == null || findCut || depth > 4) return;
             if (protos.TryGet(o.Pid, out ProtoInfo p) && !string.IsNullOrEmpty(p.Name))
             {
                 if (p.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
-                    AddFindHit(mapName, (depth == 0 ? "" : "inside a container: ") + p.Name + " (elevation " + elevation + ")", o.Tile, elevation, o.Pid, ref hits);
+                    AddFindHit(mapName, (depth == 0 ? "" : "inside a container: ") + p.Name + " (elevation " + elevation + ")", tile, elevation, o.Pid, ref hits);
             }
             if (findCut) return;
             foreach (InventoryEntry inv in o.Inventory)
-                if (inv.Item != null) FindObjectInMap(mapName, inv.Item, term, elevation, depth + 1, ref hits);
+                if (inv.Item != null) FindObjectInMap(mapName, inv.Item, term, tile, elevation, depth + 1, ref hits);
         }
+
+        private const string FoundPlace = "location: ";
 
         private void AddFindHit(string where, string line, int tile, int elevation, int pid, ref int hits)
         {
@@ -136,11 +138,23 @@ namespace OFFalloutEditor
             OpenFromGame(name);
             if (map == before || tile < 0 || !map.HasElevation(elevation)) return;
             activeElevation = elevation;
-            selectedObject = map.Objects[elevation].FirstOrDefault(o => o.Tile == tile && o.Pid == pid);
+            selectedObject = map.Objects[elevation].FirstOrDefault(o => o.Tile == tile && o.Pid == pid)
+                ?? map.Objects[elevation].FirstOrDefault(o => o.Tile == tile && Holds(o, pid));
             pendingTab = SideTab.Objects;
             hasPendingTab = true;
             canvas.CenterOnHex(tile);
             RefreshCanvas();
+        }
+
+        private static bool Holds(MapObject o, int pid) { return o.Inventory.Any(i => i.Item != null && (i.Item.Pid == pid || Holds(i.Item, pid))); }
+
+        private void ShowFoundPlace(string line)
+        {
+            OpenWorldMapEditor();
+            if (!worldMapOpen) return;
+            encountersOpen = false;
+            selLocation = worldLocations.Locations.FindIndex(l => FoundPlace + l.Name == line);
+            if (selLocation >= 0) CenterWorldOn(worldLocations.Locations[selLocation]);
         }
 
         /// <summary>The match with a few words on each side.</summary>
@@ -186,12 +200,16 @@ namespace OFFalloutEditor
 
             GUILayout.BeginArea(new Rect(sideW + 4f, top, UiWidth - sideW - 4f, UiHeight - top), panelStyle);
             findScroll = GUILayout.BeginScrollView(findScroll);
-            string picked = null;
+            string picked = null, pickedLine = "";
             int pickedTile = -1, pickedElevation = 0, pickedPid = 0;
             foreach (var hit in findHits)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(hit.where, GUILayout.Width(150))) { picked = hit.where; pickedTile = hit.tile; pickedElevation = hit.elevation; pickedPid = hit.pid; }
+                if (GUILayout.Button(hit.where, GUILayout.Width(150)))
+                {
+                    picked = hit.where; pickedLine = hit.line;
+                    pickedTile = hit.tile; pickedElevation = hit.elevation; pickedPid = hit.pid;
+                }
                 GUILayout.Label(hit.line, wrapStyle);
                 GUILayout.EndHorizontal();
             }
@@ -211,6 +229,7 @@ namespace OFFalloutEditor
                     findOpen = false;
                     ShowFound(picked, pickedTile, pickedElevation, pickedPid);
                 }
+                else if (pickedLine.StartsWith(FoundPlace, StringComparison.Ordinal)) { findOpen = false; ShowFoundPlace(pickedLine); }
                 GUIUtility.ExitGUI();
             }
         }

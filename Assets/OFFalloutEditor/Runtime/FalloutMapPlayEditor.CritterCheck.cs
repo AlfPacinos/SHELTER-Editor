@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>Critter check: the animation guide's rules, all six facings for every move, and what to fix before the character goes into the game.</summary>
+    /// <summary>Critter check: all six facings of every move, and what to fix before the character goes into the game.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private bool chrCheckOpen;
@@ -66,20 +66,21 @@ namespace OFFalloutEditor
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(Tip("Check again", "Check moves again"))) { OpenCharacterCheck(); GUIUtility.ExitGUI(); }
             CritterCheck.Result r = chrCheckResult;
-            GUILayout.Label(r.Errors + " error(s), " + r.Warnings + " warning(s)", r.Errors > 0 ? accentStyle : miniStyle);
+            GUILayout.Label(r.Errors + (r.Errors == 1 ? " fault, " : " faults, ") + r.Warnings + " to look at", r.Errors > 0 ? accentStyle : miniStyle);
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
             float top = TopBarHeight - 24f, listW = 230f;
             GUILayout.BeginArea(new Rect(0, top, listW, UiHeight - top), panelStyle);
-            Mini("Moves of the guide (21 + optional)");
+            Mini("! wrong   ? look at it   - not there");
             chrCheckListScroll = GUILayout.BeginScrollView(chrCheckListScroll);
             foreach (string code in CritterCheck.Core.Concat(new[] { "ra", "rb", "rd" }))
             {
                 CritterMove m = CritterCodes.Find(code);
                 bool err = r.HasError(code), warn = r.HasWarn(code);
-                string mark = err ? "!" : warn ? "?" : "ok";
-                if (GUILayout.Button(Tip(mark + "  " + m.Name + " (" + code.ToUpperInvariant() + ")", "Check move row"), code == chrCheckCode ? accentStyleButton : GUI.skin.button, GUILayout.Height(22)))
+                string mark = err ? "!" : warn ? "?" : chrSet.Find(code) == null ? "-" : "ok";
+                GUIContent row = Tip(mark + "  " + m.Name + " (" + code.ToUpperInvariant() + ")", "Check move row");
+                if (GUILayout.Button(row, code == chrCheckCode ? accentStyleButton : GUI.skin.button, GUILayout.Height(22)))
                 {
                     chrCheckCode = code;
                     chrCheckFrame = 0;
@@ -102,7 +103,11 @@ namespace OFFalloutEditor
                 float cellW = Mathf.Max(120f, (UiWidth - listW - 40f) / 3f), cellH = 150f;
                 int frame = Mathf.Clamp(chrCheckFrame, 0, Mathf.Max(0, a.Count - 1));
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(Tip("Frame -", "Check frame back"), GUILayout.Width(70f))) { chrCheckFrame = (frame + a.Count - 1) % Mathf.Max(1, a.Count); GUIUtility.ExitGUI(); }
+                if (GUILayout.Button(Tip("Frame -", "Check frame back"), GUILayout.Width(70f)))
+                {
+                    chrCheckFrame = (frame + a.Count - 1) % Mathf.Max(1, a.Count);
+                    GUIUtility.ExitGUI();
+                }
                 GUILayout.Label("Frame " + (frame + 1) + " of " + a.Count + "   (all six facings)", miniStyle);
                 if (GUILayout.Button(Tip("Frame +", "Check frame forward"), GUILayout.Width(70f))) { chrCheckFrame = (frame + 1) % Mathf.Max(1, a.Count); GUIUtility.ExitGUI(); }
                 GUILayout.EndHorizontal();
@@ -135,11 +140,12 @@ namespace OFFalloutEditor
             var mine = r.Lines.Where(l => l.Code == chrCheckCode).ToList();
             var rest = r.Lines.Where(l => l.Code != chrCheckCode).ToList();
             if (mine.Count == 0) Mini("No problems found for this move.");
-            foreach (CritterCheckLine l in mine) Wrap((l.Error ? "Error: " : l.Warn ? "Warning: " : "") + l.Text);
+            foreach (CritterCheckLine l in mine) Wrap((l.Error ? "Fault: " : l.Warn ? "Look at it: " : "") + l.Text);
             if (rest.Count > 0)
             {
                 Section("Other moves (" + rest.Count + ")");
-                foreach (CritterCheckLine l in rest.Take(80)) Wrap((l.Error ? "Error " : l.Warn ? "Warning " : "") + CritterCodes.Find(l.Code).Name + " (" + l.Code.ToUpperInvariant() + "): " + l.Text);
+                foreach (CritterCheckLine l in rest.Take(80))
+                    Wrap((l.Error ? "Fault: " : l.Warn ? "Look at it: " : "") + CritterCodes.Find(l.Code).Name + " (" + l.Code.ToUpperInvariant() + "): " + l.Text);
                 if (rest.Count > 80) Mini("... and " + (rest.Count - 80) + " more.");
             }
             GUILayout.EndScrollView();

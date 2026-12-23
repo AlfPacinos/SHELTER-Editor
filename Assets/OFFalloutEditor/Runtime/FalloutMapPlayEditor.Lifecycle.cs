@@ -54,6 +54,7 @@ namespace OFFalloutEditor
             if (!string.IsNullOrEmpty(gameFolder) && Directory.Exists(gameFolder)) TryLoadGameFolder(gameFolder, false);
             RecoverUnsavedMap(RecoveryDir);
             RecoverAutosave(AutosaveDir);
+            RecoverOtherWork(AutosaveDir);
             RestoreSession();
             OpenIntroAtStart();
         }
@@ -110,7 +111,7 @@ namespace OFFalloutEditor
         {
             KeepUnsavedMap(RecoveryDir);
             SaveSession();
-            ClearAutosaveIfSaved();
+            CloseAutosave();
         }
 
         private void CommitPendingEdit()
@@ -224,7 +225,7 @@ namespace OFFalloutEditor
         {
             KeepUnsavedMap(RecoveryDir);
             SaveSession();
-            ClearAutosaveIfSaved();
+            CloseAutosave();
             canvas.Dispose();
             linkCanvas.Dispose();
             thumbs.Clear();

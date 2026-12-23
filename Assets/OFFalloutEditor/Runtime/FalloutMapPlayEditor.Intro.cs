@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.6.7.14";
+        public const string Version = "0.6.7.15";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
         private const float IntroButtonHeight = 32f;
@@ -36,7 +36,9 @@ namespace OFFalloutEditor
 
         private static void RememberMap(string path)
         {
-            if (!string.IsNullOrEmpty(path) && path.EndsWith(".map", StringComparison.OrdinalIgnoreCase)) { PlayerPrefs.SetString(PrefLastMap, path); SessionStore.RememberRecent(path); }
+            if (string.IsNullOrEmpty(path) || !path.EndsWith(".map", StringComparison.OrdinalIgnoreCase)) return;
+            PlayerPrefs.SetString(PrefLastMap, path);
+            SessionStore.RememberRecent(path);
         }
 
         private void EnsureIntroStyles()
@@ -79,12 +81,12 @@ namespace OFFalloutEditor
         {
             GUILayout.Label("Start", accentStyle);
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
-            if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) { introOpen = false; TryLoadMapFile(lastMapPath); }
+            if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) { introOpen = false; OpenOrShow(lastMapPath); }
             if (!dirty) foreach (string recent in recentMaps.Take(4))
             {
                 if (recent == lastMapPath) continue;
                 string path = recent;
-                if (IntroButton("Recent: " + Path.GetFileName(path), "Recent:Open", false)) { introOpen = false; TryLoadMapFile(path); }
+                if (IntroButton("Recent: " + Path.GetFileName(path), "Recent:Open", false)) { introOpen = false; OpenOrShow(path); }
             }
             if (IntroButton("Tutorial", "Tutorial", false)) OpenTutorial();
             if (IntroButton("New map", "New", !dirty && lastMapPath.Length == 0)) { introOpen = false; CreateMap(newMapGame); OfferGround(); }
