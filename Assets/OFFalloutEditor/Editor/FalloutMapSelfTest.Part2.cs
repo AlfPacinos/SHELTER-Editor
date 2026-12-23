@@ -19,8 +19,7 @@ namespace OFFalloutEditor
             Check(hasAutoStart, "Play mode editor starts by itself when Play is pressed");
             string[] editorUsers = RuntimeFilesUsingUnityEditor();
             Check(editorUsers.Length == 0, "The runtime sources do not use UnityEditor APIs and run in Play mode" + (editorUsers.Length == 0 ? "" : " (found in: " + string.Join(", ", editorUsers) + ")"));
-            string[] tooLong = ScriptsOverLineLimit();
-            Check(tooLong.Length == 0, "Every script has at most " + MaxScriptLines + " lines" + (tooLong.Length == 0 ? "" : " (too long: " + string.Join(", ", tooLong) + ")"));
+            TestCodeRules();
             var instanceFlags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             Check(t.GetMethod("OnGUI", instanceFlags) != null && t.GetMethod("DrawToolbar", instanceFlags) != null && t.GetMethod("DrawCanvasArea", instanceFlags) != null && t.GetMethod("DrawSideTabs", instanceFlags) != null, "Play mode editor has the toolbar, side tabs and map canvas UI");
         }
