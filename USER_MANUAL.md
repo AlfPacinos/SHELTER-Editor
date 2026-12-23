@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.7.15**.
+This is the manual of version **0.6.7.16**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -564,6 +564,7 @@ Music with the name of an original one is not found, because the game keeps its 
 - **Session** — saved maps that were open are opened again at the next start, with their zoom, place and elevation. Unsaved maps come back first.
 - **Recent files** on the start screen list the last map files you opened. A map that is open already comes to the front.
 - **History** in the top bar lists the changes of the open map by name, the newest on top. Click a line to go back before it. Steps you took back are under **Undone**; click one to do it again.
+- **Snapshots** (in the History window) — keep a copy of the map under a name with **Save snapshot**. **Open** opens the copy in a new tab with the file name of the map, so **Save** puts it in place of the file. **Delete** asks first.
 
 ## 13c. Cache
 

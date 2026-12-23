@@ -118,6 +118,7 @@ namespace OFFalloutEditor
                 case "tables": return encounters == null ? TutorialRun.Unknown : encounters.Tables.Count;
                 case "protos": return OneIf(protoEditorOpen);
                 case "history": return OneIf(historyOpen);
+                case "snapshots": return snapshotsSaved;
                 case "movecheck": return OneIf(chrCheckOpen);
                 case "replaceseen": return replacesSeen;
                 case "cache": return OneIf(cacheOpen);

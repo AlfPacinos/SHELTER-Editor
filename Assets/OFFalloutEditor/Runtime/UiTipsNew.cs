@@ -8,6 +8,12 @@ namespace OFFalloutEditor
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
             ["History"] = "List the undo and redo steps of this map by name. Click one to go back or forward several steps.",
+            ["Steps"] = "The changes you made on this map since you opened it.",
+            ["Snapshots"] = "Copies of a map that you keep under a name. They stay after a new start.",
+            ["Snapshot name"] = "A name that tells you later what this copy is, such as: before the fire.",
+            ["Save snapshot"] = "Keep a copy of the map as it is now. Your map file does not change.",
+            ["Open snapshot"] = "Open this copy in a new tab. The map as it is now stays open too.",
+            ["Delete snapshot"] = "Delete this copy, after a question. The map itself does not change.",
             ["History close"] = "Close the history list. Esc does the same.",
             ["History step"] = "Go back to the map as it was before this step. All newer steps go to Undo as well.",
             ["History redo"] = "Do this undone step again, and every step before it in the list.",

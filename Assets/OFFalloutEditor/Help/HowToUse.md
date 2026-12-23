@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.7.15**.
+This is version **0.6.7.16**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -832,6 +832,7 @@ Put maps, dialogues and lists that you made before **Start new mod...** into a m
 
 ## Undo history, autosave and recent files {handy}
 - **History** in the top bar lists the changes of the open map by name, the newest on top. Click a line to go back before it. Under **Undone** are the steps you took back; click one to do it again.
+- **Snapshots**, in the same window, are copies you keep under a name. Type a name and click **Save snapshot** before a big change. **Open** opens the copy in a new tab, also weeks later. If you then click **Save**, the copy takes the place of the map file.
 - **Autosave** keeps a copy of unsaved maps and other open work every 3 minutes. After a crash the maps come back by themselves. Other work, such as a dialogue, is kept as a file, and a message tells you where.
 - **Open maps come back.** Saved maps that were open are opened again at the next start, with their zoom and place.
 - The start screen lists **recent** map files. Click one to open it. A map that is open already comes to the front.

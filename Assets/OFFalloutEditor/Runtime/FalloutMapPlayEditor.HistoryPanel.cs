@@ -27,11 +27,20 @@ namespace OFFalloutEditor
             DrawRect(new Rect(1, 1, 308f, high - 2f), ThemePanel);
             GUILayout.BeginArea(new Rect(8f, 6f, 294f, high - 12f));
             GUILayout.BeginHorizontal();
-            GUILayout.Label("History", accentStyle);
+            if (GUILayout.Button(Tip("Steps"), snapshotsShown ? GUI.skin.button : accentStyleButton)) { snapshotsShown = false; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Snapshots"), snapshotsShown ? accentStyleButton : GUI.skin.button)) { snapshotsShown = true; GUIUtility.ExitGUI(); }
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(Tip("Close", "History close"), GUILayout.Width(56f))) { historyOpen = false; GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             historyScroll = GUILayout.BeginScrollView(historyScroll);
+            if (snapshotsShown) DrawSnapshots(); else DrawHistorySteps();
+            GUILayout.EndScrollView();
+            KeepTip(); GUILayout.EndArea();
+            if (Event.current.type == EventType.ScrollWheel) Event.current.Use();
+        }
+
+        private void DrawHistorySteps()
+        {
             List<string> undo = history.UndoLabels, redo = history.RedoLabels;
             if (undo.Count == 0 && redo.Count == 0) Mini("No steps yet. Make a change on the map.");
             for (int i = undo.Count - 1; i >= 0; i--)
@@ -58,9 +67,6 @@ namespace OFFalloutEditor
                     }
                 }
             }
-            GUILayout.EndScrollView();
-            KeepTip(); GUILayout.EndArea();
-            if (Event.current.type == EventType.ScrollWheel) Event.current.Use();
         }
     }
 }

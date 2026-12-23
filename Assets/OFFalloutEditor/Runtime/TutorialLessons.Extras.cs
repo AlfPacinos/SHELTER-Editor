@@ -17,6 +17,10 @@ namespace OFFalloutEditor
                     new TutorialStep("Go back in it", "Every line is one change. The newest is on top.", "map", "undone", StepRule.Up).Do(
                         "In the list, click the top line. It starts with Back 1. Not on the map? Click *Show me* first.",
                         "Open *History* again to see the step under Undone. Click it there and it comes back."),
+                    new TutorialStep("Keep a snapshot", "A copy of the map under a name. Unlike undo steps, you can open it weeks later.", "map", "snapshots", StepRule.Up).Do(
+                        "Click *Show me* to see the map. In the top bar, click *History*.",
+                        "At the top of the list, click *Snapshots*. Type a name.",
+                        "Click *Save snapshot*. Later, *Open* beside its name opens the copy in a new tab."),
                     new TutorialStep("Check a character's moves", "The editor compares your own critter with how the game makes its critters.", "characters", "movecheck", StepRule.On).Do(
                         "Click *Show me*. In the list on the left, click a character. You made one in the lesson about your own items and looks.",
                         "At the top, click *Check moves...*. No character yet? Skip this step."),

@@ -21,6 +21,7 @@ namespace OFFalloutEditor
             TestReplaceWords(db, art);
             TestFoundInside(fs, db, art);
             TestMoveCheck(fs, art);
+            TestSnapshots(fs, db, art);
             string hidden = ErrorLog.HidePaths("[2026] Error: C:\\Users\\Some One\\My Mods\\a.map and D:/Games/Fallout 2/data/b.msg (at C:/x/y.cs:12) \\\\server\\share\\c.txt");
             Check(!hidden.Contains("Some One") && !hidden.Contains("Games") && !hidden.Contains("server") && hidden.Contains("a.map") && hidden.Contains("b.msg") && hidden.Contains("y.cs:12"),
                 "Error report: folders are left out, file names stay: " + hidden);
@@ -158,6 +159,27 @@ namespace OFFalloutEditor
                 int at = hand.Get<int>("selLocation");
                 Check(box != null && box.Tile == hit.tile && box.Inventory.Count > 0 && hand.Get<bool>("worldMapOpen") && at >= 0 && places.Locations[at].Name == "Klamath",
                     "Find text: a thing in a box selects the box, and a place opens the world map there (" + hit.where + " " + hit.tile + " " + (box == null ? "no box" : box.Tile + "") + " place " + at + ")");
+            }
+        }
+
+        private static void TestSnapshots(GameFileSystem fs, ProtoDatabase db, GameArt art)
+        {
+            string dir = MapSnapshots.Dir;
+            foreach (MapSnapshots.Info old in MapSnapshots.List(dir).Where(i => i.Name.StartsWith("self test"))) MapSnapshots.Delete(dir, old.Name);
+            using (EditorHand hand = EmptyEditor(fs, db, art))
+            {
+                hand.Map.Name = "SNAP.MAP"; hand.Map.EnteringTile = 4321;
+                foreach (string typed in new[] { "self test: a/b. ", "self test: a/b" }) { hand.Set("snapshotName", typed); hand.Call("SaveSnapshot"); }
+                string[] names = MapSnapshots.List(dir).Select(i => i.Name).Where(n => n.StartsWith("self test")).ToArray();
+                hand.Map.EnteringTile = 1; hand.Set("dirty", true);
+                hand.Call("OpenSnapshot", "self test_ a_b");
+                var tabs = hand.Get<List<MapTab>>("mapTabs");
+                bool opened = tabs.Count == 2 && tabs[0].Map.EnteringTile == 1 && hand.Map.EnteringTile == 4321 && hand.Map.Name == "SNAP.MAP";
+                foreach (string n in names) MapSnapshots.Delete(dir, n);
+                bool gone = !Directory.GetDirectories(dir, "self test*").Any();
+                Check(names.SequenceEqual(new[] { "self test_ a_b 2", "self test_ a_b" }) && opened && gone,
+                    "Snapshots: a copy opens in a new tab beside the changed map, two never share a name, and Delete removes them (" + string.Join(", ", names) + ")");
+                foreach (MapTab t in tabs) t.Dirty = false;
             }
         }
 

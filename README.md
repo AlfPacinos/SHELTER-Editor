@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.7.15**
+**Version 0.6.7.16**
 
 ## About
 
@@ -12,12 +12,13 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.7.15-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.7.16-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.7.15
+## What's new in 0.6.7.16
 
 **New**
 - **History**: a list of your changes on the map by name, such as Paint, Build or Place object. Click a line to go back many steps at once, or forward again.
+- **Snapshots**: keep a copy of your map under a name before a big change, and open it again in a new tab, also weeks later.
 - **Check moves...**: see every move of your own character from all six sides, frame by frame, and get a list of what is wrong: missing moves, uneven frames, colours that flicker, figures cut off by their cell, and falls that do not fit the way the body lies or gets up.
 - **Replace words in all texts**: rename a person or a place in every dialogue and game text at once. A preview shows the files and the number of places before anything is written.
 - **Go on where you stopped**: the maps you had open come back as tabs, each with its zoom and place. The start screen lists your recent maps.
@@ -172,6 +173,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Tooltips**: hold the mouse over any button, tool, tab, switch or field to read what it does.
 - **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 50 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
 - **History**: all steps of the open map in a list, by name and newest first. Click one to go back before it, however many steps that is, and forward again. (6.7)
+- **Snapshots**: copies of a map under a name of your own, kept until you delete them. Each opens in a new tab, beside the map as it is now. (6.7)
 - **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
 
 ### Not ready yet
