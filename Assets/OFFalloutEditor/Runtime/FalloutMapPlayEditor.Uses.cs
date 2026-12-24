@@ -161,7 +161,7 @@ namespace OFFalloutEditor
             bool known = DialogueSetup.IsLineOf(lines, uses.ScriptIndex, name);
             if (!known && DialogueSetup.LineOf(lines, name) >= 0) { ShowMessage("This name is taken", "The game already has a script named " + name + ". Choose another name."); return; }
             var ask = new List<string>();
-            if (!known) ask.Add(name + " gets a line at the end of the game's script list (scripts.lst). The old list is kept once as .bak.\n\nClose the game first.");
+            if (!known) ask.Add(name + " gets a line at the end of the game's script list (scripts.lst). The old list is kept as .bak, .bak.2 and so on (up to 5 copies).\n\nClose the game first.");
             if (usesOn.ScriptIndex >= 0 && usesOn.ScriptIndex != uses.ScriptIndex)
             {
                 string has = protos.ScriptName(usesOn.ScriptIndex);

@@ -158,6 +158,12 @@ namespace OFFalloutEditor
                         On(IssueSeverity.Error, "Objects", who + ": has " + (obj.Data == null ? 0 : obj.Data.Length) + " data words, but its type needs " + expected + ".", "{0} objects have the wrong number of data words.");
                 }
 
+                foreach (int word in MapFixBatch.BadExitWords(obj))
+                    On(IssueSeverity.Warning, "Objects", who + ": leads to " + (word == 2 ? "hex " : word == 3 ? "elevation " : "direction ") + obj.Data[word] + ", which does not exist.",
+                        word == 2 ? "{0} exit grids lead to a hex outside the map." : word == 3 ? "{0} exit grids lead to an elevation that does not exist." : "{0} exit grids have a wrong direction.", MapFix.ExitGrid);
+                if (MapFixBatch.BadHp(obj))
+                    On(IssueSeverity.Warning, "Objects", who + ": has " + obj.Data[8] + " hit points.", "{0} critters have less than 0 hit points.", MapFix.CritterHp);
+
                 if (obj.InventoryPointer != 0)
                     On(IssueSeverity.Info, "Objects", who + ": inventory pointer placeholder is not zero.", "{0} objects have an inventory pointer that is not zero. The game accepts this.", MapFix.Pointer);
 

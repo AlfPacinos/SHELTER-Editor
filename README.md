@@ -25,10 +25,19 @@ Windows: get **SHELTER-0.7-windows.zip** from the [releases page](https://github
 - **Autosave**: every three minutes the editor keeps a copy of your unsaved maps and of other open work, so a crash costs you little.
 - **Test in Game for Fallout 1**: your map takes the place of the first map, and the game starts. Restore game files puts everything back.
 - **Maps of Fallout 1**: the World Map button lists all maps of the first game by number. Click one to open it.
+- **Replace a prototype**: put one wall, item, critter or piece of scenery in the place of another, on this map or on every map of the game folder. A preview lists the maps first.
+- **Fix in all maps**: repairs wrong exits, hit points, edges and start directions on every map of the game folder in one go.
+- **Options...**: the size of the text, the start screen, the game folder and a list of all keys on one screen.
+- **What's new...**: read inside the editor what each version brought.
+- **Report conflicts**: lists the files that more than one of your mods changes.
 - **Report a problem...**: saves a small text file with the version, the open maps, your mods and the last errors. The folders of your computer are left out.
 - **Cache...**: shows what the editor keeps on disk to start faster, and clears it with one click.
 
 **Improved and fixed**
+- **Backups**: the first old file always stays as `.bak`, and now the four newest after it are kept too.
+- **Find text...** also finds objects by their prototype number.
+- **Check tab**: also finds exit grids that lead to a wrong place and critters with less than 0 hit points.
+- **Recover unsaved work**: a copy that could not be opened after a crash can be opened later from the start screen.
 - **Find text...** also looks inside containers and at what people carry, and finds places of the world map. Click a place to go to it.
 - **Check my mod...** also says which other mods your files need, and when another file hides one of yours.
 
@@ -41,10 +50,13 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or choose the game folder. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 15 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Tutorial**: learn the editor in 16 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
 - **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 - **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (7.0)
+- **Options...**: the size of the text, the start screen, the game folder and a list of all keys, on one screen. (7.0)
+- **What's new...**: read inside the editor what each published version brought. It is loaded from GitHub only when you open it. (7.0)
+- **Recover unsaved work**: a copy that could not be opened after a crash waits on the start screen, and opens beside your other maps. (7.0)
 - **Report a problem...**: save a small text file with the version, the open maps, the mods, the screen and the last errors, for when something goes wrong. The folders of your computer are left out. (7.0)
 - **Cache...**: see the files the editor keeps to start faster, how large they are, and clear them. Maps and mods do not change. (7.0)
 
@@ -62,6 +74,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Unsaved work is kept**: if the editor closes before you saved, every open map that has unsaved changes comes back the next time.
 - **Autosave**: every three minutes a copy of your unsaved maps, dialogue, character, tileset, quests and other open work is kept, so a crash or a power cut costs you little. Maps come back by themselves at the next start; for the rest the editor tells you where the files are. (7.0)
 - **Start new mod...**: keep your work apart from the game. Give your mod a name, an author and a few words, and the editor makes a folder for it in the game's `mods` folder and adds it to the game's list of mods. From then on maps, dialogues, quests, items, characters and pictures are saved in that folder, and the game plays them at once. You can have several mods, open the one you want to work on, and switch each of them on or off in the game with one click. If an old file in the game's data folder would hide a file of your mod, the editor tells you and can set it aside. Needs sfall or Fallout 2 CE. (6.3)
+- **Report conflicts**: see which files more than one of your mods changes. (7.0)
 - **Move old work into a mod**: put maps, dialogues and lists that you saved in the game's data folder into one of your mods. The editor lists what is new or changed, you tick what is yours, and each file is copied, compared and only then set aside. Nothing is deleted, and you can put it all back. (6.6)
 - **Export as a mod...**: turns your work into a mod you can share. The editor compares your files with the game, lists every map, dialogue, script, quest, item, picture and music file you added or changed, and says why each one is there. Tick what belongs to the mod, and it writes a folder, a `.zip` or both, for sfall's `mods` folder or as loose files, with a readme that tells players how to install and remove it. Then it reads the mod back to check it. (6.2)
 
@@ -128,6 +141,8 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Map music**: choose the music of the map from a list. The editor also adds a new map to the game's list of maps, which it needs for this (Fallout 2). (6.1)
 - **Map settings**: the map's script, its variables, how dark it is, and where the view stops with the Hi-Res Patch.
 - **Check tab**: looks for everything that could break the map: broken data, missing scripts, a blocked start, exits nobody can reach. **Show** takes you to the place and **Fix** repairs simple problems. **What is missing** gives friendly hints, such as no music or a ladder that leads nowhere.
+- **Fix in all maps**: repair wrong exit grids, hit points below 0, map edges and start directions on every map of the game folder. A preview lists the maps before anything is written. (7.0)
+- **Replace a prototype**: put one wall, item, critter or piece of scenery in the place of another, on this map or on all maps of the game folder. Each gets the look and the values of the new one, and keeps its place, script and inventory. (7.0)
 - **Check my mod...**: checks everything you changed together, not only the open map. It finds maps that use scripts, art or items nobody has, exits to maps that do not exist, dialogue lines without a text and quests that cannot start or end, and takes you to each place with one click. (6.6)
 - **Test in Game**: one click puts the map into your Fallout 2 folder and starts the game on it. You choose which program it starts, such as `fallout2.exe`, `fallout2HR.exe`, Fallout 2 CE or the one of your mod, and the editor remembers it for each game folder. **Restore game files** puts everything back afterwards.
 - **Test in Game for Fallout 1**: the map is written under its own name and in place of the first map, `V13ENT.MAP`, and your game starts. Choose New Game to stand on it. **Restore game files** puts the old map back. (7.0)
@@ -165,7 +180,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 ### Text files
 - **Find text...**: search every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and the maps, for a word or a name. Dialogue matches show the line number and text; click the file name to open its text. Script matches show the words around them. Map matches find the map script and the names of the objects on the map; click one to open the map at that object. (6.7)
-- **Replace words in all texts**: type the old and the new word, look at the list of files and places, and write them all after one question. It works in dialogues and the texts of the game, never in scripts or maps, and keeps the old files as `.bak`. (7.0)
+- **Replace words in all texts**: type the old and the new word, look at the list of files and places, and write them all after one question. It works in dialogues and the texts of the game, never in scripts or maps, and keeps the old files as `.bak`, `.bak.2` and so on (up to 5 copies). (7.0)
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
 ### Help and safety
@@ -174,7 +189,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 50 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
 - **History**: all steps of the open map in a list, by name and newest first. Click one to go back before it, however many steps that is, and forward again. (7.0)
 - **Snapshots**: copies of a map under a name of your own, kept until you delete them. Each opens in a new tab, beside the map as it is now. (7.0)
-- **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
+- **Backups**: when the editor replaces a file of the game, it keeps the old one. The very first stays as `.bak` for ever, and the four newest after it as `.bak.2` to `.bak.5`. (7.0)
 
 ### Not ready yet
 - A map generator for towns and villages. For random encounters there is the **Encounter planner**.
@@ -185,7 +200,7 @@ See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from 
 
 1. Open this Unity project in Unity 6.
 2. Open a scene (for example `SampleScene`) and press **Play**. The editor opens in the **Game** view by itself.
-3. If the game folder is not found, click **Game Folder...** and select the folder that contains `master.dat` and `critter.dat`.
+3. If the game folder is not found, click **Choose the Fallout folder...** on the start screen and select the folder that contains `master.dat` and `critter.dat`.
    For example: `D:\Games\Fallout 2` or `C:\Program Files (x86)\Steam\steamapps\common\Fallout`.
 
 When game data is loaded, the editor reads prototypes, names, tile names, scripts, dialogue files and maps directly from the archives and loose files. It reads Fallout 1 DAT1 archives (`master.dat`, `critter.dat`) and Fallout 2 DAT2 archives. For Fallout 2, mods are read in the same priority order as the game: `master_patches`, `critter_patches`, `mods\mods_order.txt` (folders and `.dat` files in one order), `[ExtraPatches]` `PatchFileXX` in `ddraw.ini`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. You do not need to unpack the archives. With the supplied Fallout 2 folder, 14 mods load (RPU, EcCo and more). With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load.

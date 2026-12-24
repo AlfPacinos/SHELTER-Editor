@@ -19,10 +19,10 @@ namespace OFFalloutEditor
             bool newStats = update && (chr.WrittenLike != chr.Like || chr.WrittenScript != chr.KeepScript);
             string text = "Close the game first.\n\nThis writes into " + gameFs.WriteFolder + ":\n"
                 + "- its pictures: art\\critters\\" + chr.ArtName + "*.frm\n"
-                + (update && !newStats ? "" : "- its prototype in proto\\critters" + (newStats ? ". The old one is made again: changes you made to it are lost, the first one is kept as .bak" : ". It is read-only, or the game would delete it when it starts") + "\n")
+                + (update && !newStats ? "" : "- its prototype in proto\\critters" + (newStats ? ". The old one is made again: changes you made to it are lost, it is kept as .bak, .bak.2 and so on (up to 5 copies)" : ". It is read-only, or the game would delete it when it starts") + "\n")
                 + "- its name in text\\english\\game\\pro_crit.msg\n"
                 + (update ? "Its numbers stay, so maps that use it stay right.\n" : "- one line at the end of art\\critters\\critters.lst and proto\\critters\\critters.lst. No old line moves. These lines stay for good; correct the character later with Update in the game\n")
-                + "Changed files of the game are kept once as .bak.\n\n"
+                + "Changed files of the game are kept as .bak, .bak.2 and so on (up to 5 copies).\n\n"
                 + (chr.KeepScript ? "It also gets the script of the critter it copies, and may talk like it.\n" : "")
                 + (chrSet.HasWeapon ? "" : "It fights with bare hands, as it has no weapon pictures.\n")
                 + (borrowed.Count > 0 ? "It borrows pictures of " + chr.BorrowFrom + " for: " + string.Join(", ", borrowed) + ". They are art of the game: think of that before you share them.\n" : "")

@@ -33,6 +33,8 @@ namespace OFFalloutEditor
         {
             if (chrCheckOpen) return "Critter check";
             if (charactersOpen) return "New character";
+            if (optionsOpen) return "Options";
+            if (whatsNewOpen) return "What's new";
             if (cacheOpen) return "Cache";
             if (f1WorldOpen) return "Fallout 1 world map";
             if (helpOpen) return "Help";

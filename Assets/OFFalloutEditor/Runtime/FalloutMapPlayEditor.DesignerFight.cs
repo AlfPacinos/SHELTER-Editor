@@ -70,7 +70,7 @@ namespace OFFalloutEditor
             string name = ObjectName(npc);
             bool games = fightKnown && fight.FirstPacket < 0;
             ShowConfirm("Levels and combat for " + name + "?", (games ? name + " is one of the companions of the game or of a mod. Its levels and its way to fight are replaced by yours.\n\n" : "")
-                + name + " gets " + (fightKnown ? "its own" : "an entry in the game's list of companions and its own") + " combat settings (party.txt, ai.txt), lines (combatai.msg)" + (fight.Steps > 0 ? " and " + fight.Steps + " stronger copies, one for each time it grows" : "") + ". The old files are kept once as .bak. Close the game first."
+                + name + " gets " + (fightKnown ? "its own" : "an entry in the game's list of companions and its own") + " combat settings (party.txt, ai.txt), lines (combatai.msg)" + (fight.Steps > 0 ? " and " + fight.Steps + " stronger copies, one for each time it grows" : "") + ". The old files are kept as .bak, .bak.2 and so on (up to 5 copies). Close the game first."
                 + (fightKnown ? "" : "\n\nGames saved before this will not load any more. Start a new game, or do this before you begin to play.")
                 + "\n\nThis is for the kind of critter: others of the same kind on any map fight the same way. For somebody special, make a character of their own first.", () =>
             {

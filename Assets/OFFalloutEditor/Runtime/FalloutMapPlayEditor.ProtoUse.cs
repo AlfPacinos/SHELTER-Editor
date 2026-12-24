@@ -50,7 +50,7 @@ namespace OFFalloutEditor
             CommitProtoStep();
             List<string> wrong = ProtoCheck.Problems(gameFs, protos, canvas.Art, protoInfo, protoDraft, protoSaved);
             if (wrong.Count > 0) { ShowMessage("Not ready yet", string.Join("\n", wrong)); return; }
-            ShowConfirm("Save " + protoDraft.Name + " to the game?", "Close the game first.\n\nWritten in " + gameFs.WriteFolder + ":\n" + string.Join("\n", ProtoWriter.Files(gameFs, protos, protoInfo, protoDraft, protoSaved)) + "\nThe first old copy of each file is kept as .bak.\n\n"
+            ShowConfirm("Save " + protoDraft.Name + " to the game?", "Close the game first.\n\nWritten in " + gameFs.WriteFolder + ":\n" + string.Join("\n", ProtoWriter.Files(gameFs, protos, protoInfo, protoDraft, protoSaved)) + "\nOld copies are kept as .bak, .bak.2 and so on (up to 5 copies).\n\n"
                 + string.Concat(ProtoCheck.Notes(protos, protoInfo, protoDraft, protoSaved, false).Select(n => n + "\n\n")) + ProtoShareNote + ProtoItemNote, () => SaveProto());
         }
 
@@ -125,7 +125,7 @@ namespace OFFalloutEditor
             if (protoCopy.SameText(protoSaved)) wrong.Add("Give the copy a name or a description of its own, or you cannot tell them apart.");
             if (wrong.Count > 0) { ShowMessage("Not ready yet", string.Join("\n", wrong)); return; }
             ShowConfirm("Add " + protoCopy.Name + " to the game?", "Close the game first.\n\nWritten in " + gameFs.WriteFolder + ": a new file in proto/" + ProtoWriter.FolderOf(protoInfo.Pid) + ", its texts in " + ProtoWriter.TextsOf(protoInfo.Pid)
-                + ", and a new line at the end of " + ProtoWriter.ListOf(protoInfo.Pid) + ". No old number moves, so your maps stay right. The first old copy of each list is kept as .bak.\n\nThis cannot be undone here. A map that uses it needs all three files.\n\n" + ProtoShareNote + ProtoItemNote, () => DuplicateProto());
+                + ", and a new line at the end of " + ProtoWriter.ListOf(protoInfo.Pid) + ". No old number moves, so your maps stay right. Old copies of each list are kept as .bak, .bak.2 and so on (up to 5 copies).\n\nThis cannot be undone here. A map that uses it needs all three files.\n\n" + ProtoShareNote + ProtoItemNote, () => DuplicateProto());
         }
 
         private bool DuplicateProto()

@@ -74,7 +74,7 @@ namespace OFFalloutEditor
                     return false;
                 }
                 byte[] data = FalloutMapIO.WriteBytes(map, SubtypeResolver);
-                // Writing over another file (not the one this map came from) keeps its old copy once as .bak.
+                // Writing over another file (not the one this map came from) keeps its old copy as .bak, .bak.2 and so on (up to 5 copies).
                 bool other = !string.Equals(path, currentPath, StringComparison.OrdinalIgnoreCase);
                 bool hiRes = (compat & CompatibilityOptions.HiResPatch) != 0;
                 SafeFile.Write(path, data, other);

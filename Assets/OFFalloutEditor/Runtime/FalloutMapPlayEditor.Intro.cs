@@ -80,6 +80,8 @@ namespace OFFalloutEditor
         private void DrawIntroButtons()
         {
             GUILayout.Label("Start", accentStyle);
+            // Without the game there is little to do, so the first start asks for it here.
+            if (gameFs == null && IntroButton("Choose the Fallout folder...", "Game Folder...", true)) OpenFolderDialog();
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
             if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) { introOpen = false; OpenOrShow(lastMapPath); }
             if (!dirty) foreach (string recent in recentMaps.Take(4))
@@ -98,14 +100,11 @@ namespace OFFalloutEditor
             if (IntroButton("World map", "World Map", false)) { introOpen = false; OpenWorldMapEditor(); }
             GUI.enabled = true;
             if (IntroButton("Cache...", "Cache...", false)) { introOpen = false; OpenCache(); }
+            if (IntroButton("Options...", "Options...", false)) { introOpen = false; OpenOptions(true); }
             if (IntroButton("Report a problem...", "Report a problem...", false)) AskErrorReport();
             if (IntroButton("How to use the editor", "Help (F1)", false)) { introOpen = false; OpenHelp(null); }
-
-            GUILayout.Space(12);
-            GUILayout.Label("Fallout folder", accentStyle);
-            GUILayout.Label(gameFs == null ? "None yet. Choose the folder that holds master.dat to see the game's art and maps."
-                : gameFolder + "\n" + (protos == null ? 0 : protos.LoadedFileCount) + " prototypes, " + gameFs.ModNames.Count + " mods", miniWrap);
-            if (GUILayout.Button(Tip(gameFs == null ? "Choose the folder..." : "Change folder...", "Game Folder..."), gameFs == null ? accentStyleButton : GUI.skin.button)) OpenFolderDialog();
+            if (IntroButton("What's new...", "What's new...", false)) { introOpen = false; OpenWhatsNew(true); }
+            DrawKeptWork();
 
             GUILayout.FlexibleSpace();
             GUILayout.BeginHorizontal();

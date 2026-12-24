@@ -31,6 +31,7 @@ namespace OFFalloutEditor
                 TestExtras();
                 TestCanvasControls();
                 TestFixes();
+                TestMapFixBatch();
                 TestSpritesAndWalls();
                 TestIdle(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestGameRootOfMap();

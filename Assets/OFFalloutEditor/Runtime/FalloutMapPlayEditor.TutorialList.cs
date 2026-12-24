@@ -17,7 +17,8 @@ namespace OFFalloutEditor
         {
             corner = Vector2.zero;
             if (helpOpen || modsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen
-                || charactersOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen || cacheOpen || f1WorldOpen) return false;
+                || charactersOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen || cacheOpen || f1WorldOpen || optionsOpen
+                    || whatsNewOpen) return false;
             if (designerOpen) corner = new Vector2(graphArea.xMax, graphArea.y);
             else if (worldMapOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), TopBarHeight - 24f);
             else if (cavePlannerOpen || encounterOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.28f, 280f, 420f), TopBarHeight - 24f);
@@ -30,7 +31,8 @@ namespace OFFalloutEditor
             if (!ChecklistPlace(out Vector2 corner)) return;
             float high = ChecklistHead + (checklistFolded ? 0f : lesson.Lesson.Steps.Length * ChecklistRow + 6f);
             Rect home = new Rect(corner.x - ChecklistWidth - 12f, corner.y + 10f, ChecklistWidth, high);
-            Rect at = new Rect(Mathf.Clamp(home.x + checklistMoved.x, 0f, UiWidth - ChecklistWidth), Mathf.Clamp(home.y + checklistMoved.y, 0f, Mathf.Max(0f, UiHeight - high)), ChecklistWidth, high);
+            Rect at = new Rect(Mathf.Clamp(home.x + checklistMoved.x, 0f, UiWidth - ChecklistWidth), Mathf.Clamp(home.y + checklistMoved.y, 0f,
+                Mathf.Max(0f, UiHeight - high)), ChecklistWidth, high);
             if (checklistStyle == null)
             {
                 checklistStyle = new GUIStyle { padding = new RectOffset(0, 0, 0, 0) };
@@ -54,7 +56,8 @@ namespace OFFalloutEditor
             GUI.Label(new Rect(9, 2, ChecklistWidth - 84, ChecklistHead - 4), lesson.Lesson.Title, checklistText);
             GUI.Label(new Rect(ChecklistWidth - 72, 2, 42, ChecklistHead - 4), lesson.DoneCount + "/" + steps.Length, checklistText);
             if (GUI.Button(new Rect(ChecklistWidth - 27, 4, 22, ChecklistHead - 8), Tip(checklistFolded ? "+" : "-", "Fold list"))) checklistFolded = !checklistFolded;
-            if (!checklistFolded) for (int i = 0; i < steps.Length; i++) DrawCheckRow(i, new Rect(4, ChecklistHead + i * ChecklistRow, ChecklistWidth - 8, ChecklistRow));
+            if (!checklistFolded) for (int i = 0; i < steps.Length; i++) DrawCheckRow(i, new Rect(4, ChecklistHead + i * ChecklistRow,
+                ChecklistWidth - 8, ChecklistRow));
             GUI.DragWindow(new Rect(0, 0, ChecklistWidth - 30, ChecklistHead));
             if (e.type == EventType.ScrollWheel) e.Use();
             KeepTip();

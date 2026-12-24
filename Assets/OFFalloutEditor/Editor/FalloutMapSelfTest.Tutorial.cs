@@ -142,7 +142,7 @@ namespace OFFalloutEditor
                     try { hand.Call("LessonNumber", key); } catch (Exception e) { wrong.Add(key + ": " + (e.InnerException ?? e).Message); }
                 int Number(string key) { hand.Call("WatchForLesson"); return (int)hand.Call("LessonNumber", key); }
                 // Only what opens a screen or a tool: the others ask for a file or start the game.
-                var opens = new Dictionary<string, string> { ["planner"] = "planner", ["designer"] = "designer", ["world"] = "world", ["encounters"] = "encounters", ["modcheck"] = "modcheck" };
+                var opens = new Dictionary<string, string> { ["planner"] = "planner", ["designer"] = "designer", ["world"] = "world", ["encounters"] = "encounters", ["modcheck"] = "modcheck", ["options"] = "options" };
                 foreach (string show in TutorialLessons.All.SelectMany(l => l.Steps).Select(s => s.Show).Distinct())
                 {
                     if (show == "" || show == "folder" || show == "opengame" || show == "new" || show == "save" || show == "saveas" || show == "test" || show == "mods" || show == "tilesets" || show == "characters") continue;

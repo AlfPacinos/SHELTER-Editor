@@ -26,7 +26,7 @@ namespace OFFalloutEditor
 
         private void OpenTilesets()
         {
-            if (Names == null) { ShowMessage("Load the game folder first", "Tilesets are made of the game's sprites. Choose your Fallout folder with Game Folder..."); return; }
+            if (Names == null) { ShowMessage("Load the game folder first", "Tilesets are made of the game's sprites. Choose your Fallout folder in Options... > Game folder"); return; }
             tilesetsOpen = true;
             if (tileset == null && Tilesets.Items.Count > 0) EditTileset(Tilesets.Items[0]);
             if (Tilesets.Problems.Count > 0) { ShowMessage("Some tileset files could not be read", string.Join("\n", Tilesets.Problems)); Tilesets.Problems.Clear(); }

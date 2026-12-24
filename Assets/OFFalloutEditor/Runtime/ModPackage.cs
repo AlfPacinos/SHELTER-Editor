@@ -126,7 +126,7 @@ namespace OFFalloutEditor
             }
             if (AsZip)
             {
-                SafeFile.Write(ZipIn(target), Zip(), true);
+                SafeFile.Write(ZipIn(target), Zip(), true, 1);
                 problems.AddRange(Check(".zip", ReadZip(ZipIn(target)), subtypeOf));
             }
             return problems;

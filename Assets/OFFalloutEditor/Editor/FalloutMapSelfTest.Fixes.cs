@@ -23,6 +23,11 @@ namespace OFFalloutEditor
             TestGameExe();
             TestFixboy();
             TestSaveSafety();
+            TestVersionedBackups();
+            TestMapChangeSummary();
+            TestModConflictReport();
+            TestProtoUsageParse();
+            TestLayoutDependentIndices();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();
             TestGridOpacity();
@@ -139,7 +144,8 @@ namespace OFFalloutEditor
             InventorySorter.MoveItem(map, db, store, other, 0, 1);
             MapObject copy = other.Inventory[0].Item;
             MapScriptRecord copyScript = map.FindScriptBySid(copy.Sid);
-            Check(copy.Id != stack.Id && copy.Sid != -1 && copy.Sid != stack.Sid && copyScript != null && copyScript.OwnerId == copy.Id && copyScript.Index == 9,
+            Check(copy.Id != stack.Id && copy.Sid != -1 && copy.Sid != stack.Sid && copyScript != null && copyScript.OwnerId == copy.Id
+                && copyScript.Index == 9,
                 "A split stack gets its own object ID and its own script record");
             Check(map.FindScriptBySid(stack.Sid) != null && map.FindScriptBySid(stack.Sid).OwnerId == stack.Id, "The original stack keeps its script record");
 
@@ -241,14 +247,88 @@ namespace OFFalloutEditor
                 GameTestRunner.RestoreConfig(temp, out message);
                 string restored = latin1.GetString(File.ReadAllBytes(GameTestRunner.ConfigPath(temp)));
                 Check(restored == ini.Replace("Mode=0", "Mode=4"), "Restore puts back only the StartingMap line and keeps later ddraw.ini changes");
-                Check(File.ReadAllBytes(oldMap).SequenceEqual(original) && File.ReadAllBytes(MapEdgeFile.GetEdgePath(oldMap)).SequenceEqual(new byte[] { 9 }), "Restore puts back the game map and .edg file that the test replaced");
+                Check(File.ReadAllBytes(oldMap).SequenceEqual(original)
+                    && File.ReadAllBytes(MapEdgeFile.GetEdgePath(oldMap)).SequenceEqual(new byte[] { 9 }), "Restore puts back the game map and .edg file that the test replaced");
                 Check(!File.Exists(addedPath) && !File.Exists(MapEdgeFile.GetEdgePath(addedPath)), "Restore deletes map files that only the test added");
-                Check(!GameTestRunner.HasSavedConfig(temp) && !Directory.GetFiles(temp, "*" + GameTestRunner.BackupSuffix, SearchOption.AllDirectories).Any(), "Restore leaves no backup files behind");
+                Check(!GameTestRunner.HasSavedConfig(temp) && !Directory.GetFiles(temp, "*" + GameTestRunner.BackupSuffix,
+                    SearchOption.AllDirectories).Any(), "Restore leaves no backup files behind");
             }
             finally
             {
                 try { Directory.Delete(temp, true); } catch { }
             }
+        }
+
+        private static void TestVersionedBackups()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "of_versioned_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(temp);
+            try
+            {
+                string path = Path.Combine(temp, "file.txt");
+                Func<string> kept = () => string.Join(" ", new[] { "", ".2", ".3", ".4", ".5",
+                    ".6" }.Select(e => File.Exists(path + ".bak" + e) ? File.ReadAllText(path + ".bak" + e) : "-"));
+                File.WriteAllText(path, "v0");
+                File.SetAttributes(path, FileAttributes.ReadOnly);
+                for (int i = 1; i <= 8; i++) SafeFile.Write(path, Encoding.ASCII.GetBytes("v" + i), true);
+                Check(kept() == "v0 v7 v6 v5 v4 -", "Backups: the first old file always stays as .bak, with the four newest after it (" + kept() + ")");
+                SafeFile.Write(path, Encoding.ASCII.GetBytes("v8"), true); SafeFile.Write(path, Encoding.ASCII.GetBytes("v8"), true);
+                Check(kept() == "v0 v8 v7 v6 v5 -", "Backups: the same content is not kept twice (" + kept() + ")");
+                File.SetAttributes(path, FileAttributes.Normal);
+            }
+            finally
+            {
+                try { Directory.Delete(temp, true); } catch { }
+            }
+        }
+
+        private static void TestMapChangeSummary()
+        {
+            var a = FalloutMap.CreateNew("CHG.MAP", FalloutGame.Fallout2);
+            var b = a.Clone();
+            Check(MapChangeSummary.Changes(a, b, b.Name, null, null).Count == 0, "MapChangeSummary: identical maps report no changes");
+            b.EnteringTile = 12345;
+            var lines = MapChangeSummary.Changes(a, b, b.Name, null, null);
+            Check(lines.Count == 1 && lines[0].Contains("entering tile"), "MapChangeSummary: a changed entering tile is reported (" + string.Join(" | ", lines) + ")");
+        }
+
+        private static void TestModConflictReport()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "modconflict_" + Guid.NewGuid().ToString("N"));
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+            string a = Path.Combine(root, "modA");
+            string b = Path.Combine(root, "modB");
+            Directory.CreateDirectory(Path.Combine(a, "maps"));
+            Directory.CreateDirectory(Path.Combine(b, "maps"));
+            File.WriteAllText(Path.Combine(a, "maps", "x.map"), "a");
+            File.WriteAllText(Path.Combine(b, "maps", "x.map"), "b");
+            File.WriteAllText(Path.Combine(b, "maps", "y.map"), "b");
+            // The note of the editor and backups are in every mod, and are no conflict.
+            foreach (string mod in new[] { a, b }) { File.WriteAllText(Path.Combine(mod, ModWork.InfoFile), mod);
+                File.WriteAllText(Path.Combine(mod, "maps", "x.map.bak.2"), mod); }
+            var lines = ModConflictReport.Conflicts(new[] { a, b });
+            Check(lines.Count == 1 && lines[0].StartsWith("maps/x.map"), "ModConflictReport finds the shared file (" + string.Join(" | ", lines) + ")");
+            Directory.Delete(root, true);
+        }
+
+        private static void TestLayoutDependentIndices()
+        {
+            int egPid = MapConstants.ExitGridFirstPid;
+            string[] egLabels = ObjectLayouts.Labels(egPid, null, 20);
+            Check(egLabels.Length >= 5 && egLabels[2] == "Destination tile" && egLabels[3] == "Destination elevation" && egLabels[4] == "Destination rotation",
+                "Exit-grid data positions match ObjectLayouts (tile=2, elevation=3, rotation=4)");
+            int critterPid = 0x01000001;
+            string[] critLabels = ObjectLayouts.Labels(critterPid, null, 20);
+            Check(critLabels.Length >= 9 && critLabels[8] == "Hit points",
+                "Critter hit points are at data word 8 per ObjectLayouts");
+        }
+
+        private static void TestProtoUsageParse()
+        {
+            int pid;
+            Check(!ProtoUsage.TryParsePid("-5", out pid), "ProtoUsage.TryParsePid rejects negative numbers");
+            Check(!ProtoUsage.TryParsePid("-0x5", out pid), "ProtoUsage.TryParsePid rejects negative hex");
+            Check(ProtoUsage.TryParsePid("5", out pid) && pid == 5, "ProtoUsage.TryParsePid accepts positive numbers");
         }
 
         private static void TestZeroPaddedScripts()

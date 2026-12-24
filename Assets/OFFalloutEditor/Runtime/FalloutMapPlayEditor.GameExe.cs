@@ -16,6 +16,13 @@ namespace OFFalloutEditor
         private string[] modalChoices, pendingModalChoices;
         private Action<string> modalPick, pendingModalPick;
 
+        private void ShowChoices(string title, string text, string[] choices, Action<string> pick)
+        {
+            ShowConfirm(title, text, null);
+            pendingModalChoices = choices;
+            pendingModalPick = pick;
+        }
+
         private static string ExeKey(string folder) { return PrefGameExe + Path.GetFullPath(folder).TrimEnd('\\', '/').ToLowerInvariant(); }
 
         /// <summary>The chosen program of a game folder, or null when none is chosen or it is gone.</summary>

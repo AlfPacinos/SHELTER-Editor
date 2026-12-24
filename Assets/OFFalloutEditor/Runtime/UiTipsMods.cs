@@ -17,6 +17,7 @@ namespace OFFalloutEditor
             ["Move old work"] = "Choose files of your data folder and move them into this mod. The old ones are renamed, not deleted.",
             ["Move the ticked files..."] = "Copy them into the mod, compare the copies, then set the old files aside. Asks first.",
             ["Put back"] = "Give these files of the data folder their names back. The game then reads them before your mod's files.",
+            ["Report conflicts"] = "List files that more than one mod changes.",
         };
     }
 }

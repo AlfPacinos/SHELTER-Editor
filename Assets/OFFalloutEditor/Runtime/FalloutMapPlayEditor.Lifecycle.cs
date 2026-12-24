@@ -103,7 +103,7 @@ namespace OFFalloutEditor
             else
             {
                 recoveryFailed = true;
-                ShowMessage("Your unsaved map could not be opened", error + "\n\nThe copy is safe in:\n" + dir + "\n\nIt needs the game folder it was made with. Choose it with Game Folder... and the editor tries again.");
+                ShowMessage("Your unsaved map could not be opened", error + "\n\nThe copy is safe in:\n" + dir + "\n\nIt needs the game folder it was made with. Choose it in Options... > Game folder and the editor tries again.");
             }
         }
 

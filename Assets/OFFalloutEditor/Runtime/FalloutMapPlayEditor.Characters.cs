@@ -23,7 +23,7 @@ namespace OFFalloutEditor
 
         private void OpenCharacters()
         {
-            if (gameFs == null || protos == null || canvas.Art == null) { ShowMessage("Load the game folder first", "A new character needs the colours and critters of the game. Choose your Fallout folder with Game Folder..."); return; }
+            if (gameFs == null || protos == null || canvas.Art == null) { ShowMessage("Load the game folder first", "A new character needs the colours and critters of the game. Choose your Fallout folder in Options... > Game folder"); return; }
             if (gameFs.IsFallout1) { ShowMessage("Fallout 2 only", "New characters can only be added to Fallout 2."); return; }
             charactersOpen = true;
             if (chr == null && Characters.Items.Count > 0) EditCharacter(Characters.Items[0]);

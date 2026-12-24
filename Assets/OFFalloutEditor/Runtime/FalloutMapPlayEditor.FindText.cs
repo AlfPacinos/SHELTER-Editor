@@ -113,10 +113,16 @@ namespace OFFalloutEditor
         private void FindObjectInMap(string mapName, MapObject o, string term, int tile, int elevation, int depth, ref int hits)
         {
             if (o == null || findCut || depth > 4) return;
-            if (protos.TryGet(o.Pid, out ProtoInfo p) && !string.IsNullOrEmpty(p.Name))
+            if (protos.TryGet(o.Pid, out ProtoInfo p))
             {
-                if (p.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
-                    AddFindHit(mapName, (depth == 0 ? "" : "inside a container: ") + p.Name + " (elevation " + elevation + ")", tile, elevation, o.Pid, ref hits);
+                bool nameMatch = !string.IsNullOrEmpty(p.Name) && p.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+                bool pidMatch = ProtoUsage.TryParsePid(term, out int wanted) && wanted == o.Pid;
+                if (nameMatch || pidMatch)
+                    AddFindHit(mapName,
+                        (depth == 0 ? "" : "inside a container: ")
+                        + (string.IsNullOrEmpty(p.Name) ? "PID 0x" + ((uint)o.Pid).ToString("X8") : p.Name)
+                        + " (elevation " + elevation + ")",
+                        tile, elevation, o.Pid, ref hits);
             }
             if (findCut) return;
             foreach (InventoryEntry inv in o.Inventory)

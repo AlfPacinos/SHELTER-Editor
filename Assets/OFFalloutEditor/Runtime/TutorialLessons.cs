@@ -13,7 +13,8 @@ namespace OFFalloutEditor
         private static TutorialStep Folder()
         {
             return new TutorialStep("Choose your Fallout folder", "The editor draws with the art of your own game, so it has to know where the game is.", "folder", "folder", StepRule.On).Do(
-                "Click *Show me*. A list of folders opens.",
+                "Click *Show me*. The *Options...* screen opens.",
+                "Click *Change folder...* (or *Choose the folder...*). A list of folders opens.",
                 "Click a folder to go into it. *Up* goes one folder back. Or type the path at the top and click *Go*.",
                 "Go on until you are in the folder that holds master.dat. With Steam it is often steamapps, common, Fallout 2.",
                 "Click *Use this folder*. Loading takes a few seconds.");
@@ -266,7 +267,7 @@ namespace OFFalloutEditor
                         "Click *Show me*, then double click the ladder on the map. The editor shows where it leads.",
                         "To come back, double click the ladder there. Or choose the other level at *Active elevation* in the *Build* tab.",
                         "An exit to another map opens that map. One to the world map does nothing here."),
-                    new TutorialStep("Choose the music", "This is saved in the game at once, without Save. To leave the game as it is, only read this.", "maptab").Do(
+                    new TutorialStep("Choose the music", "This is saved in the game at once, without Save. To leave the game as it is, read this step and do not click.", "maptab").Do(
                         "Click *Show me*. Scroll down in the *Map* tab to *Music*.",
                         "Click the button at *Map music* and choose a name.",
                         "A new map is not in the game's list of maps yet. The editor asks if it may add it: click *OK*.")),

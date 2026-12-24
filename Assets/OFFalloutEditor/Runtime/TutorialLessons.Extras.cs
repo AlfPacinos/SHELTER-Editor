@@ -24,7 +24,7 @@ namespace OFFalloutEditor
                     new TutorialStep("Check a character's moves", "The editor compares your own critter with how the game makes its critters.", "characters", "movecheck", StepRule.On).Do(
                         "Click *Show me*. In the list on the left, click a character. You made one in the lesson about your own items and looks.",
                         "At the top, click *Check moves...*. No character yet? Skip this step."),
-                    new TutorialStep("Read the findings", "! is wrong, ? is worth a look, - is not there. The game does without many moves.", "characters").Do(
+                    new TutorialStep("Read the findings", "! is wrong, ? is worth a look, - is not there. The game does not need many of these moves.", "characters").Do(
                         "Closed it? *Show me* opens the character screen again. On the left, click a move. The six pictures show it from all sides.",
                         "Click *Frame +* and *Frame -* to step through it. What to fix stands below the pictures.",
                         "Click *< Back to character*, then *< Back*. Then click *Next*."),
@@ -37,7 +37,40 @@ namespace OFFalloutEditor
                         "Click *Cache...*. *Clear cache* would delete the files; the next start makes them again."),
                     new TutorialStep("When something goes wrong", "A report says what was open and which errors came up.", "startscreen").Do(
                         "Click *Show me*. On the start screen, click *Report a problem...* and choose a folder.",
-                        "Read the file before you share it. Then click *Next*.")),
+                        "Read the file before you share it. Then click *Next*."),
+                    new TutorialStep("Open a copy after a crash", "Your unsaved maps come back by themselves. When one cannot be opened, its copy waits on the start screen.", "startscreen").Do(
+                        "Click *Show me*. The start screen opens.",
+                        "With a copy there, a button Recover unsaved work stands below the others. Click it, then *Open this snapshot*.",
+                        "No such button? Then nothing was lost. Click *Next*.")),
+                new TutorialLesson("care", "Settings and all maps at once", "Set the editor up, see what is new, and change something on every map in one go.", "options", Folder(),
+                    new TutorialStep("Set up the editor", "Size of the text, the start screen, the game folder, and a list of all keys.", "options").Do(
+                        "Click *Show me*. The same screen opens with *Options...* in the top bar.",
+                        "Under UI size, make the text bigger or smaller. Under Keybindings you see every key.",
+                        "Click *< Back*. Then click *Next*."),
+                    new TutorialStep("See what is new", "Every published version with what it brought. It is loaded from the internet.", "map").Do(
+                        "Click *Show me* to see the map.",
+                        "In the top bar, click *What's new...*. Scroll down to older versions.",
+                        "Click *< Back*. Then click *Next*."),
+                    new TutorialStep("Replace a thing on this map", "All objects of one kind become another kind, such as one chair for another.", "select").Do(
+                        "Click *Show me*, then click a wall, an item or a piece of scenery on the map.",
+                        "In the panel on the left, click *Replace this prototype in this map...*. Type a name or number at *Replace with (PID or name)*.",
+                        "Click *Replace now*, then *OK*. *Undo* in the top bar takes it back."),
+                    new TutorialStep("Replace it on every map", "The same for all maps of the game folder. Look first: the preview writes nothing.", "select").Do(
+                        "Click *Show me* and click an object on the map.",
+                        "Click *Replace this prototype in all maps...* and type the new name or number.",
+                        "Click *Preview all maps* to see the list. *Replace all maps* writes them after a question; Undo does not take that back."),
+                    new TutorialStep("Repair every map", "Wrong exits, hit points, edges and start directions can stop a map from working.", "check").Do(
+                        "Click *Show me*. The *Check* tab opens. Scroll down to All maps of the game.",
+                        "Click *Fix exit grids in all maps...*, then *Preview all maps*. The maps of the game itself have none of these faults.",
+                        "*Fix all maps* would write them after a question. Click *Cancel*, then *Next*."),
+                    new TutorialStep("Find mods that clash", "When two mods change the same file, the game uses only one of them.", "mods").Do(
+                        "Click *Show me*. The list of your mods opens.",
+                        "With two mods or more, click *Report conflicts*. It names the files and the mods.",
+                        "Click *< Back* at the top. Then click *Next*."),
+                    new TutorialStep("Go to the main menu", "The start screen again. Your maps stay open.", "map").Do(
+                        "Click *Show me* to see the map.",
+                        "In the top bar, click *Quit to main menu*.",
+                        "Click *Go to the editor* to come back.")),
             };
         }
     }

@@ -125,6 +125,9 @@ namespace OFFalloutEditor
             ["Close"] = "Close this panel.",
             // Start screen
             ["Start screen"] = "Open the start screen again: continue, new map, open, game folder.",
+            ["Quit to main menu"] = "Go back to the start screen (main menu). Open work stays in the editor.",
+            ["Recover unsaved work"] = "Open a recovery snapshot kept after a crash.",
+            ["Open this snapshot"] = "Open this recovery snapshot as the current map.",
             ["Continue"] = "Open the map file you worked on last.",
             ["Back to my map"] = "Close this screen. Your map is as you left it.",
             ["Show this screen at start"] = "Turn off to go straight to the editor. Help (F1) > Start screen opens it again.",

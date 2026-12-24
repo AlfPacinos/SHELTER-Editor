@@ -19,20 +19,22 @@ This is version **0.7**.
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
 ## The start screen {start}
-The editor opens with a start screen. It shows the version, the game folder in use, and the usual first steps:
+The editor opens with a start screen. It shows the version and the usual first steps:
 - **Back to** your map: shows when the editor brought back a map you had not saved.
 - **Continue**: open the map file you worked on last. It shows only when there is one.
 - **Tutorial**: learn the editor in short lessons.
 - **New map**, **Open a map file...** and **Open one of the game's maps...**: the same as **New**, **Open Map...** and **Open from Game...** in the top bar.
 - **World map**: change the places on the world map.
-- **Choose the folder...** or **Change folder...**: pick the Fallout folder. The game's maps and the world map need it.
+- **Choose the Fallout folder...**: shows while there is no game folder yet.
+- **Options...** and **What's new...**: settings, and what each version brought.
+- **Recover unsaved work**: shows when a copy could not be opened after a crash. Click it to see the copies, then **Open this snapshot**. Its maps open in tabs of their own, and your other maps stay open.
 - **Go to the editor**, or the **Esc** key: close the screen and start on an empty map.
 - **Quit**: close the program.
 
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
 ## Tutorial {tutorial}
-Learn the editor in 15 short lessons. You work with the real editor, so what you make is yours to keep.
+Learn the editor in 16 short lessons. You work with the real editor, so what you make is yours to keep.
 1. Click **Tutorial** on the start screen, or press **F1** and click **Tutorial**.
 2. Click **Start** beside a lesson. The next one for you is lit up.
 3. A strip at the bottom says what the step is for and lists every click in order. The names of buttons, tabs and fields are in colour. **Show me** opens the tool or screen for it; you do the step yourself.
@@ -52,7 +54,7 @@ Learn the editor in 15 short lessons. You work with the real editor, so what you
 ## Load the game folder {gamefolder}
 The editor needs the game's files to show the art and to know the objects.
 
-1. Click **Game Folder...** in the top bar.
+1. Open **Options...** from the top bar and click **Choose the folder...** (or **Change folder...**).
 2. Go to the folder that holds `master.dat` (for example `D:\Games\Fallout 2`). Click a folder to go into it, **Up** to go back, or type the path and click **Go**.
 3. Click **Use this folder**.
 
@@ -62,7 +64,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
-- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Game Folder..., Test in Game, World Map, **Help** and **Quit**. The map name and "unsaved" show on the right.
+- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Test in Game, World Map, **Help (F1)**, **What's new...**, **Options...**, **Quit to main menu** and **Quit**. The row below shows the map name and "unsaved" on the right.
 - **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start), and a summary of the loaded game data (click it for the full list). On the right, **UI size** (**-** and **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
 - **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**. Drag the edge of the panel to make it wider.
 - **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show) and the **Maps** tabs under it, one for each open map.
@@ -106,6 +108,29 @@ Several maps can be open at once. They show as tabs in the row under **Hide** an
 - **Go back to the map first**: a cave module is closed by **< Back**, not by the tabs. Close a module before you switch or close its tab.
 - **Unsaved maps at the end**: when the editor closes, every tab with unsaved changes is kept and comes back next time.
 
+## Options {options}
+Change how the editor looks and starts.
+
+- **UI size**: make all text, buttons and panels bigger or smaller, from 100% to 160%. The map stays sharp.
+- **Show the start screen at start**: turn it off to go straight to the editor. Open the start screen again with the **Start screen** button.
+- **Game folder**: shows the folder in use and has **Choose the folder...** or **Change folder...**. The game's maps and the world map need it.
+- **Keybindings**: lists the keyboard shortcuts of the editor.
+
+Open it from the top bar (**Options...**) or from the start screen.
+
+## Keybindings {keybindings}
+These keys work in the editor:
+- **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo.
+- **Ctrl+C**: copy the area selection (Area tool). **Ctrl+V**: paste (when a copy exists; also the Area tool). **Ctrl+D**: duplicate the area selection (Area tool).
+- **Delete**: delete the area selection (Area tool). **Arrow keys**: move it one hex (Area tool). **R**: turn the area selection (Area tool); also rotates the object to place.
+- **Ctrl+Shift+T**: reopen the last closed tab. **Ctrl+Shift+S**: save all.
+- **T**: test the map from the mouse hex. **F1**: help. **Ctrl+Q**: quit.
+
+## What's new {whatsnew}
+Every published version of the editor with what it brought. It is loaded from GitHub when you open it, so it needs the internet.
+
+Click **What's new...** in the top bar or on the start screen. **Reload** asks again.
+
 # Open and save maps
 
 ## Make a new map {newmap}
@@ -127,7 +152,7 @@ Game maps open as a copy: **Save As...** writes your edited copy, the game's fil
 3. Click it again, or click **Open**.
 
 ## Save your map {save}
-- **Save** writes the map back to its file. **Save As...** writes it to a folder you choose. If the file is already there, the editor asks first and keeps the old one once as `.bak`.
+- **Save** writes the map back to its file. **Save As...** writes it to a folder you choose. If the file is already there, the editor asks first and keeps the old one as `.bak`, `.bak.2` and so on (up to 5 copies).
 - Before it writes, the editor shows what the save does: the files it writes (the map, the `.edg` edges with Hi-Res Patch, your mod), and what changed since the map was loaded or saved last: the header, the floor and roof squares of each elevation, objects added, removed or changed, and the map edges. Click **OK** to write, **Cancel** to stop. When nothing changed, it says so.
 - With **Hi-Res Patch** on, a `.edg` file is written next to the map. Keep the two together.
 - Errors (see **Check your map**) stop the save, so the game never gets a broken map.
@@ -141,6 +166,7 @@ Open the **Check** tab. **Problems** lists what is wrong, as **Error**, **Warnin
 - **Show** goes to the place, selects the object and marks its hex in red. With more than one place, **Show next** goes to one after the other, and **List** shows them all.
 - **Fix** repairs a simple problem. The line at the bottom of the map says what changed, and one **Undo** takes it back.
 - **Fix all simple problems** does all these repairs at once, also as one Undo step.
+- **All maps of the game**, further down, repairs every map of the game folder: **Fix exit grids in all maps...**, **Fix critter HP in all maps...**, **Fix edges in all maps...** and **Fix start direction in all maps...**. **Preview all maps** lists the maps and writes nothing. **Fix all maps** asks first and keeps the old files. Maps with unsaved changes are left out: save them first.
 - The list follows your changes. **Validate now** checks again.
 
 **What is missing** gives hints, not errors: no music, no way off the map, ladders that lead nowhere, no floor under the player start, people without a script, empty containers and more. A button opens the tab or takes the tool that helps.
@@ -159,7 +185,7 @@ It also walks the map from the player start, through doors, and warns when the s
 
 The search goes through every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and through every map: its name, its map script and the names of the objects placed on it. It shows at most 200 lines. Type at least 2 characters.
 
-**Replace words.** Type the new word at **Replace with**. Click **Preview replace** to see the files and count. If it is right, click **Replace all** and confirm. It changes only dialogue and text `.MSG` files. Old files stay as `.bak`.
+**Replace words.** Type the new word at **Replace with**. Click **Preview replace** to see the files and count. If it is right, click **Replace all** and confirm. It changes only dialogue and text `.MSG` files. Old files stay as `.bak`, `.bak.2` and so on (up to 5 copies).
 
 ## Test your map in the game {testgame}
 **Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall. With Fallout 1 it writes the map as `V13ENT.MAP` and starts the program you chose. Click New Game to stand on it, and **Restore game files** to put the old map back. Test items and the start hex are not available for Fallout 1.
@@ -315,6 +341,9 @@ Change anything about an item or a piece of scenery: name, description, pictures
 To open the screen, use one of these in the **Objects** tab:
 - Click a prototype in the list, then **Edit...** or **Duplicate...**.
 - Select an object on the map, then **Edit its prototype...**.
+- **Replace this prototype in this map...** changes every object on the open map that uses the selected prototype to another one you type. It asks first and can be undone.
+- **Replace this prototype in all maps...** does the same on every map of the game folder. **Preview all maps** lists them and writes nothing. **Replace all maps** asks first; undo does not take it back, but old files are kept.
+- Both must be of the same type, such as two walls. Place, script and inventory stay; look and values come from the new one.
 - **Items and scenery...** opens the screen with its own list.
 
 **Make a new one**
@@ -331,7 +360,7 @@ To open the screen, use one of these in the **Objects** tab:
 
 **Good to know**
 - Close the game before you save.
-- The files go to your `data` folder, and old files there are kept as `.bak`. The game uses them before the ones of a mod, also when a later version of that mod has newer ones.
+- The files go to your `data` folder, and old files there are kept as `.bak`, `.bak.2` and so on (up to 5 copies). The game uses them before the ones of a mod, also when a later version of that mod has newer ones.
 - Players of your map need these files too. Put them inside a `.dat` in the `mods` folder: the game deletes loose item files that are not read-only.
 - The game knows some things by their number, for example the Stimpak or the car's trunk. A copy does not get what only that number does.
 - **Raw values** holds the numbers without a name. They stay as they are unless you change them.
@@ -438,7 +467,7 @@ A tileset is your own choice of sprites for a drawing tool. In the **Build** tab
 2. Click **Draw with it**. It saves the tileset and picks it in its tool. Your tilesets have a star before their name.
 3. **Save a copy...** makes a `.tileset` file for other people. They use **Load a file...**.
 
-**New pictures:** **New pictures...** adds PNG or FRM pictures that the game does not have. Give each a name and pick a sprite it works like, then click **Add them to the game...**. It writes into your game folder and keeps the old lists as `.bak`. Players of your map need these files too.
+**New pictures:** **New pictures...** adds PNG or FRM pictures that the game does not have. Give each a name and pick a sprite it works like, then click **Add them to the game...**. It writes into your game folder and keeps the old lists as `.bak`, `.bak.2` and so on (up to 5 copies). Players of your map need these files too.
 
 ## New characters {characters}
 Adds your own critter to the game, with your own pictures. In the **Objects** tab, or in the sprite strip under **Critters**, click **New character...**. Then choose how to start:
@@ -462,7 +491,7 @@ Adds your own critter to the game, with your own pictures. In the **Objects** ta
 **Good to know:**
 - Without weapon pictures a character fights with bare hands. The game does not let it take out a weapon.
 - Change it later and click **Update in the game...**. Maps that use it stay right.
-- It cannot be taken out of the game here. Its old lists are kept as `.bak`.
+- It cannot be taken out of the game here. Its old lists are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 - Players of your map need its files too. The message at the end lists them.
 - **Save a copy...** makes a `.character` file with the pictures, for other people.
 
@@ -610,7 +639,7 @@ Fallout 2 only. In the first Fallout the music is fixed inside the program.
 1. Load the game folder and open your map.
 2. In the **Map** tab, under **Music**, click the name beside **Map music** and pick another. **(no music)** makes the map silent.
 
-The game keeps this in its own list of maps, the file `data\maps.txt`, and not in the map. The editor changes that one line at once, and keeps a copy of the first file (`maps.txt.bak`). A map with a new name is not in the list yet: the editor offers to add it, and gives the map its number. Save the map after that.
+The game keeps this in its own list of maps, the file `data\maps.txt`, and not in the map. The editor changes that one line at once, and keeps copies of the first file (`maps.txt.bak`, `maps.txt.bak.2` and so on, up to 5 copies). A map with a new name is not in the list yet: the editor offers to add it, and gives the map its number. Save the map after that.
 
 For music of your own, put an `.acm` file in the game's `sound\music` folder, with a name of 8 letters or less. **(no file)** beside a name means the game cannot find that music.
 
@@ -668,7 +697,7 @@ The item is gone after that: the NPC does not carry it. To let the NPC have it, 
 You can open the dialogue of any character in the game and change it.
 1. In the dialogue designer click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
 2. Change it like your own dialogues.
-3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and the first old copy of each file is kept as `.bak`.
+3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and old copies are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 
 **Change one node and leave the rest alone**
 
@@ -753,7 +782,7 @@ In the designer, **Test / Simulate** plays the dialogue like the game.
 - Close the game before you add a new dialogue: it reads the list when it starts.
 - An NPC you add to a map does not show in an old save that has already visited that map.
 - An NPC has one script. A new one takes the place of the old one, with all the old one did, such as fighting or trading.
-- If files with that name are already there and the editor did not write them, it asks first and keeps each old file once as `.bak`.
+- If files with that name are already there and the editor did not write them, it asks first and keeps each old file as `.bak`, `.bak.2` and so on (up to 5 copies).
 
 - The script goes to `scripts_src`, the text to `data\text\english\dialog`, and the compiled script (with sslc) to `data\scripts`.
 - Without sslc a new dialogue cannot be added, because the game needs the compiled script. For a script the game already knows, you can compile the `.ssl` yourself.
@@ -810,7 +839,7 @@ A mod keeps your work apart from the game. It has a folder of its own, and you c
 
 The line at the top of the editor shows which mod you are saving into.
 
-**Several mods.** Click **Mods...** to see them all. **Open mod** saves your work into another one from then on. **Close mod** saves in the data folder again. **On in the game** adds or takes away the line in `mods_order.txt`; the files stay. A mod that you switch on goes last, so it wins over the others.
+**Several mods.** Click **Mods...** to see them all. **Open mod** saves your work into another one from then on. **Close mod** saves in the data folder again. **On in the game** adds or takes away the line in `mods_order.txt`; the files stay. A mod that you switch on goes last, so it wins over the others. **Report conflicts** lists the files that more than one mod changes.
 
 **A file in the way.** The game reads its data folder before any mod. If that folder already has the file you want to save, the editor tells you, and puts a copy into your mod. Open **Mods...**, click **Set aside...**, and save again. The old file stays there with `.aside` after its name. **Put back** gives it its name again.
 
@@ -931,7 +960,7 @@ The editor adds a readme that tells how to install and remove the mod. It reads 
 - **sfall**, **Hi-Res Patch**: popular add-ons for the game engine. Turn them on when your game uses them.
 
 ## Problems and fixes {problems}
-- **The map shows coloured boxes, not art**: load the game folder (**Game Folder...**).
+- **The map shows coloured boxes, not art**: load the game folder (**Options...** > **Choose the folder...**).
 - **A map from a mod will not open**: open it with **Open Map...** from inside the mod's game folder; the editor switches to that install.
 - **Save does nothing**: the **Check** tab has an error to fix.
 - **My change is not in the game**: saved games keep the world map, quests and variables. Start a new game.

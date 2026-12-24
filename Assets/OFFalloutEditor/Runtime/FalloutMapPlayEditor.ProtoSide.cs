@@ -86,8 +86,10 @@ namespace OFFalloutEditor
         /// <summary>In the object inspector: from an object on the map to the prototype behind it.</summary>
         private void DrawProtoOfObject(MapObject o)
         {
-            if (protos == null || !ProtoWriter.CanEdit(o.Pid) || !protos.TryGet(o.Pid, out ProtoInfo p)) return;
-            if (GUILayout.Button(Tip("Edit its prototype..."))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }
+            if (protos == null || !protos.TryGet(o.Pid, out ProtoInfo p)) return;
+            if (ProtoWriter.CanEdit(o.Pid))
+                if (GUILayout.Button(Tip("Edit its prototype..."))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }
+            DrawReplaceProto(o, p);
         }
     }
 }

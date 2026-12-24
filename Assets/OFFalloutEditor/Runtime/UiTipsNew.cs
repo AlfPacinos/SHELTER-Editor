@@ -24,7 +24,7 @@ namespace OFFalloutEditor
             ["Check frame back"] = "Show the frame before this one in all six facings.",
             ["Check frame forward"] = "Show the next frame in all six facings.",
             ["Preview replace"] = "Look for the text in dialogue and text .MSG files and show what Replace all will change. Nothing is written yet.",
-            ["Replace all"] = "Write the replacement after one question. The old files are kept once as .bak.",
+            ["Replace all"] = "Write the replacement after one question. The old files are kept as .bak, .bak.2 and so on (up to 5 copies).",
             ["Cache..."] = "See the prototype and learned-data cache files, their size, and clear them.",
             ["Refresh cache list"] = "Read the cache folder again.",
             ["Clear cache"] = "Delete the cache files. The next start reads prototypes and learns map data again. Maps and mods do not change.",

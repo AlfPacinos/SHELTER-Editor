@@ -23,7 +23,7 @@ namespace OFFalloutEditor
             obj.LightIntensity = Math.Max(proto.LightIntensity, 0);
             obj.LightDistance = obj.LightIntensity != 0 ? Math.Min(proto.LightDistance, 8) : 0;
             obj.Flags = ObjectLayouts.FlagsFromProto(proto.Flags, obj.LightIntensity != 0);
-            obj.Data = BuildDefaultData(proto, map.Version);
+            obj.Data = DefaultData(proto, map.Version);
 
             if (attachProtoScript && proto.Sid >= 0)
             {
@@ -58,7 +58,7 @@ namespace OFFalloutEditor
             owner.InventoryCapacity = Math.Max(owner.InventoryCapacity, Math.Max(10, owner.Inventory.Count));
         }
 
-        private static int[] BuildDefaultData(ProtoInfo proto, int version)
+        internal static int[] DefaultData(ProtoInfo proto, int version)
         {
             int? subtype = proto.Subtype;
             string[] labels = ObjectLayouts.Labels(proto.Pid, subtype, version);

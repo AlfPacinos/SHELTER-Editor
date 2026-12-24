@@ -47,6 +47,7 @@ namespace OFFalloutEditor
             else if (missingGroups.Count == 0) Mini("Nothing: the map has all the editor looks for.");
             else Mini("Hints, not errors. The map also works without them.");
             foreach (IssueGroup g in missingGroups) DrawIssueGroup(g);
+            DrawBatchFixes();
             DrawOutputFiles();
         }
 

@@ -22,6 +22,8 @@ namespace OFFalloutEditor
             TestFoundInside(fs, db, art);
             TestMoveCheck(fs, art);
             TestSnapshots(fs, db, art);
+            TestEveryMap(fs, db, art);
+            TestKeptCopies(fs, db, art);
             string hidden = ErrorLog.HidePaths("[2026] Error: C:\\Users\\Some One\\My Mods\\a.map and D:/Games/Fallout 2/data/b.msg (at C:/x/y.cs:12) \\\\server\\share\\c.txt");
             Check(!hidden.Contains("Some One") && !hidden.Contains("Games") && !hidden.Contains("server") && hidden.Contains("a.map") && hidden.Contains("b.msg") && hidden.Contains("y.cs:12"),
                 "Error report: folders are left out, file names stay: " + hidden);
