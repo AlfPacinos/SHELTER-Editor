@@ -10,7 +10,12 @@ namespace OFFalloutEditor
     {
         private static bool Supported(MapFix fix)
         {
-            return fix == MapFix.ExitGrid || fix == MapFix.CritterHp || fix == MapFix.Edges;
+            return fix == MapFix.ExitGrid || fix == MapFix.CritterHp || fix == MapFix.Edges || fix == MapFix.StartTurn;
+        }
+
+        private static bool BadStartTurn(FalloutMap map)
+        {
+            return map.EnteringRotation < 0 || map.EnteringRotation > 5;
         }
 
         private static bool GoodEdge(int t) { return t >= 0 && t < MapConstants.HexCount; }
@@ -23,6 +28,7 @@ namespace OFFalloutEditor
         private static int CountInMap(FalloutMap map, MapFix fix)
         {
             if (map == null) return 0;
+            if (fix == MapFix.StartTurn) return BadStartTurn(map) ? 1 : 0;
             int count = 0;
             for (int e = 0; e < map.Objects.Length; e++)
             {
@@ -46,6 +52,12 @@ namespace OFFalloutEditor
         private static int ApplyToMap(FalloutMap map, MapFix fix)
         {
             if (map == null) return 0;
+            if (fix == MapFix.StartTurn)
+            {
+                if (!BadStartTurn(map)) return 0;
+                map.EnteringRotation = 0;
+                return 1;
+            }
             int changed = 0;
             for (int e = 0; e < map.Objects.Length; e++)
             {

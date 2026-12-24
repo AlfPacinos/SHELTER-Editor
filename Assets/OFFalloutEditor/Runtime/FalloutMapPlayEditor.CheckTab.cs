@@ -46,6 +46,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Fix exit grids in all maps..."))) { batchFixOpen = true; batchFix = MapFix.ExitGrid; GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Fix critter HP in all maps..."))) { batchFixOpen = true; batchFix = MapFix.CritterHp; GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Fix edges in all maps..."))) { batchFixOpen = true; batchFix = MapFix.Edges; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Fix start direction in all maps..."))) { batchFixOpen = true; batchFix = MapFix.StartTurn; GUIUtility.ExitGUI(); }
             if (batchFixOpen)
             {
                 GUILayout.Label("Fix " + batchFix + " in every map of the game folder.");

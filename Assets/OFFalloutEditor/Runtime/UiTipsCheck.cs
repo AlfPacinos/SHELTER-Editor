@@ -46,6 +46,7 @@ namespace OFFalloutEditor
             ["Fix exit grids in all maps..."] = "Fix bad exit-grid values in every map of the game folder.",
             ["Fix critter HP in all maps..."] = "Set negative hit points to 0 in every map of the game folder.",
             ["Fix edges in all maps..."] = "Fix missing or wrong Hi-Res Patch edges in every map of the game folder. Loads and writes each map's .edg file.",
+            ["Fix start direction in all maps..."] = "Let the player face north-east at the start in every map with a wrong start direction.",
             ["Preview all maps"] = "Show which maps and how many values would change. Nothing is written.",
             ["Fix all maps"] = "Write the fix to every map in the game folder. Old files are kept as .bak.",
             ["Check:fixBlockers"] = "Add blockers under wide scenery and containers on all elevations. Nothing gets cut off from the rest of the map.",
