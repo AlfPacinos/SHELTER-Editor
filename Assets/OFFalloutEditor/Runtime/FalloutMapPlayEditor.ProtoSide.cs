@@ -155,6 +155,7 @@ namespace OFFalloutEditor
             {
                 if (protos.TryGet(pid, out ProtoInfo p)) return pid;
             }
+            if (protos.Catalog == null) return 0;
             var matches = protos.Catalog.Where(p => !string.IsNullOrEmpty(p.Name) && p.Name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
             return matches.Count == 1 ? matches[0].Pid : 0;
         }

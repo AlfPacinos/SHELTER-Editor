@@ -16,7 +16,10 @@ namespace OFFalloutEditor
             {
                 if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) continue;
                 string root = Path.GetFullPath(folder).TrimEnd('\\', '/');
-                foreach (string file in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+                string[] files;
+                try { files = Directory.GetFiles(root, "*", SearchOption.AllDirectories); }
+                catch (Exception) { continue; }
+                foreach (string file in files)
                 {
                     string rel = file.Substring(root.Length + 1).Replace('\\', '/');
                     if (!byPath.TryGetValue(rel, out List<string> mods)) { mods = new List<string>(); byPath[rel] = mods; }
