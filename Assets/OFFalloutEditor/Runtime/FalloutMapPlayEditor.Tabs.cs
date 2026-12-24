@@ -144,9 +144,12 @@ namespace OFFalloutEditor
                     : MapEdgeFile.CreateDefault(fresh);
                 MapEdgeFile.EnsureBlocks(freshEdges, fresh);
                 int elev = activeElevation;
+                history = new MapHistory();
                 ShowMap(fresh, freshEdges, currentPath, false, fresh.HasElevation(elev) ? elev : 0);
+                history.Reset(map, edges);
                 savedMap = fresh.Clone();
                 savedEdges = MapHistory.CloneEdges(freshEdges);
+                StoreActiveTab();
                 if (canvas.Art != null) canvas.Art.Preload(map);
                 RefreshValidation();
                 statusMessage = "Reloaded " + map.Name + " after the batch change.";
