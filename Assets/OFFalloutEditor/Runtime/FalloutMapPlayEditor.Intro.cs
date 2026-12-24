@@ -117,9 +117,20 @@ namespace OFFalloutEditor
                         GUILayout.Label(snap + (src != null ? "  -  " + src : ""));
                         if (GUILayout.Button(Tip("Open this snapshot")))
                         {
-                            OpenRecoverySnapshot(full);
-                            recoveryOpen = false;
-                            introOpen = false;
+                            string target = full;
+                            if (dirty)
+                                ShowConfirm("Unsaved changes", "The current map has unsaved changes. Open the snapshot anyway? Unsaved changes will be lost.", () =>
+                                {
+                                    recoveryOpen = false;
+                                    introOpen = false;
+                                    OpenRecoverySnapshot(target);
+                                });
+                            else
+                            {
+                                recoveryOpen = false;
+                                introOpen = false;
+                                OpenRecoverySnapshot(target);
+                            }
                             GUIUtility.ExitGUI();
                         }
                     }
