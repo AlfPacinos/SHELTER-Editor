@@ -137,12 +137,6 @@ namespace OFFalloutEditor
                 }
             }
 
-            GUILayout.Space(12);
-            GUILayout.Label("Fallout folder", accentStyle);
-            GUILayout.Label(gameFs == null ? "None yet. Choose the folder that holds master.dat to see the game's art and maps."
-                : gameFolder + "\n" + (protos == null ? 0 : protos.LoadedFileCount) + " prototypes, " + gameFs.ModNames.Count + " mods", miniWrap);
-            if (GUILayout.Button(Tip(gameFs == null ? "Choose the folder..." : "Change folder...", "Game Folder..."), gameFs == null ? accentStyleButton : GUI.skin.button)) OpenFolderDialog();
-
             GUILayout.FlexibleSpace();
             GUILayout.BeginHorizontal();
             bool show = GUILayout.Toggle(showIntroAtStart, Tip(" Show this screen at start"));

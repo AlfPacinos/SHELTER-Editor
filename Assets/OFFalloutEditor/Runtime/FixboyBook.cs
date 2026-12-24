@@ -21,7 +21,15 @@ namespace OFFalloutEditor
         public Dictionary<int, string> Categories = new Dictionary<int, string>();
         private string lineEnd = "\r\n";
 
-        public static bool Installed(GameFileSystem fs) { return fs != null && fs.FileExists(File); }
+        public static bool Installed(GameFileSystem fs)
+        {
+            if (fs == null) return false;
+            byte[] data = fs.ReadFile(File);
+            if (data == null || data.Length == 0) return false;
+            // The file must hold at least one recipe section. A missing or empty file means the Fix-Boy mod is not there.
+            for (int i = 0; i < data.Length; i++) if (data[i] == (byte)'[') return true;
+            return false;
+        }
 
         public static FixboyBook Load(GameFileSystem fs)
         {

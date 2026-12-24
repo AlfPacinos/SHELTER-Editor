@@ -14,17 +14,7 @@ namespace OFFalloutEditor
         private string fixSearch = "", fixAdd, fixTyping;
         private SnapshotUndo<FixboyBook> fixUndo = new SnapshotUndo<FixboyBook>(b => b.Clone());
         private Vector2 fixListScroll, fixEditScroll;
-        private GameFileSystem fixAsked;
-        private bool fixInstalled;
-
-        private bool FixboyInstalled
-        {
-            get
-            {
-                if (fixAsked != gameFs) { fixAsked = gameFs; fixInstalled = FixboyBook.Installed(gameFs); }
-                return fixInstalled;
-            }
-        }
+        private bool FixboyInstalled { get { return FixboyBook.Installed(gameFs); } }
 
         private FixboyRecipe Recipe { get { return fixBook != null && selRecipe >= 0 && selRecipe < fixBook.Recipes.Count ? fixBook.Recipes[selRecipe] : null; } }
 

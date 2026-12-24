@@ -42,6 +42,8 @@ namespace OFFalloutEditor
             if (modCheckOpen) { DrawModCheck(); return; }
             if (findOpen) { DrawFindText(); return; }
             if (cacheOpen) { DrawCache(); return; }
+            if (optionsOpen) { DrawOptions(); return; }
+            if (whatsNewOpen) { DrawWhatsNew(); return; }
             if (f1WorldOpen) { DrawF1World(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
@@ -103,11 +105,12 @@ namespace OFFalloutEditor
             GUI.enabled = true;
             if (GUILayout.Button(Tip("History"), historyOpen ? accentStyleButton : GUI.skin.button, GUILayout.Width(64))) historyOpen = !historyOpen;
             Divider();
-            if (GUILayout.Button(Tip("Game Folder..."), GUILayout.Width(108)))
-                OpenFolderDialog();
             if (GUILayout.Button(Tip("Test in Game"), GUILayout.Width(106))) RunMapInGame();
             if (GUILayout.Button(Tip("World Map"), GUILayout.Width(92))) OpenWorldMapEditor();
             if (GUILayout.Button(Tip("Help (F1)"), accentStyleButton, GUILayout.Width(86))) OpenHelp(null);
+            if (GUILayout.Button(Tip("What's new..."), GUILayout.Width(92))) OpenWhatsNew();
+            if (GUILayout.Button(Tip("Options..."), GUILayout.Width(74))) OpenOptions();
+            if (GUILayout.Button(Tip("Quit to main menu"), GUILayout.Width(126))) OpenIntro();
             if (GUILayout.Button(Tip("Quit"), GUILayout.Width(50))) AskClose();
             GUILayout.FlexibleSpace();
             string mapName = map == null ? "No map" : map.Name;

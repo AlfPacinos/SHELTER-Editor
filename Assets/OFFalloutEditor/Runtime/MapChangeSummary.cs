@@ -70,7 +70,7 @@ namespace OFFalloutEditor
 
         private static string Signature(MapObject o)
         {
-            var sb = new StringBuilder();
+            var sb = new System.Text.StringBuilder();
             sb.Append(o.Pid).Append(',').Append(o.Fid).Append(',').Append(o.Tile).Append(',').Append(o.Rotation).Append(',').Append(o.Frame)
                 .Append(',').Append(o.Flags).Append(',').Append(o.Sid).Append(',').Append(o.ScriptIndex).Append(',').Append(o.LightDistance)
                 .Append(',').Append(o.LightIntensity).Append(',').Append(o.Outline).Append(',').Append(o.InventoryCapacity).Append(',');
@@ -86,7 +86,7 @@ namespace OFFalloutEditor
 
         private static string Scripts(FalloutMap m)
         {
-            var sb = new StringBuilder();
+            var sb = new System.Text.StringBuilder();
             for (int list = 0; list < m.Scripts.Length; list++)
                 foreach (MapScriptRecord r in m.Scripts[list])
                     sb.Append(list).Append(':').Append(r.Sid).Append(',').Append(r.BuiltTile).Append(',').Append(r.Index).Append(',').Append(r.Radius)

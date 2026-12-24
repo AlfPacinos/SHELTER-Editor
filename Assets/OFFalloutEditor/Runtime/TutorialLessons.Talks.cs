@@ -56,7 +56,7 @@ namespace OFFalloutEditor
                     new TutorialStep("Find a hidden reply", "The test also says which replies are hidden, and why.", "").Do(
                         "On the right, click the replies as the player would.",
                         "Tick *Show hidden replies and why*. Hidden replies are listed with the reason.",
-                        "Tick *Test character (changes apply on Restart)*, drag a skill to another number and click *Restart*.",
+                        "Tick *Test character (changes apply on Restart)*. Drag a skill to another number and click *Restart*.",
                         "When you have seen enough, click *Stop test* at the top."),
                     new TutorialStep("Keep your talk", "The file is for you, to change the talk later. The game does not read it: a later lesson puts it in the game.", "designer", "talksaved", StepRule.On).Do(
                         TalkClosed,
@@ -87,7 +87,7 @@ namespace OFFalloutEditor
                     new TutorialStep("Remember that they met", "The NPC writes down a number, called a local variable: 0 means never met, 1 means met.", "designer", "memories", StepRule.Up).Do(
                         "Click *Show me* if needed, then click the box Greeting, not one of its replies.",
                         "On the right, under *When the NPC says it*, click *Add result*.",
-                        "Click *Give XP* in the new row and choose *Set local*. Leave *Local variable* at 0 and *Value* at 1, or set them so."),
+                        "Click *Give XP* in the new row and choose *Set local*. Leave *Local variable* at 0 and *Value* at 1, or change them as you like."),
                     new TutorialStep("Greet a friend in another way", "The second greeting is a box of its own.", "designer", "starts", StepRule.Up).Do(
                         TalkClosed,
                         "Double click an empty place for a new box, and click that box.",

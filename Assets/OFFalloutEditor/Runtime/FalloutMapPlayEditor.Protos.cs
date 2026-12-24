@@ -35,7 +35,7 @@ namespace OFFalloutEditor
         /// <summary>Opens the screen on a prototype, or on the one that was open last.</summary>
         private void OpenProtoEditor(ProtoInfo p, bool copy = false)
         {
-            if (gameFs == null || protos == null || canvas.Art == null) { ShowMessage("Load the game folder first", "Items and scenery belong to the game. Choose your Fallout folder with Game Folder..."); return; }
+            if (gameFs == null || protos == null || canvas.Art == null) { ShowMessage("Load the game folder first", "Items and scenery belong to the game. Choose your Fallout folder in Options... > Game folder"); return; }
             if (p == null) p = protoInfo != null && protos.TryGet(protoInfo.Pid, out ProtoInfo last) ? last : protos.Catalog.FirstOrDefault(c => ProtoWriter.CanEdit(c.Pid) && c.Subtype == 3);
             // Another game folder was loaded: what was open belongs to the old one.
             if (protoInfo != null && !protos.Catalog.Contains(protoInfo)) CloseProto();

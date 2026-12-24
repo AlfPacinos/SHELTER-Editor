@@ -45,7 +45,7 @@ namespace OFFalloutEditor
 
                 new TutorialLesson("life", "Bring the map to life", "Daily plans, guards, companions, and things to use an item on.", "critterday",
                     Folder(), Practice(),
-                    new TutorialStep("Give somebody a day", "A person can do different things by the hour. This and using items need Fallout 2: with Fallout 1, click Skip.", "select", "day", StepRule.On).Do(
+                    new TutorialStep("Give somebody a day", "A person can do different things by the hour. These need Fallout 2. With Fallout 1, click Skip.", "select", "day", StepRule.On).Do(
                         "Click *Show me*, then click a person on the map.",
                         "In the *Objects* tab on the left, scroll down and click *Its day...*. The plan opens on the left."),
                     new TutorialStep("Walk a round", "The person walks from hex to hex, again and again.", "", "dayhexes", StepRule.AtLeast, 3).Do(
@@ -54,7 +54,7 @@ namespace OFFalloutEditor
                         "Click *Choose on the map*.",
                         "Click two or more places on the map, one after the other. Each gets a number."),
                     new TutorialStep("Night and guard", "A second part says what the person does at night. You can leave out what you do not need.", "").Do(
-                        "Click *Click the map, then here to stop*, if that button is still lit.",
+                        "If that button is still lit, click *Click the map, then here to stop*.",
                         "Click *Add a part of the day* again. At *From hour (0-23)* type 20.",
                         "Click *Choose on the map* and click the place where the person stands at night.",
                         "To make a guard, tick *It guards a place* further down, and write the warning."),

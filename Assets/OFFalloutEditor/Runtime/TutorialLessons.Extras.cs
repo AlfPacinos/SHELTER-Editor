@@ -24,7 +24,7 @@ namespace OFFalloutEditor
                     new TutorialStep("Check a character's moves", "The editor compares your own critter with how the game makes its critters.", "characters", "movecheck", StepRule.On).Do(
                         "Click *Show me*. In the list on the left, click a character. You made one in the lesson about your own items and looks.",
                         "At the top, click *Check moves...*. No character yet? Skip this step."),
-                    new TutorialStep("Read the findings", "! is wrong, ? is worth a look, - is not there. The game does without many moves.", "characters").Do(
+                    new TutorialStep("Read the findings", "! is wrong, ? is worth a look, - is not there. The game does not need many of these moves.", "characters").Do(
                         "Closed it? *Show me* opens the character screen again. On the left, click a move. The six pictures show it from all sides.",
                         "Click *Frame +* and *Frame -* to step through it. What to fix stands below the pictures.",
                         "Click *< Back to character*, then *< Back*. Then click *Next*."),
@@ -37,7 +37,23 @@ namespace OFFalloutEditor
                         "Click *Cache...*. *Clear cache* would delete the files; the next start makes them again."),
                     new TutorialStep("When something goes wrong", "A report says what was open and which errors came up.", "startscreen").Do(
                         "Click *Show me*. On the start screen, click *Report a problem...* and choose a folder.",
-                        "Read the file before you share it. Then click *Next*.")),
+                        "Read the file before you share it. Then click *Next*."),
+                    new TutorialStep("Fix many maps at once", "The Check tab can repair the same safe problem in every map of the game folder.", "check").Do(
+                        "Click *Show me*. The *Check* tab opens.",
+                        "Under *Problems*, click *Fix exit grids in all maps...*, *Fix critter HP in all maps...*, *Fix edges in all maps...* or *Fix start direction in all maps...*.",
+                        "Click *Preview all maps* to see what would change. *Fix all maps* writes them after a question."),
+                    new TutorialStep("Recover unsaved work", "The editor keeps copies of work that was open when it closed badly.", "startscreen").Do(
+                        "Click *Show me*. The start screen opens.",
+                        "Click Recover unsaved work to list the copies kept after a crash. Each line shows its date and path.",
+                        "Click *Open this snapshot* to load that copy as the map. If the current map is not saved, it asks first."),
+                    new TutorialStep("Read the keybindings", "Options lists the keys that work in the editor.", "options").Do(
+                        "Click *Show me*. The *Options...* screen opens.",
+                        "Look under *Keybindings*. It lists the keys, for example Ctrl+Z for Undo and Ctrl+Q for Quit.",
+                        "Click *< Back* to return to the editor."),
+                    new TutorialStep("Go back to the main menu", "Quit to main menu leaves the editor and opens the start screen again.", "map").Do(
+                        "Click *Show me* to see the map.",
+                        "In the top bar, click *Quit to main menu*. The start screen opens again.",
+                        "Your open maps stay in the editor. Click *Back to* your map on the start screen, or *Continue*.")),
             };
         }
     }

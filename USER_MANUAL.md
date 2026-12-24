@@ -16,15 +16,14 @@ The manual changes with the editor. Section 17 tells how the manual stays up to 
 
 ### Start screen
 
-The editor opens with the **Start screen**: the program's name and version, the game folder in use, and buttons for the usual first steps.
+The editor opens with the **Start screen**: the program's name and version, and buttons for the usual first steps.
 
 - **Back to <map> (not saved)** — go on with a map that was not saved when the editor last closed. It shows only when there is one.
 - **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
 - **Tutorial** — 15 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods and handy tools. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, **-** folds it. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
 - **New map**, **Open a map file...**, **Open one of the game's maps...**, **World map** and **How to use the editor** — the same as the toolbar buttons. The game's maps and the world map need a game folder.
 - **Recent files** — the last map files you opened, also after a restart. Click one to open it.
-- **Cache...** — see and clear the cache files. **Report a problem...** saves a small text file with the version and last errors. **Options...** changes the UI size and whether the start screen shows at start. **What's new...** shows the update history from GitHub.
-- **Choose the folder...** or **Change folder...** — the same as **Game Folder...**.
+- **Cache...** — see and clear the cache files. **Report a problem...** saves a small text file with the version and last errors. **Options...** changes the UI size, whether the start screen shows at start, and the game folder (**Choose the folder...** / **Change folder...**). It also lists the **Keybindings**. **What's new...** shows the update history from GitHub.
 - **Go to the editor**, or **Esc** — close the screen.
 - **Show this screen at start** — turn it off to go straight to the editor. **Help (F1)** > **Start screen** opens it again.
 
@@ -34,7 +33,7 @@ The editor has a toolbar at the top, a side panel on the left and the map canvas
 
 The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives. The first read of a game folder is kept in a cache file (`Cache` in the editor's data folder), so the next start reads the prototypes in one go. What the editor learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too, so those tools are ready after the first read. A change in the game folder or in a mod makes a new cache file.
 
-1. Click **Game Folder...** in the toolbar.
+1. Open **Options...** and click **Choose the folder...** (or **Change folder...**).
 2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`).
 3. The status line shows how many prototypes, scripts and tile names were loaded.
 
@@ -86,7 +85,7 @@ Toolbar buttons:
 - **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 200 steps. Each open map tab has its own history. For every unsaved map tab the last 50 steps are kept with its recovery copy, so Undo works again after a restart. Undo works for map data and the Hi-Res map edges. Dialogue text is not part of it; the dialogue designer has its own Undo.
 - **Save** — write the current map. Errors block saving. Before it writes, the editor lists the files and what changed since the map was loaded or saved last (header, floor and roof squares, objects added, removed or changed, map edges). Click **OK** to write.
 - **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose, after the same list. If a file with that name is already there, the editor asks first and keeps the old file once as `<name>.bak`. Saves go to a temporary file first, so a failed save never leaves a half-written map.
-- **Game Folder...** — choose the Fallout game folder.
+- **Options...** — UI size, start screen, keybindings, and the game folder (**Choose the folder...** / **Change folder...**).
 - **Test in Game** — write the map to the game folder and start the engine on it. See section 12.
 - On the right, the toolbar shows the file name, or "Unsaved changes".
 
@@ -107,7 +106,7 @@ Several maps can be open at once. Each map shows as a tab in the row under **Hid
 
 ### Unsaved changes
 
-- The editor keeps a copy of every open map that has unsaved changes (one copy for each tab) when Play mode stops or the program closes, and opens them again on the next start. When that copy cannot be opened, it stays in the folder the message names, and the editor tries again after you choose a game folder with **Game Folder...**.
+- The editor keeps a copy of every open map that has unsaved changes (one copy for each tab) when Play mode stops or the program closes, and opens them again on the next start. When that copy cannot be opened, it stays in the folder the message names, and the editor tries again after you choose a game folder in **Options...**.
 - **New**, **Open** and **Reload** in the dialogue designer, the text lines, the quest editor and the world map editor ask before unsaved changes are lost. Only the map is kept for the next start; save the others before you close.
 - Changes to object **Flags (hex)** and **Art FID (hex)** also count as unsaved changes.
 
@@ -638,10 +637,10 @@ The Play mode editor has a dark theme. Its side tabs are **Map**, **Build**, **O
 
 The Play mode editor uses its own file picker instead of the Unity file dialog:
 
-- **Open Map...**, **Save As...**, **Save to game folder** and **Game Folder...** open a file picker panel. Click a folder to enter it, click **Up** to go back, type a path and click **Go**, then click **Open**, **Save** or **Use this folder**.
+- **Open Map...**, **Save As...**, **Save to game folder** and **Change folder...** (in **Options...**) open a file picker panel. Click a folder to enter it, click **Up** to go back, type a path and click **Go**, then click **Open**, **Save** or **Use this folder**.
 - Messages and questions open in a centered panel with **OK** and **Cancel**.
 - The last game folder, game format and Sfall / Hi-Res Patch choices are saved with `PlayerPrefs`.
-- On start, the Play mode editor tries common game folders (for example `D:\Games\Fallout 2`). If no folder is found, click **Game Folder...**.
+- On start, the Play mode editor tries common game folders (for example `D:\Games\Fallout 2`). If no folder is found, open **Options...** and choose the folder.
 - **Test in Game** needs Fallout 2 with sfall (see section 12).
 
 ### Help and tooltips

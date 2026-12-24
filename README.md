@@ -185,7 +185,7 @@ See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from 
 
 1. Open this Unity project in Unity 6.
 2. Open a scene (for example `SampleScene`) and press **Play**. The editor opens in the **Game** view by itself.
-3. If the game folder is not found, click **Game Folder...** and select the folder that contains `master.dat` and `critter.dat`.
+3. If the game folder is not found, open **Options...** and click **Choose the folder...**, then select the folder that contains `master.dat` and `critter.dat`.
    For example: `D:\Games\Fallout 2` or `C:\Program Files (x86)\Steam\steamapps\common\Fallout`.
 
 When game data is loaded, the editor reads prototypes, names, tile names, scripts, dialogue files and maps directly from the archives and loose files. It reads Fallout 1 DAT1 archives (`master.dat`, `critter.dat`) and Fallout 2 DAT2 archives. For Fallout 2, mods are read in the same priority order as the game: `master_patches`, `critter_patches`, `mods\mods_order.txt` (folders and `.dat` files in one order), `[ExtraPatches]` `PatchFileXX` in `ddraw.ini`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. You do not need to unpack the archives. With the supplied Fallout 2 folder, 14 mods load (RPU, EcCo and more). With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load.

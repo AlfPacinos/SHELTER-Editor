@@ -12,7 +12,7 @@ namespace OFFalloutEditor
             if (map == null) return;
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
             {
-                ShowMessage("No game folder", "Set the Fallout game folder first with Game Folder...");
+                ShowMessage("No game folder", "Set the Fallout game folder first in Options... > Game folder");
                 return;
             }
             if (gameFs != null && gameFs.IsFallout1) { RunMapInGame1(); return; }

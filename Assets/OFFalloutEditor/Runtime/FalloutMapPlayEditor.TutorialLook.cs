@@ -122,6 +122,7 @@ namespace OFFalloutEditor
                 case "movecheck": return OneIf(chrCheckOpen);
                 case "replaceseen": return replacesSeen;
                 case "cache": return OneIf(cacheOpen);
+                case "options": return OneIf(optionsOpen);
                 case "openmod": return OneIf(OpenMod != null);
                 case "modcheck": return OneIf(modCheckOpen);
                 case "modexport": return OneIf(modExportOpen && modWritten.Length > 0);
@@ -145,7 +146,7 @@ namespace OFFalloutEditor
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
             findOpen = contentsOpen = false;
-            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = false;
+            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = optionsOpen = false;
         }
 
         private void ShowLessonStep(string what)
@@ -158,7 +159,7 @@ namespace OFFalloutEditor
             switch (what)
             {
                 case "map": break;
-                case "folder": OpenFolderDialog(); break;
+                case "folder": OpenOptions(); break;
                 case "opengame": showGameMapPicker = false; OpenGameMaps(); break;
                 case "new": CreateMap(FalloutGame.Fallout2); OfferGround(); break;
                 case "ground": OfferGround(); tool = ToolMode.Select; statusMessage = "Click Fill in the panel on the left."; break;
@@ -192,6 +193,7 @@ namespace OFFalloutEditor
                 case "tilesets": OpenTilesets(); break;
                 case "characters": OpenCharacters(); break;
                 case "startscreen": OpenIntro(); break;
+                case "options": OpenOptions(); break;
                 case "mods": OpenMods(); break;
                 case "modcheck": OpenModCheck(); break;
                 case "modexport": OpenModExport(); break;

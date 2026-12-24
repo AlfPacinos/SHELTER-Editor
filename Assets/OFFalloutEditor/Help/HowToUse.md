@@ -19,13 +19,13 @@ This is version **0.6.7.16**.
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
 ## The start screen {start}
-The editor opens with a start screen. It shows the version, the game folder in use, and the usual first steps:
+The editor opens with a start screen. It shows the version and the usual first steps:
 - **Back to** your map: shows when the editor brought back a map you had not saved.
 - **Continue**: open the map file you worked on last. It shows only when there is one.
 - **Tutorial**: learn the editor in short lessons.
 - **New map**, **Open a map file...** and **Open one of the game's maps...**: the same as **New**, **Open Map...** and **Open from Game...** in the top bar.
 - **World map**: change the places on the world map.
-- **Choose the folder...** or **Change folder...**: pick the Fallout folder. The game's maps and the world map need it.
+- **Recover unsaved work**: shows when the editor kept a copy after a crash. Click it to see the date and path of each copy, then **Open this snapshot** to load it. If the current map is not saved, it asks first.
 - **Go to the editor**, or the **Esc** key: close the screen and start on an empty map.
 - **Quit**: close the program.
 
@@ -52,7 +52,7 @@ Learn the editor in 15 short lessons. You work with the real editor, so what you
 ## Load the game folder {gamefolder}
 The editor needs the game's files to show the art and to know the objects.
 
-1. Click **Game Folder...** in the top bar.
+1. Open **Options...** from the top bar and click **Choose the folder...** (or **Change folder...**).
 2. Go to the folder that holds `master.dat` (for example `D:\Games\Fallout 2`). Click a folder to go into it, **Up** to go back, or type the path and click **Go**.
 3. Click **Use this folder**.
 
@@ -62,7 +62,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
-- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Game Folder..., Test in Game, World Map, **Help** and **Quit**. The map name and "unsaved" show on the right.
+- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Test in Game, World Map, **Help (F1)**, **What's new...**, **Options...**, **Quit to main menu** and **Quit**. The map name and "unsaved" show on the right.
 - **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start), and a summary of the loaded game data (click it for the full list). On the right, **UI size** (**-** and **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
 - **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**. Drag the edge of the panel to make it wider.
 - **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show) and the **Maps** tabs under it, one for each open map.
@@ -111,8 +111,18 @@ Change how the editor looks and starts.
 
 - **UI size**: make all text, buttons and panels bigger or smaller, from 100% to 160%. The map stays sharp.
 - **Show the start screen at start**: turn it off to go straight to the editor. Open the start screen again with the **Start screen** button.
+- **Game folder**: shows the folder in use and has **Choose the folder...** or **Change folder...**. The game's maps and the world map need it.
+- **Keybindings**: lists the keyboard shortcuts of the editor.
 
 Open it from the top bar (**Options...**) or from the start screen.
+
+## Keybindings {keybindings}
+These keys work in the editor:
+- **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo.
+- **Ctrl+C**: copy. **Ctrl+V**: paste. **Ctrl+D**: duplicate.
+- **Delete**: delete the selection. **Arrow keys**: move it one hex. **R**: turn it.
+- **Ctrl+Shift+T**: reopen the last closed tab. **Ctrl+Shift+S**: save all.
+- **T**: test the map from the mouse hex. **F1**: help. **Ctrl+Q**: quit.
 
 ## What's new {whatsnew}
 The update history of the editor. It loads from GitHub, so it needs an internet connection. Open it from the top bar or the start screen. Click **Reload** to fetch again.
@@ -154,6 +164,7 @@ Open the **Check** tab. **Problems** lists what is wrong, as **Error**, **Warnin
 - **Show** goes to the place, selects the object and marks its hex in red. With more than one place, **Show next** goes to one after the other, and **List** shows them all.
 - **Fix** repairs a simple problem. The line at the bottom of the map says what changed, and one **Undo** takes it back.
 - **Fix all simple problems** does all these repairs at once, also as one Undo step.
+- Safe fixes can also run on every map of the game folder: **Fix exit grids in all maps...**, **Fix critter HP in all maps...**, **Fix edges in all maps...** and **Fix start direction in all maps...**. **Preview all maps** lists the maps and counts without writing. **Fix all maps** asks first, then writes the maps and keeps the old files as `.bak`. The edges fix reads and writes the `.edg` file of each map that has one.
 - The list follows your changes. **Validate now** checks again.
 
 **What is missing** gives hints, not errors: no music, no way off the map, ladders that lead nowhere, no floor under the player start, people without a script, empty containers and more. A button opens the tab or takes the tool that helps.
@@ -945,7 +956,7 @@ The editor adds a readme that tells how to install and remove the mod. It reads 
 - **sfall**, **Hi-Res Patch**: popular add-ons for the game engine. Turn them on when your game uses them.
 
 ## Problems and fixes {problems}
-- **The map shows coloured boxes, not art**: load the game folder (**Game Folder...**).
+- **The map shows coloured boxes, not art**: load the game folder (**Options...** > **Choose the folder...**).
 - **A map from a mod will not open**: open it with **Open Map...** from inside the mod's game folder; the editor switches to that install.
 - **Save does nothing**: the **Check** tab has an error to fix.
 - **My change is not in the game**: saved games keep the world map, quests and variables. Start a new game.
