@@ -16,6 +16,8 @@ namespace OFFalloutEditor
         private readonly Dictionary<string, int> shownSpot = new Dictionary<string, int>();
         private int simpleProblems, checkErrors, checkWarnings;
         private object checkedFor;
+        private bool batchFixOpen;
+        private MapFix batchFix;
 
         private void DrawCheckTab()
         {
@@ -40,6 +42,46 @@ namespace OFFalloutEditor
             Bold(checkErrors + " error(s), " + checkWarnings + " warning(s)");
             if (checkErrors > 0) Box("Saving is blocked until all errors are fixed.");
             if (simpleProblems > 0 && GUILayout.Button(Tip("Fix all simple problems (" + simpleProblems + ")", "Check:fixall"), accentStyleButton)) { FixAllSimple(); GUIUtility.ExitGUI(); }
+            GUILayout.Space(4);
+            if (GUILayout.Button(Tip("Fix exit grids in all maps..."))) { batchFixOpen = true; batchFix = MapFix.ExitGrid; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Fix critter HP in all maps..."))) { batchFixOpen = true; batchFix = MapFix.CritterHp; GUIUtility.ExitGUI(); }
+            if (batchFixOpen)
+            {
+                GUILayout.Label("Fix " + batchFix + " in every map of the game folder.");
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("Preview all maps")))
+                {
+                    var counts = MapFixes.BatchCounts(gameFs, protos, batchFix);
+                    if (counts.Count == 0) ShowMessage("Fix in all maps", "No map needs this fix.");
+                    else
+                    {
+                        int total = counts.Sum(c => c.Item2);
+                        string list = string.Join("\n", counts.Select(c => c.Item1 + ": " + c.Item2));
+                        ShowMessage("Fix in all maps", counts.Count + " map(s), " + total + " value(s):\n\n" + list);
+                    }
+                    GUIUtility.ExitGUI();
+                }
+                if (GUILayout.Button(Tip("Fix all maps")))
+                {
+                    var counts = MapFixes.BatchCounts(gameFs, protos, batchFix);
+                    if (counts.Count == 0) ShowMessage("Fix in all maps", "No map needs this fix.");
+                    else
+                    {
+                        int total = counts.Sum(c => c.Item2);
+                        string text = "Fix " + total + " value(s) in " + counts.Count + " map(s).\n\nWrites to the game folder. Old files are kept as .bak.";
+                        ShowConfirm("Fix in all maps?", text, () =>
+                        {
+                            int maps, values;
+                            maps = MapFixes.BatchApply(gameFs, protos, batchFix, out values);
+                            ShowMessage("Fix in all maps", "Fixed " + values + " value(s) in " + maps + " map(s). Use backups to undo.");
+                            batchFixOpen = false;
+                        });
+                    }
+                    GUIUtility.ExitGUI();
+                }
+                if (GUILayout.Button(Tip("Cancel"))) { batchFixOpen = false; GUIUtility.ExitGUI(); }
+                GUILayout.EndHorizontal();
+            }
             foreach (IssueGroup g in checkGroups) DrawIssueGroup(g);
 
             Section("What is missing");

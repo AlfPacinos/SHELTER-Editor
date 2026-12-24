@@ -4,7 +4,123 @@ using System.Linq;
 
 namespace OFFalloutEditor
 {
-    /// <summary>The repairs the Check tab can do, in the order they are done. None: a person has to decide.</summary>
+            /// <summary>How many objects in this map would be fixed by this safe fix, without changing anything.</summary>
+        public static int CountInMap(FalloutMap map, MapFix fix)
+        {
+            if (map == null) return 0;
+            int count = 0;
+            for (int e = 0; e < map.Objects.Length; e++)
+            {
+                if (map.Objects[e] == null) continue;
+                for (int i = 0; i < map.Objects[e].Count; i++)
+                {
+                    MapObject o = map.Objects[e][i];
+                    if (o == null || o.Data == null) continue;
+                    if (fix == MapFix.ExitGrid && PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 3)
+                    {
+                        if (o.Data[2] != -1 && (o.Data[2] < 0 || o.Data[2] >= MapConstants.HexCount)) count++;
+                        if (o.Data.Length >= 4 && (o.Data[3] < 0 || o.Data[3] > 2)) count++;
+                        if (o.Data.Length >= 5 && (o.Data[4] < 0 || o.Data[4] > 5)) count++;
+                    }
+                    if (fix == MapFix.CritterHp && o.ObjectType == ObjectType.Critter && o.Data.Length >= 9 && o.Data[8] < 0) count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>Applies this safe fix to every object in the map. Returns how many values changed.</summary>
+        public static int ApplyToMap(FalloutMap map, MapFix fix)
+        {
+            if (map == null) return 0;
+            int changed = 0;
+            for (int e = 0; e < map.Objects.Length; e++)
+            {
+                if (map.Objects[e] == null) continue;
+                for (int i = 0; i < map.Objects[e].Count; i++)
+                {
+                    MapObject o = map.Objects[e][i];
+                    if (o == null || o.Data == null) continue;
+                    if (fix == MapFix.ExitGrid && PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 3)
+                    {
+                        if (o.Data[2] != -1 && (o.Data[2] < 0 || o.Data[2] >= MapConstants.HexCount)) { o.Data[2] = -1; changed++; }
+                        if (o.Data.Length >= 4 && (o.Data[3] < 0 || o.Data[3] > 2)) { o.Data[3] = 0; changed++; }
+                        if (o.Data.Length >= 5 && (o.Data[4] < 0 || o.Data[4] > 5)) { o.Data[4] = 0; changed++; }
+                    }
+                    if (fix == MapFix.CritterHp && o.ObjectType == ObjectType.Critter && o.Data.Length >= 9 && o.Data[8] < 0)
+                    {
+                        o.Data[8] = 0; changed++;
+                    }
+                }
+            }
+            return changed;
+        }
+
+        /// <summary>For every map in the game folder: how many values would change. Only maps with a change are returned.</summary>
+        public static List<Tuple<string, int>> BatchCounts(GameFileSystem fs, ProtoDatabase protos, MapFix fix)
+        {
+            var result = new List<Tuple<string, int>>();
+            if (fs == null) return result;
+            if (fix != MapFix.ExitGrid && fix != MapFix.CritterHp) return result;
+            foreach (string name in fs.ListMapNames())
+            {
+                byte[] data;
+                FalloutMap m;
+                try
+                {
+                    data = fs.ReadMapForEdit(name);
+                    m = data == null ? null : FalloutMapIO.ReadBytes(data, protos != null ? protos.SubtypeOf : null);
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+                if (m == null) continue;
+                int count = CountInMap(m, fix);
+                if (count > 0) result.Add(Tuple.Create(name, count));
+            }
+            return result;
+        }
+
+        /// <summary>Applies the fix to every map in the game folder that has it. Returns the number of maps written.</summary>
+        public static int BatchApply(GameFileSystem fs, ProtoDatabase protos, MapFix fix, out int totalObjects)
+        {
+            totalObjects = 0;
+            int mapsWritten = 0;
+            if (fs == null) return 0;
+            if (fix != MapFix.ExitGrid && fix != MapFix.CritterHp) return 0;
+            foreach (string name in fs.ListMapNames())
+            {
+                byte[] data;
+                FalloutMap m;
+                try
+                {
+                    data = fs.ReadMapForEdit(name);
+                    m = data == null ? null : FalloutMapIO.ReadBytes(data, protos != null ? protos.SubtypeOf : null);
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+                if (m == null) continue;
+                int count = ApplyToMap(m, fix);
+                if (count == 0) continue;
+                try
+                {
+                    byte[] bytes = FalloutMapIO.WriteBytes(m, protos != null ? protos.SubtypeOf : null);
+                    string path = Path.Combine(fs.WriteFolder, "maps", name);
+                    SafeFile.Write(path, bytes, true);
+                    mapsWritten++;
+                    totalObjects += count;
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+            }
+            return mapsWritten;
+        }
+
+        /// <summary>The repairs the Check tab can do, in the order they are done. None: a person has to decide.</summary>
     public enum MapFix { None, Level, Start, StartTurn, Place, Id, Name, Turn, Stored, Pointer, Broken, Quantity, Script, MapScript, MapNumber, Edges, Blockers, BackFloor, ExitGrid, CritterHp }
 
     /// <summary>The place in the editor where a person can do something about an issue.</summary>
