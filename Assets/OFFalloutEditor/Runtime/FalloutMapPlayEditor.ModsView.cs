@@ -35,6 +35,14 @@ namespace OFFalloutEditor
             modsListScroll = GUILayout.BeginScrollView(modsListScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(UiWidth - formW - 38f));
             DrawModList();
+            if (modWorks.Count >= 2 && GUILayout.Button(Tip("Report conflicts")))
+            {
+                var folders = modWorks.Select(m => ModWork.FolderOf(gameFolder, m.Name)).ToList();
+                var lines = ModConflictReport.Conflicts(folders);
+                if (lines.Count == 0) ShowMessage("Mod conflicts", "No file is changed by more than one mod.");
+                else ShowMessage("Mod conflicts", lines.Count + " file(s) are changed by more than one mod:\n\n" + string.Join("\n", lines));
+                GUIUtility.ExitGUI();
+            }
             DrawModHidden();
             DrawModMoveButton();
             GUILayout.EndVertical();

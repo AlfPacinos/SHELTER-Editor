@@ -7,6 +7,10 @@ namespace OFFalloutEditor
     /// <summary>Items and scenery screen: the right side with the pictures and what can be done, and the buttons that open the screen.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
+        private bool replaceProtoOpen;
+        private int replaceProtoFromPid;
+        private string replaceProtoTarget = "";
+
         private void DrawProtoSide(float width)
         {
             protoSideScroll = GUILayout.BeginScrollView(protoSideScroll);
@@ -86,8 +90,73 @@ namespace OFFalloutEditor
         /// <summary>In the object inspector: from an object on the map to the prototype behind it.</summary>
         private void DrawProtoOfObject(MapObject o)
         {
-            if (protos == null || !ProtoWriter.CanEdit(o.Pid) || !protos.TryGet(o.Pid, out ProtoInfo p)) return;
-            if (GUILayout.Button(Tip("Edit its prototype..."))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }
+            if (protos == null || !protos.TryGet(o.Pid, out ProtoInfo p)) return;
+            if (ProtoWriter.CanEdit(o.Pid))
+                if (GUILayout.Button(Tip("Edit its prototype..."))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }
+            GUILayout.Space(4);
+            if (GUILayout.Button(Tip("Replace this prototype in this map...")))
+            {
+                replaceProtoOpen = true;
+                replaceProtoFromPid = o.Pid;
+                replaceProtoTarget = "";
+                GUIUtility.ExitGUI();
+            }
+            if (replaceProtoOpen && replaceProtoFromPid == o.Pid)
+            {
+                GUILayout.Label("Replace with (PID or name)");
+                replaceProtoTarget = GUILayout.TextField(replaceProtoTarget ?? "", GUILayout.ExpandWidth(true));
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("Replace now")))
+                {
+                    int targetPid = ResolveProtoPid(replaceProtoTarget);
+                    if (targetPid == 0 || targetPid == replaceProtoFromPid)
+                    {
+                        ShowMessage("Replace prototype", "Type the number or name of the prototype to use instead.");
+                    }
+                    else
+                    {
+                        int n = ProtoReplace.CountInMap(map, replaceProtoFromPid, targetPid, protos);
+                        if (n == 0) ShowMessage("Replace prototype", "No object on this map uses that prototype, or the types do not match.");
+                        else
+                        {
+                            string fromName = ProtoDisplayName(replaceProtoFromPid);
+                            string toName = ProtoDisplayName(targetPid);
+                            string text = "Replace " + n + " object(s) on this map from " + fromName + " to " + toName + ".\n\nThis changes the map in memory. It can be undone.";
+                            ShowConfirm("Replace prototype?", text, () =>
+                            {
+                                int done = ProtoReplace.ReplaceInMap(map, replaceProtoFromPid, targetPid, protos);
+                                MarkDirtyAs("Replace prototype");
+                                CommitPendingEdit();
+                                history.Commit(map, edges, "Replace prototype");
+                                ShowMessage("Replace prototype", "Replaced " + done + " object(s). Use Undo to take it back.");
+                                replaceProtoOpen = false;
+                            });
+                        }
+                    }
+                    GUIUtility.ExitGUI();
+                }
+                if (GUILayout.Button(Tip("Cancel"))) { replaceProtoOpen = false; GUIUtility.ExitGUI(); }
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        /// <summary>Finds a prototype pid from a number or a (part of a) name.</summary>
+        private string ProtoDisplayName(int pid)
+        {
+            if (protos != null && protos.TryGet(pid, out ProtoInfo p) && !string.IsNullOrEmpty(p.Name)) return p.Name;
+            return "PID 0x" + ((uint)pid).ToString("X8");
+        }
+
+        private int ResolveProtoPid(string text)
+        {
+            text = (text ?? "").Trim();
+            if (text.Length == 0) return 0;
+            if (ProtoUsage.TryParsePid(text, out int pid))
+            {
+                if (protos.TryGet(pid, out ProtoInfo p)) return pid;
+            }
+            var matches = protos.Catalog.Where(p => !string.IsNullOrEmpty(p.Name) && p.Name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            return matches.Count == 1 ? matches[0].Pid : 0;
         }
     }
 }

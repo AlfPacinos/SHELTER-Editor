@@ -106,6 +106,19 @@ Several maps can be open at once. They show as tabs in the row under **Hide** an
 - **Go back to the map first**: a cave module is closed by **< Back**, not by the tabs. Close a module before you switch or close its tab.
 - **Unsaved maps at the end**: when the editor closes, every tab with unsaved changes is kept and comes back next time.
 
+## Options {options}
+Change how the editor looks and starts.
+
+- **UI size**: make all text, buttons and panels bigger or smaller, from 100% to 160%. The map stays sharp.
+- **Show the start screen at start**: turn it off to go straight to the editor. Open the start screen again with the **Start screen** button.
+
+Open it from the top bar (**Options...**) or from the start screen.
+
+## What's new {whatsnew}
+The update history of the editor. It loads from GitHub, so it needs an internet connection. Open it from the top bar or the start screen. Click **Reload** to fetch again.
+
+It shows the last updates with their date and message.
+
 # Open and save maps
 
 ## Make a new map {newmap}
@@ -315,6 +328,7 @@ Change anything about an item or a piece of scenery: name, description, pictures
 To open the screen, use one of these in the **Objects** tab:
 - Click a prototype in the list, then **Edit...** or **Duplicate...**.
 - Select an object on the map, then **Edit its prototype...**.
+- **Replace this prototype in this map...** changes every object on the open map that uses the selected prototype to another one you type. It asks first and can be undone.
 - **Items and scenery...** opens the screen with its own list.
 
 **Make a new one**

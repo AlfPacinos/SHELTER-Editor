@@ -23,7 +23,7 @@ The editor opens with the **Start screen**: the program's name and version, the 
 - **Tutorial** — 15 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods and handy tools. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, **-** folds it. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
 - **New map**, **Open a map file...**, **Open one of the game's maps...**, **World map** and **How to use the editor** — the same as the toolbar buttons. The game's maps and the world map need a game folder.
 - **Recent files** — the last map files you opened, also after a restart. Click one to open it.
-- **Cache...** — see and clear the cache files. **Report a problem...** saves a small text file with the version and last errors.
+- **Cache...** — see and clear the cache files. **Report a problem...** saves a small text file with the version and last errors. **Options...** changes the UI size and whether the start screen shows at start. **What's new...** shows the update history from GitHub.
 - **Choose the folder...** or **Change folder...** — the same as **Game Folder...**.
 - **Go to the editor**, or **Esc** — close the screen.
 - **Show this screen at start** — turn it off to go straight to the editor. **Help (F1)** > **Start screen** opens it again.
@@ -194,7 +194,7 @@ When you select an object on the canvas with **Select** (or a storage container 
 
 ### Items and scenery
 
-**Items and scenery...** in the Objects tab opens a screen with all values of every item and every piece of scenery. **Edit...** and **Duplicate...** open it for the prototype you picked, and **Edit its prototype...** for the selected object.
+**Items and scenery...** in the Objects tab opens a screen with all values of every item and every piece of scenery. **Edit...** and **Duplicate...** open it for the prototype you picked, and **Edit its prototype...** for the selected object. **Replace this prototype in this map...** changes every object on the open map that uses the selected prototype to another prototype you type. It asks first and can be undone.
 
 - The list on the left has **Items** and **Scenery**, a search and a filter by kind. "changed" marks files that are in your `data` folder. "same as no. 11" marks numbers that share one file.
 - The middle shows the values in groups. Values with a star (*) only count for new objects. **Raw values** holds the ones without a name.

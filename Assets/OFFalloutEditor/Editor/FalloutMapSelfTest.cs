@@ -89,6 +89,28 @@ namespace OFFalloutEditor
                 }
                 Lines.Add("INFO extra maps: " + tested + " rewritten, " + skipped + " skipped for missing prototypes");
                 Check(failed == 0 && tested >= 12, "Extra sample maps parse and rewrite (" + tested + " tested)");
+
+                // Find an object across maps by prototype.
+                int foundPid = 0;
+                foreach (string n in names.Take(8))
+                {
+                    byte[] d = vfs.ReadMapForEdit(n);
+                    if (d == null) continue;
+                    try
+                    {
+                        var mm = FalloutMapIO.ReadBytes(d, db.SubtypeOf);
+                        var oo = mm.AllObjectsRecursive().FirstOrDefault();
+                        if (oo != null) { foundPid = oo.Pid; break; }
+                    }
+                    catch (Exception) { }
+                }
+                if (foundPid != 0)
+                {
+                    var usage = ProtoUsage.Find(vfs, db, foundPid);
+                    Check(usage.Count > 0,
+                        "Find an object across maps by prototype (" + usage.Count
+                        + " map(s) for PID 0x" + ((uint)foundPid).ToString("X8") + ")");
+                }
             }
         }
 

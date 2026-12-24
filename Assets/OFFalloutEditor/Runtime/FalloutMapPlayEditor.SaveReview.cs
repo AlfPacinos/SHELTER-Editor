@@ -37,42 +37,8 @@ namespace OFFalloutEditor
         /// <summary>One line for each part of the map that differs from the last saved copy.</summary>
         private List<string> ChangesSinceSaved(string name)
         {
-            var lines = new List<string>();
-            FalloutMap old = savedMap;
-            if (old == null) { lines.Add("First save of this map in the editor."); return lines; }
-            var head = new List<string>();
-            if (old.Name != name) head.Add("file name");
-            if (old.Version != map.Version) head.Add("game format");
-            if (old.EnteringTile != map.EnteringTile) head.Add("entering tile");
-            if (old.EnteringElevation != map.EnteringElevation) head.Add("entering elevation");
-            if (old.EnteringRotation != map.EnteringRotation) head.Add("entering rotation");
-            if (old.ScriptIndex != map.ScriptIndex) head.Add("map script");
-            if (old.MapIndex != map.MapIndex) head.Add("map index");
-            if (old.Darkness != map.Darkness) head.Add("darkness");
-            if ((old.Flags & ~MapConstants.FlagSaved) != (map.Flags & ~MapConstants.FlagSaved)) head.Add("map flags");
-            if (!old.GlobalVars.SequenceEqual(map.GlobalVars)) head.Add("global variables");
-            if (!old.LocalVars.SequenceEqual(map.LocalVars)) head.Add("local variables");
-            if (Scripts(old) != Scripts(map)) head.Add("scripts of the map");
-            if (head.Count > 0) lines.Add("Map header: " + string.Join(", ", head) + ".");
-            for (int e = 0; e < MapConstants.ElevationCount; e++)
-            {
-                bool had = old.HasElevation(e), has = map.HasElevation(e);
-                if (!had && !has) continue;
-                if (!had) { lines.Add("Elevation " + e + " added."); continue; }
-                if (!has) { lines.Add("Elevation " + e + " removed."); continue; }
-                int squares = 0;
-                for (int s = 0; s < MapConstants.SquareCount; s++) if (old.Tiles[e][s] != map.Tiles[e][s]) squares++;
-                int added = 0, removed = 0, changed = 0;
-                CompareObjects(old.Objects[e], map.Objects[e], out added, out removed, out changed);
-                var parts = new List<string>();
-                if (squares > 0) parts.Add(squares + (squares == 1 ? " floor or roof square" : " floor or roof squares"));
-                if (added > 0) parts.Add(added + (added == 1 ? " object added" : " objects added"));
-                if (removed > 0) parts.Add(removed + (removed == 1 ? " object removed" : " objects removed"));
-                if (changed > 0) parts.Add(changed + (changed == 1 ? " object changed" : " objects changed"));
-                if (parts.Count > 0) lines.Add("Elevation " + e + ": " + string.Join(", ", parts) + ".");
-            }
-            if (savedEdges != null && !SameEdges(savedEdges, edges)) lines.Add("Hi-Res map edges (.edg) changed.");
-            return lines;
+            if (savedMap == null) return new List<string> { "First save of this map in the editor." };
+            return MapChangeSummary.Changes(savedMap, map, name, savedEdges, edges);
         }
 
         /// <summary>Counts objects by their number: added, removed, or there before and changed now.</summary>

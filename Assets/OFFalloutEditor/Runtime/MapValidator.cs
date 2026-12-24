@@ -158,6 +158,32 @@ namespace OFFalloutEditor
                         On(IssueSeverity.Error, "Objects", who + ": has " + (obj.Data == null ? 0 : obj.Data.Length) + " data words, but its type needs " + expected + ".", "{0} objects have the wrong number of data words.");
                 }
 
+                // Deeper checks for objects that lead somewhere or carry a value.
+                if (protos != null && obj.Data != null)
+                {
+                    if (PidUtil.IsExitGrid(obj.Pid) && obj.Data.Length >= 3)
+                    {
+                        int destTile = obj.Data[2];
+                        // A destination tile of -1 means "leads nowhere" (handled by What is missing), not a broken value.
+                        if (destTile != -1 && (destTile < 0 || destTile >= MapConstants.HexCount))
+                            On(IssueSeverity.Warning, "Objects",
+                                who + ": exit grid leads to tile " + destTile + ", which is outside the map.",
+                                "{0} exit grids lead outside the map.");
+                        if (destTile != -1 && obj.Data.Length >= 4 && (obj.Data[3] < 0 || obj.Data[3] > 2))
+                            On(IssueSeverity.Warning, "Objects",
+                                who + ": exit grid leads to elevation " + obj.Data[3] + ", which does not exist.",
+                                "{0} exit grids lead to a missing elevation.");
+                        if (destTile != -1 && obj.Data.Length >= 5 && (obj.Data[4] < 0 || obj.Data[4] > 5))
+                            On(IssueSeverity.Warning, "Objects",
+                                who + ": exit grid leads to rotation " + obj.Data[4] + ", which does not exist.",
+                                "{0} exit grids lead to a bad rotation.");
+                    }
+                    if (type == (int)ObjectType.Critter && obj.Data.Length >= 9 && obj.Data[8] < 0)
+                        On(IssueSeverity.Warning, "Objects",
+                            who + ": hit points are negative (" + obj.Data[8] + ").",
+                            "{0} critters have negative hit points.");
+                }
+
                 if (obj.InventoryPointer != 0)
                     On(IssueSeverity.Info, "Objects", who + ": inventory pointer placeholder is not zero.", "{0} objects have an inventory pointer that is not zero. The game accepts this.", MapFix.Pointer);
 

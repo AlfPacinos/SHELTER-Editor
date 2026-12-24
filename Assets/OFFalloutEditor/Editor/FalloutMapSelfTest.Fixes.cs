@@ -23,6 +23,10 @@ namespace OFFalloutEditor
             TestGameExe();
             TestFixboy();
             TestSaveSafety();
+            TestVersionedBackups();
+            TestProtoReplace();
+            TestMapChangeSummary();
+            TestModConflictReport();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();
             TestGridOpacity();
@@ -249,6 +253,76 @@ namespace OFFalloutEditor
             {
                 try { Directory.Delete(temp, true); } catch { }
             }
+        }
+
+        private static void TestVersionedBackups()
+        {
+            string temp = Path.Combine(Path.GetTempPath(), "of_versioned_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(temp);
+            try
+            {
+                string path = Path.Combine(temp, "file.txt");
+                File.WriteAllText(path, "v0");
+                SafeFile.Write(path, Encoding.ASCII.GetBytes("v1"), true);
+                Check(File.ReadAllText(path) == "v1" && File.Exists(path + ".bak")
+                    && File.ReadAllText(path + ".bak") == "v0",
+                    "Versioned backup: first write keeps .bak");
+                SafeFile.Write(path, Encoding.ASCII.GetBytes("v2"), true);
+                Check(File.ReadAllText(path) == "v2" && File.Exists(path + ".bak")
+                    && File.ReadAllText(path + ".bak") == "v1"
+                    && File.Exists(path + ".bak.2")
+                    && File.ReadAllText(path + ".bak.2") == "v0",
+                    "Versioned backup: second write rotates the old backup");
+            }
+            finally
+            {
+                try { Directory.Delete(temp, true); } catch { }
+            }
+        }
+
+        private static void TestProtoReplace()
+        {
+            var map = FalloutMap.CreateNew("REPLACE.MAP", FalloutGame.Fallout2);
+            var protoA = new ProtoInfo { Pid = 0x00000001, Subtype = 4, Name = "A" };
+            var protoB = new ProtoInfo { Pid = 0x00000002, Subtype = 4, Name = "B" };
+            var obj = MapObjectFactory.CreateFromProto(map, protoA, 20100, 0, 0, false);
+            map.Objects[0].Add(obj);
+            MapObjectFactory.AddInventoryItem(map, obj, protoA, 3);
+            Check(ProtoReplace.CountInMap(map, 0x00000001, 0x00000002) == 2, "ProtoReplace.CountInMap reports 2 before replace");
+            int n = ProtoReplace.ReplaceInMap(map, 0x00000001, 0x00000002);
+            Check(n == 2, "ProtoReplace changes the object and its inventory item (" + n + ")");
+            Check(map.Objects[0][0].Pid == 0x00000002 && map.Objects[0][0].Inventory[0].Item.Pid == 0x00000002, "ProtoReplace writes the new pid everywhere");
+            // Different object type is not replaced.
+            var critter = new ProtoInfo { Pid = 0x01000001, Name = "Man" };
+            var c = MapObjectFactory.CreateFromProto(map, critter, 20102, 0, 0, false);
+            map.Objects[0].Add(c);
+            Check(ProtoReplace.ReplaceInMap(map, 0x00000002, 0x01000001) == 0, "ProtoReplace does not replace across object types");
+        }
+
+        private static void TestMapChangeSummary()
+        {
+            var a = FalloutMap.CreateNew("CHG.MAP", FalloutGame.Fallout2);
+            var b = a.Clone();
+            Check(MapChangeSummary.Changes(a, b, b.Name, null, null).Count == 0, "MapChangeSummary: identical maps report no changes");
+            b.EnteringTile = 12345;
+            var lines = MapChangeSummary.Changes(a, b, b.Name, null, null);
+            Check(lines.Count == 1 && lines[0].Contains("entering tile"), "MapChangeSummary: a changed entering tile is reported (" + string.Join(" | ", lines) + ")");
+        }
+
+        private static void TestModConflictReport()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "modconflict_test");
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+            string a = Path.Combine(root, "modA");
+            string b = Path.Combine(root, "modB");
+            Directory.CreateDirectory(Path.Combine(a, "maps"));
+            Directory.CreateDirectory(Path.Combine(b, "maps"));
+            File.WriteAllText(Path.Combine(a, "maps", "x.map"), "a");
+            File.WriteAllText(Path.Combine(b, "maps", "x.map"), "b");
+            File.WriteAllText(Path.Combine(b, "maps", "y.map"), "b");
+            var lines = ModConflictReport.Conflicts(new[] { a, b });
+            Check(lines.Count == 1 && lines[0].StartsWith("maps/x.map"), "ModConflictReport finds the shared file (" + string.Join(" | ", lines) + ")");
+            Directory.Delete(root, true);
         }
 
         private static void TestZeroPaddedScripts()
