@@ -49,6 +49,36 @@ namespace OFFalloutEditor
             return Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         }
 
+        private void OpenRecoverySnapshot(string dir)
+        {
+            try
+            {
+                if (!MapRecovery.TryLoad(dir, SubtypeResolver, out FalloutMap loaded, out List<EdgeBlock> loadedEdges, out string sourcePath, out string error))
+                    throw new Exception(error ?? "Could not read the recovery snapshot.");
+                ReleasePristineTab();
+                map = loaded;
+                edges = loadedEdges ?? MapEdgeFile.CreateDefault(map);
+                currentPath = sourcePath;
+                dirty = true;
+                activeElevation = map.HasElevation(0) ? 0 : map.PresentElevations().FirstOrDefault();
+                selectedObject = null;
+                hoverTile = -1;
+                transferTarget = null;
+                painting = false;
+                buildDragging = false;
+                mapToolDragging = false;
+                lastIssues = new List<ValidationIssue>();
+                pendingCommit = false;
+                history = new MapHistory();
+                history.Reset(map, edges);
+                canvas.RequestFit();
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Could not open snapshot", ex.Message);
+            }
+        }
+
         private void TryLoadMapFile(string path)
         {
             try

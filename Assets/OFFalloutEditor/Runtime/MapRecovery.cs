@@ -22,6 +22,35 @@ namespace OFFalloutEditor
             return !string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, MapFile));
         }
 
+        /// <summary>The dated folders created when a recovery copy could not be opened, oldest first.</summary>
+        public static List<string> ListSnapshots(string dir)
+        {
+            var result = new List<string>();
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return result;
+            foreach (string sub in Directory.GetDirectories(dir))
+            {
+                string name = Path.GetFileName(sub);
+                if (name.StartsWith("not opened ", StringComparison.Ordinal)) result.Add(name);
+            }
+            result.Sort(StringComparer.Ordinal);
+            return result;
+        }
+
+        /// <summary>The source path kept in the recovery copy's txt file, or null.</summary>
+        public static string ReadSourcePath(string snapshotDir)
+        {
+            if (string.IsNullOrEmpty(snapshotDir)) return null;
+            string info = Path.Combine(snapshotDir, InfoFile);
+            if (!File.Exists(info)) return null;
+            try
+            {
+                string[] lines = File.ReadAllLines(info);
+                if (lines.Length > 0 && lines[0].Trim().Length > 0) return lines[0].Trim();
+            }
+            catch { }
+            return null;
+        }
+
         /// <summary>Writes the kept map as PREFIX + map, edg, and (when keepName) txt with the path and the typed name.</summary>
         private static void WriteOne(string dir, string prefix, FalloutMap map, List<EdgeBlock> edges, string sourcePath, bool keepName, Func<int, int?> resolver)
         {

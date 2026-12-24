@@ -14,6 +14,7 @@ namespace OFFalloutEditor
         private const float IntroButtonHeight = 32f;
 
         private bool introOpen, showIntroAtStart = true;
+        private bool recoveryOpen;
         private string lastMapPath = "";
         private Texture2D introIcon, introPattern;
         private GUIStyle introTitle, introText, introSmall;
@@ -98,8 +99,32 @@ namespace OFFalloutEditor
             if (IntroButton("World map", "World Map", false)) { introOpen = false; OpenWorldMapEditor(); }
             GUI.enabled = true;
             if (IntroButton("Cache...", "Cache...", false)) { introOpen = false; OpenCache(); }
+            if (IntroButton("Options...", "Options...", false)) { introOpen = false; OpenOptions(true); }
             if (IntroButton("Report a problem...", "Report a problem...", false)) AskErrorReport();
             if (IntroButton("How to use the editor", "Help (F1)", false)) { introOpen = false; OpenHelp(null); }
+            if (IntroButton("What's new...", "What's new...", false)) { introOpen = false; OpenWhatsNew(); }
+            string snapDir = Path.Combine(Application.persistentDataPath, "Autosave");
+            var snaps = MapRecovery.ListSnapshots(snapDir);
+            if (snaps.Count > 0)
+            {
+                if (IntroButton("Recover unsaved work (" + snaps.Count + ")", "Recover unsaved work", false)) recoveryOpen = !recoveryOpen;
+                if (recoveryOpen)
+                {
+                    foreach (string snap in snaps)
+                    {
+                        string full = Path.Combine(snapDir, snap);
+                        string src = MapRecovery.ReadSourcePath(full);
+                        GUILayout.Label(snap + (src != null ? "  -  " + src : ""));
+                        if (GUILayout.Button(Tip("Open this snapshot")))
+                        {
+                            OpenRecoverySnapshot(full);
+                            recoveryOpen = false;
+                            introOpen = false;
+                            GUIUtility.ExitGUI();
+                        }
+                    }
+                }
+            }
 
             GUILayout.Space(12);
             GUILayout.Label("Fallout folder", accentStyle);
