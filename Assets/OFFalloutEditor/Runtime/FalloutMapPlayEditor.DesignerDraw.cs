@@ -51,7 +51,7 @@ namespace OFFalloutEditor
         /// <summary>What a box shows of the NPC's line.</summary>
         private string NodeWords(DialogueNode n)
         {
-            if (n.IsSilent) return "Says nothing: decides where the talk goes on.";
+            if (n.IsSilent) return "Says nothing: decides where the dialogue goes on.";
             string first = n.NpcText.Length > 0 || n.Lines.Count == 0 ? n.NpcText : n.Lines[0].Text;
             int more = n.Lines.Count - (n.NpcText.Length > 0 ? 0 : 1);
             return (more > 0 ? "[+" + more + "] " : "") + DialogueTexts.Shown(first, graph);

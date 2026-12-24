@@ -9,12 +9,12 @@ namespace OFFalloutEditor
         {
             return new[]
             {
-                new TutorialLesson("talk", "Somebody who talks", "Write a talk with choices and try it at once.", "dialogue",
+                new TutorialLesson("talk", "Somebody who talks", "Write a dialogue with choices and try it out right away.", "dialogue",
                     Folder(),
                     new TutorialStep("Open the dialogue designer", "Each box is something the NPC says. The player's replies stand in the box.", "designer", "owntalk", StepRule.On).Do(
                         "Click *Show me*. On the map you find it in the *Dialogue* tab: *Open dialogue designer*.",
-                        "Is a talk of the game open? Click *New* at the top for an empty one."),
-                    new TutorialStep("Write what the NPC says", "The talk begins with the box called Greeting.", "designer", "words", StepRule.Change).Do(
+                        "Is a dialogue of the game open? Click *New* at the top for an empty one."),
+                    new TutorialStep("Write what the NPC says", "The dialogue begins with the box called Greeting.", "designer", "words", StepRule.Change).Do(
                         TalkClosed,
                         "Click the box called Greeting. The panel on the right now shows what is in it.",
                         "On the right, click into the field under *NPC says*, delete the old words and type your own."),
@@ -25,7 +25,7 @@ namespace OFFalloutEditor
                         TalkClosed,
                         "On the right, under the list of replies, a part with the title Reply and a number is open. If not, click the reply in the list.",
                         "Click into its first field and type what the player says, for example: Who are you?"),
-                    new TutorialStep("Let the talk go on", "A line from the reply to a box says what comes next.", "designer", "links", StepRule.Up).Do(
+                    new TutorialStep("Let the dialogue go on", "A line from the reply to a box says what comes next.", "designer", "links", StepRule.Up).Do(
                         TalkClosed,
                         "In the middle, double click an empty place. A new box appears.",
                         "Find your reply in the box Greeting. At its right end is a small orange square.",
@@ -50,24 +50,24 @@ namespace OFFalloutEditor
                         TalkClosed,
                         "Click the button *Give XP* in the new row. Choose *Give item*, *Open barter*, *Start combat* or another one, or leave it.",
                         "Fill in what it asks for. For an item, type a part of its name at *Find* and click it in the list."),
-                    new TutorialStep("Try the talk", "You can play the talk here, without the game.", "designer", "simulated", StepRule.On).Do(
+                    new TutorialStep("Try the dialogue", "You can play the dialogue here, without the game.", "designer", "simulated", StepRule.On).Do(
                         TalkClosed,
-                        "Click *Test / Simulate* at the top. The talk starts on the right."),
+                        "Click *Test / Simulate* at the top. The dialogue starts on the right."),
                     new TutorialStep("Find a hidden reply", "The test also says which replies are hidden, and why.", "").Do(
                         "On the right, click the replies as the player would.",
                         "Tick *Show hidden replies and why*. Hidden replies are listed with the reason.",
                         "Tick *Test character (changes apply on Restart)*, drag a skill to another number and click *Restart*.",
                         "When you have seen enough, click *Stop test* at the top."),
-                    new TutorialStep("Keep your talk", "The file is for you, to change the talk later. The game does not read it: a later lesson puts it in the game.", "designer", "talksaved", StepRule.On).Do(
+                    new TutorialStep("Keep your dialogue", "The file is for you, to change the dialogue later. The game does not read it: a later lesson puts it in the game.", "designer", "talksaved", StepRule.On).Do(
                         TalkClosed,
                         "Click *Save* at the top. A window opens.",
                         "At *File name* type a name and click *Save* at the bottom right.")),
 
                 new TutorialLesson("talkmore", "Moods and memory", "Skill rolls, angry people, a second greeting, and faces.", "dialogue",
                     Folder(),
-                    new TutorialStep("Open your talk", "Go on with the talk of the last lesson.", "designer", "owntalk", StepRule.On).Do(
-                        "Click *Show me*. If your talk is on screen, this step is done.",
-                        "If not, click *Open...* at the top, click your file and click *Open*. Or click *New* for an empty talk."),
+                    new TutorialStep("Open your dialogue", "Go on with the dialogue of the last lesson.", "designer", "owntalk", StepRule.On).Do(
+                        "Click *Show me*. If your dialogue is on screen, this step is done.",
+                        "If not, click *Open...* at the top, click your file and click *Open*. Or click *New* for an empty dialogue."),
                     new TutorialStep("Let luck decide", "With a roll, a reply works for one player and fails for another.", "designer", "rolls", StepRule.Up).Do(
                         "Click *Show me* if needed, then click a reply. On the right, click the button under *Goes to* and choose a box.",
                         "Scroll down to *Roll*. Click *No roll* and choose *Skill roll*.",
@@ -93,8 +93,8 @@ namespace OFFalloutEditor
                         "Double click an empty place for a new box, and click that box.",
                         "On the right, type the second greeting under *NPC says*, and click *Add reply*, so that the player can answer.",
                         "Scroll up a little and click *Open the dialogue here (add start rule)*."),
-                    new TutorialStep("When they have not met yet", "Rules say which box opens the talk. The first one is for the first meeting.", "designer").Do(
-                        "Click *Show me* if needed, then click an empty place between the boxes. The panel on the right shows the whole talk.",
+                    new TutorialStep("When they have not met yet", "Rules say which box opens the dialogue. The first one is for the first meeting.", "designer").Do(
+                        "Click *Show me* if needed, then click an empty place between the boxes. The panel on the right shows the whole dialogue.",
                         "Find *When the NPC talks*. In the frame of rule 1 click *Add condition*.",
                         "Click *Skill* in the new row and choose *Local variable*.",
                         "Leave the first number at 0. Click *at least* and choose *is*. Set the number beside it to 0."),
@@ -118,9 +118,9 @@ namespace OFFalloutEditor
                         "Scroll down to the end of the panel on the right. The problems stand under *Export*.",
                         "Click the box that is named there and change it.")),
 
-                new TutorialLesson("talkgame", "Put a talk in the game", "Give your talk to a person, and change talks the game has.", "export",
+                new TutorialLesson("talkgame", "Put a dialogue in the game", "Give your dialogue to a person, or change one the game has.", "export",
                     Folder(), Practice(),
-                    new TutorialStep("Pick who says it", "This person gets your talk in place of the script it has.", "select", "npc", StepRule.On).Do(
+                    new TutorialStep("Pick who says it", "This person gets your dialogue in place of the script it has.", "select", "npc", StepRule.On).Do(
                         "Click *Show me*. It picks the tool *Select*.",
                         "Click a person on the map."),
                     new TutorialStep("Choose the script compiler", "The game only runs compiled scripts. The compiler, sslc.exe, is in the modders pack of sfall. You do this only once.", "designer", "compiler", StepRule.On).Do(
@@ -128,8 +128,8 @@ namespace OFFalloutEditor
                         "Click *Show me*, then click an empty place between the boxes.",
                         "On the right, scroll down to *Export* and click *Find sslc.exe...*.",
                         "Go to the folder where you unpacked it and click sslc.exe."),
-                    new TutorialStep("Name the script", "The game finds your talk by this name.", "designer", "scriptname", StepRule.Change).Do(
-                        "Click *Show me*. If your own talk is not on screen, click *Open...* at the top and choose it.",
+                    new TutorialStep("Name the script", "The game finds your dialogue by this name.", "designer", "scriptname", StepRule.Change).Do(
+                        "Click *Show me*. If your own dialogue is not on screen, click *Open...* at the top and choose it.",
                         "Click an empty place between the boxes.",
                         "On the right, at *Script name (8 letters)*, type a name that the game does not have yet."),
                     new TutorialStep("Add it to the game", "The editor adds a line to the game's list of scripts and writes the files.", "designer", "inlist", StepRule.On).Do(
@@ -140,13 +140,13 @@ namespace OFFalloutEditor
                     new TutorialStep("Save the map", "The map remembers that this person has your script.", "save", "saved", StepRule.On).Do(
                         "Click *Show me*. If the map has no file yet, a window opens.",
                         "Type a name at *File name* and click *Save* at the bottom right."),
-                    new TutorialStep("Later changes", "You add a talk only once. After that, one button is enough.", "designer").Do(
+                    new TutorialStep("Later changes", "You add a dialogue only once. After that, one button is enough.", "designer").Do(
                         "Click *Show me*, then *Save* at the top. Your file now remembers its place in the game.",
-                        "When you change the talk again, click *Export to game* at the top and *OK*."),
-                    new TutorialStep("Open a talk of the game", "You can also change what the people of the game say.", "designer", "gametalk", StepRule.On).Do(
+                        "When you change the dialogue again, click *Export to game* at the top and *OK*."),
+                    new TutorialStep("Open a dialogue of the game", "You can also change what the people of the game say.", "designer", "gametalk", StepRule.On).Do(
                         "Click *Show me*, then *From game...* at the top. A list opens.",
                         "Type a part of a name at *Find dialogue*, or scroll through it.",
-                        "Click a line. The talk opens as boxes.",
+                        "Click a line. The dialogue opens as boxes.",
                         "For a person on the map: select them, and click *Open its dialogue* in the *Objects* tab."),
                     new TutorialStep("Change one box of it", "Only what you change will differ from the game.", "designer", "words", StepRule.Change).Do(
                         "Click *Show me* if needed, then click a box.",

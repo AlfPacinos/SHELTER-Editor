@@ -22,7 +22,7 @@ namespace OFFalloutEditor
                 if (GUILayout.Button(Tip("Make this NPC a follower"))) { MakeFollower(from); GUIUtility.ExitGUI(); }
                 return;
             }
-            Mini("The NPC joins with the result \"Becomes your follower\". From then on its talk opens somewhere else:");
+            Mini("The NPC joins with the result \"Becomes your follower\". From then on its dialogue opens somewhere else:");
             graph.FollowNode = FollowerNode("While it follows you", graph.FollowNode, "follownode");
             graph.WaitNode = FollowerNode("While it waits for you", graph.WaitNode, "waitnode");
             if (!graph.AllActions().Any(a => a.Kind == ActionKind.FollowerLeaves)) Mini("Nothing makes this NPC leave. Add the result \"Follower leaves you\" to a reply.");
@@ -49,7 +49,7 @@ namespace OFFalloutEditor
         private int FollowerNode(string label, int node, string key)
         {
             GUILayout.Label(label);
-            string[] names = new[] { "[The usual talk]" }.Concat(graph.Nodes.Select(n => n.Title)).ToArray();
+            string[] names = new[] { "[The usual dialogue]" }.Concat(graph.Nodes.Select(n => n.Title)).ToArray();
             int at = graph.Nodes.FindIndex(n => n.Id == node) + 1, to = Pick(key, at, names, 0);
             if (to == at || to < 0 || to >= names.Length) return node;
             graphDirty = true;

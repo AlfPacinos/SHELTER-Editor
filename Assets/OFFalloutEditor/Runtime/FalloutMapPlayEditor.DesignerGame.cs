@@ -122,9 +122,9 @@ namespace OFFalloutEditor
             GUILayout.Space(8);
             Bold("When the NPC talks");
             int whole = graph.Nodes.Count(n => n.Code.Length > 0);
-            Mini("This dialogue comes from the game. Its script keeps deciding itself which node opens the talk, and all it does outside the talk stays as it is. Green boxes can open it; the test uses the same rules.");
+            Mini("This dialogue comes from the game. Its script keeps deciding itself which node opens the dialogue, and all it does outside the dialogue stays as it is. Green boxes can open it; the test uses the same rules.");
             if (whole > 0) Mini(whole + " brown box(es) do something the designer has no words for. They are kept as the game has them: you can change what is said, not how it goes.");
-            Mini("Blue boxes say nothing: they decide where the talk goes on.");
+            Mini("Blue boxes say nothing: they decide where the dialogue goes on.");
         }
 
         // The problems of a big dialogue take a moment to find, so not at every redraw.

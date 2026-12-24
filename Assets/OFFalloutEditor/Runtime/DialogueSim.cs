@@ -66,7 +66,7 @@ namespace OFFalloutEditor
             }
             if (Graph.IsFromGame)
             {
-                Transcript.Add("-- No node opens the talk for this test character. The script may float a line instead. Pick a node and use \"Test from here\", or tick a script condition below. --");
+                Transcript.Add("-- No node opens the dialogue for this test character. The script may float a line instead. Pick a node and use \"Test from here\", or tick a script condition below. --");
                 Ended = true;
                 return;
             }

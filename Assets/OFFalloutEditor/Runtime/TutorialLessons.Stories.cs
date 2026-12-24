@@ -9,16 +9,16 @@ namespace OFFalloutEditor
             {
                 new TutorialLesson("quest", "Quests and trade", "A quest for the Pip-Boy, an item to bring, and a trader.", "delivery",
                     Folder(),
-                    new TutorialStep("Open the dialogue designer", "Quests are given and finished in a talk.", "designer", "owntalk", StepRule.On).Do(
+                    new TutorialStep("Open the dialogue designer", "Quests are given and finished in a dialogue.", "designer", "owntalk", StepRule.On).Do(
                         "Click *Show me*.",
-                        "Is a talk of the game open? Click *New* at the top, or *Open...* for a talk of your own."),
-                    new TutorialStep("Make a quest to bring an item", "The editor writes the quest and the talk for it.", "designer", "quests", StepRule.Up).Do(
+                        "Is a dialogue of the game open? Click *New* at the top, or *Open...* for a dialogue of your own."),
+                    new TutorialStep("Make a quest to bring an item", "The editor writes the quest and the dialogue for it.", "designer", "quests", StepRule.Up).Do(
                         "Click *Show me* if needed, then click an empty place between the boxes.",
                         "On the right, scroll to *Delivery quest* and click *Make a quest to bring an item...*.",
                         "At *Find* type a part of the item's name and click it in the list. *How many*, *Experience* and *Money* are below.",
                         "Under *Text in the Pip-Boy* type what the player reads there.",
                         "Click *Make the quest*."),
-                    new TutorialStep("Change the words", "New boxes stand in the talk: taking the job, bringing the item, being paid.", "designer", "words", StepRule.Change).Do(
+                    new TutorialStep("Change the words", "New boxes stand in the dialogue: taking the job, bringing the item, being paid.", "designer", "words", StepRule.Change).Do(
                         TalkClosed,
                         "Click *Fit* at the top to see all boxes. Click one of the new ones.",
                         "On the right, change the words under *NPC says*, so that they fit your NPC."),
@@ -41,7 +41,7 @@ namespace OFFalloutEditor
                         "*At least* and *At most* say how many the NPC has. Below the goods you set the money."),
                     new TutorialStep("Open the trade screen", "A reply has to open it.", "designer", "results", StepRule.Up).Do(
                         "Stay in the same panel. If it is gone, click *Show me* and an empty place, and open *Shop* again.",
-                        "Click *Add a reply to trade*. If there is no such button, the talk can trade already: click Skip.")),
+                        "Click *Add a reply to trade*. If there is no such button, the dialogue can trade already: click Skip.")),
 
                 new TutorialLesson("life", "Bring the map to life", "Daily plans, guards, companions, and things to use an item on.", "critterday",
                     Folder(), Practice(),
@@ -72,10 +72,10 @@ namespace OFFalloutEditor
                         "Under *What happens*, type what the player reads in the field *The player reads*.",
                         "Click the button under *The object* and choose what it does, for example *Opens* or *Is gone*.",
                         "*Put it in the game* at the top writes it. If you only practise, leave it."),
-                    new TutorialStep("Make a companion", "The talk for joining, waiting and leaving is written for you.", "designer", "follower", StepRule.On).Do(
+                    new TutorialStep("Make a companion", "The dialogue for joining, waiting and leaving is written for you.", "designer", "follower", StepRule.On).Do(
                         "Click *Show me*, then click an empty place between the boxes.",
                         "On the right, scroll to *Follower* and click *Make this NPC a follower*.",
-                        "Put the talk in the game as in the lesson Put a talk in the game.")),
+                        "Put the dialogue in the game as in the lesson Put a dialogue in the game.")),
 
                 new TutorialLesson("world", "The world map", "Places to travel to, and whom the player meets on the way.", "worldmap",
                     Folder(),
@@ -149,7 +149,7 @@ namespace OFFalloutEditor
                         "Click *Show me*. Leave the folder as it is.",
                         "Type a name at *File name* and click *Save* at the bottom right.",
                         "A box lists what will be written. Click *OK*."),
-                    new TutorialStep("Move old work", "Only if you saved maps or talks before you had a mod.", "mods").Do(
+                    new TutorialStep("Move old work", "Only if you saved maps or dialogues before you had a mod.", "mods").Do(
                         "Click *Show me*. On the left, under *Work from before*, click the button that begins with Move old work into.",
                         "On the right, tick your own files.",
                         "Click *Move the ticked files...* and *OK*. The old files are kept under another name."),
@@ -160,10 +160,10 @@ namespace OFFalloutEditor
                         "What stands under *Fix these* breaks something in the game. If the screen is closed, click *Show me*.",
                         "*Open map* and *Show* take you to the place.",
                         "When you have repaired something, come back and click *Check again*."),
-                    new TutorialStep("Find a word", "Who talks about a place, a person or an item? The editor looks in all talks, scripts and maps.", "findtext", "found", StepRule.Up).Do(
+                    new TutorialStep("Find a word", "Who talks about a place, a person or an item? The editor looks in all dialogues, scripts and maps.", "findtext", "found", StepRule.Up).Do(
                         "Click *Show me*. On the map you find it in the *Check* tab: *Find text...*.",
                         "At *Text to find* type a word, for example Klamath. At *Look in* choose where to look, also *Maps*.",
-                        "Click *Find now*. The lines come up on the right. A click on a file name that ends in .MSG opens that talk. A click on a map name opens the map at the object."),
+                        "Click *Find now*. The lines come up on the right. A click on a file name that ends in .MSG opens that dialogue. A click on a map name opens the map at the object."),
                     new TutorialStep("Share it", "You get a folder or a .zip with a readme for players.", "modexport", "modexport", StepRule.On).Do(
                         "Click *Show me* and wait until the list of files is there.",
                         "On the right, tick what belongs to your mod. Share only your own work.",

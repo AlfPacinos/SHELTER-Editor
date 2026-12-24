@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.6.7.16**.
+This is the manual of version **0.6.7.17**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -316,7 +316,7 @@ The Dialogue tab is about conversations with NPCs. In the Play mode editor it st
 
 A dialogue is what an NPC says, the replies the player can pick, what each reply needs and what it does. The designer shows it as a graph on its own screen.
 
-- **Nodes** are boxes: the title, what the NPC says, and the player replies under it. The node that opens the talk is green and marked **START**.
+- **Nodes** are boxes: the title, what the NPC says, and the player replies under it. The node that opens the dialogue is green and marked **START**.
 - **Arrows** go from a reply to the node it leads to. A reply with a roll also has a red dot: its red arrow is where a failed roll goes. A reply with no arrow ends the dialogue (**[end]**) or goes back (**[back]**).
 - In the reply rows, **?** means the reply has conditions, **%** a roll and **!** results.
 - Drag a node by its title. Drag from a reply's dot to a node to link the reply to it; drop on empty space to make a new node there. Right or middle drag moves the view. Double-click empty space to add a node.
@@ -329,7 +329,7 @@ Click empty space to edit the **Dialogue** settings: the script name (up to 8 le
 
 **Talking head** in the same settings gives the NPC one of the game's talking heads: **Choose head...** shows them with pictures, **Background** picks what is behind the head, **No head** takes it away. Heads without pictures in your game folder are not listed. The head is silent: it moves, but has no recorded speech.
 
-**Follower** in the same settings lets the NPC join the player. **Make this NPC a follower** adds the reply "Come with me." and five nodes: it joins, the party is full, its talk while it follows, its talk while it waits, and goodbye. All of it can be changed. **While it follows you** and **While it waits for you** pick the node that opens the talk then; **[The usual talk]** opens it as always. The results are **Becomes your follower** and **Follower keeps a distance** (3, 6 or 9 hexes), **Follower waits here** and **Follower leaves you**. The condition **Room for a follower** passes when the party has a free place: one for each two points of Charisma, one more with Magnetic Personality, five at most. The game also takes only one follower of each kind of critter; another one of the same kind does not join. The script uses two local variables. While a game NPC follows, what its own script does all the time (walking about, going home, attacking) rests; it goes on after the NPC leaves. The older result **NPC joins, but does not follow** is what the game's own scripts use: those move the companion themselves.
+**Follower** in the same settings lets the NPC join the player. **Make this NPC a follower** adds the reply "Come with me." and five nodes: it joins, the party is full, its dialogue while it follows, its dialogue while it waits, and goodbye. All of it can be changed. **While it follows you** and **While it waits for you** pick the node that opens the dialogue then; **[The usual dialogue]** opens it as always. The results are **Becomes your follower** and **Follower keeps a distance** (3, 6 or 9 hexes), **Follower waits here** and **Follower leaves you**. The condition **Room for a follower** passes when the party has a free place: one for each two points of Charisma, one more with Magnetic Personality, five at most. The game also takes only one follower of each kind of critter; another one of the same kind does not join. The script uses two local variables. While a game NPC follows, what its own script does all the time (walking about, going home, attacking) rests; it goes on after the NPC leaves. The older result **NPC joins, but does not follow** is what the game's own scripts use: those move the companion themselves.
 
 **Let the player give it fight orders...** (with the NPC selected on the map) adds its kind of critter to the game's list of companions, `data\party.txt`, so the combat control screen works for it. **Games saved before that do not load any more**, because a saved game counts the companions of that list. An NPC follows without this too.
 
@@ -346,7 +346,7 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 - **When chosen** — results: **Give item** (makes a new item), **NPC hands over an item** (moves one the NPC carries to the player), **Take item**, **Set global**, **Add to global**, **Set local**, **Add to local**, **Karma**, **Give XP**, **Set quest stage**, **Open barter**, **Start combat**, **Stop talking for good**, **Run script**.
 - **Roll** — a **Skill roll** or **SPECIAL roll** with a modifier, and where to go **If the roll fails**.
 
-**Run script** runs your own lines of Fallout script (SSL) when the reply is chosen, before the talk goes on. Type them in the box, or click **Load from file...** to copy them from an `.ssl` file. Write only the lines to run, without `procedure`; `self_obj` is the NPC and `dude_obj` the player. The lines may have variables of their own. Use built-in commands and numbers: names from header files do not work. A mistake the editor can see (an open quote or bracket, a `begin` with no `end`, a missing `;`) is shown in red and stops the export; the compiler finds the rest. **Test / Simulate** says where the script runs but cannot play it.
+**Run script** runs your own lines of Fallout script (SSL) when the reply is chosen, before the dialogue goes on. Type them in the box, or click **Load from file...** to copy them from an `.ssl` file. Write only the lines to run, without `procedure`; `self_obj` is the NPC and `dude_obj` the player. The lines may have variables of their own. Use built-in commands and numbers: names from header files do not work. A mistake the editor can see (an open quote or bracket, a `begin` with no `end`, a missing `;`) is shown in red and stops the export; the compiler finds the rest. **Test / Simulate** says where the script runs but cannot play it.
 
 **Go back** returns to the node the player came from, up to 8 steps. The results under **When the NPC says it** do not happen again on the way back. With nothing to go back to, the dialogue ends. **Add go back reply** adds such a reply.
 
@@ -372,14 +372,14 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 
 **From game...** opens a dialogue of the game: a list of every script that talks in the dialogue window, with a **Find dialogue** box. For a critter on the map, the **Objects** tab has **Open its dialogue**.
 
-- The script's own start rules stay, and so does all the script does outside the talk. Green boxes can open the talk. Blue boxes say nothing and decide where the talk goes on. Brown boxes do something the designer has no words for: they are kept as the game has them, and only their texts can be changed. A text with **~** before it comes from the script or another text file.
+- The script's own start rules stay, and so does all the script does outside the dialogue. Green boxes can open the dialogue. Blue boxes say nothing and decide where the dialogue goes on. Brown boxes do something the designer has no words for: they are kept as the game has them, and only their texts can be changed. A text with **~** before it comes from the script or another text file.
 - **Export to game** needs sfall's **sslc.exe** to compile the script again. The compiled script and the text are written as loose files; files that were there are kept once as `.bak`.
 - Characters that only float text over their head have no dialogue window and are not opened.
 
 **Change only the nodes I edited** (on at first, under **In the game**) patches the script and does not write it again:
 
 - The dialogue is compiled as a whole, but only the changed and new nodes are taken from the result and joined into the original `.int`. All other procedures keep their code; only addresses move. The joined file is read back and compared before anything is written. In the `.msg` file only changed and new lines are written.
-- What the talk needs around the nodes comes along only when you use it: a fight after the talk, **Go back**, an NPC that stops talking, another head.
+- What the dialogue needs around the nodes comes along only when you use it: a fight after the dialogue, **Go back**, an NPC that stops talking, another head.
 - Your changes are kept in `scripts_src\<name>.patch.json` (with an open mod in `scripts_src\<mod>\`), together with the original files. When the script under your patch is a newer one, **From game...** puts your nodes into it. Nodes are matched by their name in the script. The editor lists nodes that both sides changed, and nodes that are gone.
 - **Take my changes out...** puts the original files back and renames the patch to `.patch.json.old`.
 - A script with a part the editor cannot read cannot be patched.

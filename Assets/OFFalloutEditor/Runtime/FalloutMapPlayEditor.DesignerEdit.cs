@@ -115,7 +115,7 @@ namespace OFFalloutEditor
             GUILayout.Label("Line it floats then, and on every new try");
             string line = TextBox("replyquiet", graph.QuietText, 36f);
             if (line != graph.QuietText) { graph.QuietText = line; graphDirty = true; }
-            Mini("All replies like this share the line." + (r.Target != -1 || r.Check != CheckKind.None ? " This talk goes on first: to end it at once, set Goes to to [End dialogue], with no roll." : ""));
+            Mini("All replies like this share the line." + (r.Target != -1 || r.Check != CheckKind.None ? " This dialogue goes on first: to end it at once, set Goes to to [End dialogue], with no roll." : ""));
         }
 
         /// <summary>The box for the script lines of "Run script", with what is wrong in them.</summary>

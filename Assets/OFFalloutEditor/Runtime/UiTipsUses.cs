@@ -18,7 +18,7 @@ namespace OFFalloutEditor
             ["Add a reply to trade"] = "Add the reply \"Show me what you have.\", which opens the trade screen.",
             ["Let this kind of critter trade..."] = "Change the critter's prototype so that the game opens the trade screen. Asks first.",
             ["Delivery"] = "Make a whole quest at once: the player brings an item and is paid.",
-            ["Make the quest"] = "Add the quest and the talk for it.",
+            ["Make the quest"] = "Add the quest and the dialogue for it.",
             ["Save quests"] = "Write the quests into the game, as in the quest editor.",
             ["Its day..."] = "Choose where this critter is at which hour, the rounds it walks, and what it guards.",
             ["Put day in the game"] = "Compile the script, add it to the game and give it to this critter. Asks first when it is new.",

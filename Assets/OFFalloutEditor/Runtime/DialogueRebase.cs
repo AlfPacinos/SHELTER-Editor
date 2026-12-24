@@ -42,7 +42,7 @@ namespace OFFalloutEditor
                 {
                     if (id < 0) return id;
                     if (place.TryGetValue(id, out int to)) return to;
-                    notes.Add(n.Title + ": it led to a node that is no longer there. Now the talk ends at that point.");
+                    notes.Add(n.Title + ": it led to a node that is no longer there. Now the dialogue ends at that point.");
                     return -1;
                 }
                 foreach (DialogueStart s in copy.Routes) s.Node = Lead(s.Node);

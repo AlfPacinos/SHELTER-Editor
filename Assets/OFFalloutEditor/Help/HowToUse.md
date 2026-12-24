@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.6.7.16**.
+This is version **0.6.7.17**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -39,7 +39,7 @@ Learn the editor in 15 short lessons. You work with the real editor, so what you
 4. When a step is done, the next one comes by itself. Steps that only explain something have **Next**.
 5. The **checklist** at the top right shows all steps of the lesson and ticks them off. Click a step to go to it. Drag its title to move the list, and click **-** to fold it.
 
-**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write a talk, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod; handy tools, such as history, move checks, replace, cache and error reports.
+**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write one, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod; handy tools, such as history, move checks, replace, cache and error reports.
 
 - A house, door, person, exit or ladder that you make before its step comes counts too.
 - On screens that are full of lists the checklist is hidden; the strip stays.
@@ -636,22 +636,22 @@ Write a conversation with an NPC as a graph.
 - **Go back**: set **Goes to** to **[Go back]**, or click **Add go back reply**. The reply returns to what the NPC said before.
 - **Give the player an item**: click a reply, then **Add result** under **When chosen**. **Give item** makes a new item. **NPC hands over an item** takes it from what the NPC carries, so put the item in the NPC's inventory first. **Take item** takes one from the player.
 
-The dialogue window of the game holds nine lines of replies, or eight short replies. The editor measures them with the game's own font and warns when one does not fit: the player could never pick it. It also warns about a node with no reply for Intelligence 3 or less, because the talk ends there for that player.
+The dialogue window of the game holds nine lines of replies, or eight short replies. The editor measures them with the game's own font and warns when one does not fit: the player could never pick it. It also warns about a node with no reply for Intelligence 3 or less, because the dialogue ends there for that player.
 
 **More that a dialogue can do**
 - **Or**: the button between two conditions is **and** or **or**. Click it to change it.
 - **Only when...** under a result gives that result its own conditions.
 - **Add another wording** gives a reply several wordings. The game picks one by chance.
-- **Remember an answer** and **Number by chance** keep a value in a variable, for conditions further on in the talk.
+- **Remember an answer** and **Number by chance** keep a value in a variable, for conditions further on in the dialogue.
 - The mouse wheel zooms the graph. **Fit** shows all of it. **Test from here** starts the test at the box you clicked.
 
 ## A quest to bring an item {delivery}
-Someone asks for an item, and the player hands it over in the talk.
+Someone asks for an item, and the player hands it over in the dialogue.
 
 **In one step**
 1. In the dialogue designer, click empty space to see the dialogue's settings. Under **Delivery quest** click **Make a quest to bring an item...**.
 2. Choose the item and how many, the reward, and the place in the Pip-Boy.
-3. Click **Make the quest**. The editor adds the quest, three boxes of talk, and the replies to take the job and to hand the item over. Change the words to fit your NPC.
+3. Click **Make the quest**. The editor adds the quest, three boxes of dialogue, and the replies to take the job and to hand the item over. Change the words to fit your NPC.
 4. Click **Save quests**, then put the dialogue in the game as always.
 
 **By hand**
@@ -665,7 +665,7 @@ Someone asks for an item, and the player hands it over in the talk.
 The item is gone after that: the NPC does not carry it. To let the NPC have it, add **Run script** with your own lines.
 
 ## Change a dialogue of the game {gamedialogue}
-You can open the talk of any character in the game and change it.
+You can open the dialogue of any character in the game and change it.
 1. In the dialogue designer click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
 2. Change it like your own dialogues.
 3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and the first old copy of each file is kept as `.bak`.
@@ -673,14 +673,14 @@ You can open the talk of any character in the game and change it.
 **Change one node and leave the rest alone**
 
 This is how it works when **Change only the nodes I edited** is ticked. Click empty space to see it, under **In the game**.
-- Only your changed and new nodes go into the NPC's script. Every other part keeps the code it has. Your replies can lead back to any node of the old talk.
+- Only your changed and new nodes go into the NPC's script. Every other part keeps the code it has. Your replies can lead back to any node of the old dialogue.
 - The box lists what you changed.
 - **A mod you patched has a new version?** Install it, open the dialogue with **From game...** and your changes are put into the new script. If the mod changed the same node too, the editor tells you. Click **Export to game** to use it.
 - **Take my changes out...** gives the game the old dialogue back.
 - The mod you share still holds this NPC's whole script file. Two mods that change the same NPC cannot both work: the later one wins.
 
-- **Green boxes** can open the talk. The game's script decides which one does.
-- **Blue boxes** say nothing: they decide where the talk goes on.
+- **Green boxes** can open the dialogue. The game's script decides which one does.
+- **Blue boxes** say nothing: they decide where the dialogue goes on.
 - **Brown boxes** do something the designer has no words for. They stay as the game has them. You can change what is said, not how it goes.
 - Text with **~** before it comes from the script or from another text file, and cannot be changed there.
 - Characters that only float text over their head have no dialogue window. Change those with **Text lines (.MSG files)**.
@@ -692,14 +692,14 @@ The player can ask an NPC to come along, and tell it to wait, stay close or leav
 1. In the dialogue designer, click empty space to see the dialogue's settings.
 2. Under **Follower**, click **Make this NPC a follower**. It adds the reply "Come with me." and the boxes for the follower's talk.
 3. Change the words to fit the NPC. To make the player earn it, click "Come with me." and add conditions, such as a quest stage or a Speech skill of 60.
-4. Click **Test / Simulate** to try it: after the NPC joins, click **Talk again** to see its new talk.
+4. Click **Test / Simulate** to try it: after the NPC joins, click **Talk again** to see its new dialogue.
 5. Put the dialogue in the game as always.
 
 - There is room for one follower for each two points of Charisma, five at most. The game takes only one of each kind of critter. For a guard or another common NPC, that means one of them.
 - **Let the player give it fight orders...** lets the player say how it fights. Select the NPC on the map first. Older saved games stop loading after this, so do it before you play.
 - **Levels and combat...** lets the follower gain strength as the player gains levels, and sets how it fights: its mood, whom it attacks, how far it goes, when it flees, its weapon and its drugs. You can also write the lines it says when it is hurt or attacks. Select the NPC on the map first.
 - Without that, the follower keeps its strength and fights as its kind does.
-- To do it by hand, add the results **Becomes your follower**, **Follower waits here**, **Follower keeps a distance** and **Follower leaves you** to replies, and pick the boxes that open its talk in the settings.
+- To do it by hand, add the results **Becomes your follower**, **Follower waits here**, **Follower keeps a distance** and **Follower leaves you** to replies, and pick the boxes that open its dialogue in the settings.
 
 ## Let an NPC sell things {shop}
 Turn an NPC into a trader.

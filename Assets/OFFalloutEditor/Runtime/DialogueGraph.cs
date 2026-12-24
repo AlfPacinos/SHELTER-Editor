@@ -205,12 +205,12 @@ namespace OFFalloutEditor
             var warnings = new List<string>();
             foreach (DialogueNode n in Nodes)
                 if (n.Replies.Count > 0 && n.Replies.All(r => r.Conditions.Count > 0))
-                    warnings.Add(n.Title + ": every reply has conditions. If none pass, the player has no reply and the talk just ends. Add one reply with no conditions.");
+                    warnings.Add(n.Title + ": every reply has conditions. If none pass, the player has no reply and the dialogue just ends. Add one reply with no conditions.");
             foreach (DialogueNode n in Nodes)
             {
                 int hidden = DialogueFit.Hidden(n);
                 if (hidden > 0) warnings.Add(n.Title + ": when all replies show, " + hidden + " do(es) not fit the dialogue window and cannot be picked. It holds nine lines, or eight short replies. Shorten them or split the node.");
-                if (n.Replies.Count > 0 && !DialogueFit.LowIntCanAnswer(n)) warnings.Add(n.Title + ": a player with Intelligence 3 or less has no reply, so the talk ends here for them. Add a dumb reply.");
+                if (n.Replies.Count > 0 && !DialogueFit.LowIntCanAnswer(n)) warnings.Add(n.Title + ": a player with Intelligence 3 or less has no reply, so the dialogue ends here for them. Add a dumb reply.");
             }
             if (DialogueScript.All(this).Any(p => DialogueScript.NamesLocal(p.Value.Text))) warnings.Add("A script names a local variable. Use its number, so the editor can count it and does not use the same one.");
             CheckLocalVars(warnings, scriptsLst);

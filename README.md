@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.6.7.16**
+**Version 0.6.7.17**
 
 ## About
 
@@ -12,9 +12,9 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.6.7.16-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.6.7.17-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.6.7.16
+## What's new in 0.6.7.17
 
 **New**
 - **History**: a list of your changes on the map by name, such as Paint, Build or Place object. Click a line to go back many steps at once, or forward again.
@@ -41,7 +41,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or choose the game folder. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 15 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing a talk, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Tutorial**: learn the editor in 15 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
 - **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 - **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (6.7)
@@ -144,14 +144,14 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Followers**: turn any NPC into a companion from its dialogue, in your own conversations and in those of the game. **Make this NPC a follower** adds a reply that asks it to come along and a small talk to say "wait here", "stay close", "give me some space" and "we should go separate ways"; you can change every word. The NPC walks after the player, runs when it is far behind, waits where you leave it and gets its old team back when it goes. It only joins when the party has room, which depends on Charisma as with the game's own companions. You can also put it in the game's list of companions, so the player can tell it how to fight. (6.6)
 - **Levels and combat for followers**: let a companion gain hit points, skills and armor as the player gains levels. Choose how it fights: its mood, its weapons, how far it goes, whom it attacks, when it flees and which drugs it takes. Write the lines it says when it is hit, attacks or runs away. (6.6)
 - **Shops**: turn an NPC into a trader. Choose the goods with their numbers and chances, how much money it has, and after how many days it gets new stock. One click adds the reply that opens the trade screen. (6.6)
-- **Delivery quest in one step**: choose the item, the reward and the place in the Pip-Boy. The editor adds the quest and the whole talk for it: taking the job, handing over the item and getting paid. Then change the words. (6.6)
+- **Delivery quest in one step**: choose the item, the reward and the place in the Pip-Boy. The editor adds the quest and the whole dialogue for it: taking the job, handing over the item and getting paid. Then change the words. (6.6)
 - **NPCs that stop talking to you**: after a reply, an attack, a theft or anything else you choose, an NPC never talks to the player again and only shows a line over its head. (6.0)
 - **Empathy colours**: replies are blue when they please the NPC, green when they change nothing and red when they make it angry, like the Empathy perk in the game. (6.0)
 - **Talking heads**: give any critter that talks one of the game's animated heads, chosen from pictures, with a background. (6.0)
 - **Your own script lines**: run your own code when a reply is chosen or a line is spoken, typed in or loaded from a file. (6.0)
 - **Test / Simulate**: talk through the conversation inside the editor, with a test character whose skills, stats, items and perks you set. It tells you why a reply is hidden, and you can start at any box.
-- **Open the game's own dialogues**: load the talk of any character in the game, change it and write it back. What the editor cannot show stays as the game has it. (6.0)
-- **Change single nodes**: fix or add to a dialogue of the game or of another mod without replacing the whole script. Only the nodes you edit or add go into the NPC's script; every other part keeps its code. A reply of yours can lead to any node of the old talk. The editor keeps your changes, puts them into a newer version of that script when the mod is updated, tells you when the mod changed the same node, and can take them out again. (6.4)
+- **Open the game's own dialogues**: load the dialogue of any character in the game, change it and write it back. What the editor cannot show stays as the game has it. (6.0)
+- **Change single nodes**: fix or add to a dialogue of the game or of another mod without replacing the whole script. Only the nodes you edit or add go into the NPC's script; every other part keeps its code. A reply of yours can lead to any node of the old dialogue. The editor keeps your changes, puts them into a newer version of that script when the mod is updated, tells you when the mod changed the same node, and can take them out again. (6.4)
 - **Export and Add to the game...**: writes the script and the text the game needs. With sfall's script compiler it also makes the finished script. For a new conversation, one click adds it to the game's list and gives it to the NPC you selected.
 
 ### Quest editor

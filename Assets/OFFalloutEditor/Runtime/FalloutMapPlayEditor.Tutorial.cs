@@ -70,7 +70,8 @@ namespace OFFalloutEditor
                 number++;
                 GUILayout.BeginVertical(boxStyle);
                 GUILayout.BeginHorizontal();
-                GUILayout.BeginVertical();
+                // A fixed width: a column as wide as its text wraps the last word away.
+                GUILayout.BeginVertical(GUILayout.Width(w - 34f - 110f - 40f));
                 OneLine(number + ". " + l.Title + (had ? "   (done)" : ""), had ? boldStyle : accentStyle);
                 Mini(l.About + " " + l.Steps.Length + " steps.");
                 GUILayout.EndVertical();

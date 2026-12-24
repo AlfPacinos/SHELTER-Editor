@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -26,7 +27,7 @@ namespace OFFalloutEditor
             {
                 GUILayout.Label(info.Name, wrapStyle);
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(info.MapName + ", " + info.Created.ToString("yyyy-MM-dd HH:mm"), miniStyle);
+                OneLine(info.MapName + ", " + info.Created.ToString("d MMM HH:mm", CultureInfo.InvariantCulture), miniStyle);
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button(Tip("Open", "Open snapshot"), GUILayout.Width(50f))) { OpenSnapshot(info.Name); GUIUtility.ExitGUI(); }
                 if (GUILayout.Button(Tip("Delete", "Delete snapshot"), GUILayout.Width(58f))) { AskDeleteSnapshot(info.Name); GUIUtility.ExitGUI(); }
