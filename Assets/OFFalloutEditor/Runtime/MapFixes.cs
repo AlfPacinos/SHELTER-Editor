@@ -5,7 +5,7 @@ using System.Linq;
 namespace OFFalloutEditor
 {
     /// <summary>The repairs the Check tab can do, in the order they are done. None: a person has to decide.</summary>
-    public enum MapFix { None, Level, Start, StartTurn, Place, Id, Name, Turn, Stored, Pointer, Broken, Quantity, Script, MapScript, MapNumber, Edges, Blockers, BackFloor }
+    public enum MapFix { None, Level, Start, StartTurn, Place, Id, Name, Turn, Stored, Pointer, Broken, Quantity, Script, MapScript, MapNumber, Edges, Blockers, BackFloor, ExitGrid, CritterHp }
 
     /// <summary>The place in the editor where a person can do something about an issue.</summary>
     public enum MapHelp { None, Music, Entrance, Exits, Floor, WorldMap }
@@ -51,6 +51,28 @@ namespace OFFalloutEditor
                     edges.RemoveAll(b => !Good(b.Left) || !Good(b.Top) || !Good(b.Right) || !Good(b.Bottom));
                     MapEdgeFile.EnsureBlocks(edges, map);
                     return "Reset the missing or wrong Hi-Res Patch edges to the full map.";
+                case MapFix.ExitGrid:
+                    {
+                        int fixedCount = 0;
+                        foreach (MapObject o in objects)
+                        {
+                            if (o.Data == null || o.Data.Length < 3) continue;
+                            if (o.Data[2] != -1 && (o.Data[2] < 0 || o.Data[2] >= MapConstants.HexCount)) { o.Data[2] = -1; fixedCount++; }
+                            if (o.Data.Length >= 4 && (o.Data[3] < 0 || o.Data[3] > 2)) { o.Data[3] = 0; fixedCount++; }
+                            if (o.Data.Length >= 5 && (o.Data[4] < 0 || o.Data[4] > 5)) { o.Data[4] = 0; fixedCount++; }
+                        }
+                        return fixedCount == 0 ? null : "Fixed " + fixedCount + " bad exit-grid value(s).";
+                    }
+                case MapFix.CritterHp:
+                    {
+                        int fixedCount = 0;
+                        foreach (MapObject o in objects)
+                        {
+                            if (o.Data == null || o.Data.Length < 9) continue;
+                            if (o.Data[8] < 0) { o.Data[8] = 0; fixedCount++; }
+                        }
+                        return fixedCount == 0 ? null : "Set " + fixedCount + " negative hit-point value(s) to 0.";
+                    }
             }
             return null;
         }

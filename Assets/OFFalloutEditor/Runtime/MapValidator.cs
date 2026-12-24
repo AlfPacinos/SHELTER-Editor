@@ -168,20 +168,20 @@ namespace OFFalloutEditor
                         if (destTile != -1 && (destTile < 0 || destTile >= MapConstants.HexCount))
                             On(IssueSeverity.Warning, "Objects",
                                 who + ": exit grid leads to tile " + destTile + ", which is outside the map.",
-                                "{0} exit grids lead outside the map.");
+                                "{0} exit grids lead outside the map.", MapFix.ExitGrid);
                         if (destTile != -1 && obj.Data.Length >= 4 && (obj.Data[3] < 0 || obj.Data[3] > 2))
                             On(IssueSeverity.Warning, "Objects",
                                 who + ": exit grid leads to elevation " + obj.Data[3] + ", which does not exist.",
-                                "{0} exit grids lead to a missing elevation.");
+                                "{0} exit grids lead to a missing elevation.", MapFix.ExitGrid);
                         if (destTile != -1 && obj.Data.Length >= 5 && (obj.Data[4] < 0 || obj.Data[4] > 5))
                             On(IssueSeverity.Warning, "Objects",
                                 who + ": exit grid leads to rotation " + obj.Data[4] + ", which does not exist.",
-                                "{0} exit grids lead to a bad rotation.");
+                                "{0} exit grids lead to a bad rotation.", MapFix.ExitGrid);
                     }
                     if (type == (int)ObjectType.Critter && obj.Data.Length >= 9 && obj.Data[8] < 0)
                         On(IssueSeverity.Warning, "Objects",
                             who + ": hit points are negative (" + obj.Data[8] + ").",
-                            "{0} critters have negative hit points.");
+                            "{0} critters have negative hit points.", MapFix.CritterHp);
                 }
 
                 if (obj.InventoryPointer != 0)

@@ -46,9 +46,10 @@ namespace OFFalloutEditor
             pid = 0;
             string t = (text ?? "").Trim();
             if (t.Length == 0) return false;
+            if (t.StartsWith("-", StringComparison.Ordinal)) return false;
             if (t.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-                return int.TryParse(t.Substring(2), System.Globalization.NumberStyles.HexNumber, null, out pid);
-            return int.TryParse(t, out pid) && t.IndexOfAny(new[] { ' ', '.', ',' }) < 0;
+                return int.TryParse(t.Substring(2), System.Globalization.NumberStyles.HexNumber, null, out pid) && pid >= 0;
+            return int.TryParse(t, out pid) && pid >= 0 && t.IndexOfAny(new[] { ' ', '.', ',' }) < 0;
         }
     }
 }

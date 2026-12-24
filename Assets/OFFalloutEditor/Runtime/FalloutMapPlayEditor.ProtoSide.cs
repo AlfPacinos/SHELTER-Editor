@@ -10,6 +10,9 @@ namespace OFFalloutEditor
         private bool replaceProtoOpen;
         private int replaceProtoFromPid;
         private string replaceProtoTarget = "";
+        private bool batchReplaceOpen;
+        private int batchReplaceFromPid;
+        private string batchReplaceTarget = "";
 
         private void DrawProtoSide(float width)
         {
@@ -94,6 +97,67 @@ namespace OFFalloutEditor
             if (ProtoWriter.CanEdit(o.Pid))
                 if (GUILayout.Button(Tip("Edit its prototype..."))) { AskOpenProto(p, false); GUIUtility.ExitGUI(); }
             GUILayout.Space(4);
+            if (GUILayout.Button(Tip("Replace this prototype in all maps...")))
+            {
+                batchReplaceOpen = true;
+                batchReplaceFromPid = o.Pid;
+                batchReplaceTarget = "";
+                GUIUtility.ExitGUI();
+            }
+            if (batchReplaceOpen && batchReplaceFromPid == o.Pid)
+            {
+                GUILayout.Label("Replace with (PID or name)");
+                batchReplaceTarget = GUILayout.TextField(batchReplaceTarget ?? "", GUILayout.ExpandWidth(true));
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("Preview all maps")))
+                {
+                    int targetPid = ResolveProtoPid(batchReplaceTarget);
+                    if (targetPid == 0 || targetPid == batchReplaceFromPid)
+                    {
+                        ShowMessage("Replace prototype", "Type the number or name of the prototype to use instead.");
+                    }
+                    else
+                    {
+                        var counts = ProtoReplace.BatchCounts(gameFs, protos, batchReplaceFromPid, targetPid);
+                        if (counts.Count == 0) ShowMessage("Replace prototype", "No map in the game folder uses that prototype, or the types do not match.");
+                        else
+                        {
+                            int total = counts.Sum(c => c.Item2);
+                            string list = string.Join("\n", counts.Select(c => c.Item1 + ": " + c.Item2));
+                            ShowMessage("Replace in all maps", counts.Count + " map(s), " + total + " object(s):\n\n" + list);
+                        }
+                    }
+                    GUIUtility.ExitGUI();
+                }
+                if (GUILayout.Button(Tip("Replace all maps")))
+                {
+                    int targetPid = ResolveProtoPid(batchReplaceTarget);
+                    if (targetPid == 0 || targetPid == batchReplaceFromPid)
+                    {
+                        ShowMessage("Replace prototype", "Type the number or name of the prototype to use instead.");
+                    }
+                    else
+                    {
+                        var counts = ProtoReplace.BatchCounts(gameFs, protos, batchReplaceFromPid, targetPid);
+                        if (counts.Count == 0) ShowMessage("Replace prototype", "No map in the game folder uses that prototype, or the types do not match.");
+                        else
+                        {
+                            int total = counts.Sum(c => c.Item2);
+                            string text = "Replace " + total + " object(s) in " + counts.Count + " map(s) from " + ProtoDisplayName(batchReplaceFromPid) + " to " + ProtoDisplayName(targetPid) + ".\n\nWrites to the game folder. Old files are kept as .bak. Close the game first.";
+                            ShowConfirm("Replace in all maps?", text, () =>
+                            {
+                                int maps, objects;
+                                maps = ProtoReplace.BatchApply(gameFs, protos, batchReplaceFromPid, targetPid, out objects);
+                                ShowMessage("Replace in all maps", "Replaced " + objects + " object(s) in " + maps + " map(s). Use backups to undo.");
+                                batchReplaceOpen = false;
+                            });
+                        }
+                    }
+                    GUIUtility.ExitGUI();
+                }
+                if (GUILayout.Button(Tip("Cancel"))) { batchReplaceOpen = false; GUIUtility.ExitGUI(); }
+                GUILayout.EndHorizontal();
+            }
             if (GUILayout.Button(Tip("Replace this prototype in this map...")))
             {
                 replaceProtoOpen = true;

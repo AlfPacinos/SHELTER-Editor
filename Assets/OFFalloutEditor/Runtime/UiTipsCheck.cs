@@ -41,6 +41,8 @@ namespace OFFalloutEditor
             ["Check:fixMapScript"] = "Set the map script to 0: no map script.",
             ["Check:fixMapNumber"] = "Give the map the number it has in the game's maps.txt.",
             ["Check:fixEdges"] = "Set the missing or wrong edges to the full map.",
+            ["Check:fixExitGrid"] = "Set bad exit-grid values to lead nowhere or to safe defaults.",
+            ["Check:fixCritterHp"] = "Set negative hit points to 0.",
             ["Check:fixBlockers"] = "Add blockers under wide scenery and containers on all elevations. Nothing gets cut off from the rest of the map.",
             ["Check:fixBackFloor"] = "Lay the floor of each house on under its back wall, on all elevations. One Undo takes it back.",
             ["Check:music"] = "Open the Map tab, where the music of the map is chosen.",

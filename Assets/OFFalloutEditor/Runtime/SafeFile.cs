@@ -59,7 +59,14 @@ namespace OFFalloutEditor
         {
             if (!File.Exists(path)) return;
             if (keepVersions < 1) keepVersions = 1;
-            // Drop the oldest copy.
+            // Drop copies beyond the requested count, including stale ones from a larger count.
+            for (int i = 2; i <= 100; i++)
+                if (i > keepVersions)
+                {
+                    string stale = path + ".bak." + i;
+                    if (File.Exists(stale)) File.Delete(stale);
+                }
+            // Drop the oldest kept copy.
             string oldest = path + ".bak." + keepVersions;
             if (File.Exists(oldest)) File.Delete(oldest);
             // Shift the existing copies one step back.

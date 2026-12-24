@@ -27,6 +27,8 @@ namespace OFFalloutEditor
             TestProtoReplace();
             TestMapChangeSummary();
             TestModConflictReport();
+            TestProtoUsageParse();
+            TestProtoBatch();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();
             TestGridOpacity();
@@ -273,6 +275,10 @@ namespace OFFalloutEditor
                     && File.Exists(path + ".bak.2")
                     && File.ReadAllText(path + ".bak.2") == "v0",
                     "Versioned backup: second write rotates the old backup");
+                // A stale deeper backup is removed when keeping only one version.
+                File.WriteAllText(path + ".bak.2", "stale");
+                SafeFile.Write(path, Encoding.ASCII.GetBytes("v3"), true, 1);
+                Check(!File.Exists(path + ".bak.2"), "Versioned backup: keepVersions=1 removes stale deeper backups");
             }
             finally
             {
@@ -323,6 +329,22 @@ namespace OFFalloutEditor
             var lines = ModConflictReport.Conflicts(new[] { a, b });
             Check(lines.Count == 1 && lines[0].StartsWith("maps/x.map"), "ModConflictReport finds the shared file (" + string.Join(" | ", lines) + ")");
             Directory.Delete(root, true);
+        }
+
+        private static void TestProtoBatch()
+        {
+            Check(ProtoReplace.BatchCounts(null, null, 1, 2).Count == 0, "ProtoReplace.BatchCounts returns nothing for no game folder");
+            int maps, objects;
+            maps = ProtoReplace.BatchApply(null, null, 1, 2, out objects);
+            Check(maps == 0 && objects == 0, "ProtoReplace.BatchApply does nothing for no game folder");
+        }
+
+        private static void TestProtoUsageParse()
+        {
+            int pid;
+            Check(!ProtoUsage.TryParsePid("-5", out pid), "ProtoUsage.TryParsePid rejects negative numbers");
+            Check(!ProtoUsage.TryParsePid("-0x5", out pid), "ProtoUsage.TryParsePid rejects negative hex");
+            Check(ProtoUsage.TryParsePid("5", out pid) && pid == 5, "ProtoUsage.TryParsePid accepts positive numbers");
         }
 
         private static void TestZeroPaddedScripts()
