@@ -129,6 +129,31 @@ namespace OFFalloutEditor
             return (on ? map.Name : t.Name) + (changed ? " *" : "");
         }
 
+        /// <summary>Reload the active map from disk after a batch write when it was one of the changed maps.</summary>
+        private void TryRefreshOpenMaps(System.Collections.Generic.HashSet<string> affected)
+        {
+            if (affected == null || map == null || dirty || pendingCommit || string.IsNullOrEmpty(currentPath)) return;
+            string name = System.IO.Path.GetFileNameWithoutExtension(currentPath);
+            if (!affected.Contains(name) && !affected.Contains(map.Name)) return;
+            try
+            {
+                byte[] data = System.IO.File.ReadAllBytes(currentPath);
+                FalloutMap fresh = FalloutMapIO.ReadBytes(data, SubtypeResolver);
+                List<EdgeBlock> freshEdges = System.IO.File.Exists(MapEdgeFile.GetEdgePath(currentPath))
+                    ? MapEdgeFile.Read(System.IO.File.ReadAllBytes(MapEdgeFile.GetEdgePath(currentPath)))
+                    : MapEdgeFile.CreateDefault(fresh);
+                MapEdgeFile.EnsureBlocks(freshEdges, fresh);
+                int elev = activeElevation;
+                ShowMap(fresh, freshEdges, currentPath, false, fresh.HasElevation(elev) ? elev : 0);
+                savedMap = fresh.Clone();
+                savedEdges = MapHistory.CloneEdges(freshEdges);
+                if (canvas.Art != null) canvas.Art.Preload(map);
+                RefreshValidation();
+                statusMessage = "Reloaded " + map.Name + " after the batch change.";
+            }
+            catch (Exception) { /* leave the open map as it is */ }
+        }
+
         /// <summary>The tab bar: one tab per open map. Click a tab to switch. Drag it left or right to move it. Middle click or x closes it, after a warning.</summary>
         private void DrawMapTabBar()
         {

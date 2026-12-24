@@ -85,11 +85,11 @@ namespace OFFalloutEditor
             }
             else if (DialogueSetup.LocalsOf(lines[graph.ScriptIndex]) < graph.LocalVarCount())
                 ask.Add("The NPC now remembers more, so its line in scripts.lst gets local_vars=" + graph.LocalVarCount() + ".");
-            if (ask.Count > 0) ask.Add("The old list is kept once as .bak. From then on the game reads your list, also when a mod brings a newer one.");
+            if (ask.Count > 0) ask.Add("The old list is kept as .bak, .bak.2 and so on (up to 5 copies). From then on the game reads your list, also when a mod brings a newer one.");
             MapObject npc = give ? PickedCritter() : null;
             if (npc != null) ask.Add(GiveText(npc));
             List<string> old = DialogueExport.WouldReplace(graph, gameFolder, compilerPath, gameFs.WriteFolder);
-            if (old.Count > 0) ask.Add("These files are already there. Each is kept once as .bak; a .bak that is already there stays as it is:\n" + string.Join("\n", old));
+            if (old.Count > 0) ask.Add("These files are already there. Each is kept as .bak, .bak.2 and so on (up to 5 copies); a .bak that is already there stays as it is:\n" + string.Join("\n", old));
             if (known && HidesOriginal(name)) ask.Add(name + " is a script of the game or of a mod. Every NPC that has it gets this dialogue instead. To get the old one back, delete the exported files.");
             if (ask.Count == 0) { WriteExport(null); return; }
             if (!known) ask.Add("Close the game first.");

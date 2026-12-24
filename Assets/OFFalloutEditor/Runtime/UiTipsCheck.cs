@@ -48,7 +48,7 @@ namespace OFFalloutEditor
             ["Fix edges in all maps..."] = "Fix missing or wrong Hi-Res Patch edges in every map of the game folder. Loads and writes each map's .edg file.",
             ["Fix start direction in all maps..."] = "Let the player face north-east at the start in every map with a wrong start direction.",
             ["Preview all maps"] = "Show which maps and how many values would change. Nothing is written.",
-            ["Fix all maps"] = "Write the fix to every map in the game folder. Old files are kept as .bak.",
+            ["Fix all maps"] = "Write the fix to every map in the game folder. Old files are kept as .bak, .bak.2 and so on (up to 5 copies).",
             ["Check:fixBlockers"] = "Add blockers under wide scenery and containers on all elevations. Nothing gets cut off from the rest of the map.",
             ["Check:fixBackFloor"] = "Lay the floor of each house on under its back wall, on all elevations. One Undo takes it back.",
             ["Check:music"] = "Open the Map tab, where the music of the map is chosen.",

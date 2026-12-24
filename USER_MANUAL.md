@@ -84,7 +84,7 @@ Toolbar buttons:
 - **Open from Game...** — show a list of maps from the game data, mods and loose files. Click a name to see a picture of the whole map with its elevations and object count; click it again, or press **Open**, to open it. **Open Map...** in Play mode shows the same picture when you click a .MAP file. A loose `.MAP` in `data\maps` wins, then clean `.MAP` files from the archives and mods, then loose `.SAV` files with the same name.
 - **Undo** and **Redo** — take back the last map edit, or do it again. Keys: **Ctrl+Z** (undo), **Ctrl+Y** or **Ctrl+Shift+Z** (redo). Edits made close together (typing one value, one paint drag) are one step. The editor keeps the last 200 steps. Each open map tab has its own history. For every unsaved map tab the last 50 steps are kept with its recovery copy, so Undo works again after a restart. Undo works for map data and the Hi-Res map edges. Dialogue text is not part of it; the dialogue designer has its own Undo.
 - **Save** — write the current map. Errors block saving. Before it writes, the editor lists the files and what changed since the map was loaded or saved last (header, floor and roof squares, objects added, removed or changed, map edges). Click **OK** to write.
-- **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose, after the same list. If a file with that name is already there, the editor asks first and keeps the old file once as `<name>.bak`. Saves go to a temporary file first, so a failed save never leaves a half-written map.
+- **Save As...** — write the map and the `.edg` file (when Hi-Res Patch is on) to a folder you choose, after the same list. If a file with that name is already there, the editor asks first and keeps the old file as `<name>.bak`, `<name>.bak.2` and so on (up to 5 copies). Saves go to a temporary file first, so a failed save never leaves a half-written map.
 - **Options...** — UI size, start screen, keybindings, and the game folder (**Choose the folder...** / **Change folder...**).
 - **Test in Game** — write the map to the game folder and start the engine on it. See section 12.
 - On the right, the toolbar shows the file name, or "Unsaved changes".
@@ -143,7 +143,7 @@ Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place o
 - **Entering tile**, **Entering elevation**, **Entering rotation** — the player start point. The green marker on the canvas shows it.
 - **Map script index** — 1-based `scripts.lst` line of the map script. 0 means no map script.
 - **Map index (maps.txt)** — map index in the game map list.
-- **Map music** (Fallout 2) — the music the game plays on this map. It is the `music=` line of the map's entry in the game's `data\maps.txt`, found by the map's file name. The editor changes only that line, in `data\data\maps.txt` in the game folder, and keeps `maps.txt.bak` the first time. The list shows the `.acm` files in the two music folders of `fallout2.cfg` and the names the game's list uses; **(no file)** marks a name without a file. A map that is not in the list can be added at the end, with **Map index** set to its number.
+- **Map music** (Fallout 2) — the music the game plays on this map. It is the `music=` line of the map's entry in the game's `data\maps.txt`, found by the map's file name. The editor changes only that line, in `data\data\maps.txt` in the game folder, and keeps `maps.txt.bak`, `maps.txt.bak.2` and so on (up to 5 copies). The list shows the `.acm` files in the two music folders of `fallout2.cfg` and the names the game's list uses; **(no file)** marks a name without a file. A map that is not in the list can be added at the end, with **Map index** set to its number.
 - **Darkness** — map darkness value.
 - **Elevations** — **Elevation 0/1/2 present** toggles. Each present elevation holds 10000 floor/roof squares and up to 40000 object hexes. Removing an elevation with objects asks first and deletes those objects.
 - **View** — **Show hex dots at close zoom** and **Show tile grid**. With the grid on, the **Tile grid opacity** slider sets how strongly its lines show (5% to 100%, 10% at start). **Show hex grid** has its own slider, **Hex grid opacity**. Both grids are on at start. **Show idle animation** lets critters move while they stand (see section 18).
@@ -198,7 +198,7 @@ When you select an object on the canvas with **Select** (or a storage container 
 - The list on the left has **Items** and **Scenery**, a search and a filter by kind. "changed" marks files that are in your `data` folder. "same as no. 11" marks numbers that share one file.
 - The middle shows the values in groups. Values with a star (*) only count for new objects. **Raw values** holds the ones without a name.
 - **Choose...** opens a list on the right: pictures, scripts, ammo or shots.
-- **Save to game...** writes the prototype to `data\proto` and its name and description to `data\text\english\game`. It asks first and names the files. Close the game before you save. A file that was already in `data` is kept as `.bak`.
+- **Save to game...** writes the prototype to `data\proto` and its name and description to `data\text\english\game`. It asks first and names the files. Close the game before you save. A file that was already in `data` is kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 - **Duplicate...** makes a new prototype of the same kind. Its number goes at the end of the game's list, so no old number moves. The kind cannot change: to get a drug, duplicate a drug.
 - **Undo**, **Redo**, **Back to saved** and **Restore the original** work on the values in the screen. Restoring only counts after you save.
 - **Place on map** picks the prototype for **Place object**. **Put in the selected container** adds it to the container or critter you selected.
@@ -280,7 +280,7 @@ Deleting an object, **Clear objects** and removing an elevation also delete the 
 - **Validate now** — run the checks again. The lists also follow every change to the map.
 - **Fit map** — fit the map on the canvas.
 - **User manual** — open this manual.
-- **Find text...** — search every dialogue `.MSG`, script `.INT` and map of the open game folder and its mods for a word or a name. Pick **Look in** (Dialogues, Scripts, **Maps**, or the combined choices), type at least 2 characters and click **Find now**. The list shows the file and, for a dialogue, the line number and text; click the file name to open that dialogue's text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around it. With **Maps**, the editor looks in the map name, the map script and the names of the objects placed on the map; click the map name to open that map and go to the object. At most 200 lines are shown. **Replace with** plus **Preview replace** show what **Replace all** will change in dialogue and text `.MSG` files. The old files are kept as `.bak`.
+- **Find text...** — search every dialogue `.MSG`, script `.INT` and map of the open game folder and its mods for a word or a name. Pick **Look in** (Dialogues, Scripts, **Maps**, or the combined choices), type at least 2 characters and click **Find now**. The list shows the file and, for a dialogue, the line number and text; click the file name to open that dialogue's text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around it. With **Maps**, the editor looks in the map name, the map script and the names of the objects placed on the map; click the map name to open that map and go to the object. At most 200 lines are shown. **Replace with** plus **Preview replace** show what **Replace all** will change in dialogue and text `.MSG` files. The old files are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 - **Program that starts your game** — the `.exe` in the game folder that **Test in Game** starts. The list shows every program in that folder. The editor remembers your choice for each game folder.
 - **Restore game files (undo Test in Game)** — shown after **Test in Game** changed the game folder. See section 12.
 - **Problems** — each entry is an Error, a Warning or a Note. Errors block saving. Warnings report unusual data, for example missing Hi-Res edges, a saved-game flag, or a No Save object. Notes are normal on many game maps, for example duplicate object IDs. Issues of the same kind are one entry with a count.
@@ -351,7 +351,7 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 
 **Test / Simulate** plays the dialogue as the game would. Set up the test character on the right: SPECIAL, level, karma, gender, any skill, and every item, variable, perk and trait the dialogue checks. Click **Restart** to start again with the new values. Click a reply to pick it. Rolls can be real dice, **always pass** or **always fail**. With **Show hidden replies and why** on, replies the character cannot see are listed with the reason (for example "needs: Carries at least 1 x Bottle Caps (has 0)"). Results show in the conversation as they happen, and **Character now** shows the items and variables after them. The current node is selected in the graph. **Attack the NPC** and **Get caught stealing** test what ends all talk, when it is set; **Talk again** talks to the NPC once more with everything that has happened.
 
-**Export to game** checks the dialogue, then asks if it would replace files it did not write itself (each old file is kept once as `.bak`), and writes:
+**Export to game** checks the dialogue, then asks if it would replace files it did not write itself (each old file is kept as `.bak`, `.bak.2` and so on (up to 5 copies)), and writes:
 
 - `<game>\scripts_src\<name>.ssl` — the script source. It uses only built-in script commands, so it needs no header files.
 - `<game>\data\text\english\dialog\<NAME>.MSG` — the text: the refusal line is 100, the line for when the NPC stopped talking is 101, each node's NPC line is 200, 220, 240 and so on, and its replies follow it (201, 202, ...).
@@ -361,7 +361,7 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 
 **A new dialogue** needs one more step, once: the game finds a script by its line in `scripts.lst`, so a new script needs a line there. **In the game**, in the dialogue settings, says whether the game knows the script:
 
-- **Add to the game...** (for a new script) exports the dialogue, adds its line at the end of `data\scripts\scripts.lst` and gives the script to the critter selected on the map. It needs **sslc.exe**, says first what it will change, and adds nothing when the script does not compile. The old list is kept once as `.bak`. Save the map after it.
+- **Add to the game...** (for a new script) exports the dialogue, adds its line at the end of `data\scripts\scripts.lst` and gives the script to the critter selected on the map. It needs **sslc.exe**, says first what it will change, and adds nothing when the script does not compile. The old list is kept as `.bak`, `.bak.2` and so on (up to 5 copies). Save the map after it.
 - After that, **Export to game** is all you need after each change. When the NPC has to remember more, it also raises `# local_vars=` on the script's line.
 - **Give it to** gives the script to another critter selected on the map. The script it had is taken off, with all it did.
 - **Use line** links the dialogue to a script of the same name that the game already has. **scripts.lst line** sets the line by hand.
@@ -372,7 +372,7 @@ Click a node to edit its title, what the NPC says, the results **When the NPC sa
 **From game...** opens a dialogue of the game: a list of every script that talks in the dialogue window, with a **Find dialogue** box. For a critter on the map, the **Objects** tab has **Open its dialogue**.
 
 - The script's own start rules stay, and so does all the script does outside the talk. Green boxes can open the talk. Blue boxes say nothing and decide where the talk goes on. Brown boxes do something the designer has no words for: they are kept as the game has them, and only their texts can be changed. A text with **~** before it comes from the script or another text file.
-- **Export to game** needs sfall's **sslc.exe** to compile the script again. The compiled script and the text are written as loose files; files that were there are kept once as `.bak`.
+- **Export to game** needs sfall's **sslc.exe** to compile the script again. The compiled script and the text are written as loose files; files that were there are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 - Characters that only float text over their head have no dialogue window and are not opened.
 
 **Change only the nodes I edited** (on at first, under **In the game**) patches the script and does not write it again:
@@ -405,7 +405,7 @@ Each Pip-Boy quest is a global variable that holds its stage. The Pip-Boy lists 
 
 - The left list shows the quests by place. **Find** filters it. Click a quest to edit its Pip-Boy text, the place it is **Listed under**, its variable (with a **Find** box), **Shown from stage**, **Done from stage** and a note.
 - **New quest** adds a quest with a new global variable, under the place of the selected quest. **Delete quest** removes it from the list.
-- **Save to game folder** writes `data\data\quests.txt` and `data\text\english\game\quests.msg` as loose files. New quests also add their variables to `data\data\vault13.gam`; saved games made before that will not have the new variables, so start a new game to test. Files that were already there are kept once as `.bak`.
+- **Save to game folder** writes `data\data\quests.txt` and `data\text\english\game\quests.msg` as loose files. New quests also add their variables to `data\data\vault13.gam`; saved games made before that will not have the new variables, so start a new game to test. Files that were already there are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 - In the dialogue designer, use the condition **Quest stage** and the result **Set quest stage** to move a quest on.
 - **Find who uses it** reads every compiled script once and lists who sets each stage and who waits for it. It says when nothing starts the quest or nothing can finish it.
 
@@ -418,7 +418,7 @@ Click **World Map** in the top bar to edit the locations of the Fallout 2 world 
 - Each location has a **Name**, **World X** and **World Y** (pixels on the world map), **Circle size** (Small, Medium, Large), **Locked** (Not set, Off, On), and the **Town map art** and **Town map label art** numbers (-1: no town map; travel goes straight to entrance 0).
 - **Entrances** are the ways in: each has **On**, the map (from `data\maps.txt`), its spot on the town map (**Town map X/Y**), and the **Elevation**, **Hex** and **Facing** to start on (-1: the map's own start). **Open map** opens that map in the editor. **Add entrance** adds one (up to 10); **x** removes one.
 - **New location** adds a location in the middle of the view, with an entrance to the map you have open if it is in `maps.txt`. New locations can be removed again; the game's own locations cannot, because scripts find locations by number. Untick **Known at the start of the game** to hide one instead.
-- **Save to game folder** writes `data\data\city.txt` as a loose file (an existing one is kept as `city.txt.bak` the first time). **Reload** reads it again from the game data. Saved games keep world map state, so start a new game to see the changes.
+- **Save to game folder** writes `data\data\city.txt` as a loose file (an existing one is kept as `city.txt.bak`, `city.txt.bak.2` and so on (up to 5 copies)). **Reload** reads it again from the game data. Saved games keep world map state, so start a new game to see the changes.
 - A new map needs its own line in `data\maps.txt` before an entrance can use it.
 - **Undo world map** and **Redo world map** (or **Ctrl+Z** and **Ctrl+Y** when no text field has focus) take back and redo changes to the locations: moves, fields, entrances, new and removed locations. A change counts once it is finished (a drag ends or you leave a text field). The undo list is emptied when you reload.
 
@@ -430,7 +430,7 @@ Click **World Map** in the top bar to edit the locations of the Fallout 2 world 
 - A group holds up to 10 kinds of critters, with what they hold and carry, whether they are dead, and a script.
 - Many squares share a table. **Give this square its own table** copies it; **Paint this square onto others** gives it to the squares you drag over.
 - Lines you do not change stay letter for letter. A line that says more than the fields can show is kept as text.
-- **Save to game folder** writes the file, with a `.bak` of the old one. Start a new game to see the change.
+- **Save to game folder** writes the file, keeping the old one as `.bak`, `.bak.2` and so on (up to 5 copies). Start a new game to see the change.
 
 ### Text lines (.MSG files)
 
@@ -515,7 +515,7 @@ The editor writes clean maps: it clears the saved-game flag, pads script extents
 
 **Start new mod...** and **Mods...** are in the **Map** tab; the start screen has **Start a new mod...** too. While a mod is open, everything the editor writes for the game goes into `mods\<name>\` and not into the `data` folder: maps, dialogue, compiled scripts, quests, the world map, items, characters, pictures and lists.
 
-- **Start the mod** — makes the folder with a small text file (`shelter_mod.txt`: author and a few words), adds the name as the last line of `mods\mods_order.txt` (the old file is kept once as `.bak`), and opens the mod. A name that is already in the `mods` folder is refused.
+- **Start the mod** — makes the folder with a small text file (`shelter_mod.txt`: author and a few words), adds the name as the last line of `mods\mods_order.txt` (the old file is kept as `.bak`, `.bak.2` and so on (up to 5 copies)), and opens the mod. A name that is already in the `mods` folder is refused.
 - **Open mod** and **Close mod** — choose where your work is saved. The editor remembers the open mod for each game folder. The game files are read again, so save quests and the world map first; the editor asks when they have unsaved changes. The map on screen stays, and **Save** asks for its new place.
 - **On in the game** — adds the line to `mods_order.txt`, at the end, or takes it out. All other lines stay as they are. Switching off the open mod also closes it.
 - **Set aside...** — the game reads the `data` folder before any mod. When that folder has its own copy of a file you save, nothing is written over: the editor tells you and copies that file into the mod. **Set aside...** renames the old copies to `<name>.aside`, and **Put back** undoes it. While they are set aside, your game without the mod does not have them.
@@ -552,7 +552,7 @@ It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods
 - **Loose files (data folder)** — files go to `data\`. New items and critters are made read-only, because the game deletes them at its start if they are not. After unpacking a `.zip`, check that they still are.
 - Music always goes to `sound\music`, and sources to `scripts_src`.
 - **Good to know** — warns about unsaved work, lists that replace the whole list, mods the player needs, files that are missing on this computer, a needed list without a tick, and maps without a number in `maps.txt`.
-- **Write the mod...** — choose a folder outside every game folder. A folder that has the name of the mod and holds a game is refused. If the mod's folder already has files, the editor asks, renames it to `<name>_old` and writes a new one. An old `.zip` is kept once as `.zip.bak`.
+- **Write the mod...** — choose a folder outside every game folder. A folder that has the name of the mod and holds a game is refused. If the mod's folder already has files, the editor asks, renames it to `<name>_old` and writes a new one. An old `.zip` is kept as `.zip.bak`, `.zip.bak.2` and so on (up to 5 copies).
 - Afterwards the editor reads the folder and the `.zip` back, compares every file and opens every map. This does not replace a test in the game.
 
 Music with the name of an original one is not found, because the game keeps its music outside the `.dat` files and there is nothing to compare it with.
@@ -712,7 +712,7 @@ Rules the editor follows:
 - A cave tileset swaps sprites of one of the game's caves, or learns the cave on the open map (**Use the cave on the open map**).
 - **Save tileset** puts it in the drawing tools, with a star before its name. **Draw with it** also picks it. Tilesets are kept for all your maps.
 - **Save a copy...** and **Load a file...** share tilesets as `.tileset` files.
-- **New pictures...** adds PNG or FRM walls and tiles to the game folder: the art goes to `data\art`, the prototypes to `data\proto`, and the new names go at the end of the game's lists. The old lists are kept as `.bak`. It asks before it writes. Players of your map need the same files. Doors must be FRM.
+- **New pictures...** adds PNG or FRM walls and tiles to the game folder: the art goes to `data\art`, the prototypes to `data\proto`, and the new names go at the end of the game's lists. The old lists are kept as `.bak`, `.bak.2` and so on (up to 5 copies). It asks before it writes. Players of your map need the same files. Doors must be FRM.
 
 ### New characters
 
@@ -725,7 +725,7 @@ Rules the editor follows:
 - **Who it is:** name, description, the critter it **fights and behaves like** (its prototype is copied, without its script unless you tick **Keep its script too**), and the file name: exactly 6 letters or digits. **Man** (`nm`) and **Woman** (`nf`) use the shared fighting sounds of the game; **Creature** (`ma`) is silent.
 - Without weapon pictures a character fights with bare hands: the game refuses to put a weapon in its hand.
 - **Limits:** a frame is at most 250 x 250 pixels, a move at most 30 frames and 3 MB, a sheet at most 4096 x 4096 pixels.
-- **Add to the game...** asks first. It writes the pictures to `data\art\critters`, a read-only prototype to `data\proto\critters` (the game deletes others when it starts), the name to `pro_crit.msg`, and one line at the end of both `critters.lst` files. Old copies are kept as `.bak`. Close the game first. If it stops half way, try again: it goes on with what is there. Then the character is picked, ready to place.
+- **Add to the game...** asks first. It writes the pictures to `data\art\critters`, a read-only prototype to `data\proto\critters` (the game deletes others when it starts), the name to `pro_crit.msg`, and one line at the end of both `critters.lst` files. Old copies are kept as `.bak`, `.bak.2` and so on (up to 5 copies). Close the game first. If it stops half way, try again: it goes on with what is there. Then the character is picked, ready to place.
 - **Update in the game...** writes later changes over the same character. Its numbers stay, so maps that use it stay right. A prototype you changed is kept, unless you choose another critter to copy.
 - **Check moves...** compares the character with how the game's own critters are made: the moves the game needs, six facings with equal frames, no colours above 228, no figure that touches the edge of its cell, a start like the standing pose, get-ups and bleeding that fit the fall, and dead pictures. Click a move to see all six facings; step through the frames with **Frame -** and **Frame +**. **!** is wrong, **?** is worth a look, **-** is not there.
 - A character cannot be taken out of the game here. The critter lists in `data` hide those of a mod you add later.

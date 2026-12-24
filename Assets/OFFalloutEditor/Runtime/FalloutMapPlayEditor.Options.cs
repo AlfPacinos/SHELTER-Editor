@@ -59,12 +59,12 @@ namespace OFFalloutEditor
             GUILayout.Label(
                 "Ctrl+Z — Undo\n" +
                 "Ctrl+Y or Ctrl+Shift+Z — Redo\n" +
-                "Ctrl+C — Copy\n" +
-                "Ctrl+V — Paste\n" +
-                "Ctrl+D — Duplicate\n" +
-                "Delete — Delete the selection\n" +
-                "Arrow keys — Move the selection one hex\n" +
-                "R — Turn the selection\n" +
+                "Ctrl+C — Copy the area selection (Area tool)\n" +
+                "Ctrl+V — Paste (when a copy exists; also Area tool)\n" +
+                "Ctrl+D — Duplicate the area selection (Area tool)\n" +
+                "Delete — Delete the area selection (Area tool)\n" +
+                "Arrow keys — Move the area selection one hex (Area tool)\n" +
+                "R — Turn the area selection (Area tool); rotate the object to place\n" +
                 "Ctrl+Shift+T — Reopen the last closed tab\n" +
                 "Ctrl+Shift+S — Save all\n" +
                 "T — Test the map from the mouse hex\n" +

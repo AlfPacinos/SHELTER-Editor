@@ -96,7 +96,7 @@ namespace OFFalloutEditor
             }
             string list = string.Join("\n", findReplacePlan.Take(12).Select(p => "- text/english/" + p.folder + "/" + p.name + " (" + p.count + ")").ToArray());
             if (findReplacePlan.Count > 12) list += "\n...";
-            ShowConfirm("Replace in " + findReplacePlan.Count + " file(s)?", "Writes " + findReplaceHits + " change(s) to " + WriteFolder + ":\n" + list + "\n\nThe old files are kept once as .bak. Close the game first.", ApplyReplace);
+            ShowConfirm("Replace in " + findReplacePlan.Count + " file(s)?", "Writes " + findReplaceHits + " change(s) to " + WriteFolder + ":\n" + list + "\n\nThe old files are kept as .bak, .bak.2 and so on (up to 5 copies). Close the game first.", ApplyReplace);
         }
 
         private void ApplyReplace()
@@ -127,7 +127,7 @@ namespace OFFalloutEditor
                 }
             }
             catch (Exception ex) { ShowMessage("Could not replace everything", ex.Message + (files > 0 ? "\n\n" + files + " file(s) were already changed." : "")); }
-            findStatus = "Replaced " + changes + " place(s) in " + files + " file(s). Files that were there before are kept as .bak.";
+            findStatus = "Replaced " + changes + " place(s) in " + files + " file(s). Files that were there before are kept as .bak, .bak.2 and so on (up to 5 copies).";
             statusMessage = findStatus;
         }
 

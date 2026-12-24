@@ -8,7 +8,7 @@ namespace OFFalloutEditor
 {
     /// <summary>
     /// Careful writing into the lists and texts of the game: new lines only go at the end, the old bytes stay as they are, the
-    /// first old copy is kept as .bak, and every file is read back the way the game finds it.
+    /// old copies are kept as .bak, .bak.2 and so on (up to 5 copies), and every file is read back the way the game finds it.
     /// </summary>
     public static class GameList
     {
@@ -36,7 +36,7 @@ namespace OFFalloutEditor
             SafeFile.Write(path, data, keepBackup);
             if (readOnly) File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.ReadOnly);
             byte[] now = fs.ReadFile(relative);
-            if (now == null || !now.SequenceEqual(data)) throw new IOException("The game reads another copy of " + relative + " than the one written in " + fs.WriteFolder + "." + (keepBackup ? " The old one is kept as .bak." : ""));
+            if (now == null || !now.SequenceEqual(data)) throw new IOException("The game reads another copy of " + relative + " than the one written in " + fs.WriteFolder + "." + (keepBackup ? " The old one is kept as .bak, .bak.2 and so on (up to 5 copies)." : ""));
         }
 
         /// <summary>True for prototypes the game deletes at its start when they are not read-only.</summary>

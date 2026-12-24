@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 
@@ -144,11 +145,19 @@ namespace OFFalloutEditor
                         else
                         {
                             int total = counts.Sum(c => c.Item2);
-                            string text = "Replace " + total + " object(s) in " + counts.Count + " map(s) from " + ProtoDisplayName(batchReplaceFromPid) + " to " + ProtoDisplayName(targetPid) + ".\n\nWrites to the game folder. Old files are kept as .bak. Close the game first.";
+                            var affected = new HashSet<string>(counts.Select(c => c.Item1), StringComparer.OrdinalIgnoreCase);
+                            var openAffected = mapTabs
+                                .Where(t => affected.Contains(t.Name) || (t.Path != null && affected.Contains(Path.GetFileNameWithoutExtension(t.Path))))
+                                .Select(t => t.Name).Distinct().ToList();
+                            string text = "Replace " + total + " object(s) in " + counts.Count + " map(s) from " + ProtoDisplayName(batchReplaceFromPid) + " to " + ProtoDisplayName(targetPid) + ".\n\nWrites to the game folder. Old files are kept as .bak, .bak.2 and so on (up to 5 copies). Close the game first.";
+                            if (openAffected.Count > 0) text += "\n\nOpen maps that use these files: "
+                                + string.Join(", ", openAffected)
+                                + ". They are not updated in memory; reopen them to see the changes.";
                             ShowConfirm("Replace in all maps?", text, () =>
                             {
                                 int maps, objects;
                                 maps = ProtoReplace.BatchApply(gameFs, protos, batchReplaceFromPid, targetPid, out objects);
+                                TryRefreshOpenMaps(affected);
                                 ShowMessage("Replace in all maps", "Replaced " + objects + " object(s) in " + maps + " map(s). Use backups to undo.");
                                 batchReplaceOpen = false;
                             });

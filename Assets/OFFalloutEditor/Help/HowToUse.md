@@ -119,8 +119,8 @@ Open it from the top bar (**Options...**) or from the start screen.
 ## Keybindings {keybindings}
 These keys work in the editor:
 - **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo.
-- **Ctrl+C**: copy. **Ctrl+V**: paste. **Ctrl+D**: duplicate.
-- **Delete**: delete the selection. **Arrow keys**: move it one hex. **R**: turn it.
+- **Ctrl+C**: copy the area selection (Area tool). **Ctrl+V**: paste (when a copy exists; also the Area tool). **Ctrl+D**: duplicate the area selection (Area tool).
+- **Delete**: delete the area selection (Area tool). **Arrow keys**: move it one hex (Area tool). **R**: turn the area selection (Area tool); also rotates the object to place.
 - **Ctrl+Shift+T**: reopen the last closed tab. **Ctrl+Shift+S**: save all.
 - **T**: test the map from the mouse hex. **F1**: help. **Ctrl+Q**: quit.
 
@@ -150,7 +150,7 @@ Game maps open as a copy: **Save As...** writes your edited copy, the game's fil
 3. Click it again, or click **Open**.
 
 ## Save your map {save}
-- **Save** writes the map back to its file. **Save As...** writes it to a folder you choose. If the file is already there, the editor asks first and keeps the old one once as `.bak`.
+- **Save** writes the map back to its file. **Save As...** writes it to a folder you choose. If the file is already there, the editor asks first and keeps the old one as `.bak`, `.bak.2` and so on (up to 5 copies).
 - Before it writes, the editor shows what the save does: the files it writes (the map, the `.edg` edges with Hi-Res Patch, your mod), and what changed since the map was loaded or saved last: the header, the floor and roof squares of each elevation, objects added, removed or changed, and the map edges. Click **OK** to write, **Cancel** to stop. When nothing changed, it says so.
 - With **Hi-Res Patch** on, a `.edg` file is written next to the map. Keep the two together.
 - Errors (see **Check your map**) stop the save, so the game never gets a broken map.
@@ -164,7 +164,7 @@ Open the **Check** tab. **Problems** lists what is wrong, as **Error**, **Warnin
 - **Show** goes to the place, selects the object and marks its hex in red. With more than one place, **Show next** goes to one after the other, and **List** shows them all.
 - **Fix** repairs a simple problem. The line at the bottom of the map says what changed, and one **Undo** takes it back.
 - **Fix all simple problems** does all these repairs at once, also as one Undo step.
-- Safe fixes can also run on every map of the game folder: **Fix exit grids in all maps...**, **Fix critter HP in all maps...**, **Fix edges in all maps...** and **Fix start direction in all maps...**. **Preview all maps** lists the maps and counts without writing. **Fix all maps** asks first, then writes the maps and keeps the old files as `.bak`. The edges fix reads and writes the `.edg` file of each map that has one.
+- Safe fixes can also run on every map of the game folder: **Fix exit grids in all maps...**, **Fix critter HP in all maps...**, **Fix edges in all maps...** and **Fix start direction in all maps...**. **Preview all maps** lists the maps and counts without writing. **Fix all maps** asks first, then writes the maps and keeps the old files as `.bak`, `.bak.2` and so on (up to 5 copies). The edges fix reads and writes the `.edg` file of each map that has one.
 - The list follows your changes. **Validate now** checks again.
 
 **What is missing** gives hints, not errors: no music, no way off the map, ladders that lead nowhere, no floor under the player start, people without a script, empty containers and more. A button opens the tab or takes the tool that helps.
@@ -183,7 +183,7 @@ It also walks the map from the player start, through doors, and warns when the s
 
 The search goes through every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and through every map: its name, its map script and the names of the objects placed on it. It shows at most 200 lines. Type at least 2 characters.
 
-**Replace words.** Type the new word at **Replace with**. Click **Preview replace** to see the files and count. If it is right, click **Replace all** and confirm. It changes only dialogue and text `.MSG` files. Old files stay as `.bak`.
+**Replace words.** Type the new word at **Replace with**. Click **Preview replace** to see the files and count. If it is right, click **Replace all** and confirm. It changes only dialogue and text `.MSG` files. Old files stay as `.bak`, `.bak.2` and so on (up to 5 copies).
 
 ## Test your map in the game {testgame}
 **Test in Game** writes your map into the game folder and starts Fallout 2 on it. It needs Fallout 2 with sfall. With Fallout 1 it writes the map as `V13ENT.MAP` and starts the program you chose. Click New Game to stand on it, and **Restore game files** to put the old map back. Test items and the start hex are not available for Fallout 1.
@@ -356,7 +356,7 @@ To open the screen, use one of these in the **Objects** tab:
 
 **Good to know**
 - Close the game before you save.
-- The files go to your `data` folder, and old files there are kept as `.bak`. The game uses them before the ones of a mod, also when a later version of that mod has newer ones.
+- The files go to your `data` folder, and old files there are kept as `.bak`, `.bak.2` and so on (up to 5 copies). The game uses them before the ones of a mod, also when a later version of that mod has newer ones.
 - Players of your map need these files too. Put them inside a `.dat` in the `mods` folder: the game deletes loose item files that are not read-only.
 - The game knows some things by their number, for example the Stimpak or the car's trunk. A copy does not get what only that number does.
 - **Raw values** holds the numbers without a name. They stay as they are unless you change them.
@@ -463,7 +463,7 @@ A tileset is your own choice of sprites for a drawing tool. In the **Build** tab
 2. Click **Draw with it**. It saves the tileset and picks it in its tool. Your tilesets have a star before their name.
 3. **Save a copy...** makes a `.tileset` file for other people. They use **Load a file...**.
 
-**New pictures:** **New pictures...** adds PNG or FRM pictures that the game does not have. Give each a name and pick a sprite it works like, then click **Add them to the game...**. It writes into your game folder and keeps the old lists as `.bak`. Players of your map need these files too.
+**New pictures:** **New pictures...** adds PNG or FRM pictures that the game does not have. Give each a name and pick a sprite it works like, then click **Add them to the game...**. It writes into your game folder and keeps the old lists as `.bak`, `.bak.2` and so on (up to 5 copies). Players of your map need these files too.
 
 ## New characters {characters}
 Adds your own critter to the game, with your own pictures. In the **Objects** tab, or in the sprite strip under **Critters**, click **New character...**. Then choose how to start:
@@ -487,7 +487,7 @@ Adds your own critter to the game, with your own pictures. In the **Objects** ta
 **Good to know:**
 - Without weapon pictures a character fights with bare hands. The game does not let it take out a weapon.
 - Change it later and click **Update in the game...**. Maps that use it stay right.
-- It cannot be taken out of the game here. Its old lists are kept as `.bak`.
+- It cannot be taken out of the game here. Its old lists are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 - Players of your map need its files too. The message at the end lists them.
 - **Save a copy...** makes a `.character` file with the pictures, for other people.
 
@@ -635,7 +635,7 @@ Fallout 2 only. In the first Fallout the music is fixed inside the program.
 1. Load the game folder and open your map.
 2. In the **Map** tab, under **Music**, click the name beside **Map music** and pick another. **(no music)** makes the map silent.
 
-The game keeps this in its own list of maps, the file `data\maps.txt`, and not in the map. The editor changes that one line at once, and keeps a copy of the first file (`maps.txt.bak`). A map with a new name is not in the list yet: the editor offers to add it, and gives the map its number. Save the map after that.
+The game keeps this in its own list of maps, the file `data\maps.txt`, and not in the map. The editor changes that one line at once, and keeps copies of the first file (`maps.txt.bak`, `maps.txt.bak.2` and so on, up to 5 copies). A map with a new name is not in the list yet: the editor offers to add it, and gives the map its number. Save the map after that.
 
 For music of your own, put an `.acm` file in the game's `sound\music` folder, with a name of 8 letters or less. **(no file)** beside a name means the game cannot find that music.
 
@@ -693,7 +693,7 @@ The item is gone after that: the NPC does not carry it. To let the NPC have it, 
 You can open the talk of any character in the game and change it.
 1. In the dialogue designer click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
 2. Change it like your own dialogues.
-3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and the first old copy of each file is kept as `.bak`.
+3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and old copies are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 
 **Change one node and leave the rest alone**
 
@@ -778,7 +778,7 @@ In the designer, **Test / Simulate** plays the dialogue like the game.
 - Close the game before you add a new dialogue: it reads the list when it starts.
 - An NPC you add to a map does not show in an old save that has already visited that map.
 - An NPC has one script. A new one takes the place of the old one, with all the old one did, such as fighting or trading.
-- If files with that name are already there and the editor did not write them, it asks first and keeps each old file once as `.bak`.
+- If files with that name are already there and the editor did not write them, it asks first and keeps each old file as `.bak`, `.bak.2` and so on (up to 5 copies).
 
 - The script goes to `scripts_src`, the text to `data\text\english\dialog`, and the compiled script (with sslc) to `data\scripts`.
 - Without sslc a new dialogue cannot be added, because the game needs the compiled script. For a script the game already knows, you can compile the `.ssl` yourself.

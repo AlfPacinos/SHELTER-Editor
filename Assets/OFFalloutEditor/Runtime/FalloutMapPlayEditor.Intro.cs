@@ -103,16 +103,19 @@ namespace OFFalloutEditor
             if (IntroButton("Report a problem...", "Report a problem...", false)) AskErrorReport();
             if (IntroButton("How to use the editor", "Help (F1)", false)) { introOpen = false; OpenHelp(null); }
             if (IntroButton("What's new...", "What's new...", false)) { introOpen = false; OpenWhatsNew(); }
-            string snapDir = Path.Combine(Application.persistentDataPath, "Autosave");
-            var snaps = MapRecovery.ListSnapshots(snapDir);
-            if (snaps.Count > 0)
+            string[] snapRoots = { AutosaveDir, RecoveryDir };
+            var snapshots = snapRoots
+                .SelectMany(root => MapRecovery.ListSnapshots(root).Select(n => Path.Combine(root, n)))
+                .OrderBy(full => Path.GetFileName(full), StringComparer.Ordinal)
+                .ToList();
+            if (snapshots.Count > 0)
             {
-                if (IntroButton("Recover unsaved work (" + snaps.Count + ")", "Recover unsaved work", false)) recoveryOpen = !recoveryOpen;
+                if (IntroButton("Recover unsaved work (" + snapshots.Count + ")", "Recover unsaved work", false)) recoveryOpen = !recoveryOpen;
                 if (recoveryOpen)
                 {
-                    foreach (string snap in snaps)
+                    foreach (string full in snapshots)
                     {
-                        string full = Path.Combine(snapDir, snap);
+                        string snap = Path.GetFileName(full);
                         string src = MapRecovery.ReadSourcePath(full);
                         GUILayout.Label(snap + (src != null ? "  -  " + src : ""));
                         if (GUILayout.Button(Tip("Open this snapshot")))

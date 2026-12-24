@@ -71,7 +71,14 @@ namespace OFFalloutEditor
                 pendingCommit = false;
                 history = new MapHistory();
                 history.Reset(map, edges);
+                savedMap = null;
+                savedEdges = null;
+                if (canvas.Art != null) canvas.Art.Preload(map);
+                RefreshCanvas();
+                RefreshValidation();
                 canvas.RequestFit();
+                statusMessage = "Loaded the recovery snapshot " + map.Name + ". Save it to keep it.";
+                AddActiveTab();
             }
             catch (Exception ex)
             {

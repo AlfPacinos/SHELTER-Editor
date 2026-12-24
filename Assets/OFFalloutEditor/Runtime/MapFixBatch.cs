@@ -25,7 +25,7 @@ namespace OFFalloutEditor
             return !GoodEdge(b.Left) || !GoodEdge(b.Top) || !GoodEdge(b.Right) || !GoodEdge(b.Bottom);
         }
 
-        private static int CountInMap(FalloutMap map, MapFix fix)
+        public static int CountInMap(FalloutMap map, MapFix fix)
         {
             if (map == null) return 0;
             if (fix == MapFix.StartTurn) return BadStartTurn(map) ? 1 : 0;
@@ -39,9 +39,14 @@ namespace OFFalloutEditor
                     if (o == null || o.Data == null) continue;
                     if (fix == MapFix.ExitGrid && PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 3)
                     {
-                        if (o.Data[2] != -1 && (o.Data[2] < 0 || o.Data[2] >= MapConstants.HexCount)) count++;
-                        if (o.Data.Length >= 4 && (o.Data[3] < 0 || o.Data[3] > 2)) count++;
-                        if (o.Data.Length >= 5 && (o.Data[4] < 0 || o.Data[4] > 5)) count++;
+                        int destTile = o.Data[2];
+                        // A destination tile of -1 means "leads nowhere": the elevation and rotation do not matter.
+                        if (destTile != -1)
+                        {
+                            if (destTile < 0 || destTile >= MapConstants.HexCount) count++;
+                            if (o.Data.Length >= 4 && (o.Data[3] < 0 || o.Data[3] > 2)) count++;
+                            if (o.Data.Length >= 5 && (o.Data[4] < 0 || o.Data[4] > 5)) count++;
+                        }
                     }
                     else if (fix == MapFix.CritterHp && o.ObjectType == ObjectType.Critter && o.Data.Length >= 9 && o.Data[8] < 0) count++;
                 }
@@ -49,7 +54,7 @@ namespace OFFalloutEditor
             return count;
         }
 
-        private static int ApplyToMap(FalloutMap map, MapFix fix)
+        public static int ApplyToMap(FalloutMap map, MapFix fix)
         {
             if (map == null) return 0;
             if (fix == MapFix.StartTurn)
@@ -68,9 +73,14 @@ namespace OFFalloutEditor
                     if (o == null || o.Data == null) continue;
                     if (fix == MapFix.ExitGrid && PidUtil.IsExitGrid(o.Pid) && o.Data.Length >= 3)
                     {
-                        if (o.Data[2] != -1 && (o.Data[2] < 0 || o.Data[2] >= MapConstants.HexCount)) { o.Data[2] = -1; changed++; }
-                        if (o.Data.Length >= 4 && (o.Data[3] < 0 || o.Data[3] > 2)) { o.Data[3] = 0; changed++; }
-                        if (o.Data.Length >= 5 && (o.Data[4] < 0 || o.Data[4] > 5)) { o.Data[4] = 0; changed++; }
+                        int destTile = o.Data[2];
+                        // A destination tile of -1 means "leads nowhere": the elevation and rotation do not matter.
+                        if (destTile != -1)
+                        {
+                            if (destTile < 0 || destTile >= MapConstants.HexCount) { o.Data[2] = -1; changed++; }
+                            if (o.Data.Length >= 4 && (o.Data[3] < 0 || o.Data[3] > 2)) { o.Data[3] = 0; changed++; }
+                            if (o.Data.Length >= 5 && (o.Data[4] < 0 || o.Data[4] > 5)) { o.Data[4] = 0; changed++; }
+                        }
                     }
                     else if (fix == MapFix.CritterHp && o.ObjectType == ObjectType.Critter && o.Data.Length >= 9 && o.Data[8] < 0)
                     {
@@ -81,15 +91,21 @@ namespace OFFalloutEditor
             return changed;
         }
 
-        private static int CountBadEdges(List<EdgeBlock> edges)
-        {
-            return edges == null ? 0 : edges.Count(IsBadEdge);
-        }
-
-        private static int ApplyEdges(FalloutMap map, List<EdgeBlock> edges)
+        public static int CountBadEdges(List<EdgeBlock> edges, FalloutMap map)
         {
             if (edges == null) return 0;
-            int changed = CountBadEdges(edges);
+            int count = edges.Count(IsBadEdge);
+            // Like MapValidator: a map elevation without an edge block is a problem too.
+            if (map != null)
+                foreach (int e in map.PresentElevations())
+                    if (!edges.Any(b => b.Elevation == e)) count++;
+            return count;
+        }
+
+        public static int ApplyEdges(FalloutMap map, List<EdgeBlock> edges)
+        {
+            if (edges == null) return 0;
+            int changed = CountBadEdges(edges, map);
             edges.RemoveAll(IsBadEdge);
             MapEdgeFile.EnsureBlocks(edges, map);
             return changed;
@@ -126,7 +142,7 @@ namespace OFFalloutEditor
             foreach (string name in fs.ListMapNames())
             {
                 if (!LoadMap(fs, protos, name, fix, out FalloutMap m, out List<EdgeBlock> edges)) continue;
-                int count = fix == MapFix.Edges ? CountBadEdges(edges) : CountInMap(m, fix);
+                int count = fix == MapFix.Edges ? CountBadEdges(edges, m) : CountInMap(m, fix);
                 if (count > 0) result.Add(Tuple.Create(name, count));
             }
             return result;

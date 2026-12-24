@@ -74,7 +74,7 @@ namespace OFFalloutEditor
                 if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues.Take(20))); return; }
                 GameList.Write(gameFs, FixboyBook.File, fixBook.Write(), true, false);
                 fixDirty = false;
-                ShowMessage("Recipes saved", "Wrote " + GameList.PathOf(gameFs, FixboyBook.File) + ". A file that was already there is kept once as .bak.\nThe game reads the recipes when it loads a saved game or starts a new one.");
+                ShowMessage("Recipes saved", "Wrote " + GameList.PathOf(gameFs, FixboyBook.File) + ". A file that was already there is kept as .bak, .bak.2 and so on (up to 5 copies).\nThe game reads the recipes when it loads a saved game or starts a new one.");
             }
             catch (Exception ex) { ShowMessage("Could not save the recipes", ex.Message); }
         }

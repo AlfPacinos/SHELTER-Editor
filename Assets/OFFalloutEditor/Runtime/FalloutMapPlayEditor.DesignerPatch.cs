@@ -99,7 +99,7 @@ namespace OFFalloutEditor
             {
                 List<string> old = DialoguePatch.WouldReplace(gameFs, name);
                 if (old.Count == 0) Write();
-                else ShowConfirm("Export to game?", "These files are already there. Your changes go into them, and each is kept once as .bak:\n" + string.Join("\n", old) + "\n\nClose the game first.", Write);
+                else ShowConfirm("Export to game?", "These files are already there. Your changes go into them, and each is kept as .bak, .bak.2 and so on (up to 5 copies):\n" + string.Join("\n", old) + "\n\nClose the game first.", Write);
             }
             catch (Exception ex) { ShowMessage("Not exported", ex.Message); }
         }

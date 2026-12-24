@@ -166,7 +166,7 @@ namespace OFFalloutEditor
                         pendingClosePicker = true;
                         bool saving = pickerMode != PickerMode.OpenMap && pickerMode != PickerMode.OpenFile;
                         if (accept != null && saving && File.Exists(path))
-                            ShowConfirm("Replace file?", Path.GetFileName(path) + " already exists in this folder. Replace it? The old file is kept once as " + Path.GetFileName(path) + ".bak.", () => accept(path));
+                            ShowConfirm("Replace file?", Path.GetFileName(path) + " already exists in this folder. Replace it? The old file is kept as " + Path.GetFileName(path) + ".bak, .bak.2 and so on (up to 5 copies).", () => accept(path));
                         else if (accept != null) accept(path);
                         return;
                     }

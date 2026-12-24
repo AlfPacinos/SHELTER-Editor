@@ -6,8 +6,7 @@ namespace OFFalloutEditor
 {
     /// <summary>
     /// Writes files without leaving them half written: the data goes to a temporary file first, then replaces the old one.
-    /// With keepBackup, the first time a file is replaced its old copy is kept as name.bak.
-    /// Older backups are kept as name.bak.2, name.bak.3 and so on, up to keepVersions copies.
+    /// With keepBackup, the old copy is kept as a versioned backup: name.bak is the newest, then name.bak.2, name.bak.3 and so on, up to keepVersions copies.
     /// </summary>
     public static class SafeFile
     {

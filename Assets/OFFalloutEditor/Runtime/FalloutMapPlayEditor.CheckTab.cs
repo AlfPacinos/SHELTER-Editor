@@ -70,11 +70,19 @@ namespace OFFalloutEditor
                     else
                     {
                         int total = counts.Sum(c => c.Item2);
-                        string text = "Fix " + total + " value(s) in " + counts.Count + " map(s).\n\nWrites to the game folder. Old files are kept as .bak.";
+                        var affected = new HashSet<string>(counts.Select(c => c.Item1), StringComparer.OrdinalIgnoreCase);
+                        var openAffected = mapTabs
+                            .Where(t => affected.Contains(t.Name) || (t.Path != null && affected.Contains(Path.GetFileNameWithoutExtension(t.Path))))
+                            .Select(t => t.Name).Distinct().ToList();
+                        string text = "Fix " + total + " value(s) in " + counts.Count + " map(s).\n\nWrites to the game folder. Old files are kept as .bak, .bak.2 and so on (up to 5 copies).";
+                        if (openAffected.Count > 0) text += "\n\nOpen maps that use these files: "
+                            + string.Join(", ", openAffected)
+                            + ". They are not updated in memory; reopen them to see the changes.";
                         ShowConfirm("Fix in all maps?", text, () =>
                         {
                             int maps, values;
                             maps = MapFixBatch.BatchApply(gameFs, protos, batchFix, out values);
+                            TryRefreshOpenMaps(affected);
                             ShowMessage("Fix in all maps", "Fixed " + values + " value(s) in " + maps + " map(s). Use backups to undo.");
                             batchFixOpen = false;
                         });

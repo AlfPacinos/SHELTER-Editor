@@ -165,7 +165,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 ### Text files
 - **Find text...**: search every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and the maps, for a word or a name. Dialogue matches show the line number and text; click the file name to open its text. Script matches show the words around them. Map matches find the map script and the names of the objects on the map; click one to open the map at that object. (6.7)
-- **Replace words in all texts**: type the old and the new word, look at the list of files and places, and write them all after one question. It works in dialogues and the texts of the game, never in scripts or maps, and keeps the old files as `.bak`. (6.7)
+- **Replace words in all texts**: type the old and the new word, look at the list of files and places, and write them all after one question. It works in dialogues and the texts of the game, never in scripts or maps, and keeps the old files as `.bak`, `.bak.2` and so on (up to 5 copies). (6.7)
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
 ### Help and safety
@@ -174,7 +174,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 50 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
 - **History**: all steps of the open map in a list, by name and newest first. Click one to go back before it, however many steps that is, and forward again. (6.7)
 - **Snapshots**: copies of a map under a name of your own, kept until you delete them. Each opens in a new tab, beside the map as it is now. (6.7)
-- **Backups**: the first time the editor replaces a file of the game, it keeps the old one as `.bak`.
+- **Backups**: the editor keeps versioned backups (.bak, .bak.2, ...) of replaced files.
 
 ### Not ready yet
 - A map generator for towns and villages. For random encounters there is the **Encounter planner**.

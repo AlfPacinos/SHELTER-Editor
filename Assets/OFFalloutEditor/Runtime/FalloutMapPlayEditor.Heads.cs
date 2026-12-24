@@ -128,7 +128,7 @@ namespace OFFalloutEditor
             {
                 string path = Path.Combine(gameFs.WriteFolder, "scripts", name + ".int");
                 if (OpenMod != null) try { gameFs.NeedVisible("scripts/" + name + ".int"); } catch (IOException ex) { ShowMessage("Not saved", ex.Message); return; }
-                ShowConfirm("Change the talking head?", "This writes " + path + "." + (File.Exists(path) ? " The file that is there is kept once as .bak." : " The original in the game's archives stays as it is; delete this file to go back to it."), () => SaveCritterHead(name, path));
+                ShowConfirm("Change the talking head?", "This writes " + path + "." + (File.Exists(path) ? " The file that is there is kept as .bak, .bak.2 and so on (up to 5 copies)." : " The original in the game's archives stays as it is; delete this file to go back to it."), () => SaveCritterHead(name, path));
             }
             GUI.enabled = true;
         }
