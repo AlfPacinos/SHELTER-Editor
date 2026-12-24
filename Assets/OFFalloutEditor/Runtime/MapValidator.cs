@@ -159,10 +159,13 @@ namespace OFFalloutEditor
                 }
 
                 // Deeper checks for objects that lead somewhere or carry a value.
+                // LAYOUT-DEPENDENT: the data indices below come from the Fallout map object layout
+                // (see ObjectLayouts). If that layout changes, update these indices.
                 if (protos != null && obj.Data != null)
                 {
                     if (PidUtil.IsExitGrid(obj.Pid) && obj.Data.Length >= 3)
                     {
+                        // Exit grid layout: [0] = type, [1] = map, [2] = dest tile, [3] = dest elevation, [4] = dest rotation.
                         int destTile = obj.Data[2];
                         // A destination tile of -1 means "leads nowhere" (handled by What is missing), not a broken value.
                         if (destTile != -1 && (destTile < 0 || destTile >= MapConstants.HexCount))
@@ -178,6 +181,7 @@ namespace OFFalloutEditor
                                 who + ": exit grid leads to rotation " + obj.Data[4] + ", which does not exist.",
                                 "{0} exit grids lead to a bad rotation.", MapFix.ExitGrid);
                     }
+                    // Critter layout: hit points are data word 8 (0-based). See ObjectLayouts.
                     if (type == (int)ObjectType.Critter && obj.Data.Length >= 9 && obj.Data[8] < 0)
                         On(IssueSeverity.Warning, "Objects",
                             who + ": hit points are negative (" + obj.Data[8] + ").",

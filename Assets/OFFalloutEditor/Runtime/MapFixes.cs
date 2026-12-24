@@ -53,6 +53,8 @@ namespace OFFalloutEditor
                     return "Reset the missing or wrong Hi-Res Patch edges to the full map.";
                 case MapFix.ExitGrid:
                     {
+                        // LAYOUT-DEPENDENT: exit grid data indices (2=dest tile, 3=dest elevation, 4=dest rotation).
+                        // See ObjectLayouts; update here if the layout changes.
                         int fixedCount = 0;
                         foreach (MapObject o in objects)
                         {
@@ -65,6 +67,7 @@ namespace OFFalloutEditor
                     }
                 case MapFix.CritterHp:
                     {
+                        // LAYOUT-DEPENDENT: critter hit points are data word 8. See ObjectLayouts.
                         int fixedCount = 0;
                         foreach (MapObject o in objects)
                         {

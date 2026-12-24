@@ -29,6 +29,7 @@ namespace OFFalloutEditor
             TestModConflictReport();
             TestProtoUsageParse();
             TestProtoBatch();
+            TestLayoutDependentIndices();
             TestZeroPaddedScripts();
             TestCanvasLayoutPass();
             TestGridOpacity();
@@ -329,6 +330,18 @@ namespace OFFalloutEditor
             var lines = ModConflictReport.Conflicts(new[] { a, b });
             Check(lines.Count == 1 && lines[0].StartsWith("maps/x.map"), "ModConflictReport finds the shared file (" + string.Join(" | ", lines) + ")");
             Directory.Delete(root, true);
+        }
+
+        private static void TestLayoutDependentIndices()
+        {
+            int egPid = MapConstants.ExitGridFirstPid;
+            string[] egLabels = ObjectLayouts.Labels(egPid, null, 20);
+            Check(egLabels.Length >= 5 && egLabels[2] == "Destination tile" && egLabels[3] == "Destination elevation" && egLabels[4] == "Destination rotation",
+                "Exit-grid data positions match ObjectLayouts (tile=2, elevation=3, rotation=4)");
+            int critterPid = 0x01000001;
+            string[] critLabels = ObjectLayouts.Labels(critterPid, null, 20);
+            Check(critLabels.Length >= 9 && critLabels[8] == "Hit points",
+                "Critter hit points are at data word 8 per ObjectLayouts");
         }
 
         private static void TestProtoBatch()
