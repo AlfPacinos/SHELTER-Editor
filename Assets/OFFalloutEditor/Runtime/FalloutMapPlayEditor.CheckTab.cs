@@ -45,13 +45,14 @@ namespace OFFalloutEditor
             GUILayout.Space(4);
             if (GUILayout.Button(Tip("Fix exit grids in all maps..."))) { batchFixOpen = true; batchFix = MapFix.ExitGrid; GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Fix critter HP in all maps..."))) { batchFixOpen = true; batchFix = MapFix.CritterHp; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Fix edges in all maps..."))) { batchFixOpen = true; batchFix = MapFix.Edges; GUIUtility.ExitGUI(); }
             if (batchFixOpen)
             {
                 GUILayout.Label("Fix " + batchFix + " in every map of the game folder.");
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(Tip("Preview all maps")))
                 {
-                    var counts = MapFixes.BatchCounts(gameFs, protos, batchFix);
+                    var counts = MapFixBatch.BatchCounts(gameFs, protos, batchFix);
                     if (counts.Count == 0) ShowMessage("Fix in all maps", "No map needs this fix.");
                     else
                     {
@@ -63,7 +64,7 @@ namespace OFFalloutEditor
                 }
                 if (GUILayout.Button(Tip("Fix all maps")))
                 {
-                    var counts = MapFixes.BatchCounts(gameFs, protos, batchFix);
+                    var counts = MapFixBatch.BatchCounts(gameFs, protos, batchFix);
                     if (counts.Count == 0) ShowMessage("Fix in all maps", "No map needs this fix.");
                     else
                     {
@@ -72,7 +73,7 @@ namespace OFFalloutEditor
                         ShowConfirm("Fix in all maps?", text, () =>
                         {
                             int maps, values;
-                            maps = MapFixes.BatchApply(gameFs, protos, batchFix, out values);
+                            maps = MapFixBatch.BatchApply(gameFs, protos, batchFix, out values);
                             ShowMessage("Fix in all maps", "Fixed " + values + " value(s) in " + maps + " map(s). Use backups to undo.");
                             batchFixOpen = false;
                         });
