@@ -136,6 +136,7 @@ namespace OFFalloutEditor
             ["< Back"] = "Back to the map editor.",
             ["< Back to map"] = "Back to the map editor.",
             ["Up"] = "Go to the folder above.",
+            ["Drive"] = "Open this drive.",
             ["Go"] = "Go to the typed path.",
             ["Use this folder"] = "Use the folder you are in.",
             ["Open..."] = "Open a saved dialogue file.",

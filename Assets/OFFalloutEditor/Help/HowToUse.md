@@ -55,7 +55,7 @@ Learn the editor in 17 short lessons. You work with the real editor, so what you
 The editor needs the game's files to show the art and to know the objects.
 
 1. Open **Options...** from the top bar and click **Choose the folder...** (or **Change folder...**).
-2. Go to the folder that holds `master.dat` (for example `D:\Games\Fallout 2`). Click a folder to go into it, **Up** to go back, or type the path and click **Go**.
+2. Go to the folder that holds `master.dat` (for example `D:\Games\Fallout 2`). Click a folder to go into it, **Up** to go back, click a drive in the **Drives** row to switch drives, or type the path and click **Go**.
 3. Click **Use this folder**.
 
 The editor remembers the folder. On the first start it also tries the usual places by itself. The first time, reading the prototypes takes a moment; after that the editor keeps them in a cache file and opens the same game folder faster. What it learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too. A change in the game folder or in a mod makes a new cache.

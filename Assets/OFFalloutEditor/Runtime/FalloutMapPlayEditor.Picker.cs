@@ -44,6 +44,20 @@ namespace OFFalloutEditor
             Bold(pickerTitle);
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
+            GUILayout.Label("Drives", GUILayout.Width(51));
+            foreach (DriveInfo drive in DriveInfo.GetDrives())
+            {
+                if (!drive.IsReady) continue;
+                if (GUILayout.Button(Tip(drive.Name, "Drive"), GUILayout.Width(62)))
+                {
+                    pickerDir = drive.RootDirectory.FullName;
+                    pickerError = "";
+                    pickerScroll = Vector2.zero;
+                    GUIUtility.ExitGUI();
+                }
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Up"), GUILayout.Width(51)))
             {
                 string parent = Path.GetDirectoryName(pickerDir.TrimEnd('\\', '/'));
