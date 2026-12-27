@@ -89,6 +89,7 @@ namespace OFFalloutEditor
             {
                 if (recent == lastMapPath) continue;
                 string path = recent;
+                DrawMapPreview("recent:" + path, () => File.ReadAllBytes(path), 120f, 75f);
                 if (IntroButton("Recent: " + Path.GetFileName(path), "Recent:Open", false)) { introOpen = false; OpenOrShow(path); }
             }
             if (IntroButton("Tutorial", "Tutorial", false)) OpenTutorial();
