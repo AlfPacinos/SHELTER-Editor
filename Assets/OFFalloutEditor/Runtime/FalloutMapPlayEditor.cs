@@ -143,6 +143,10 @@ namespace OFFalloutEditor
         private string pickerTitle = "";
         private string pickerDir = "";
         private List<string> pickerRecent = new List<string>();
+        private List<string> pickerEntryPaths = new List<string>();
+        private List<bool> pickerEntryIsDir = new List<bool>();
+        private int pickerSelected = -1;
+        private string pickerLastDir = "";
         private string pickerFile = "";
         private string pickerError = "";
         private Vector2 pickerScroll;
