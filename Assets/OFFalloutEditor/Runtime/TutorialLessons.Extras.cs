@@ -32,9 +32,9 @@ namespace OFFalloutEditor
                         "Click *Show me*. Type the old word at *Text to find*.",
                         "At *Replace with*, type the new word.",
                         "Click *Preview replace*. It lists the files. Only *Replace all* would write them, after a question."),
-                    new TutorialStep("Look at the cache", "The editor keeps what it learned from the game, so it starts faster. It is safe to clear.", "startscreen", "cache", StepRule.On).Do(
-                        "Click *Show me*. The start screen opens.",
-                        "Click *Cache...*. *Clear cache* would delete the files; the next start makes them again."),
+                    new TutorialStep("Look at the cache", "The editor keeps what it learned from the game, so it starts faster. It is safe to clear.", "options", "cache", StepRule.On).Do(
+                        "Click *Show me*. The Options screen opens.",
+                        "Click *Open cache...*. *Clear cache* would delete the files; the next start makes them again."),
                     new TutorialStep("When something goes wrong", "A report says what was open and which errors came up.", "startscreen").Do(
                         "Click *Show me*. On the start screen, click *Report a problem...* and choose a folder.",
                         "Read the file before you share it. Then click *Next*."),
@@ -45,11 +45,11 @@ namespace OFFalloutEditor
                 new TutorialLesson("care", "Settings and all maps at once", "Set the editor up, see what is new, and change something on every map in one go.", "options", Folder(),
                     new TutorialStep("Set up the editor", "Size of the text, the start screen, the game folder, and a list of all keys.", "options").Do(
                         "Click *Show me*. The same screen opens with *Options...* in the top bar.",
-                        "Under UI size, make the text bigger or smaller. Under Keybindings you see every key.",
+                        "Under UI size, drag the slider or click *-* and *+* to make the text bigger or smaller. Under Keybindings you see every key.",
                         "Click *< Back*. Then click *Next*."),
-                    new TutorialStep("See what is new", "Every published version with what it brought. It is loaded from the internet.", "map").Do(
-                        "Click *Show me* to see the map.",
-                        "In the top bar, click *What's new...*. Scroll down to older versions.",
+                    new TutorialStep("See what is new", "Every published version with what it brought. It is loaded from the internet.", "startscreen").Do(
+                        "Click *Show me*. The start screen opens.",
+                        "Click *What's new...*. Scroll down to older versions.",
                         "Click *< Back*. Then click *Next*."),
                     new TutorialStep("Replace a thing on this map", "All objects of one kind become another kind, such as one chair for another.", "select").Do(
                         "Click *Show me*, then click a wall, an item or a piece of scenery on the map.",
@@ -71,6 +71,17 @@ namespace OFFalloutEditor
                         "Click *Show me* to see the map.",
                         "In the top bar, click *Quit to main menu*.",
                         "Click *Go to the editor* to come back.")),
+                new TutorialLesson("totalconversion", "Total conversion project", "Use more than one source folder for assets.", "totalconversion", Folder(),
+                    new TutorialStep("Read the help page", "Total conversions use more than one source folder.", "").Do(
+                        "Press *Help (F1)* and open the page Total conversion project.",
+                        "Read how source folders are ordered and how repeated sprites are kept once."),
+                    new TutorialStep("Choose source folders", "Add source folders and put them in priority order.", "").Do(
+                        "Click *Start a new project...* on the start screen.",
+                        "Add source folders with *Add source folder...*.",
+                        "Use *Up* and *Down* to set priority. The first source wins for repeated sprites."),
+                    new TutorialStep("Open the project later", "The project keeps its own data and maps.", "").Do(
+                        "Click *Open project...* on the start screen.",
+                        "The editor reads assets from all sources in priority order.")),
             };
         }
     }

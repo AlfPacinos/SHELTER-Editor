@@ -3,13 +3,19 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>Turns FRM frames into small Unity textures for the sprite strip and the placement preview.</summary>
+    /// <summary>Turns FRM frames into small Unity textures for the sprite strip, prototype lists and the placement preview.</summary>
     public sealed class SpriteThumbnails
     {
         public const int MaxCached = 600;
 
-        private readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
-        private readonly Queue<string> order = new Queue<string>();
+        private sealed class Entry
+        {
+            public Texture2D Texture;
+            public LinkedListNode<string> Node;
+        }
+
+        private readonly Dictionary<string, Entry> cache = new Dictionary<string, Entry>();
+        private readonly LinkedList<string> order = new LinkedList<string>();
         private readonly HashSet<string> missing = new HashSet<string>();
 
         public int Count { get { return cache.Count; } }
@@ -29,17 +35,24 @@ namespace OFFalloutEditor
 
         private Texture2D Get(string key, System.Func<FrmFrame> load, GameArt art)
         {
-            if (cache.TryGetValue(key, out Texture2D tex) && tex != null) return tex;
+            if (cache.TryGetValue(key, out Entry entry) && entry.Texture != null)
+            {
+                order.Remove(entry.Node);
+                order.AddLast(entry.Node);
+                return entry.Texture;
+            }
             if (missing.Contains(key)) return null;
             FrmFrame frame = load();
-            tex = FromFrame(frame, art.PaletteArgb);
+            Texture2D tex = FromFrame(frame, art.PaletteArgb);
             if (tex == null) { missing.Add(key); return null; }
-            cache[key] = tex;
-            order.Enqueue(key);
-            while (order.Count > MaxCached)
+            entry = new Entry { Texture = tex, Node = order.AddLast(key) };
+            cache[key] = entry;
+            while (cache.Count > MaxCached)
             {
-                string old = order.Dequeue();
-                if (cache.TryGetValue(old, out Texture2D gone) && gone != null) Object.DestroyImmediate(gone);
+                string old = order.First.Value;
+                order.RemoveFirst();
+                if (!cache.TryGetValue(old, out Entry gone)) continue;
+                if (gone.Texture != null) Object.DestroyImmediate(gone.Texture);
                 cache.Remove(old);
             }
             return tex;
@@ -72,7 +85,7 @@ namespace OFFalloutEditor
 
         public void Clear()
         {
-            foreach (Texture2D tex in cache.Values) if (tex != null) Object.DestroyImmediate(tex);
+            foreach (Entry entry in cache.Values) if (entry.Texture != null) Object.DestroyImmediate(entry.Texture);
             cache.Clear();
             order.Clear();
             missing.Clear();

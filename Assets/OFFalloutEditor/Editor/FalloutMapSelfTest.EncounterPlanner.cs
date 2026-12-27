@@ -16,8 +16,10 @@ namespace OFFalloutEditor
             {
                 ProtoDatabase db = ProtoDatabase.Load(fs);
                 var art = new GameArt(fs);
-                EncounterKit kit = EncounterKit.Learn(fs, db, art, GroundLibrary.Learn(fs, db), RuinFragments.Learn(fs, db, art), TileBlend.Learn(fs, db).Streets);
-                Check(kit.Backdrops.Select(b => b.Terrain).Distinct().Count() == 4 && kit.Backdrops.Count >= 40 && kit.Lots.Count >= 30 && kit.Woods.Count >= 40 && kit.Ruins.Count > 10,
+                EncounterKit kit = EncounterKit.Learn(fs, db, art, GroundLibrary.Learn(fs, db), RuinFragments.Learn(fs, db, art), TileBlend.Learn(fs,
+                    db).Streets);
+                Check(kit.Backdrops.Select(b => b.Terrain).Distinct().Count() == 4 && kit.Backdrops.Count >= 40 && kit.Lots.Count >= 30 &&
+                    kit.Woods.Count >= 40 && kit.Ruins.Count > 10,
                     "Encounter planner: frames, lots, forest and ruins are cut from the game's encounter maps (" + kit.Backdrops.Count + ", " + kit.Lots.Count + ", " + kit.Woods.Count + ", " + kit.Ruins.Count + ")");
                 TestEncounterFrames(kit, db);
                 TestEncounterLots(kit, db);
@@ -34,15 +36,19 @@ namespace OFFalloutEditor
             foreach (EncounterKit.Backdrop b in kit.Backdrops)
             {
                 bool city = b.Terrain == "City";
-                var wish = new EncounterWish { Terrain = b.Terrain, Map = b.Map, Seed = b.Map.Length * 31 + b.Start, Lots = city ? 0 : 2, Woods = city ? 0 : 30, Rough = city ? 15 : 30 };
+                var wish = new EncounterWish { Terrain = b.Terrain, Map = b.Map, Seed = b.Map.Length * 31 + b.Start, Lots = city ? 0 : 2,
+                    Woods = city ? 0 : 30, Rough = city ? 15 : 30 };
                 EncounterPlan plan = EncounterPlanner.Make(kit, wish);
                 FalloutMap map = EncounterBuilder.Build(kit, plan, "TEST.MAP", out _);
                 MapReach.Result r = MapReach.Check(map, db);
-                List<ValidationIssue> errors = MapValidator.Validate(map, CompatibilityOptions.Sfall, db).Where(i => i.Severity == IssueSeverity.Error).ToList();
+                List<ValidationIssue> errors = MapValidator.Validate(map, CompatibilityOptions.Sfall,
+                    db).Where(i => i.Severity == IssueSeverity.Error).ToList();
                 byte[] bytes = FalloutMapIO.WriteBytes(map, db.SubtypeOf);
-                bool same = FalloutMapIO.ReadBytes(bytes, db.SubtypeOf).Objects[b.Level].Count == map.Objects[b.Level].Count && bytes.SequenceEqual(FalloutMapIO.WriteBytes(EncounterBuilder.Build(kit, EncounterPlanner.Make(kit, wish), "TEST.MAP", out _), db.SubtypeOf));
+                bool same = FalloutMapIO.ReadBytes(bytes, db.SubtypeOf).Objects[b.Level].Count == map.Objects[b.Level].Count &&
+                    bytes.SequenceEqual(FalloutMapIO.WriteBytes(EncounterBuilder.Build(kit, EncounterPlanner.Make(kit, wish), "TEST.MAP", out _), db.SubtypeOf));
                 bool ids = map.Objects[b.Level].Select(o => o.Id).Distinct().Count() == map.Objects[b.Level].Count;
-                if (r.StartBlocked || r.Walkable > 12000 || r.ExitsReached * 2 < r.Exits || r.CrittersCutOff > 0 || errors.Count > 0 || !same || !ids || map.PresentElevations().Length != 1)
+                if (r.StartBlocked || r.Walkable > 12000 || r.ExitsReached * 2 < r.Exits || r.CrittersCutOff > 0 || errors.Count > 0 || !same ||
+                    !ids || map.PresentElevations().Length != 1)
                     bad.Add(b.Map + " start " + !r.StartBlocked + " walk " + r.Walkable + " exits " + r.ExitsReached + "/" + r.Exits + " cut off " + r.CrittersCutOff + " errors " + errors.Count + " same " + same + " ids " + ids);
             }
             Check(bad.Count == 0, "Encounter planner: every frame gives a playable map, sealed, and the same one from the same seed " + string.Join("; ", bad));
@@ -58,7 +64,8 @@ namespace OFFalloutEditor
                 EncounterBuilder.Put(kit, map, 0, lot, 50, 50);
                 int want = lot.Clip != null ? lot.Clip.Count : lot.Ruin.Objects.Count;
                 bool cliff = map.Objects[0].Any(o => kit.NameOf(o).StartsWith("mount", StringComparison.Ordinal));
-                if (map.Objects[0].Count < want * 9 / 10 || cliff || map.Objects[0].Any(o => o.Sid != -1 && map.FindScriptBySid(o.Sid) == null)) bad.Add(lot.Label + " " + map.Objects[0].Count + "/" + want + (cliff ? " cliff" : ""));
+                if (map.Objects[0].Count < want * 9 / 10 || cliff || map.Objects[0].Any(o => o.Sid != -1 &&
+                    map.FindScriptBySid(o.Sid) == null)) bad.Add(lot.Label + " " + map.Objects[0].Count + "/" + want + (cliff ? " cliff" : ""));
             }
             int crowded = 0, few = 0;
             for (int seed = 1; seed <= 30; seed++)
@@ -84,7 +91,8 @@ namespace OFFalloutEditor
                 EncounterPlan Plan() { return hand.Get<EncounterPlan>("encounterPlan"); }
                 void Mouse(EventType type, int button, int square) { hand.Call("EncounterMouse", type, button, square, BuildingGeometry.HexesOf(square)[0], false); }
                 EncounterPlan.Spot spot = Plan().Lots[0];
-                int home = spot.Y * 100 + spot.X, grip = spot.Squares().First(), step = Enumerable.Range(3, 25).SelectMany(d => new[] { d, -d, d * 100, -d * 100 }).First(d => Plan().Problem(spot.Lot, spot.X + d % 100, spot.Y + d / 100, spot) == null);
+                int home = spot.Y * 100 + spot.X, grip = spot.Squares().First(), step = Enumerable.Range(3, 25).SelectMany(d => new[] { d, -d,
+                    d * 100, -d * 100 }).First(d => Plan().Problem(spot.Lot, spot.X + d % 100, spot.Y + d / 100, spot) == null);
                 Mouse(EventType.MouseDown, 0, grip); Mouse(EventType.MouseUp, 0, grip + step);
                 bool moved = spot.Y * 100 + spot.X == home + step;
                 Mouse(EventType.MouseDown, 0, grip + step); Mouse(EventType.MouseUp, 0, Plan().Lots[1].Y * 100 + Plan().Lots[1].X);
@@ -93,13 +101,15 @@ namespace OFFalloutEditor
                 bool gone = Plan().Lots.Count == 2;
                 hand.Call("UndoEncounter", false);
                 bool back = Plan().Lots.Count == 3;
-                System.Reflection.FieldInfo tool = typeof(FalloutMapPlayEditor).GetField("encounterTool", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                System.Reflection.FieldInfo tool = typeof(FalloutMapPlayEditor).GetField("encounterTool",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
                 int woods = Plan().Woods.Count(w => w);
                 hand.Set("encounterTool", Enum.Parse(tool.FieldType, "Forest"));
                 Mouse(EventType.MouseDown, 0, 5050);
                 bool painted = Plan().Woods.Count(w => w) > woods;
                 Mouse(EventType.MouseDown, 1, 5050);
-                Check(moved && kept && gone && back && painted && Plan().Woods.Count(w => w) == woods, "Encounter planner: drag, right click, undo and the forest brush work (" + moved + " " + kept + " " + gone + " " + back + " " + painted + ")");
+                Check(moved && kept && gone && back && painted && Plan().Woods.Count(w => w) == woods,
+                    "Encounter planner: drag, right click, undo and the forest brush work (" + moved + " " + kept + " " + gone + " " + back + " " + painted + ")");
             }
         }
 
@@ -128,16 +138,20 @@ namespace OFFalloutEditor
         {
             hand.Call("RenderEncounter", 800, 600);
             float Get(string name) { return hand.Get<float>(name); }
-            float scale = (float)typeof(FalloutMapPlayEditor).GetField("uiScale", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null), whole = Get("encounterZoom"), midX = Get("encounterMidX"), midY = Get("encounterMidY");
+            float scale = (float)typeof(FalloutMapPlayEditor).GetField("uiScale",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null), whole = Get("encounterZoom"), midX = Get("encounterMidX"),
+                midY = Get("encounterMidY");
             var mouse = new Vector2(150f, -90f);
             float Under(bool x) { return x ? Get("encounterMidX") + mouse.x * scale / Get("encounterZoom") : Get("encounterMidY") + mouse.y * scale / Get("encounterZoom"); }
             float ux = Under(true), uy = Under(false);
-            bool Look(EventType type, int button, Vector2 delta) { bool used = (bool)hand.Call("EncounterLook", type, button, mouse, delta, true); hand.Call("RenderEncounter", 800, 600); return used; }
+            bool Look(EventType type, int button, Vector2 delta) { bool used = (bool)hand.Call("EncounterLook", type, button, mouse, delta, true); hand.Call("RenderEncounter",
+                800, 600); return used; }
             for (int i = 0; i < 5; i++) Look(EventType.ScrollWheel, 0, new Vector2(0, -3));
             float near = Get("encounterZoom");
             bool zoomed = near > whole * 1.5f && Mathf.Abs(Under(true) - ux) < 1f && Mathf.Abs(Under(false) - uy) < 1f;
             float before = Get("encounterMidX");
-            bool panned = Look(EventType.MouseDown, 2, Vector2.zero) && Look(EventType.MouseDrag, 2, new Vector2(40, 0)) && Look(EventType.MouseUp, 2, Vector2.zero) && Mathf.Abs(before - Get("encounterMidX") - 40f * scale / near) < 1f && !Look(EventType.MouseDrag, 2, new Vector2(40, 0));
+            bool panned = Look(EventType.MouseDown, 2, Vector2.zero) && Look(EventType.MouseDrag, 2, new Vector2(40, 0)) && Look(EventType.MouseUp, 2,
+                Vector2.zero) && Mathf.Abs(before - Get("encounterMidX") - 40f * scale / near) < 1f && !Look(EventType.MouseDrag, 2, new Vector2(40, 0));
             for (int i = 0; i < 40; i++) Look(EventType.ScrollWheel, 0, new Vector2(0, -3));
             bool top = Get("encounterZoom") <= 3.01f;
             for (int i = 0; i < 60; i++) Look(EventType.ScrollWheel, 0, new Vector2(0, 3));
@@ -154,7 +168,8 @@ namespace OFFalloutEditor
             bool middle = EncounterMaps.Removed(added, "A one").Contains("[Random Maps: Desert]\r\nmap_00=B two\r\nmap_01=mine\r\n");
             var list = new MapMusic("[Map 000]\r\nlookup_name=Old\r\nmap_name=old\r\nsaved=Yes ; note\r\n\r\n[Map 001]\r\nlookup_name=New\r\nmap_name=new\r\n");
             list.Put("OLD.MAP", "saved", "No"); list.PutStarts("OLD.MAP", 0, new[] { 100, 200, 300 }); list.PutStarts("OLD.MAP", 1, new[] { 400 });
-            bool starts = list.Get("old", "saved") == "No" && list.Starts("old").SequenceEqual(new[] { (1, 400) }) && list.Starts("new").Count == 0 && list.LookupOf("new") == "New" && list.Count == 2;
+            bool starts = list.Get("old", "saved") == "No" && list.Starts("old").SequenceEqual(new[] { (1, 400) }) && list.Starts("new").Count == 0 &&
+                list.LookupOf("new") == "New" && list.Count == 2;
             Check(end && middle && starts, "Encounter lists: a map is added at the end, taken out without a gap, and its settings change (" + end + " " + middle + " " + starts + ")");
         }
 
@@ -179,8 +194,10 @@ namespace OFFalloutEditor
                     MapMusic list = MapMusic.Load(fs);
                     HashSet<int> blocked = CaveCheck.Blocked(map, map.EnteringElevation, db);
                     List<(int level, int tile)> starts = list.Starts("MYENC1");
-                    bool joined = number == maps && EncounterMaps.Find(fs).Count(m => m.terrain == "Desert") == desert + 1 && EncounterMaps.Find(fs).Contains(("Desert", "MYENC1"));
-                    bool settings = list.Get("MYENC1", "saved") == "No" && list.Of("MYENC1") == list.Of("DESERT1") && starts.Count >= 2 && starts.All(s => s.level == map.EnteringElevation && !blocked.Contains(s.tile));
+                    bool joined = number == maps && EncounterMaps.Find(fs).Count(m => m.terrain == "Desert") == desert + 1 &&
+                        EncounterMaps.Find(fs).Contains(("Desert", "MYENC1"));
+                    bool settings = list.Get("MYENC1", "saved") == "No" && list.Of("MYENC1") == list.Of("DESERT1") && starts.Count >= 2 &&
+                        starts.All(s => s.level == map.EnteringElevation && !blocked.Contains(s.tile));
                     bool twice = false;
                     try { EncounterMaps.Join(fs, map, db, "Desert"); } catch (InvalidOperationException) { twice = true; }
                     EncounterMaps.Leave(fs, "MYENC1.MAP");

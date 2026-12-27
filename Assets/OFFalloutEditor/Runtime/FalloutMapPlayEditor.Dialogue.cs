@@ -11,82 +11,83 @@ namespace OFFalloutEditor
     {
         private void DrawDialogueTab()
         {
-            Section("NPC dialogue");
-            Box("Design a conversation with an NPC: what the NPC says, the player's replies, what each reply needs (skills, stats, items, perks, variables, quests) and what it does. Test it with a test character, then export the script to the game.");
-            if (GUILayout.Button(Tip("Open dialogue designer"), accentStyleButton, GUILayout.Height(30))) OpenDesigner();
-            if (GUILayout.Button(Tip("Open quest editor"), GUILayout.Height(26))) OpenQuestEditor();
-            if (GUILayout.Button(Tip("Export as a mod..."), GUILayout.Height(26))) { OpenModExport(); GUIUtility.ExitGUI(); }
-            GUILayout.Space(10);
-            Section("Text lines (.MSG files)");
-            Mini("The raw numbered text lines of a message file, as the game stores them.");
-            if (gameFs == null)
+            if (Section("story.open", "Story"))
             {
-                Box("Load the game folder to list dialogue files from the game data. You can still make a new dialogue below.");
+                Box("The story editor has two views in one screen: Dialogues and Quests. In Dialogues, design a conversation with an NPC: what it says, the player's replies, what each reply needs and what it does. In Quests, edit the Pip-Boy quest list.");
+                if (GUILayout.Button(Tip("Open story editor"), accentStyleButton, GUILayout.Height(30))) OpenDesigner();
             }
-            else
+            if (Section("story.text", "Text lines (.MSG files)"))
             {
-                dialogueSearch = TextField("Find dialogue", dialogueSearch);
-                string filter = (dialogueSearch ?? "").Trim().ToUpperInvariant();
-                var filtered = dialogueNames.Where(n => filter.Length == 0 || n.Contains(filter)).ToList();
-                Mini(filtered.Count + " dialogue file(s). Click one to open it.");
-                dialogueListScroll = GUILayout.BeginScrollView(dialogueListScroll, GUILayout.Height(130));
-                string open = null;
-                int shown = 0;
-                foreach (string name in filtered)
+                Mini("The raw numbered text lines of a message file, as the game stores them.");
+                if (gameFs == null)
                 {
-                    if (shown++ >= 150) break;
-                    if (GUILayout.Button(name)) { open = name; break; }
+                    Box("Load the game folder to list dialogue files from the game data. You can still make a new dialogue below.");
+                }
+                else
+                {
+                    dialogueSearch = TextField("Find dialogue", dialogueSearch);
+                    string filter = (dialogueSearch ?? "").Trim().ToUpperInvariant();
+                    var filtered = dialogueNames.Where(n => filter.Length == 0 || n.Contains(filter)).ToList();
+                    Mini(filtered.Count + " dialogue file(s). Click one to open it.");
+                    dialogueListScroll = GUILayout.BeginScrollView(dialogueListScroll, GUILayout.Height(130));
+                    string open = null;
+                    int shown = 0;
+                    foreach (string name in filtered)
+                    {
+                        if (shown++ >= 150) break;
+                        if (GUILayout.Button(name)) { open = name; break; }
+                    }
+                    GUILayout.EndScrollView();
+                    if (open != null) { ConfirmLose(TextLinesUnsaved(), "text lines have", () => OpenDialogue(open)); GUIUtility.ExitGUI(); }
+                }
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("New dialogue"))) { ConfirmLose(TextLinesUnsaved(), "text lines have", NewDialogue); GUIUtility.ExitGUI(); }
+                if (dialogueDoc != null && GUILayout.Button(Tip("Reload")) && gameFs != null) { ConfirmLose(TextLinesUnsaved(), "text lines have", () => OpenDialogue(dialogueDoc.Name)); GUIUtility.ExitGUI(); }
+                GUILayout.EndHorizontal();
+                if (dialogueDoc == null)
+                {
+                    Box("Open a dialogue file, or click New dialogue. A dialogue file holds numbered lines of text. Scripts show these lines by message ID.");
+                    return;
+                }
+
+                GUILayout.Space(6);
+                Bold("Editing: " + dialogueDoc.Name);
+                dialogueDoc.Name = TextField("File name (8.3 .MSG)", dialogueDoc.Name);
+                string nameError;
+                if (!DialogueDocument.IsValidName(dialogueDoc.Name, out nameError)) Box(nameError);
+
+                List<string> problems = dialogueDoc.Validate();
+                if (problems.Count > 0) Box(string.Join("\n", problems.Take(4).ToArray()));
+
+                dialogueScroll = GUILayout.BeginScrollView(dialogueScroll, GUILayout.ExpandHeight(true));
+                int removeIndex = -1;
+                for (int i = 0; i < dialogueDoc.Entries.Count; i++)
+                {
+                    DialogueEntry entry = dialogueDoc.Entries[i];
+                    GUILayout.BeginVertical(boxStyle);
+                    GUILayout.BeginHorizontal();
+                    entry.Id = IntField("Message ID", entry.Id);
+                    GUILayout.EndHorizontal();
+                    entry.Sound = TextField("Sound", entry.Sound);
+                    GUILayout.Label("Text");
+                    entry.Text = TextBox("message", entry.Text, 48f);
+                    if (GUILayout.Button(Tip("Remove line"), GUILayout.Width(99))) removeIndex = i;
+                    GUILayout.EndVertical();
+                    if (removeIndex >= 0) { dialogueDoc.Entries.RemoveAt(removeIndex); GUIUtility.ExitGUI(); break; }
                 }
                 GUILayout.EndScrollView();
-                if (open != null) { ConfirmLose(TextLinesUnsaved(), "text lines have", () => OpenDialogue(open)); GUIUtility.ExitGUI(); }
-            }
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("New dialogue"))) { ConfirmLose(TextLinesUnsaved(), "text lines have", NewDialogue); GUIUtility.ExitGUI(); }
-            if (dialogueDoc != null && GUILayout.Button(Tip("Reload")) && gameFs != null) { ConfirmLose(TextLinesUnsaved(), "text lines have", () => OpenDialogue(dialogueDoc.Name)); GUIUtility.ExitGUI(); }
-            GUILayout.EndHorizontal();
-            if (dialogueDoc == null)
-            {
-                Box("Open a dialogue file, or click New dialogue. A dialogue file holds numbered lines of text. Scripts show these lines by message ID.");
-                return;
-            }
-
-            GUILayout.Space(6);
-            Bold("Editing: " + dialogueDoc.Name);
-            dialogueDoc.Name = TextField("File name (8.3 .MSG)", dialogueDoc.Name);
-            string nameError;
-            if (!DialogueDocument.IsValidName(dialogueDoc.Name, out nameError)) Box(nameError);
-
-            List<string> problems = dialogueDoc.Validate();
-            if (problems.Count > 0) Box(string.Join("\n", problems.Take(4).ToArray()));
-
-            dialogueScroll = GUILayout.BeginScrollView(dialogueScroll, GUILayout.ExpandHeight(true));
-            int removeIndex = -1;
-            for (int i = 0; i < dialogueDoc.Entries.Count; i++)
-            {
-                DialogueEntry entry = dialogueDoc.Entries[i];
-                GUILayout.BeginVertical(boxStyle);
+                if (GUILayout.Button(Tip("Add line")))
+                {
+                    int nextId = 100;
+                    foreach (DialogueEntry entry in dialogueDoc.Entries) if (entry.Id >= nextId) nextId = entry.Id + 100;
+                    dialogueDoc.Entries.Add(new DialogueEntry { Id = nextId, Sound = "", Text = "" });
+                }
                 GUILayout.BeginHorizontal();
-                entry.Id = IntField("Message ID", entry.Id);
+                if (GUILayout.Button(Tip("Save to game folder"))) SaveDialogueToGame();
+                if (GUILayout.Button(Tip("Save As..."))) SaveDialogueAs();
                 GUILayout.EndHorizontal();
-                entry.Sound = TextField("Sound", entry.Sound);
-                GUILayout.Label("Text");
-                entry.Text = TextBox("message", entry.Text, 48f);
-                if (GUILayout.Button(Tip("Remove line"), GUILayout.Width(99))) removeIndex = i;
-                GUILayout.EndVertical();
-                if (removeIndex >= 0) { dialogueDoc.Entries.RemoveAt(removeIndex); GUIUtility.ExitGUI(); break; }
+                if (!string.IsNullOrEmpty(dialogueStatus)) Wrap(dialogueStatus);
             }
-            GUILayout.EndScrollView();
-            if (GUILayout.Button(Tip("Add line")))
-            {
-                int nextId = 100;
-                foreach (DialogueEntry entry in dialogueDoc.Entries) if (entry.Id >= nextId) nextId = entry.Id + 100;
-                dialogueDoc.Entries.Add(new DialogueEntry { Id = nextId, Sound = "", Text = "" });
-            }
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Save to game folder"))) SaveDialogueToGame();
-            if (GUILayout.Button(Tip("Save As..."))) SaveDialogueAs();
-            GUILayout.EndHorizontal();
-            if (!string.IsNullOrEmpty(dialogueStatus)) Wrap(dialogueStatus);
         }
 
         // The text lines as they were last loaded or saved.

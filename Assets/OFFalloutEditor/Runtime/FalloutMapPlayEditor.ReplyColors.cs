@@ -40,7 +40,7 @@ namespace OFFalloutEditor
         private GUIStyle GraphReplyStyle(Reaction reaction)
         {
             MoodColor(reaction);
-            if (!graphReplyStyles.TryGetValue(reaction, out GUIStyle style)) graphReplyStyles[reaction] = style = Mood(new GUIStyle(miniStyle), reaction);
+            if (!graphReplyStyles.TryGetValue(reaction, out GUIStyle style)) graphReplyStyles[reaction] = style = Mood(new GUIStyle(miniWrap), reaction);
             return style;
         }
 

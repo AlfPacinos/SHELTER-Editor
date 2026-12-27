@@ -90,12 +90,21 @@ namespace OFFalloutEditor
                         "Turn the mouse wheel over the map to go nearer or farther away.",
                         "Hold the right or the middle mouse button and drag to move the view.",
                         "Click *Fit* above the map to see all of it again."),
+                    new TutorialStep("Make room above the map", "The map bar groups its buttons, and you can fold it away.", "map").Do(
+                        "Click *Show me* to see the map.",
+                        "Above the map, *View:* has the zoom buttons and *Tools:* has *Ruler* and *Copy properties*.",
+                        "Click *Map bar* to fold the bar away. Click *Map bar* again to show it.",
+                        "Press Ctrl+Shift+R for the Ruler, and Ctrl+Shift+P for Copy properties."),
                     new TutorialStep("Look under the roofs", "Roofs hide what is inside a house.", "map", "roofs", StepRule.Change).Do(
                         "Click *Show me* to see the map. Look at the line just above it: it begins with *Hide:*.",
                         "Click *Roofs* in that line. Click it again later to get the roofs back."),
                     new TutorialStep("Select something", "You select a thing before you change it.", "select", "selected", StepRule.On).Do(
                         "Click *Show me*. It picks the tool *Select*.",
-                        "Click a person or an object on the map. The *Objects* tab on the left shows everything about it."),
+                        "Click a person or an object on the map. The *Objects* tab on the left shows everything about it.",
+                        "Shift + click more objects, or drag a box on empty ground, to select several. Drag a selected object to move them all."),
+                    new TutorialStep("Find an object in the list", "The Objects tab lists what is on this elevation.", "objects", "objectlisted", StepRule.Up).Do(
+                        "Click *Show me*. The *Objects* tab opens on the left and lists the objects on this elevation.",
+                        "Type a name in *Find object* or pick a kind at *Object type*. Click a row to select the object and move the map to it."),
                     new TutorialStep("Move it or turn it", "A place on the map is called a hex, and every hex has a number.", "objects", "moved", StepRule.Up).Do(
                         "Click *Show me*. The thing must still be selected: its name stands at the top of the *Objects* tab.",
                         "To turn it, click the button beside *Rotation* and choose another direction.",
@@ -179,7 +188,7 @@ namespace OFFalloutEditor
                 new TutorialLesson("cave", "Make a cave", "Plan it from above, let the editor build it, then paint one by hand.", "caveplanner",
                     Folder(), Empty(),
                     new TutorialStep("Open the cave planner", "Here you see the map from above, as a grid.", "planner", "planner", StepRule.On).Do(
-                        "Click *Show me*, or *Cave planner...* in the *Build* tab.",
+                        "Click *Show me*, or *Cave planner...* in the *Editors...* menu.",
                         "If you are asked about an old plan, *OK* gives you an empty one."),
                     new TutorialStep("Paint rooms and tunnels", "What you paint is the floor. All the rest becomes rock.", "planner", "planfloor", StepRule.AtLeast, 150).Do(
                         "Click *Show me*. At the top, at *Brush*, click *Floor*.",
@@ -196,7 +205,7 @@ namespace OFFalloutEditor
                         "Click *OK*. It takes a few seconds."),
                     new TutorialStep("Look at it", "The planner is closed, and the cave stands on the map.", "map").Do(
                         "Click *Show me* if you see another screen. Zoom in with the mouse wheel. Rock, cliffs, blockers, the player start and exits are there.",
-                        "You do not like it? Click *Undo* at the top, open *Cave planner...* in the *Build* tab again, type another number at *Seed* and generate once more."),
+                        "You do not like it? Click *Undo* at the top, open *Cave planner...* in the *Editors...* menu again, type another number at *Seed* and generate once more."),
                     new TutorialStep("Paint a cave by hand", "The same rock, but you paint straight on the map.", "tool:Cave", "edit:Cave", StepRule.Up).Do(
                         "Click *Show me*. It picks the tool *Cave* in the *Build* tab.",
                         "If the panel shows a button that begins with Learn caves, click it and wait a few seconds.",
@@ -206,7 +215,7 @@ namespace OFFalloutEditor
                 new TutorialLesson("encounter", "A map for random encounters", "Plan a camp, a farm or a ruined city, and let the player run into it.", "encounterplanner",
                     Folder(),
                     new TutorialStep("Open the encounter planner", "It builds with pieces of the game's own encounter maps. This lesson needs Fallout 2.", "encplanner", "encplanner", StepRule.On).Do(
-                        "Click *Show me*, or *Encounter planner...* in the *Build* tab.",
+                        "Click *Show me*, or *Encounter planner...* in the *Editors...* menu.",
                         "Wait a few seconds: the editor reads the encounter maps of the game, once."),
                     new TutorialStep("Try some plans", "The picture is the real map, as the player will see it.", "encplanner", "encseed", StepRule.Change).Do(
                         "Click *Show me*. On the right, click the button at *Terrain* and choose a land.",

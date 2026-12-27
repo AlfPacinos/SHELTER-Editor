@@ -88,6 +88,8 @@ namespace OFFalloutEditor
         public List<DialogueAction> Later = new List<DialogueAction>();
         /// <summary>The procedure of the game script this node was read from.</summary>
         public string Procedure = "";
+        /// <summary>A short note shown on the graph and in lists. Not exported.</summary>
+        public string Comment = "";
         /// <summary>The whole procedure, when the game does something here that a node cannot say. Only the words can be changed.</summary>
         public string Code = "";
         public float X, Y;
@@ -129,6 +131,17 @@ namespace OFFalloutEditor
             return g;
         }
 
+        public static DialogueGraph CreateNew(string name, string template)
+        {
+            if (string.IsNullOrWhiteSpace(template)) return CreateNew(name);
+            string t = template.Trim().ToLowerInvariant();
+            if (t == "greeting") return CreateGreeting(name);
+            if (t == "shop") return CreateShop(name);
+            if (t == "quest" || t == "questgiver" || t == "quest giver" || t == "quest-giver") return CreateQuestGiver(name);
+            if (t == "follower" || t == "companion") return CreateFollower(name);
+            return CreateNew(name);
+        }
+
         /// <summary>Every result of the dialogue, wherever it stands.</summary>
         public IEnumerable<DialogueAction> AllActions() { return Nodes.SelectMany(n => n.AllActions()); }
 
@@ -158,7 +171,45 @@ namespace OFFalloutEditor
             foreach (DialogueNode n in Nodes) n.Routes.RemoveAll(s => s.Node == id);
         }
 
-        public string ToJson() { return JsonUtility.ToJson(this, true); }
+        /// <summary>Nodes that no start rule and no reply can reach.</summary>
+        public List<DialogueNode> UnreachableNodes()
+        {
+            var seen = new HashSet<int>();
+            var stack = new Stack<int>();
+            foreach (DialogueStart s in Starts) if (Find(s.Node) != null) { stack.Push(s.Node); seen.Add(s.Node); }
+            if (FollowNode >= 0 && Find(FollowNode) != null) { stack.Push(FollowNode); seen.Add(FollowNode); }
+            if (WaitNode >= 0 && Find(WaitNode) != null) { stack.Push(WaitNode); seen.Add(WaitNode); }
+            // routes from nodes
+            while (stack.Count > 0)
+            {
+                int id = stack.Pop();
+                DialogueNode n = Find(id);
+                if (n == null) continue;
+                foreach (DialogueReply r in n.Replies)
+                {
+                    if (r.Target >= 0 && Find(r.Target) != null && !seen.Contains(r.Target)) { seen.Add(r.Target); stack.Push(r.Target); }
+                    if (r.FailTarget >= 0 && Find(r.FailTarget) != null && !seen.Contains(r.FailTarget)) { seen.Add(r.FailTarget); stack.Push(r.FailTarget); }
+                }
+                foreach (DialogueStart s in n.Routes) if (Find(s.Node) != null && !seen.Contains(s.Node)) { seen.Add(s.Node); stack.Push(s.Node); }
+            }
+            return Nodes.Where(n => !seen.Contains(n.Id)).ToList();
+        }
+
+        /// <summary>Nodes that reference the given quest global variable (as a Quest stage condition/result).</summary>
+        public List<int> NodesReferencingQuest(int questGvar)
+        {
+            var ids = new List<int>();
+            foreach (DialogueNode n in Nodes)
+            {
+                bool hit = n.OnEnter.Concat(n.Later).Any(a => (a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal) && a.Ref == questGvar)
+                    || n.Replies.Any(r => r.Conditions.Any(c => (c.Kind == CondKind.Quest || c.Kind == CondKind.GlobalVar) && c.Ref == questGvar))
+                    || n.Replies.Any(r => r.Actions.Any(a => (a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal) && a.Ref == questGvar));
+                if (hit) ids.Add(n.Id);
+            }
+            return ids;
+        }
+
+                 public string ToJson() { return JsonUtility.ToJson(this, true); }
 
         public static DialogueGraph FromJson(string json)
         {
@@ -213,6 +264,9 @@ namespace OFFalloutEditor
                 if (n.Replies.Count > 0 && !DialogueFit.LowIntCanAnswer(n)) warnings.Add(n.Title + ": a player with Intelligence 3 or less has no reply, so the dialogue ends here for them. Add a dumb reply.");
             }
             if (DialogueScript.All(this).Any(p => DialogueScript.NamesLocal(p.Value.Text))) warnings.Add("A script names a local variable. Use its number, so the editor can count it and does not use the same one.");
+            foreach (DialogueNode n in UnreachableNodes()) warnings.Add(n.Title + ": this node cannot be reached from any start rule or reply.");
+            foreach (DialogueNode n in TrappedNodes())
+                warnings.Add(n.Title + ": no reply here ends the dialogue and no way leads to an end. The player can only go round in circles. Add a reply that ends the dialogue.");
             CheckLocalVars(warnings, scriptsLst);
             return warnings;
         }

@@ -9,7 +9,7 @@ namespace OFFalloutEditor
             {
                 new TutorialLesson("quest", "Quests and trade", "A quest for the Pip-Boy, an item to bring, and a trader.", "delivery",
                     Folder(),
-                    new TutorialStep("Open the dialogue designer", "Quests are given and finished in a dialogue.", "designer", "owntalk", StepRule.On).Do(
+                    new TutorialStep("Open the story editor", "Quests are given and finished in a dialogue.", "designer", "owntalk", StepRule.On).Do(
                         "Click *Show me*.",
                         "Is a dialogue of the game open? Click *New* at the top, or *Open...* for a dialogue of your own."),
                     new TutorialStep("Make a quest to bring an item", "The editor writes the quest and the dialogue for it.", "designer", "quests", StepRule.Up).Do(
@@ -28,9 +28,35 @@ namespace OFFalloutEditor
                         "Click *Restart*, ask for the job again and choose the reply that hands the item over.",
                         "Click *Stop test* at the top."),
                     new TutorialStep("See the quest list", "Every quest of the Pip-Boy stands here.", "quests").Do(
-                        "Click *Show me*. On the map you find it in the *Dialogue* tab: *Open quest editor*.",
-                        "Click a quest on the left. On the right you see its place, its text and its stages.",
+                        "Click *Show me*. On the map, click the *Story* tab and *Open story editor*, then *Quests* at the top.",
+                        "Click a quest on the left. In the middle you see its stages, joined in order. Click a stage to select it.",
+                        "On the right you change its text, place, stages, objectives and rewards. The next steps show what else the editor can do.",
                         "To keep your new quest, click *Save to game folder* at the top. If you only practise, leave it."),
+                    new TutorialStep("Find the boxes that use a stage", "The editor shows which boxes of the open dialogue check or set a stage.",
+                        "quests", "qstage", StepRule.On).Do(
+                        "Click *Show me*. Click the quest you made on the left.",
+                        "Click a stage node in the middle, for example *Shown* or *Done*. The node says how many boxes use it.",
+                        "On the right under *Selected stage* you see those boxes. *Who uses this quest* lists every dialogue that uses the variable."),
+                    new TutorialStep("Add up the rewards", "The editor sums all rewards of the quest, so you see what the player gets.", "quests").Do(
+                        "Click *Show me*. Click a quest on the left, then scroll the right panel to *Rewards*.",
+                        "Below the reward rows a line adds up the XP, the caps and the items. Each row sets *XP*, *Caps*, an item or a global variable.",
+                        "Click *Add reward* for another row. *Reward script (paste into dialogue)* copies script lines for a dialogue result."),
+                    new TutorialStep("See what comes first", "A quest can wait for other quests. The chain shows what must be done first.", "quests").Do(
+                        "Click *Show me*. Click a quest on the left, then scroll the right panel to *Dependencies*.",
+                        "The lines name the quests that must be done first. To add one, type its variable number under *Prerequisites*.",
+                        "If two quests wait for each other, a warning stands below. Then one of them can never start."),
+                    new TutorialStep("Read the Pip-Boy preview", "The preview shows the quest in the Pip-Boy, stage by stage.", "quests").Do(
+                        "Click *Show me*. Click a quest on the left, then scroll the right panel down to *Pip-Boy preview*.",
+                        "Under *Journal per stage* you type extra text for a stage. The preview shows the place, the quest text and each stage.",
+                        "A stage that is done or failed stands dark. Check the preview before you save the quest."),
+                    new TutorialStep("Reuse the quest as a template", "A template keeps the stages and rewards of a quest for another quest.", "quests").Do(
+                        "Click *Show me*. Click a quest on the left, then scroll the right panel to *Quest templates*.",
+                        "Type a name at *Template name* and click *Save as template*. The template stays on this computer, not in the game.",
+                        "To use it, click another quest on the left and click *Use template* beside the template name. The *x* beside it deletes it."),
+                    new TutorialStep("Make a dialogue from the quest", "The editor writes the boxes that offer, take and finish the quest.", "quests").Do(
+                        "Click *Show me*. Click a quest on the left, then scroll the right panel up and click *Make dialogue for this quest*.",
+                        "The editor adds boxes for offering the quest, taking it and paying the rewards. It opens the dialogue designer.",
+                        "Change the words to fit your NPC. Then put the dialogue in the game as in the lesson Put a dialogue in the game."),
                     new TutorialStep("Let the NPC trade", "The goods are what the NPC has in the pockets.", "designer", "goods", StepRule.Up).Do(
                         "Click *Show me*, then click an empty place between the boxes.",
                         "On the right, scroll to *Shop* and click *Let this NPC sell things...*. If it has goods already, that button says how many.",
@@ -80,11 +106,15 @@ namespace OFFalloutEditor
                 new TutorialLesson("world", "The world map", "Places to travel to, and whom the player meets on the way.", "worldmap",
                     Folder(),
                     new TutorialStep("Open the world map", "The circles are the places of the game. This lesson needs Fallout 2: with Fallout 1, click Lessons and choose another one.", "world", "world", StepRule.On).Do(
-                        "Click *Show me*, or *World Map* at the top of the map screen.",
+                        "Click *Show me*, or click *Editors...* at the top and then *World Map*.",
                         "Drag with the right button to move the view. The mouse wheel zooms."),
                     new TutorialStep("Pick a place", "A place is a circle with one or more maps behind it.", "world", "place", StepRule.On).Do(
                         "Click *Show me* if needed.",
                         "Click a circle on the map, or a name in the list on the right."),
+                    new TutorialStep("Open the map of a place", "A place is one or more maps. Open one straight from the world map.", "world", "worldopened", StepRule.Up).Do(
+                        "Click *Show me* if needed.",
+                        "Double-click a circle on the map, or a name in the list on the right. The map of its first entrance opens.",
+                        "If that map has unsaved changes, the editor asks first."),
                     new TutorialStep("Look at the place", "Nothing changes in the game until you save.", "world").Do(
                         "On the right you see the *Name*, the *Circle size* and the *Entrances*: the maps behind the place.",
                         "Hold the left button on the circle and drag it to move the place.",
@@ -141,7 +171,7 @@ namespace OFFalloutEditor
                 new TutorialLesson("mod", "Your own mod", "Keep your work apart from the game, check it and share it.", "mods",
                     Folder(),
                     new TutorialStep("Start a mod", "From then on you save into the folder of the mod, and the game plays it at once. Mods need Fallout 2: with Fallout 1, click Skip.", "mods", "openmod", StepRule.On).Do(
-                        "Click *Show me*. On the map you find it in the *Map* tab: *Start new mod...*.",
+                        "Click *Show me*. On the map you find it in the *Map* tab: *Mods...*.",
                         "On the left, at *Mod name*, type a name with small letters, for example my_town.",
                         "Click *Start the mod*. If a message comes up, read it and click *OK*."),
                     new TutorialStep("Save your map into it", "The editor suggests the maps folder of the mod.", "saveas", "inmod", StepRule.On).Do(
@@ -154,7 +184,7 @@ namespace OFFalloutEditor
                         "On the right, tick your own files.",
                         "Click *Move the ticked files...* and *OK*. The old files are kept under another name."),
                     new TutorialStep("Check everything", "The editor looks through all your maps, scripts, texts and quests.", "modcheck", "modcheck", StepRule.On).Do(
-                        "Click *Show me*. On the map you find it in the *Check* tab: *Check my mod...*.",
+                        "Click *Show me*. Open the *Mods* screen and click *Check my mod...*.",
                         "Wait until the check has gone through all files."),
                     new TutorialStep("Read what it found", "Not everything in the list is a mistake.", "modcheck").Do(
                         "What stands under *Fix these* breaks something in the game. If the screen is closed, click *Show me*.",

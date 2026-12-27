@@ -42,7 +42,8 @@ namespace OFFalloutEditor
             }
             Copy("art/scenery/" + art.ListOf(2)[TestSceneryArt]);
             Copy("data/party.txt", System.Text.Encoding.ASCII.GetBytes("[Party Member 0]\r\nparty_member_pid=5\r\n"));
-            foreach (int fid in lines.SelectMany(l => { ProtoRecord r = ProtoRecord.Read(0, vfs.ReadFile("proto/items/" + l), false); return new[] { r.Word(8), r.Word(0x34) }; }).Where(f => f != -1).Distinct()) Copy(art.ResolveObjectArt(fid));
+            foreach (int fid in lines.SelectMany(l => { ProtoRecord r = ProtoRecord.Read(0, vfs.ReadFile("proto/items/" + l), false); return new[] { r.Word(8),
+                r.Word(0x34) }; }).Where(f => f != -1).Distinct()) Copy(art.ResolveObjectArt(fid));
             try
             {
                 using (GameFileSystem game = GameFileSystem.Open(root))
@@ -58,13 +59,15 @@ namespace OFFalloutEditor
             finally { DeleteGameFolder(root); }
         }
 
-        private static ProtoInfo ProtoOf(GameFileSystem game, int pid, out ProtoDatabase db) { db = ProtoDatabase.Load(game); return db.TryGet(pid, out ProtoInfo p) ? p : null; }
+        private static ProtoInfo ProtoOf(GameFileSystem game, int pid, out ProtoDatabase db) { db = ProtoDatabase.Load(game); return db.TryGet(pid,
+            out ProtoInfo p) ? p : null; }
 
         private static void TestProtoSave(GameFileSystem game, GameArt art)
         {
             ProtoInfo gun = ProtoOf(game, 8, out ProtoDatabase db);
             ProtoRecord saved = ProtoWriter.Load(game, gun), now = saved.Clone();
-            Check(ProtoWriter.Files(game, db, gun, now, saved).Count == 0 && ProtoWriter.SameFile(db, gun).Single().Pid == 11 && ProtoCheck.Notes(db, gun, now, saved, false).Any(n => n.Contains("no. 11")), "Editing a prototype: the other number with the same file is named");
+            Check(ProtoWriter.Files(game, db, gun, now, saved).Count == 0 && ProtoWriter.SameFile(db, gun).Single().Pid == 11 && ProtoCheck.Notes(db,
+                gun, now, saved, false).Any(n => n.Contains("no. 11")), "Editing a prototype: the other number with the same file is named");
             now.Set("Damage, most", 40);
             now.Set("Two hands", 1);
             byte[] texts = game.ReadFile(ProtoTexts), list = game.ReadFile(ProtoItems);
@@ -72,7 +75,8 @@ namespace OFFalloutEditor
             byte[] raw = game.ReadFile(ProtoWriter.FileOf(gun));
             int changed = Enumerable.Range(0, raw.Length).Count(i => raw[i] != saved.Raw[i]);
             string path = GameList.PathOf(game, ProtoWriter.FileOf(gun));
-            Check(files.Count == 1 && changed == 2 && game.ReadFile(ProtoTexts).SequenceEqual(texts) && game.ReadFile(ProtoItems).SequenceEqual(list), "Editing a prototype changes only its own bytes, and no other file (" + changed + " bytes)");
+            Check(files.Count == 1 && changed == 2 && game.ReadFile(ProtoTexts).SequenceEqual(texts) && game.ReadFile(ProtoItems).SequenceEqual(list),
+                "Editing a prototype changes only its own bytes, and no other file (" + changed + " bytes)");
             Check((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0 && ProtoWriter.Original(game, gun).Same(saved), "A saved item is read-only, or the game deletes it, and its original can still be read");
 
             // Its name is its own: it changes in place, and every other text stays.
@@ -93,7 +97,8 @@ namespace OFFalloutEditor
             ProtoWriter.Save(game, db, art, borrower, c, b);
             borrower = ProtoOf(game, 12, out db);
             db.TryGet(1, out lender);
-            Check(lender.Name == old && borrower.Name == "Split" && borrower.MessageId == 1200 && borrower.Description == b.Description, "A new name splits a shared name, and the other keeps its own (" + lender.Name + ", " + borrower.Name + ")");
+            Check(lender.Name == old && borrower.Name == "Split" && borrower.MessageId == 1200 && borrower.Description == b.Description,
+                "A new name splits a shared name, and the other keeps its own (" + lender.Name + ", " + borrower.Name + ")");
 
             // Its original pointed at the texts of line 1. Those have a new name by now, which must stay.
             ProtoRecord first = ProtoWriter.Load(game, lender), renamed = first.Clone();
@@ -118,7 +123,8 @@ namespace OFFalloutEditor
             ProtoInfo made = ProtoOf(game, pid, out db);
             byte[] raw = game.ReadFile(ProtoWriter.FileOf(made));
             string now = System.Text.Encoding.ASCII.GetString(game.ReadFile(ProtoItems));
-            Check(pid == 13 && made != null && made.Name == "Copy one" && made.Description == "The first copy." && made.MessageId == 1300 && ProtoField.Read(raw, 0, 4) == 13 && raw.Skip(8).SequenceEqual(saved.Raw.Skip(8)), "Duplicate: a new number with the same values, a name and a description");
+            Check(pid == 13 && made != null && made.Name == "Copy one" && made.Description == "The first copy." && made.MessageId == 1300 && ProtoField.Read(raw, 0,
+                4) == 13 && raw.Skip(8).SequenceEqual(saved.Raw.Skip(8)), "Duplicate: a new number with the same values, a name and a description");
             Check(now == list + "\r\n" + made.FileName + "\r\n" && ProtoWriter.Load(game, db.Catalog.First(p => p.Pid == 8)).Same(saved), "Duplicate: the list only grows at its end, and the old one stays as it is");
 
             // Something else already uses the text numbers the next copy would get.
@@ -156,13 +162,17 @@ namespace OFFalloutEditor
             copy.Set("Blocks the way", 0);
             ProtoInfo made = ProtoOf(game, ProtoWriter.Duplicate(game, db, art, old, copy, saved), out db);
             string path = GameList.PathOf(game, ProtoWriter.FileOf(made));
-            Check(made.Pid == (2 << 24 | lines + 1) && made.Name == "Odd thing" && made.Description == saved.Description && made.Fid == (2 << 24 | TestSceneryArt) && (made.Flags & 0x10) != 0 && (File.GetAttributes(path) & FileAttributes.ReadOnly) == 0, "Duplicate: scenery gets a number, a name and a picture of its own (no. " + PidUtil.Low24(made.Pid) + ")");
+            Check(made.Pid == (2 << 24 | lines + 1) && made.Name == "Odd thing" && made.Description == saved.Description &&
+                made.Fid == (2 << 24 | TestSceneryArt) && (made.Flags & 0x10) != 0 && (File.GetAttributes(path) & FileAttributes.ReadOnly) == 0,
+                "Duplicate: scenery gets a number, a name and a picture of its own (no. " + PidUtil.Low24(made.Pid) + ")");
             ProtoInfo hex = db.Catalog.First(p => p.Pid == 0x02000158);
             ProtoRecord block = ProtoWriter.Load(game, hex), other = block.Clone();
             other.Name = "Stone";
-            Check(ProtoCheck.Notes(db, hex, other, block, false).Any(n => n.Contains("blocking hex")) && !ProtoCheck.Notes(db, hex, block, block, false).Any(n => n.Contains("blocking hex")), "A new name for the blocking hex comes with a warning");
+            Check(ProtoCheck.Notes(db, hex, other, block, false).Any(n => n.Contains("blocking hex")) && !ProtoCheck.Notes(db, hex, block, block,
+                false).Any(n => n.Contains("blocking hex")), "A new name for the blocking hex comes with a warning");
             FalloutMap map = FalloutMap.CreateNew("PROTO.MAP", FalloutGame.Fallout2);
-            foreach (var at in new[] { (old, 19900), (made, 19906) }) { MapObject o = MapObjectFactory.CreateFromProto(map, at.Item1, at.Item2, 0); if (!map.Objects[0].Contains(o)) map.Objects[0].Add(o); }
+            foreach (var at in new[] { (old, 19900), (made, 19906) }) { MapObject o = MapObjectFactory.CreateFromProto(map, at.Item1, at.Item2,
+                0); if (!map.Objects[0].Contains(o)) map.Objects[0].Add(o); }
             SaveBuildingShot(map, art, "protos_scenery", 103, 99, 2f, false);
         }
 
@@ -181,10 +191,12 @@ namespace OFFalloutEditor
             var got = new[]
             {
                 Bad(gun, r => r.Set("Damage, least", 99)), Bad(gun, r => r.Set("Picture", 4097)), Bad(gun, r => r.Name = ""), Bad(gun, r => r.Name = new string('a', 61)),
-                Bad(gun, r => r.Description = "\u0416"), Bad(gun, r => r.Description = new string('a', 851)), Bad(gun, r => r.Set("Script", 3 << 24 | 9999)), Bad(gun, r => r.Set("Flying shot", 77)),
+                Bad(gun, r => r.Description = "\u0416"), Bad(gun, r => r.Description = new string('a', 851)), Bad(gun, r => r.Set("Script", 3 << 24 | 9999)),
+                    Bad(gun, r => r.Set("Flying shot", 77)),
                 Bad(db.Catalog.First(p => p.Pid == 5), r => r.Name = "Trunk"), Bad(gun, r => FrmPicture.Be(r.Raw, 0x20, 2, 4))
             };
-            Check(got.All(g => g.Length > 0) && game.ReadFile(ProtoTexts).SequenceEqual(texts) && ProtoWriter.Load(game, gun).Same(saved), "Wrong values are refused, and nothing is written (" + string.Join(" | ", got.Select(g => g.Length == 0 ? "NOT REFUSED" : g.Split('\n')[0])) + ")");
+            Check(got.All(g => g.Length > 0) && game.ReadFile(ProtoTexts).SequenceEqual(texts) && ProtoWriter.Load(game, gun).Same(saved),
+                "Wrong values are refused, and nothing is written (" + string.Join(" | ", got.Select(g => g.Length == 0 ? "NOT REFUSED" : g.Split('\n')[0])) + ")");
             var shells = new ProtoRecord { Type = 0, Subtype = 4, Raw = new byte[81] };
             FrmPicture.Be(shells.Raw, 0x20, 4, 4);
             shells.Name = "Shells";
@@ -217,13 +229,15 @@ namespace OFFalloutEditor
                 ProtoRecord Draft() { return (ProtoRecord)Get("protoDraft"); }
                 ProtoInfo gun = ProtoOf(game, 8, out ProtoDatabase db);
                 FalloutMap map = FalloutMap.CreateNew("PROTO.MAP", FalloutGame.Fallout2);
-                MapObject box = MapObjectFactory.CreateFromProto(map, db.Catalog.First(p => p.Pid == 3), 20100, 0), plain = MapObjectFactory.CreateFromProto(map, gun, 20102, 0), custom = MapObjectFactory.CreateFromProto(map, gun, 20104, 0);
+                MapObject box = MapObjectFactory.CreateFromProto(map, db.Catalog.First(p => p.Pid == 3), 20100, 0),
+                    plain = MapObjectFactory.CreateFromProto(map, gun, 20102, 0), custom = MapObjectFactory.CreateFromProto(map, gun, 20104, 0);
                 MapObjectFactory.AddInventoryItem(map, box, gun, 2, 1);
                 custom.Fid = 5;
                 custom.LightDistance = 3;
                 custom.LightIntensity = 9;
                 map.Objects[0].AddRange(new[] { box, plain, custom }.Where(o => !map.Objects[0].Contains(o)));
-                string Data() { return string.Join(";", ((FalloutMap)Get("map")).AllObjectsRecursive().Select(o => string.Join(",", o.Data) + "/" + o.Id + "/" + o.Sid)); }
+                string Data() { return string.Join(";", ((FalloutMap)Get("map")).AllObjectsRecursive().Select(o => string.Join(",",
+                    o.Data) + "/" + o.Id + "/" + o.Sid)); }
                 Set("map", map); Set("edges", MapEdgeFile.CreateDefault(map)); Set("protos", db); Set("gameFs", game); Set("selectedProto", gun);
                 var canvas = Get("canvas");
                 canvas.GetType().GetProperty("Art")?.SetValue(canvas, art);
@@ -251,14 +265,17 @@ namespace OFFalloutEditor
                 string data = Data();
                 bool saved = (bool)Call("SaveProto");
                 var picked = (ProtoInfo)Get("selectedProto");
-                Check(saved && picked != null && picked.Pid == 8 && picked != gun && picked.Fid == other && !(bool)typeof(FalloutMapPlayEditor).GetProperty("ProtoDirty", any).GetValue(ed), "Items and scenery: after saving, the picked prototype stays picked with its new values");
+                Check(saved && picked != null && picked.Pid == 8 && picked != gun && picked.Fid == other &&
+                    !(bool)typeof(FalloutMapPlayEditor).GetProperty("ProtoDirty", any).GetValue(ed), "Items and scenery: after saving, the picked prototype stays picked with its new values");
                 int steps = history.UndoCount, worn = map.AllObjectsRecursive().First(o => o.Pid == 8 && o != plain && o != custom).Flags;
                 Check((int)Get("protoOnMap") == 3 && (int)Get("protoOutdated") == 3, "Update the objects: three on the map are out of date (" + Get("protoOutdated") + " of " + Get("protoOnMap") + ")");
                 SaveBuildingShot(map, art, "protos_before", 103, 103, 2f, false);
                 Call("UpdateProtoOnMap");
                 SaveBuildingShot(map, art, "protos_after", 103, 103, 2f, false);
                 MapObject held = map.AllObjectsRecursive().First(o => o.Pid == 8 && o != plain && o != custom);
-                Check(plain.Fid == other && plain.LightDistance == 4 && plain.LightIntensity == 65536 && (plain.Flags & unchecked((int)0x80000020)) == unchecked((int)0x80000020) && custom.Fid == 5 && custom.LightDistance == 3 && custom.LightIntensity == 9 && held.Fid == other,
+                Check(plain.Fid == other && plain.LightDistance == 4 && plain.LightIntensity == 65536 &&
+                    (plain.Flags & unchecked((int)0x80000020)) == unchecked((int)0x80000020) && custom.Fid == 5 && custom.LightDistance == 3 &&
+                    custom.LightIntensity == 9 && held.Fid == other,
                     "Update the objects: old pictures and light follow the prototype, the ones set by hand stay");
                 Check(Data() == data && (held.Flags & 0x0F000000) == (worn & 0x0F000000) && (int)Get("protoOutdated") == 0, "Update the objects: ammo, scripts, numbers and what is worn are never touched");
                 Call("UndoEdit", false);

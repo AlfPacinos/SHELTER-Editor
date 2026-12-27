@@ -27,9 +27,11 @@ namespace OFFalloutEditor
                 TestDialogueFormat();
                 TestGameRunnerConfig();
                 TestPlayModeEditor();
+                TestFoldPersistence();
                 TestUserManual();
                 TestExtras();
                 TestCanvasControls();
+                TestPerformanceCaches();
                 TestFixes();
                 TestMapFixBatch();
                 TestSpritesAndWalls();

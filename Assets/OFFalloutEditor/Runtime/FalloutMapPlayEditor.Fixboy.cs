@@ -29,11 +29,6 @@ namespace OFFalloutEditor
 
         private FixboyRecipe Recipe { get { return fixBook != null && selRecipe >= 0 && selRecipe < fixBook.Recipes.Count ? fixBook.Recipes[selRecipe] : null; } }
 
-        private void DrawFixboyButton()
-        {
-            if (FixboyInstalled && GUILayout.Button(Tip("Fix-Boy recipes..."), GUILayout.Height(26))) { OpenFixboy(); GUIUtility.ExitGUI(); }
-        }
-
         private void OpenFixboy()
         {
             try

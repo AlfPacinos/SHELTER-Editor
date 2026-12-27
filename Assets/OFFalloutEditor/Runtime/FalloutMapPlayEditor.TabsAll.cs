@@ -137,7 +137,8 @@ namespace OFFalloutEditor
             catch (Exception ex) { LoadTab(was); ShowMessage("Could not save all maps", ex.Message); return; }
             var lines = new List<string>();
             foreach (int i in changed) lines.Add("- " + mapTabs[i].Name + "  " + mapTabs[i].Path);
-            ShowConfirm("Save " + changed.Count + (changed.Count == 1 ? " map?" : " maps?"), "Writes:\n" + string.Join("\n", lines.ToArray()), () => SaveAllTabs(changed, was));
+            string list = "Unsaved changes in " + changed.Count + (changed.Count == 1 ? " map" : " maps") + ". Save and write:\n" + string.Join("\n", lines.ToArray());
+            ShowConfirm("Save " + changed.Count + (changed.Count == 1 ? " map?" : " maps?"), list, () => SaveAllTabs(changed, was));
         }
 
         private void SaveAllTabs(List<int> changed, int was)

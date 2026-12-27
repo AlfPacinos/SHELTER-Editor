@@ -10,6 +10,29 @@ namespace OFFalloutEditor
         private Vector2 locationListScroll, locationEditScroll;
         private string[] worldMapNames;
 
+        /// <summary>Opens the map of a location: double click in the world map view or in the list. Uses the first entrance that is on.</summary>
+        private void OpenLocationMap(int index)
+        {
+            if (worldLocations == null || index < 0 || index >= worldLocations.Locations.Count) return;
+            selLocation = index;
+            WorldLocation l = worldLocations.Locations[index];
+            WorldMapPick pick = WorldMapOpen.Target(worldLocations, l);
+            if (pick == null)
+            {
+                statusMessage = "No map for " + (string.IsNullOrEmpty(l.Name) ? "this location" : l.Name) + " in data\\maps.txt.";
+                return;
+            }
+            WorldEntrance entrance = pick.Entrance;
+            worldMapOpen = false;
+            ConfirmDiscardThen(() =>
+            {
+                FalloutMap before = map;
+                OpenFromGame(pick.File);
+                worldOpened++;
+                if (map != before && entrance.Tile >= 0) JumpTo(entrance.Tile, Mathf.Max(0, entrance.Elevation));
+            });
+        }
+
         private void NewLocation()
         {
             float sideW = Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), top = TopBarHeight - 24f;
@@ -36,7 +59,13 @@ namespace OFFalloutEditor
                 WorldLocation l = worldLocations.Locations[i];
                 if (find.Length > 0 && !l.Name.ToLowerInvariant().Contains(find)) continue;
                 string label = i.ToString("00") + "  " + l.Name + (l.StartOn ? "" : "  (hidden)");
-                if (GUILayout.Toggle(i == selLocation, label, "Button") && i != selLocation) { selLocation = i; CenterWorldOn(l); GUIUtility.ExitGUI(); }
+                if (GUILayout.Button(label, i == selLocation ? accentStyleButton : GUI.skin.button))
+                {
+                    bool picked = i != selLocation;
+                    if (picked) { selLocation = i; CenterWorldOn(l); }
+                    if (Event.current.clickCount == 2) { OpenLocationMap(i); GUIUtility.ExitGUI(); }
+                    else if (picked) GUIUtility.ExitGUI();
+                }
             }
             GUILayout.EndScrollView();
             GUILayout.EndVertical();

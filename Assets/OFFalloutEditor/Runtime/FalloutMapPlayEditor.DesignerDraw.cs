@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -55,6 +58,41 @@ namespace OFFalloutEditor
             string first = n.NpcText.Length > 0 || n.Lines.Count == 0 ? n.NpcText : n.Lines[0].Text;
             int more = n.Lines.Count - (n.NpcText.Length > 0 ? 0 : 1);
             return (more > 0 ? "[+" + more + "] " : "") + DialogueTexts.Shown(first, graph);
+        }
+
+        /// <summary>Compact extra details shown in a graph node: id, note, quest use and feature tags.</summary>
+        private string NodeInfoText(DialogueNode n)
+        {
+            if (n == null) return "";
+            if (questBook == null) EnsureStoryData();
+            var parts = new List<string>();
+            int gvar = QuestFromDialogue.QuestGvar(n, -1);
+            if (gvar >= 0)
+            {
+                string name = (questBook != null && questBook.ByGvar(gvar) != null) ? questBook.ByGvar(gvar).Description : "";
+                string stages = string.Join(",", QuestFromDialogue.StageValues(n, gvar));
+                string q = "Quest " + gvar;
+                if (!string.IsNullOrWhiteSpace(name)) q += ": " + (name.Length > 18 ? name.Substring(0, 18) + "..." : name);
+                if (stages.Length > 0) q += "  stages " + stages;
+                parts.Add(q);
+            }
+            parts.Add("#" + n.Id);
+            if (!string.IsNullOrWhiteSpace(n.Comment)) parts.Add(n.Comment.Trim());
+            var tags = new List<string>();
+            if (n.Code.Length > 0) tags.Add("Code");
+            if (n.IsSilent) tags.Add("Silent");
+            if (n.Lines.Count > 0) tags.Add("Lines:" + n.Lines.Count);
+            if (n.Routes.Count > 0) tags.Add("Routes:" + n.Routes.Count);
+            if (n.OnEnter.Count > 0) tags.Add("Enter:" + n.OnEnter.Count);
+            if (n.Later.Count > 0) tags.Add("Later:" + n.Later.Count);
+            if (n.LineOnly) tags.Add("LineOnly");
+            if (n.AnyLine) tags.Add("AnyLine");
+            if (trappedNodeIds != null && trappedNodeIds.Contains(n.Id)) tags.Add("Trapped");
+            if (unreachableNodeIds != null && unreachableNodeIds.Contains(n.Id)) tags.Add("Unreachable");
+            if (tags.Count > 0) parts.Add(string.Join(" ", tags));
+            string s = string.Join("  |  ", parts);
+            if (s.Length > 120) s = s.Substring(0, 117) + "...";
+            return s;
         }
 
         /// <summary>A straight line with a small head, drawn with rotated rectangles (no line drawing in Play mode IMGUI).</summary>

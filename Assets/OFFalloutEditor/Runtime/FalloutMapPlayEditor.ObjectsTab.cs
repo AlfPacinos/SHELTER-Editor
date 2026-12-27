@@ -9,9 +9,33 @@ namespace OFFalloutEditor
 {
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
+        private readonly ProtoPalette objectsPalette = new ProtoPalette();
+        private ProtoDatabase objectsContainersFor;
+        private List<ProtoInfo> objectsContainers;
+        private string[] objectsContainerLabels;
+        private string objectListSearch = "";
+        private int objectListFilter;
+        private Vector2 objectListScroll;
+        private int objectListPicks;
+        private const int ObjectListMost = 200;
+
+        /// <summary>The container list is made the first time the storage section is open, and kept for the loaded game data.</summary>
+        private List<ProtoInfo> ObjectContainers()
+        {
+            if (!ReferenceEquals(objectsContainersFor, protos))
+            {
+                objectsContainersFor = protos;
+                objectsContainers = InventorySorter.ContainerProtos(protos);
+                objectsContainerLabels = objectsContainers.Select(c => c.DisplayLabel).ToArray();
+            }
+            return objectsContainers;
+        }
+
         private void DrawObjectsTab()
         {
             DrawSelectedObjectInspector();
+            GUILayout.Space(6);
+            DrawObjectList();
             GUILayout.Space(6);
             Section("Object palette");
             if (protos == null)
@@ -19,11 +43,10 @@ namespace OFFalloutEditor
                 Box("Load the Fallout game folder to list real prototypes and their names.");
                 return;
             }
-            DrawProtoButtons(null);
-            GUILayout.Space(4);
-            Section("Storage container asset");
+            if (Section("objects.storage", "Storage container asset"))
+            {
             Box("A storage container is a Fallout container prototype (Item, subtype Container). It holds items in its inventory. Add one here, or use Pick for placing and click the map.");
-            List<ProtoInfo> containerProtos = InventorySorter.ContainerProtos(protos);
+            List<ProtoInfo> containerProtos = ObjectContainers();
             if (containerProtos.Count == 0)
             {
                 Box("No container prototype was found in the game data.");
@@ -31,7 +54,7 @@ namespace OFFalloutEditor
             else
             {
                 if (storageProtoIndex < 0 || storageProtoIndex >= containerProtos.Count) storageProtoIndex = Mathf.Max(0, containerProtos.IndexOf(InventorySorter.PickDefaultContainer(protos)));
-                string[] containerLabels = containerProtos.Select(c => c.DisplayLabel).ToArray();
+                string[] containerLabels = objectsContainerLabels;
                 storageProtoIndex = Choice("storageproto", "Storage prototype", storageProtoIndex, containerLabels);
                 ProtoInfo chosenContainer = containerProtos[Mathf.Clamp(storageProtoIndex, 0, containerProtos.Count - 1)];
                 if (GUILayout.Button(Tip("Add storage container to map"))) AddStorageContainer(chosenContainer);
@@ -56,26 +79,13 @@ namespace OFFalloutEditor
                     }
                 }
             }
+            }
             GUILayout.Space(6);
             protoSearch = TextField("Search", protoSearch);
             protoTypeFilter = Choice("protofilter", "Type", protoTypeFilter, ProtoFilterNames);
-            string search = (protoSearch ?? "").Trim().ToLowerInvariant();
+            string search = protoSearch;
             int wantedType = ProtoFilterTypes[Mathf.Clamp(protoTypeFilter, 0, ProtoFilterTypes.Length - 1)];
-            var matches = new List<ProtoInfo>();
-            foreach (var info in protos.Catalog)
-            {
-                if (wantedType == StorageFilter)
-                {
-                    if (!(PidUtil.TypeOf(info.Pid) == (int)ObjectType.Item && info.Subtype == 1)) continue;
-                }
-                else if (wantedType >= 0 && PidUtil.TypeOf(info.Pid) != wantedType) continue;
-                if (search.Length > 0)
-                {
-                    string hay = (info.Name + " " + info.TypeName + " " + info.SubtypeName + " " + ((uint)info.Pid).ToString("X8") + " " + info.Pid).ToLowerInvariant();
-                    if (!hay.Contains(search)) continue;
-                }
-                matches.Add(info);
-            }
+            IReadOnlyList<ProtoInfo> matches = objectsPalette.Matches(protos, search, wantedType);
             Wrap(matches.Count + " match(es)" + (matches.Count > 150 ? ", showing first 150. Type more to narrow the list." : ". Click one, then click the map."));
             paletteScroll = GUILayout.BeginScrollView(paletteScroll, GUILayout.Height(260));
             ProtoInfo clickedProto = null;
@@ -100,6 +110,45 @@ namespace OFFalloutEditor
                 DrawProtoButtons(selectedProto);
             }
             if (GUILayout.Button(Tip("New character..."))) { OpenCharacters(); GUIUtility.ExitGUI(); }
+        }
+
+        private void DrawObjectList()
+        {
+            if (!Section("objects.list", "Objects on this elevation")) return;
+            if (map == null || !map.HasElevation(activeElevation)) { Box("This elevation is not present."); return; }
+            objectListSearch = TextField("Find object", objectListSearch);
+            objectListFilter = Choice("objectlistfilter", "Object type", objectListFilter, MapObjectList.FilterNames);
+            int type = MapObjectList.FilterTypes[Mathf.Clamp(objectListFilter, 0, MapObjectList.FilterTypes.Length - 1)];
+            MapObject pinned = selectedObject != null && selectedObject.Elevation == activeElevation && map.Objects[activeElevation].Contains(selectedObject) ? selectedObject : null;
+            List<MapObject> found = MapObjectList.Filter(map, activeElevation, protos, type, objectListSearch, pinned, out int total);
+            Wrap(total + (total == 1 ? " object" : " objects") + " on elevation " + activeElevation
+                + (total > ObjectListMost ? ", showing first " + ObjectListMost : "") + ". Click a row to select it.");
+            MapObject pick = null;
+            objectListScroll = GUILayout.BeginScrollView(objectListScroll, GUILayout.Height(180f));
+            if (pinned != null && GUILayout.Button("Selected: " + ObjectRowLabel(pinned), accentStyleButton, GUILayout.MinWidth(60f))) pick = pinned;
+            for (int i = 0; i < found.Count && i < ObjectListMost; i++)
+                if (GUILayout.Button(ObjectRowLabel(found[i]), GUILayout.MinWidth(60f))) pick = found[i];
+            GUILayout.EndScrollView();
+            if (pick != null) SelectFromObjectList(pick);
+        }
+
+        private string ObjectRowLabel(MapObject o)
+        {
+            return ObjectName(o) + "  #" + o.Id + "  hex " + o.Tile;
+        }
+
+        private void SelectFromObjectList(MapObject o)
+        {
+            if (o == null) return;
+            tool = ToolMode.Select;
+            selectedObject = o;
+            selectedObjects.Clear();
+            selectedObjects.Add(o);
+            scriptIndexInput = o.ScriptIndex.ToString();
+            canvas.CenterOnHex(o.Tile);
+            canvasDirty = true;
+            objectListPicks++;
+            statusMessage = "Selected " + ObjectName(o) + " (id " + o.Id + ", tile " + o.Tile + "). See the map.";
         }
 
         private string ProtosSizeText(ProtoInfo info)

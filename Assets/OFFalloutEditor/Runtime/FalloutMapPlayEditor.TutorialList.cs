@@ -16,7 +16,7 @@ namespace OFFalloutEditor
         private bool ChecklistPlace(out Vector2 corner)
         {
             corner = Vector2.zero;
-            if (helpOpen || modsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen
+            if (helpOpen || modsOpen || editorsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen
                 || charactersOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen || cacheOpen || f1WorldOpen || optionsOpen
                     || whatsNewOpen) return false;
             if (designerOpen) corner = new Vector2(graphArea.xMax, graphArea.y);
@@ -55,7 +55,7 @@ namespace OFFalloutEditor
             checklistText.fontStyle = FontStyle.Bold;
             GUI.Label(new Rect(9, 2, ChecklistWidth - 84, ChecklistHead - 4), lesson.Lesson.Title, checklistText);
             GUI.Label(new Rect(ChecklistWidth - 72, 2, 42, ChecklistHead - 4), lesson.DoneCount + "/" + steps.Length, checklistText);
-            if (GUI.Button(new Rect(ChecklistWidth - 27, 4, 22, ChecklistHead - 8), Tip(checklistFolded ? "+" : "-", "Fold list"))) checklistFolded = !checklistFolded;
+            if (GUI.Button(new Rect(ChecklistWidth - 27, 4, 22, ChecklistHead - 8), Tip(checklistFolded ? "▶ " : "▼ ", "Fold list"))) { checklistFolded = !checklistFolded; PlayerPrefs.SetInt(PrefChecklistFolded, checklistFolded ? 1 : 0); PlayerPrefs.Save(); }
             if (!checklistFolded) for (int i = 0; i < steps.Length; i++) DrawCheckRow(i, new Rect(4, ChecklistHead + i * ChecklistRow,
                 ChecklistWidth - 8, ChecklistRow));
             GUI.DragWindow(new Rect(0, 0, ChecklistWidth - 30, ChecklistHead));

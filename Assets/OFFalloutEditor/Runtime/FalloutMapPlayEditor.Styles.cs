@@ -35,6 +35,42 @@ namespace OFFalloutEditor
             if (Event.current.type == EventType.Repaint) DrawRect(line, new Color(0.87f, 0.62f, 0.2f, 0.35f));
             GUILayout.Space(4);
         }
+        private readonly HashSet<string> foldedSections = new HashSet<string>();
+
+        /// <summary>Loads the folded sections saved in the last run.</summary>
+        private void LoadFoldedSections()
+        {
+            foldedSections.Clear();
+            string saved = PlayerPrefs.GetString(PrefFoldedSections, "");
+            if (string.IsNullOrEmpty(saved)) return;
+            foreach (string k in saved.Split('\n')) if (k.Length > 0) foldedSections.Add(k);
+        }
+
+        /// <summary>Saves the folded sections for the next run.</summary>
+        private void SaveFoldedSections()
+        {
+            PlayerPrefs.SetString(PrefFoldedSections, string.Join("\n", foldedSections));
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>An accordion section of a side tab: click the title line to fold or open the part under it. True while open.</summary>
+        private bool Section(string key, string title)
+        {
+            bool folded = foldedSections.Contains(key);
+            GUILayout.Space(10);
+            if (GUILayout.Button(Tip((folded ? "▶ " : "▼ ") + title, "Fold section"), foldStyle))
+            {
+                if (folded) foldedSections.Remove(key); else foldedSections.Add(key);
+                SaveFoldedSections();
+                GUIUtility.ExitGUI();
+            }
+            if (folded) return false;
+            Rect line = GUILayoutUtility.GetRect(1f, 1f, GUILayout.ExpandWidth(true));
+            if (Event.current.type == EventType.Repaint) DrawRect(line, new Color(0.87f, 0.62f, 0.2f, 0.35f));
+            GUILayout.Space(4);
+            return true;
+        }
+
         private readonly System.Collections.Generic.Dictionary<string, float> textBoxWidths = new System.Collections.Generic.Dictionary<string, float>();
 
         /// <summary>A text box that grows with its text. The key names the box; its width comes from the last time it was drawn.</summary>

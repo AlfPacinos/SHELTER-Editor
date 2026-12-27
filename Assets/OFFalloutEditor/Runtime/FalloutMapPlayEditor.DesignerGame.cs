@@ -76,7 +76,9 @@ namespace OFFalloutEditor
                 sim = null;
                 gameDialogues = null;
                 inspectorScroll = Vector2.zero;
+                graph.Arrange(NodeHeight);
                 FitGraph();
+                MarkExported();
                 statusMessage = "Opened " + graph.ScriptName + ": " + graph.Nodes.Count + " nodes" + (import.Whole.Count > 0 ? ", " + import.Whole.Count + " kept whole" : "") + (hasPatch ? ", with your changes" : "") + ".";
                 if (note != null) { graphDirty = true; ShowMessage("A newer script", note); }
             }
@@ -119,8 +121,7 @@ namespace OFFalloutEditor
 
         private void DrawGameNotes()
         {
-            GUILayout.Space(8);
-            Bold("When the NPC talks");
+            if (!Section("dlg.gamenotes", "When the NPC talks")) return;
             int whole = graph.Nodes.Count(n => n.Code.Length > 0);
             Mini("This dialogue comes from the game. Its script keeps deciding itself which node opens the dialogue, and all it does outside the dialogue stays as it is. Green boxes can open it; the test uses the same rules.");
             if (whole > 0) Mini(whole + " brown box(es) do something the designer has no words for. They are kept as the game has them: you can change what is said, not how it goes.");
@@ -131,6 +132,8 @@ namespace OFFalloutEditor
         private List<string> graphIssues = new List<string>(), graphWarnings = new List<string>();
         private float graphIssuesNext;
         private DialogueGraph graphIssuesFor;
+        private List<int> unreachableNodeIds = new List<int>();
+        private List<int> trappedNodeIds = new List<int>();
 
         private void FindGraphIssues()
         {
@@ -138,6 +141,8 @@ namespace OFFalloutEditor
             graphIssuesFor = graph;
             graphIssues = graph.Validate();
             graphWarnings = graph.Warnings(gameFs != null ? string.Join("\n", ScriptLines()) : null);
+            unreachableNodeIds = graph.UnreachableNodes().Select(n => n.Id).ToList();
+            trappedNodeIds = graph.TrappedNodes().Select(n => n.Id).ToList();
             graphIssuesNext = Time.realtimeSinceStartup + 0.5f;
         }
     }

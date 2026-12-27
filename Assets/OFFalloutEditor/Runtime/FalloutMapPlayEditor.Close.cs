@@ -40,10 +40,21 @@ namespace OFFalloutEditor
         private void AskClose()
         {
             List<string> lost = UnsavedWork();
-            bool mapToo = dirty || pendingCommit || mapTabs.Any(t => t.Dirty || t.PendingCommit);
+            var dirtyTabs = mapTabs.Where(t => t.Dirty || t.PendingCommit).Select(t => t.Name).ToList();
+            if ((dirty || pendingCommit) && !dirtyTabs.Contains(map.Name)) dirtyTabs.Insert(0, map.Name);
+            bool mapToo = dirtyTabs.Count > 0;
             if (lost.Count == 0 && !mapToo) { CloseProgram(); return; }
             string text = lost.Count > 0 ? "Not saved, and lost if you close: " + string.Join(", ", lost) + "." : "";
-            if (mapToo && (moduleEdit == null || ModuleProblem() == null)) text += (text.Length > 0 ? "\n\n" : "") + (moduleEdit != null ? "The cave module you are editing is saved for you." : mapTabs.Count > 1 ? "The open maps with unsaved changes are kept: the editor opens every tab again next time." : map.Name + " is not saved. The editor keeps a copy and opens it again next time.");
+            if (mapToo && (moduleEdit == null || ModuleProblem() == null))
+            {
+                string maps = text.Length > 0 ? "\n\n" : "";
+                if (moduleEdit != null) maps += "The cave module you are editing is saved for you.";
+                else if (mapTabs.Count > 1 || dirtyTabs.Count > 1)
+                    maps += "Open maps with unsaved changes (" + dirtyTabs.Count + "): " + string.Join(", ", dirtyTabs.ToArray())
+                        + ". They are kept: the editor opens every tab again next time.";
+                else maps += map.Name + " is not saved. The editor keeps a copy and opens it again next time.";
+                text += maps;
+            }
             ShowConfirm("Close S.H.E.L.T.E.R.?", text, CloseProgram);
         }
 

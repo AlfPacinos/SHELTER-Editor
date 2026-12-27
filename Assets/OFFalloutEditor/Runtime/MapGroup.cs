@@ -41,6 +41,21 @@ namespace OFFalloutEditor
             return group;
         }
 
+        /// <summary>The picked objects alone, with the blockers that belong to them. No floor, roof or script areas.</summary>
+        public static MapGroup OfObjects(FalloutMap map, int level, IEnumerable<MapObject> picked, ProtoDatabase db, GameArt art)
+        {
+            var group = new MapGroup { Level = level };
+            if (!map.HasElevation(level)) return group;
+            var mine = new HashSet<MapObject>(picked.Where(o => o != null && map.Objects[level].Contains(o)));
+            foreach (MapObject o in mine)
+                if (o.Tile >= 0) group.Squares.Add(HexShift.SquareOf(o.Tile));
+            if (group.Squares.Count == 0) return group;
+            FitBlockers(map.Objects[level], mine, group.Squares, db, art);
+            group.Objects.AddRange(map.Objects[level].Where(mine.Contains));
+            group.FindMiddle();
+            return group;
+        }
+
         private static void FitBlockers(List<MapObject> all, HashSet<MapObject> mine, HashSet<int> squares, ProtoDatabase db, GameArt art)
         {
             if (db == null || art == null || mine.Count == 0 || mine.Count == all.Count) return;

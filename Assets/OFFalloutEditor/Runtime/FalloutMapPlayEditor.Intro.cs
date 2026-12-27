@@ -91,19 +91,12 @@ namespace OFFalloutEditor
                 if (IntroButton("Recent: " + Path.GetFileName(path), "Recent:Open", false)) { introOpen = false; OpenOrShow(path); }
             }
             if (IntroButton("Tutorial", "Tutorial", false)) OpenTutorial();
-            if (IntroButton("New map", "New", !dirty && lastMapPath.Length == 0)) { introOpen = false; CreateMap(newMapGame); OfferGround(); }
-            if (IntroButton("Open a map file...", "Open Map...", false)) OpenMapDialog();
-            GUI.enabled = gameFs != null;
-            if (IntroButton("Open one of the game's maps...", "Open from Game...", false)) { introOpen = false; showGameMapPicker = false; OpenGameMaps(); }
-            if (IntroButton("New encounter map...", "Encounter planner...", false)) { introOpen = false; OpenEncounterPlanner(); }
-            if (IntroButton("Start a new mod...", "Start new mod...", false)) OpenMods();
-            if (IntroButton("World map", "World Map", false)) { introOpen = false; OpenWorldMapEditor(); }
-            GUI.enabled = true;
-            if (IntroButton("Cache...", "Cache...", false)) { introOpen = false; OpenCache(); }
+            if (IntroButton("Start a new project...", "Start new project...", !dirty && lastMapPath.Length == 0)) OpenProjects();
+            if (IntroButton("Open project...", "Open project...", false)) OpenProjects();
             if (IntroButton("Options...", "Options...", false)) { introOpen = false; OpenOptions(true); }
             if (IntroButton("Report a problem...", "Report a problem...", false)) AskErrorReport();
             if (IntroButton("How to use the editor", "Help (F1)", false)) { introOpen = false; OpenHelp(null); }
-            if (IntroButton("What's new...", "What's new...", false)) { introOpen = false; OpenWhatsNew(true); }
+            if (IntroButton("What's new...", "What's new...", false)) { introOpen = false; OpenWhatsNew(); }
             DrawKeptWork();
 
             GUILayout.FlexibleSpace();

@@ -35,7 +35,8 @@ namespace OFFalloutEditor
             if (newLightInt != selectedObject.LightIntensity) { selectedObject.LightIntensity = newLightInt; MarkDirtyAs("Object setting"); }
 
             GUILayout.Space(6);
-            Section("Type data");
+            if (Section("object.typedata", "Type data"))
+            {
             DrawLinkInspector(selectedObject);
             if (selectedObject.Data != null)
             {
@@ -52,8 +53,10 @@ namespace OFFalloutEditor
                 if (labels.Contains("Destination built tile")) Mini("Hex -1: leads nowhere yet. Map 0 (stairs: -1): a place on this map.");
             }
 
+            }
             GUILayout.Space(6);
-            Section("Script");
+            if (Section("object.script", "Script"))
+            {
             scriptIndexInput = TextField("scripts.lst line (-1 = none)", scriptIndexInput);
             if (selectedObject.ScriptIndex >= 0 && protos != null)
             {
@@ -79,10 +82,12 @@ namespace OFFalloutEditor
             DrawUsesButton(selectedObject);
             DrawDayButton(selectedObject);
 
+            }
             GUILayout.Space(6);
             bool holder = InventorySorter.CanHold(selectedObject, protos);
             bool isStorage = InventorySorter.IsStorage(selectedObject, protos);
-            Section((isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id);
+            if (Section("object.inventory", (isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id))
+            {
             if (holder) Mini(InventoryTotals(selectedObject));
             if (holder && GUILayout.Button(Tip("Contents..."))) { OpenContents(new Vector2(40f, 40f)); GUIUtility.ExitGUI(); }
             List<MapObject> storageTargets = map.AllTopLevelObjects()
@@ -180,6 +185,7 @@ namespace OFFalloutEditor
                 Wrap("Pick an item in the palette below to add it to this object.");
             }
 
+            }
             if (GUILayout.Button(Tip("Delete selected object"))) DeleteSelectedObject();
         }
 

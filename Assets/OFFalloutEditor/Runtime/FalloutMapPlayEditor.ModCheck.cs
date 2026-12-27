@@ -32,7 +32,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The scripts changed, so what was read of them is old.</summary>
-        private void ForgetQuestPaths() { questPaths = null; questPathsRun = null; }
+        private void ForgetQuestPaths() { questPaths = null; questPathsRun = null; dialogueIndexByName = null; }
 
         private void StepRun(ref IEnumerator<string> run, ref string step)
         {
@@ -114,30 +114,6 @@ namespace OFFalloutEditor
             }
             if (map != null && string.Equals(MapNaming.Normalize(map.Name), f.Where, StringComparison.OrdinalIgnoreCase)) { Go(); return; }
             ConfirmDiscardThen(() => { FalloutMap before = map; OpenFromGame(f.Where); if (map != before) Go(); });
-        }
-
-        /// <summary>In the quest editor: who moves the quest forward, who asks for it, and what cannot happen.</summary>
-        private void DrawQuestPath(Quest q)
-        {
-            GUILayout.Space(8);
-            Bold("Who uses this quest");
-            StepRun(ref questPathsRun, ref questPathsStep);
-            if (questPaths == null || !questPaths.Done)
-            {
-                if (questPathsRun != null) { Mini(questPathsStep); return; }
-                Mini("Reads every script of the game once, which takes a few seconds.");
-                if (GUILayout.Button(Tip("Find who uses it"))) { questPaths = new QuestPaths(gameFs); questPathsRun = questPaths.Run(); GUIUtility.ExitGUI(); }
-                return;
-            }
-            QuestPaths.Report r = questPaths.Of(q, q.Gvar >= 0 && q.Gvar < gameNames.GlobalStarts.Count ? gameNames.GlobalStarts[q.Gvar] : 0);
-            foreach (string p in r.Problems) Warn(p);
-            foreach (var s in r.SetBy)
-            {
-                string stage = s.stage == null ? "Worked out while it runs" : "Stage " + s.stage + (s.stage == q.Completed ? " (done)" : s.stage == q.Display ? " (shown)" : "");
-                GUILayout.Label(stage + ": set by " + s.scripts, wrapStyle);
-            }
-            if (r.AskedBy.Length > 0) GUILayout.Label("Looked at by " + r.AskedBy, wrapStyle);
-            Mini("To open one of these, use Open from game... in the dialogue designer. Changes that are not exported yet are not in here.");
         }
     }
 }

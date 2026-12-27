@@ -68,6 +68,60 @@ namespace OFFalloutEditor
             return gone.Count;
         }
 
+        /// <summary>True when a real object stands on this hex; blockers alone do not count.</summary>
+        private bool Occupied(int elevation, int tile)
+        {
+            return map.Objects[elevation].Any(o => o.Tile == tile && !BuildingTemplate.IsBlocker(protos, o.Pid));
+        }
+
+        private int FindFreeTileNear(int start, int elevation = -1)
+        {
+            if (elevation < 0) elevation = activeElevation;
+            if (start < 0 || start >= MapConstants.HexCount) start = map.EnteringTile;
+            if (!Occupied(elevation, start)) return start;
+            int sx = start % MapConstants.HexWidth, sy = start / MapConstants.HexWidth;
+            for (int r = 1; r <= 8; r++)
+            {
+                for (int dy = -r; dy <= r; dy++)
+                {
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
+                        int x = sx + dx, y = sy + dy;
+                        if (x < 0 || x >= MapConstants.HexWidth || y < 0 || y >= MapConstants.HexHeight) continue;
+                        int t = y * MapConstants.HexWidth + x;
+                        if (!Occupied(elevation, t)) return t;
+                    }
+                }
+            }
+            return start;
+        }
+
+        private void DuplicateSelectedObject()
+        {
+            if (map == null) return;
+            var source = selectedObjects.Count > 0 ? selectedObjects.ToList() : (selectedObject != null ? new List<MapObject> { selectedObject } : null);
+            if (source == null || source.Count == 0) return;
+            var made = new List<MapObject>();
+            foreach (MapObject o in source)
+            {
+                if (!map.HasElevation(o.Elevation)) map.EnsureElevation(o.Elevation);
+                MapObject c = o.Clone();
+                c.Id = map.AllocateObjectId();
+                c.Elevation = o.Elevation;
+                c.Tile = FindFreeTileNear(o.Tile, o.Elevation);
+                map.Objects[c.Elevation].Add(c);
+                made.Add(c);
+            }
+            selectedObjects.Clear();
+            selectedObjects.AddRange(made);
+            selectedObject = made.Count > 0 ? made[made.Count - 1] : null;
+            if (selectedObject != null) scriptIndexInput = selectedObject.ScriptIndex.ToString();
+            MarkDirtyAs("Place object");
+            statusMessage = "Duplicated " + made.Count + " object(s).";
+            canvasDirty = true;
+        }
+
         private void PlaceObjectAt(int tile)
         {
             if (selectedProto == null)
@@ -85,6 +139,7 @@ namespace OFFalloutEditor
             }
             try
             {
+                if (Occupied(activeElevation, tile)) tile = FindFreeTileNear(tile);
                 MapObject obj = MapObjectFactory.CreateFromProto(map, selectedProto, tile, activeElevation, placeRotation, true);
                 int cleared = BuildingTemplate.IsDoor(protos, obj.Pid) ? ClearDoorway(tile) : 0;
                 map.Objects[activeElevation].Add(obj);

@@ -31,6 +31,22 @@ namespace OFFalloutEditor
             ["Report a problem..."] = "Save a small text file with the version, open maps, mods and the last errors, to a folder you choose.",
             ["Recent:Open"] = "Open this recent map file again in a new tab.",
             ["Cache"] = "Prototype and learned map data cache files kept by the editor.",
+            ["Find object"] = "Type part of a name, id or hex to filter the object list on this elevation.",
+            ["Object type"] = "Show only one kind of object in the list on this elevation.",
+            ["Add current game folder"] = "Add the open game folder to the source list.",
+            ["Save sources and reload"] = "Save the source list in the project folder and load the project again.",
+            ["Show source conflicts"] = "List the files that more than one source provides. The first source wins.",
+            ["Show map sources"] = "List every map and the source it is read from.",
+            ["Health check"] = "Check the project's sources for missing folders, disabled sources and conflicts.",
+            ["Export reports"] = "Write the conflict and map source reports to the project folder.",
+            ["Import into project"] = "Copy a quest or dialogue file from a source into the project folder.",
+            ["Save source list as template"] = "Save the source list under the template name for new projects.",
+            ["Enable all"] = "Turn every source on.",
+            ["Disable all"] = "Turn every source off.",
+            ["Remove disabled"] = "Take every source that is off out of the list.",
+            ["Undo remove"] = "Put the last removed source back in the list.",
+            ["Top"] = "Move this source to the top of the list.",
+            ["Bottom"] = "Move this source to the bottom of the list.",
         };
     }
 }

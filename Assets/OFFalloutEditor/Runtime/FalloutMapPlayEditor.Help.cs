@@ -63,6 +63,7 @@ namespace OFFalloutEditor
             if (tutorialOpen) return "tutorial";
             if (introOpen) return "start";
             if (modsOpen) return "mods";
+            if (editorsOpen) return "editors";
             if (fixboyOpen) return "fixboy";
             if (usesOpen && map != null) return "useitem";
             if (dayOpen) return "critterday";
@@ -109,7 +110,7 @@ namespace OFFalloutEditor
                 case SideTab.Objects: return selectedObject != null ? "select" : "place";
                 case SideTab.Variables: return "scripts";
                 case SideTab.Check: return "check";
-                case SideTab.Dialogue: return "dialogue";
+                case SideTab.Story: return "dialogue";
                 case SideTab.Build: return "paint";
                 default: return "screen";
             }
@@ -140,11 +141,11 @@ namespace OFFalloutEditor
             EnsureHelpStyles();
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("< Back to the map"))) helpOpen = false;
+            if (GUILayout.Button(Tip("< Back to map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen
                 && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
-            if (modExportOpen || modCheckOpen || modsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
+            if (modExportOpen || modCheckOpen || modsOpen || editorsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
                 || whatsNewOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();

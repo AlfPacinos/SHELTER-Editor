@@ -14,20 +14,28 @@ namespace OFFalloutEditor
         public List<string> ListDialogueNames()
         {
             var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string dir in looseDirs)
+            const string folder = "text/english/dialog/";
+            foreach (var source in sources)
             {
-                string dialogDir = System.IO.Path.Combine(dir, "text", "english", "dialog");
-                if (!Directory.Exists(dialogDir)) continue;
-                foreach (string file in Directory.GetFiles(dialogDir, "*.msg")) set.Add(System.IO.Path.GetFileName(file).ToUpperInvariant());
-            }
-            foreach (var archive in archives)
-            {
-                foreach (string key in archive.Keys)
+                if (ProjectOnly(folder + "x.msg") && !IsProjectSource(source)) continue;
+                if (!SourceAllows(source, folder + "x.msg")) continue;
+                var loose = source as LooseSource;
+                if (loose != null)
                 {
-                    if (!key.StartsWith("text/english/dialog/")) continue;
-                    string rest = key.Substring("text/english/dialog/".Length);
+                    string dialogDir = System.IO.Path.Combine(loose.Dir, "text", "english", "dialog");
+                    if (!Directory.Exists(dialogDir)) continue;
+                    foreach (string file in Directory.GetFiles(dialogDir, "*.msg")) set.Add(System.IO.Path.GetFileName(file).ToUpperInvariant());
+                    continue;
+                }
+                var archive = source as ArchiveSource;
+                if (archive == null) continue;
+                foreach (string key in archive.Archive.Keys)
+                {
+                    string rel = (key ?? "").Replace('\\', '/').TrimStart('/');
+                    if (!rel.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) continue;
+                    string rest = rel.Substring(folder.Length);
                     if (rest.Contains('/')) continue;
-                    if (rest.EndsWith(".msg")) set.Add(System.IO.Path.GetFileName(rest).ToUpperInvariant());
+                    if (rest.EndsWith(".msg", StringComparison.OrdinalIgnoreCase)) set.Add(System.IO.Path.GetFileName(rest).ToUpperInvariant());
                 }
             }
             return set.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
@@ -106,23 +114,23 @@ namespace OFFalloutEditor
             return System.IO.Path.GetFullPath(System.IO.Path.Combine(baseDir, cleaned.Replace('/', System.IO.Path.DirectorySeparatorChar)));
         }
 
-        private void AddLooseDir(string dir)
+        private void AddLooseDir(string dir, string filter = null)
         {
             if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
             string fullDir = System.IO.Path.GetFullPath(dir).TrimEnd('\\', '/');
             if (!looseDirKeys.Add(fullDir)) return;
             looseDirs.Add(fullDir);
-            sources.Add(new LooseSource(fullDir));
+            sources.Add(new LooseSource(fullDir, filter));
         }
 
-        private void AddArchive(string path, string label)
+        private void AddArchive(string path, string label, string filter = null)
         {
             if (string.IsNullOrEmpty(path) || !FolderArchive.IsArchive(path)) return;
             try
             {
                 IArchive archive = Directory.Exists(path) ? new FolderArchive(path) : Dat1Archive.HasDat1Header(path) ? (IArchive)new Dat1Archive(path) : new DatArchive(path);
                 archives.Add(archive);
-                sources.Add(new ArchiveSource(archive, path));
+                sources.Add(new ArchiveSource(archive, path, filter));
                 if (label != null) ModNames.Add(label);
                 else baseArchiveNames.Add(System.IO.Path.GetFileName(path));
             }
@@ -139,16 +147,19 @@ namespace OFFalloutEditor
         public bool HasCritters { get; private set; }
 
         /// <summary>A main archive under the name the game's settings give it, else under its usual name.</summary>
-        private void AddBase(string root, Dictionary<string, string> cfg, string key, string usual)
+        private void AddBase(string root, Dictionary<string, string> cfg, string key, string usual, bool setFlags, string filter = null)
         {
             string path = ResolvePath(root, CfgValue(cfg, key, usual));
             if (!FolderArchive.IsArchive(path)) path = System.IO.Path.Combine(root, usual);
-            if (key == "master_dat") HasMaster = FolderArchive.IsArchive(path);
-            else if (key == "critter_dat") HasCritters = FolderArchive.IsArchive(path);
-            AddArchive(path, null);
+            if (setFlags)
+            {
+                if (key == "master_dat") HasMaster = FolderArchive.IsArchive(path);
+                else if (key == "critter_dat") HasCritters = FolderArchive.IsArchive(path);
+            }
+            AddArchive(path, null, filter);
         }
 
-        private void AddModEntry(string root, string entry, bool fromModsFolder, string label)
+        private void AddModEntry(string root, string entry, bool fromModsFolder, string label, string filter = null)
         {
             string[] bases = fromModsFolder
                 ? new[] { System.IO.Path.Combine(root, "mods"), root }
@@ -158,13 +169,13 @@ namespace OFFalloutEditor
                 string path = ResolvePath(baseDir, entry);
                 if (Directory.Exists(path))
                 {
-                    AddLooseDir(path);
+                    AddLooseDir(path, filter);
                     if (label != null) ModNames.Add(label + "/");
                     return;
                 }
                 if (!File.Exists(path)) continue;
                 if (!System.IO.Path.GetExtension(path).Equals(".dat", StringComparison.OrdinalIgnoreCase)) continue;
-                AddArchive(path, label);
+                AddArchive(path, label, filter);
                 return;
             }
         }
@@ -208,6 +219,64 @@ namespace OFFalloutEditor
         {
             string value;
             return cfg.TryGetValue(key, out value) && !string.IsNullOrEmpty(value) ? value : fallback;
+        }
+
+        internal void AddGameInstall(string root, bool primary, string sourceFilter = null)
+        {
+            if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) return;
+            Dictionary<string, string> cfg = IniValues(GameConfigPath(root), "system");
+            AddLooseDir(ResolvePath(root, CfgValue(cfg, "master_patches", "data")), sourceFilter);
+            AddLooseDir(ResolvePath(root, CfgValue(cfg, "critter_patches", "data")), sourceFilter);
+            AddLooseDir(System.IO.Path.Combine(root, "data"), sourceFilter);
+
+            var modEntries = new List<string>();
+            modEntries.AddRange(ModOrder.Entries(root));
+            for (int i = modEntries.Count - 1; i >= 0; i--) AddModEntry(root, modEntries[i], true, modEntries[i], sourceFilter);
+
+            Dictionary<string, string> extra = IniValues(System.IO.Path.Combine(root, "ddraw.ini"), "ExtraPatches");
+            var patchFiles = new List<KeyValuePair<int, string>>();
+            foreach (var pair in extra)
+            {
+                int index;
+                if (!pair.Key.StartsWith("PatchFile", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!int.TryParse(pair.Key.Substring(9), out index)) continue;
+                string value = CleanListLine(pair.Value);
+                if (value.Length > 0) patchFiles.Add(new KeyValuePair<int, string>(index, value));
+            }
+            patchFiles.Sort((a, b) => b.Key.CompareTo(a.Key));
+            foreach (var pair in patchFiles) AddModEntry(root, pair.Value, false, null, sourceFilter);
+
+            var patchDats = new List<string>();
+            try { foreach (string path in Directory.GetFiles(root, "patch*.dat")) patchDats.Add(System.IO.Path.GetFileName(path)); } catch (Exception) { }
+            patchDats = patchDats.Where(name => name.Length == 12 && name.StartsWith("patch", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase) && IsDigits(name.Substring(5, 3))).ToList();
+            patchDats.Sort((a, b) => b.CompareTo(a));
+            foreach (string name in patchDats) AddArchive(System.IO.Path.Combine(root, name), null, sourceFilter);
+
+            AddArchive(System.IO.Path.Combine(root, "sfall.dat"), null, sourceFilter);
+            AddBase(root, cfg, "critter_dat", "critter.dat", primary, sourceFilter);
+            string f2ResPatches = CfgValue(IniValues(System.IO.Path.Combine(root, "f2_res.ini"), "MAIN"), "f2_res_patches", "");
+            if (f2ResPatches.Length > 0) AddModEntry(root, f2ResPatches, false, null, sourceFilter);
+            string f2ResDat = CfgValue(cfg, "f2_res_dat", "");
+            if (f2ResDat.Length > 0) AddModEntry(root, f2ResDat, false, null, sourceFilter);
+            AddBase(root, cfg, "master_dat", "master.dat", primary, sourceFilter);
+
+            if (primary)
+            {
+                IsFallout1 = archives.Any(a => a is Dat1Archive) || (archives.Any(a => a is FolderArchive) && !FileExists("data/maps.txt"));
+            }
+
+            AddLooseDir(root, sourceFilter);
+        }
+
+        private bool IsProjectLooseDir(string dir)
+        {
+            return IsUnderGameRoot(dir);
+        }
+
+        public static bool IsFallout1Source(string folder)
+        {
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return true;
+            return Dat1Archive.HasDat1Header(Path.Combine(folder, "master.dat"));
         }
 
         public void Dispose()

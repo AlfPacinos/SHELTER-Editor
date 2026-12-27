@@ -20,7 +20,7 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("< Back to the map"))) { cacheOpen = false; GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("< Back"))) { cacheOpen = false; GUIUtility.ExitGUI(); }
             Divider();
             GUILayout.Label("Cache", accentStyle);
             GUILayout.FlexibleSpace();

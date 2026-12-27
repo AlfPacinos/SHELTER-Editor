@@ -36,7 +36,7 @@ namespace OFFalloutEditor
             var flags = BindingFlags.NonPublic | BindingFlags.Instance;
             var vfs = (GameFileSystem)Activator.CreateInstance(typeof(GameFileSystem), true);
             MethodInfo add = typeof(GameFileSystem).GetMethod("AddArchive", flags);
-            foreach (string dat in new[] { "critter.dat", "master.dat" }) add.Invoke(vfs, new object[] { Path.Combine(root, dat), null });
+            foreach (string dat in new[] { "critter.dat", "master.dat" }) add.Invoke(vfs, new object[] { Path.Combine(root, dat), null, null });
             return vfs;
         }
 

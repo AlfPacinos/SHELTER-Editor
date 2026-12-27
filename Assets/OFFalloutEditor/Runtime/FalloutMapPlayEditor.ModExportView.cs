@@ -12,6 +12,29 @@ namespace OFFalloutEditor
         private string modSearch = "";
         /// <summary>Groups the user opened or closed.</summary>
         private readonly Dictionary<ModKind, bool> modFolded = new Dictionary<ModKind, bool>();
+        /// <summary>Saved open/closed state of mod groups, loaded from PlayerPrefs.</summary>
+        private readonly Dictionary<ModKind, bool> modFoldedPersisted = new Dictionary<ModKind, bool>();
+
+        private void LoadModFolded()
+        {
+            modFoldedPersisted.Clear();
+            string saved = PlayerPrefs.GetString(PrefModFolded, "");
+            if (string.IsNullOrEmpty(saved)) return;
+            foreach (string line in saved.Split('\n'))
+            {
+                string[] parts = line.Split('=');
+                if (parts.Length != 2) continue;
+                if (Enum.TryParse(parts[0], out ModKind k)) modFoldedPersisted[k] = parts[1] == "1";
+            }
+        }
+
+        private void SaveModFolded()
+        {
+            var lines = new List<string>();
+            foreach (var kv in modFolded) lines.Add(kv.Key + "=" + (kv.Value ? "1" : "0"));
+            PlayerPrefs.SetString(PrefModFolded, string.Join("\n", lines));
+            PlayerPrefs.Save();
+        }
 
         private void DrawModExport()
         {
@@ -111,10 +134,15 @@ namespace OFFalloutEditor
             {
                 List<ModFile> all = group.ToList(), shown = all.Where(f => s.Length == 0 || f.Rel.Contains(s) || f.Mod.ToLowerInvariant().Contains(s)).ToList();
                 if (shown.Count == 0) continue;
-                if (!modFolded.TryGetValue(group.Key, out bool folded)) folded = group.Key == ModKind.OtherMod || group.Key == ModKind.Other && all.Count > 10;
+                if (!modFolded.TryGetValue(group.Key, out bool folded))
+                {
+                    if (modFoldedPersisted.TryGetValue(group.Key, out bool saved)) folded = saved;
+                    else folded = group.Key == ModKind.OtherMod || group.Key == ModKind.Other && all.Count > 10;
+                    modFolded[group.Key] = folded;
+                }
                 GUILayout.Space(6);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(Tip(folded ? "+" : "-", "Mod group"), GUILayout.Width(26))) { modFolded[group.Key] = !folded; GUIUtility.ExitGUI(); }
+                if (GUILayout.Button(Tip(folded ? "▶ " : "▼ ", "Mod group"), GUILayout.Width(26))) { modFolded[group.Key] = !folded; SaveModFolded(); GUIUtility.ExitGUI(); }
                 GUILayout.Label(ModFile.KindNames[(int)group.Key] + ": " + all.Count(f => f.On) + " of " + all.Count, accentStyle);
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button(Tip("All", "Mod all"), GUILayout.Width(44))) { foreach (ModFile f in shown) TickModFile(f, true); GUIUtility.ExitGUI(); }

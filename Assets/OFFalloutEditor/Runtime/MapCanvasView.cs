@@ -46,8 +46,30 @@ namespace OFFalloutEditor
 
         public int LastSpriteCount { get; private set; }
 
+        public float BoundsMinX { get { return boundsMinX; } }
+        public float BoundsMaxX { get { return boundsMaxX; } }
+        public float BoundsMinY { get { return boundsMinY; } }
+        public float BoundsMaxY { get { return boundsMaxY; } }
+
         public Texture2D Texture { get { return texture; } }
         public bool NeedsRedraw { get { return dirty || fitPending || texture == null; } }
+
+        public void PanToCenter(float wx, float wy, Rect canvasRect)
+        {
+            EnsureRect(canvasRect);
+            Pan = new Vector2(texW * 0.5f - (wx - WorldCenterX) * Zoom, texH * 0.5f - (wy - WorldCenterY) * Zoom);
+            dirty = true;
+        }
+
+        public Vector2 GuiToWorld(Rect canvasRect, float gx, float gy)
+        {
+            EnsureRect(canvasRect);
+            float px = (gx - canvasRect.x) * texW / Mathf.Max(1f, canvasRect.width);
+            float py = (gy - canvasRect.y) * texH / Mathf.Max(1f, canvasRect.height);
+            float wx = (px - (texW * 0.5f + Pan.x)) / Zoom + WorldCenterX;
+            float wy = (py - (texH * 0.5f + Pan.y)) / Zoom + WorldCenterY;
+            return new Vector2(wx, wy);
+        }
 
         /// <summary>Puts a hex in the middle of the view at the current zoom.</summary>
         public void CenterOnHex(int tile)

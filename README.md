@@ -31,7 +31,11 @@ Windows: get **SHELTER-0.7-windows.zip** from the [releases page](https://github
 - **What's new...**: read inside the editor what each version brought.
 - **Report conflicts**: lists the files that more than one of your mods changes.
 - **Report a problem...**: saves a small text file with the version, the open maps, your mods and the last errors. The folders of your computer are left out.
-- **Cache...**: shows what the editor keeps on disk to start faster, and clears it with one click.
+- **Object list** in the Objects tab: search and filter the objects on the active elevation, and click a row to select the object and move the map to it.
+- **Map tabs**: right click also closes a tab, and the quit question lists all open maps with unsaved changes. **Save all** lists the files it writes before it saves.
+- **Map bar**: labeled View and Tools groups, a **Map bar** button that folds the bar away on small screens, and shortcuts **Ctrl+Shift+R** for Ruler and **Ctrl+Shift+P** for Copy properties.
+- **World map**: double-click a location to open its first map.
+- **Open cache...** (under Options): shows what the editor keeps on disk to start faster, and clears it with one click.
 
 **Improved and fixed**
 - **Backups**: the first old file always stays as `.bak`, and now the four newest after it are kept too.
@@ -50,15 +54,15 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: continue your last map, make a new one, open a file or one of the game's maps, or choose the game folder. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 16 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
-- **UI size**: make all text, buttons and panels up to 160% bigger. The map itself stays sharp. (5.1)
+- **Tutorial**: learn the editor in 17 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **UI size**: slider and -/+ buttons make all text, buttons and panels from 100% to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
 - **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (7.0)
 - **Options...**: the size of the text, the start screen, the game folder and a list of all keys, on one screen. (7.0)
 - **What's new...**: read inside the editor what each published version brought. It is loaded from GitHub only when you open it. (7.0)
 - **Recover unsaved work**: a copy that could not be opened after a crash waits on the start screen, and opens beside your other maps. (7.0)
 - **Report a problem...**: save a small text file with the version, the open maps, the mods, the screen and the last errors, for when something goes wrong. The folders of your computer are left out. (7.0)
-- **Cache...**: see the files the editor keeps to start faster, how large they are, and clear them. Maps and mods do not change. (7.0)
+- **Open cache...** (under Options): see the files the editor keeps to start faster, how large they are, and clear them. Maps and mods do not change. (7.0)
 
 ### Game data and mods
 - **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes and what the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) are kept in a cache file, so the next start has them ready. (6.7)
@@ -238,7 +242,7 @@ A storage container is a normal Fallout container prototype with its own script 
 
 ## Make a dialogue
 
-1. Open the **Dialogue** tab in the side panel.
+1. Open the **Story** tab in the side panel and click **Open story editor**.
 2. Click a dialogue name from the game data to edit it, or click **New dialogue**.
 3. Each line has a message ID, a sound ID (usually empty) and text. Scripts show a line by its message ID.
 4. Click **Save to game folder** to write `data\text\english\dialog\<NAME>.MSG`. The game reads this loose file before `master.dat`. **Save As...** writes the file to any folder.
@@ -287,4 +291,4 @@ The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEdi
 - The self test also passes with the Fallout 1 game folder. Fallout 1 DAT1 archives load 2684 prototypes, 960 scripts, 1621 tile names, 621 dialogue names, 77 storage container prototypes and 72 map names with 0 missing prototypes. It reads a real Fallout 1 dialogue file (`ABEL.MSG`), and all 72 Fallout 1 maps (version 19) parse, rewrite with all their data, are byte-stable after the first rewrite, and validate with no errors. It finds `falloutw.exe` and confirms that it is not used for **Test in Game**.
 - **Test in Game** for Fallout 1 was tested for the files it writes and puts back, not in the Fallout 1 engine.
 - A GUI test (`FalloutMapGuiTest`, see the manual, section 16) passes in the Unity 6000.6.12f1 editor with the Fallout 2 folder: in Play mode the editor starts, loads the game data, opens the map, paints and undoes, and keeps a copy of the unsaved map when Play mode stops.
-- The GUI test sends events to the window; it does not press real keys. The Delete key, the Dialogue tab and Test in Game were not tried in the GUI test. A map made with 0.6.2 (street, house, doors, ladder, cave, dialogue) was loaded and walked through by a script in Fallout 2 CE, also from an exported mod. It was not played by hand, and not tried in the original engine.
+- The GUI test sends events to the window; it does not press real keys. The Delete key, the Story tab and Test in Game were not tried in the GUI test. A map made with 0.6.2 (street, house, doors, ladder, cave, dialogue) was loaded and walked through by a script in Fallout 2 CE, also from an exported mod. It was not played by hand, and not tried in the original engine.

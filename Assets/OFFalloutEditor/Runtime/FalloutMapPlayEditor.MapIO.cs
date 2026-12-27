@@ -166,6 +166,7 @@ namespace OFFalloutEditor
                 vfs = null;
                 protos = db;
                 thumbs.Clear();
+                ClearMapPreview();
                 ResetBuildingStyles();
                 protoPickKey = null;
                 blockerProtoSearched = false;

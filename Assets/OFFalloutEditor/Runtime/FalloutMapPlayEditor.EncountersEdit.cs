@@ -10,7 +10,6 @@ namespace OFFalloutEditor
         private static readonly string[] MeetDoes = { "Do nothing", "Attack the player", "Fight another group" };
         private EncounterBook.Table editTable;
         private EncounterBook.Group editGroup;
-        private string encounterFind = "";
         private int openLine = -1;
 
         private void DrawTable()

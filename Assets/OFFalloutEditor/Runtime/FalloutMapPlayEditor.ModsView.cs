@@ -16,6 +16,7 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back"))) { modsOpen = false; GUIUtility.ExitGUI(); }
             Divider();
+            if (GUILayout.Button(Tip("Check my mod..."))) { modsOpen = false; OpenModCheck(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Export as a mod..."))) { modsOpen = false; OpenModExport(); GUIUtility.ExitGUI(); }
             GUILayout.FlexibleSpace();
             OneLine(OpenMod == null ? "No mod is open" : "Open: " + OpenMod, accentStyle);

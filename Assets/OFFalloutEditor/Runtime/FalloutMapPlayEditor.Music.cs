@@ -17,6 +17,7 @@ namespace OFFalloutEditor
 
         private void LoadMapMusic()
         {
+            StopMusicPreview();
             mapMusicFor = gameFs;
             mapMusic = MapMusic.Load(gameFs);
             if (mapMusic == null) return;
@@ -33,6 +34,7 @@ namespace OFFalloutEditor
             if (gameFs == null) { Mini("Load the game folder to choose the music of this map."); return; }
             if (map.Game != FalloutGame.Fallout2 || gameFs.IsFallout1) { Mini("Only for Fallout 2. Fallout 1 has its music fixed inside the program."); return; }
             if (mapMusicFor != gameFs) LoadMapMusic();
+            if (!string.IsNullOrEmpty(musicPreviewMap) && (map == null || musicPreviewMap != map.Name)) StopMusicPreview();
             if (mapMusic == null) { Mini("This game has no data\\maps.txt, where the game keeps the music of its maps."); return; }
             string now = mapMusic.Of(map.Name).ToLowerInvariant();
             var names = musicNames.Contains(now) ? musicNames : musicNames.Concat(new[] { now }).ToList();
@@ -41,6 +43,42 @@ namespace OFFalloutEditor
             Mini(mapMusic.IndexOf(map.Name) < 0
                 ? map.Name + " is not in the game's list of maps yet, so it plays no music. Pick one and the editor adds it to the list."
                 : "Saved in the game's data\\maps.txt as soon as you pick it, not in the map file. For your own music, put an .acm file in the game's sound\\music folder.");
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Tip("Preview"))) { PreviewMusic(names.Count > 0 ? names[Mathf.Clamp(picked, 0, names.Count - 1)] : ""); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Stop"))) { StopMusicPreview(); GUIUtility.ExitGUI(); }
+            GUILayout.EndHorizontal();
+            if (!string.IsNullOrEmpty(musicPreviewStatus)) Mini(musicPreviewStatus);
+            if (GUILayout.Button(Tip("Add music file...")))
+            {
+                pickerExt = ".ACM";
+                StartPicker(PickerMode.OpenFile, "Add a music file (.acm)", DefaultMapDir(), "", AddMusicFile);
+                GUIUtility.ExitGUI();
+            }
+        }
+
+        private void AddMusicFile(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+            if (!path.EndsWith(".acm", StringComparison.OrdinalIgnoreCase)) { ShowMessage("Not a music file", "Only .acm files can be added."); return; }
+            // Pick the first existing music folder, or create data\sound\music.
+            string target = null;
+            foreach (string full in MapMusic.Folders(gameFs.GameRoot))
+            {
+                if (Directory.Exists(full)) { target = full; break; }
+            }
+            if (target == null)
+            {
+                target = Path.Combine(gameFs.GameRoot, "data", "sound", "music");
+                try { Directory.CreateDirectory(target); } catch (Exception ex) { ShowMessage("Could not create folder", ex.Message); return; }
+            }
+            try
+            {
+                string dest = Path.Combine(target, Path.GetFileName(path));
+                if (!File.Exists(dest)) File.Copy(path, dest);
+                LoadMapMusic();
+                statusMessage = "Added music: " + Path.GetFileNameWithoutExtension(path);
+            }
+            catch (Exception ex) { ShowMessage("Could not add music", ex.Message); }
         }
 
         private void PickMapMusic(string music)

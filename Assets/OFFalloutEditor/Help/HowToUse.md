@@ -23,7 +23,7 @@ The editor opens with a start screen. It shows the version and the usual first s
 - **Back to** your map: shows when the editor brought back a map you had not saved.
 - **Continue**: open the map file you worked on last. It shows only when there is one.
 - **Tutorial**: learn the editor in short lessons.
-- **New map**, **Open a map file...** and **Open one of the game's maps...**: the same as **New**, **Open Map...** and **Open from Game...** in the top bar.
+- **Start a new project...** and **Open project...**: start a new project, or open one of your projects. A project has its own folder and can read assets from more than one source game folder.
 - **World map**: change the places on the world map.
 - **Choose the Fallout folder...**: shows while there is no game folder yet.
 - **Options...** and **What's new...**: settings, and what each version brought.
@@ -34,14 +34,14 @@ The editor opens with a start screen. It shows the version and the usual first s
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
 ## Tutorial {tutorial}
-Learn the editor in 16 short lessons. You work with the real editor, so what you make is yours to keep.
+Learn the editor in 17 short lessons. You work with the real editor, so what you make is yours to keep.
 1. Click **Tutorial** on the start screen, or press **F1** and click **Tutorial**.
 2. Click **Start** beside a lesson. The next one for you is lit up.
 3. A strip at the bottom says what the step is for and lists every click in order. The names of buttons, tabs and fields are in colour. **Show me** opens the tool or screen for it; you do the step yourself.
 4. When a step is done, the next one comes by itself. Steps that only explain something have **Next**.
-5. The **checklist** at the top right shows all steps of the lesson and ticks them off. Click a step to go to it. Drag its title to move the list, and click **-** to fold it.
+5. The **checklist** at the top right shows all steps of the lesson and ticks them off. Click a step to go to it. Drag its title to move the list, and click **▼** to fold it or **▶** to open it again.
 
-**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write one, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod; handy tools, such as history, move checks, replace, cache and error reports.
+**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write one, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod; total conversion project; handy tools, such as history, move checks, replace, cache and error reports.
 
 - A house, door, person, exit or ladder that you make before its step comes counts too.
 - On screens that are full of lists the checklist is hidden; the strip stays.
@@ -64,9 +64,9 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
-- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Test in Game, World Map, **Help (F1)**, **What's new...**, **Options...**, **Quit to main menu** and **Quit**. The row below shows the map name and "unsaved" on the right.
-- **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start), and a summary of the loaded game data (click it for the full list). On the right, **UI size** (**-** and **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
-- **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Dialogue**. Drag the edge of the panel to make it wider.
+- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Test in Game, **Help (F1)**, **Options...**, **Quit to main menu** and **Quit**. The row below shows the map name and "unsaved" on the right.
+- **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start), and a summary of the loaded game data (click it for the full list). On the right, **UI size** (slider and **-** / **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
+- **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Story**. Drag the edge of the panel to make it wider. A section title with a **▼** can be clicked to fold that part; click it again (**▶**) to open it.
 - **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show) and the **Maps** tabs under it, one for each open map.
 - **Sprite strip** (bottom): the game's sprites, to pick what to place.
 - **Status line** (bottom left of the map): what the last action did. The **top left** of the map shows a hint for the active tool.
@@ -74,17 +74,20 @@ The editor remembers the folder. On the first start it also tries the usual plac
 ## The Build tab {tools}
 What a first map needs stands in front:
 - **Basics**: **Select**, **Select area**, **Place object**, **Delete**.
-- **Build**: **Floor**, **Building**, **Wall**, **Door**, **Window**, **Cave** and the **Cave planner...**.
+- **Build**: **Floor**, **Building**, **Wall**, **Door**, **Window**, **Cave**. The cave planner, encounter planner, tilesets, world map, items and scenery and Fix-Boy recipes are in the **Editors...** menu at the top.
 - **Start and exits**: **Entrance** (where the player starts) and **Exit grid** (the way out).
 
-Click **More tools** for the rest: **Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Street**, **Ruin**, **Blocker**, **Fill the ground...** and **Tilesets...**. The editor remembers if it is open. It opens by itself when you use a tool in it.
+Click **More tools** for the rest: **Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Street**, **Ruin**, **Blocker** and **Fill the ground...**. The editor remembers if it is open. It opens by itself when you use a tool in it.
 
 The buttons have short names. The full name of the tool, what it does and its settings show right under its group.
 
 ## Move around the map {navigate}
 - **Mouse wheel**: zoom in and out. The point under the mouse stays where it is.
 - **Right drag**, **middle drag** or **Alt + left drag**: move the view.
-- **Zoom -**, **Zoom +** and **Fit** on the map bar. **Fit** shows the whole map.
+- **Zoom -**, **Zoom +** and **Fit** in the **View:** group of the map bar. **Fit** shows the whole map.
+- **Copy properties** in the **Tools:** group (or **Ctrl+Shift+P**): click the source object, then the target object. It copies flags, light distance, light intensity and script only. The source stays selected until you choose the target.
+- **Ruler** in the **Tools:** group (or **Ctrl+Shift+R**): click two hexes to measure the distance.
+- **Map bar ▾** folds the map bar away on a small screen. **Map bar ▸** shows it again.
 - **Elevation**: maps have up to three levels (0, 1, 2). Pick the one you work on in the **Build** tab (**Active elevation**).
 - The yellow hexagon under the mouse is the hex your next click acts on.
 
@@ -102,16 +105,16 @@ Several maps can be open at once. They show as tabs in the row under **Hide** an
 - **Move a tab**: drag it left or right. It changes places with the tab you pass. The open map stays open.
 - **Many tabs**: the bar shows as many tabs as fit. When there are more, click **<** and **>** to scroll, or **All** for a list of every open tab. When you switch to a map, its tab comes on screen.
 - **Reopen**: click **Reopen** (or press **Ctrl+Shift+T**) to open the last closed tab again, with its undo steps. The editor remembers the last ten closed tabs.
-- **Save all**: click **Save all** (or press **Ctrl+Shift+S**). The editor asks once and saves every open map with unsaved changes. A map with errors is shown and nothing is saved.
+- **Save all**: click **Save all** (or press **Ctrl+Shift+S**). The editor asks once, lists the unsaved maps and their files, and saves them. A map with errors is shown and nothing is saved.
 - **Close all**: click **Close all**. The editor asks once, names the maps with unsaved changes and starts a new empty map.
-- **Close**: click the small **×** on the tab, or press the middle mouse button on it. The editor **always asks first**, also when the map is saved. The last tab starts a new empty map when it closes.
+- **Close**: click the small **×** on the tab, or press the middle or right mouse button on it. The editor **always asks first**, also when the map is saved. The last tab starts a new empty map when it closes.
 - **Go back to the map first**: a cave module is closed by **< Back**, not by the tabs. Close a module before you switch or close its tab.
-- **Unsaved maps at the end**: when the editor closes, every tab with unsaved changes is kept and comes back next time.
+- **Unsaved maps at the end**: when the editor closes, the question lists the tabs with unsaved changes, keeps every one and opens them again next time.
 
 ## Options {options}
 Change how the editor looks and starts.
 
-- **UI size**: make all text, buttons and panels bigger or smaller, from 100% to 160%. The map stays sharp.
+- **UI size**: drag the slider or click **-** / **+** to make all text, buttons and panels bigger or smaller, from 100% to 160%. The map stays sharp.
 - **Show the start screen at start**: turn it off to go straight to the editor. Open the start screen again with the **Start screen** button.
 - **Game folder**: shows the folder in use and has **Choose the folder...** or **Change folder...**. The game's maps and the world map need it.
 - **Keybindings**: lists the keyboard shortcuts of the editor.
@@ -122,14 +125,15 @@ Open it from the top bar (**Options...**) or from the start screen.
 These keys work in the editor:
 - **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo.
 - **Ctrl+C**: copy the area selection (Area tool). **Ctrl+V**: paste (when a copy exists; also the Area tool). **Ctrl+D**: duplicate the area selection (Area tool).
-- **Delete**: delete the area selection (Area tool). **Arrow keys**: move it one hex (Area tool). **R**: turn the area selection (Area tool); also rotates the object to place.
+- **Delete**: delete the area selection (Area tool) or the selected object (Select tool). **Arrow keys**: move it one hex (Area tool). **R**: turn the area selection (Area tool) or selected objects (Select tool); also rotates the object to place.
+- **Ctrl+D** in Select: duplicate the selected object or selection. **Shift + click** in Select: add or remove an object; drag empty ground for a lasso.
 - **Ctrl+Shift+T**: reopen the last closed tab. **Ctrl+Shift+S**: save all.
 - **T**: test the map from the mouse hex. **F1**: help. **Ctrl+Q**: quit.
 
 ## What's new {whatsnew}
 Every published version of the editor with what it brought. It is loaded from GitHub when you open it, so it needs the internet.
 
-Click **What's new...** in the top bar or on the start screen. **Reload** asks again.
+Click **What's new...** on the start screen. From the editor, click **Quit to main menu** or press **F1** and click **Start screen**. **Reload** asks again.
 
 # Open and save maps
 
@@ -181,7 +185,7 @@ It also walks the map from the player start, through doors, and warns when the s
 1. In the **Check** tab, click **Find text...**.
 2. Type a word or a name under **Text to find** and pick **Look in**: **Dialogues**, **Scripts**, **Maps**, or a combined choice.
 3. Click **Find now**. The list shows each line that has it: the file name, and for a dialogue the line number and the text.
-4. Click the file name of a dialogue to open its text in the **Dialogue** tab. Scripts are compiled, so a script match shows the words around the match. With **Maps**, click the map name to open the map and go to the object.
+4. Click the file name of a dialogue to open its text in the **Story** tab. Scripts are compiled, so a script match shows the words around the match. With **Maps**, click the map name to open the map and go to the object.
 
 The search goes through every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and through every map: its name, its map script and the names of the objects placed on it. It shows at most 200 lines. Type at least 2 characters.
 
@@ -279,8 +283,10 @@ Walls, wide scenery and containers get invisible blockers on the hexes they cove
 ## Select and change an object {select}
 - **Right click** (without dragging) switches to **Select**. Right click again to go back to your tool.
 - Click an object to select it. The **Objects** tab shows it: hex, direction, frame, light, script, the data of its type, and what it carries.
+- The **Objects on this elevation** section lists the objects on the active elevation. Use **Find object** and **Object type** to filter it. The selected object stays at the top. Click a row to select the object and move the map to it.
 - Change any value there; the map changes at once. Only **Tile** waits: type the hex and press **Enter**, or click somewhere else.
 - Moving an object takes its blockers along.
+- **Shift + click** adds an object to the selection or removes it. Drag on empty ground for a lasso box; **Shift + drag** adds and **Ctrl + drag** removes. Drag a selected object to move the whole selection. Blockers go with the objects, and one Undo puts them back. **Ctrl+D** duplicates it, **Delete** deletes it, and **R** turns it.
 
 ## Select, move and copy an area {selectarea}
 Move or copy a whole house, or any part of a map.
@@ -389,7 +395,7 @@ Make something happen when the player uses an item on an object: a rope on a wel
 ## Fix-Boy recipes {fixboy}
 Change what the player can craft. This is only for a game with the EcCo mod: the Fix-Boy is its crafting window (Ctrl+C in the game). Without it you do not see the button.
 
-Open the **Objects** tab and click **Fix-Boy recipes...**.
+Click **Editors...** at the top and then **Fix-Boy recipes...**.
 
 **Change a recipe**
 1. Click it in the list on the left. **Find recipe** looks for an item or a name.
@@ -457,7 +463,7 @@ The house gets the size of your box, in steps of two hexes, with floor and roof.
 - The game has no picture of some doors and windows. The ship and steel styles and the temple have no windows, and the temple has doors only on the left and right. The status line tells you, and which sides do have them.
 
 ## Your own tilesets {tilesets}
-A tileset is your own choice of sprites for a drawing tool. In the **Build** tab open **More tools**, click **Tilesets...**, then make a new one:
+A tileset is your own choice of sprites for a drawing tool. Click **Editors...** at the top, then **Tilesets...**, then make a new one:
 - **Building**: walls, corners, doors, windows, floor and roof. Start with **Copy this style** and change what you want.
 - **Floor**: a block of floor or roof tiles that repeats.
 - **Road**: a road with its curbs. Start with **Copy this street**.
@@ -532,7 +538,7 @@ Paint a cave straight onto the map. For a whole planned cave with entrances, use
 
 ## Cave planner {caveplanner}
 Plan a cave from above, then let the editor build it in the style of a cave from the game (the caves under Arroyo, the cave encounters, the Abbey, the Vault 13 entrance and more).
-1. In the **Build** tab, click **Cave planner...** (under **Build**). A top view of the map opens. Each small grid cell is 5 x 5 floor squares; the stronger lines mark blocks of 2 x 2 cells.
+1. Click **Editors...** at the top, then **Cave planner...**. A top view of the map opens. Each small grid cell is 5 x 5 floor squares; the stronger lines mark blocks of 2 x 2 cells.
 2. With the **Floor** brush, paint the rooms and tunnels where people walk. **Size** (1 to 4 cells) sets the brush: 1 makes a narrow tunnel, 2 a wide one. A light square shows what the brush will fill. Right click erases.
 3. In the **Entrance** list on the right, pick one of 20: 17 cave mouths, each with a picture of how it looks in the game and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room. Then click the grid: a green preview follows the mouse and shows where it opens. Click to place it, and paint a tunnel from the green opening into the cave. A cave needs at least one entrance; right click on one removes it. The player starts near an entrance.
 4. Pick the **Cave style** on the right. **Seed** gives a different cave from the same plan.
@@ -552,7 +558,7 @@ Exit grids lead to the world map until you change them. A ladder or stairs lead 
 
 ## Encounter planner {encounterplanner}
 Make a new map for random encounters. It is put together from whole pieces of the encounter maps of your game: the border with its exits, sand with grass, forest, and lots, such as a tent with everything round it. Only for Fallout 2.
-1. In the **Build** tab, click **Encounter planner...**, or **New encounter map...** on the start screen. The first time, the editor reads the encounter maps for a few seconds.
+1. Click **Editors...** at the top, then **Encounter planner...**, or **New encounter map...** on the start screen. The first time, the editor reads the encounter maps for a few seconds.
 2. On the right, choose the **Terrain**: desert, mountain, ocean (the coast) or city. **Frame of** is the map that gives the border and, on coast and mountain, the shore or the cliff. **Any** takes one of them.
 3. Set how many **Lots** and **Small things** there are, how much **Forest** and how much **Rough ground**. A city also has **Streets** and **Ruins**. The picture is the real map and changes at once. **New plan** gives another one with the same settings.
 4. Change it by hand:
@@ -652,7 +658,7 @@ For music of your own, put an `.acm` file in the game's `sound\music` folder, wi
 
 ## Dialogue designer {dialogue}
 Write a conversation with an NPC as a graph.
-1. **Dialogue** tab, **Open dialogue designer**.
+1. **Story** tab, **Open story editor**. The top bar has two views: **Dialogues** and **Quests**.
 2. Each box is something the NPC says, with the player's replies under it. Drag from a reply's dot to a box to say where it goes. Double click empty space to add a box.
 3. Click a reply to set **Shown only when** (skills, stats, items, perks, variables, quests...), **When chosen** (give items, set variables, give XP, barter, combat...) and a **Roll**.
 4. **Save** keeps it as a file you can open again.
@@ -660,12 +666,18 @@ Write a conversation with an NPC as a graph.
 - **Delete a box**: click the **x** on its title, or click it and press **Delete**.
 - **Change the order of replies**: drag a reply up or down in its box, or use **Up** and **Down** in the side panel.
 - **Undo** and **Redo** (**Ctrl+Z**, **Ctrl+Y**) take back and redo changes.
+- **Start from a template**: in the top bar, **Greeting**, **Shop**, **Quest giver** and **Follower** make a ready talk. **Follower** adds "Come with me." and the boxes to wait, keep a distance and leave.
+- **Arrange**: puts the boxes in columns, from the box the talk opens at to the right. A box grows to fit its NPC line and its replies, and the boxes are spaced so they do not overlap. **Fit** then shows the whole talk. A dialogue opened from the game is arranged this way.
+- **Find and replace**: type words in **Find node** at the top. Click **Replace...**, type the new words and click **Replace all**. It changes every match in the NPC lines and the player replies, in all boxes, in one step. **Undo** takes the whole change back.
+- **Problems**: click **Problems** at the top to list every check error and warning. Click a row to select the box it is about.
+- **Changed box**: a small dot on a box means it differs from the dialogue as it was last exported. **Export to game** clears the dots; they stay when compilation fails.
+- **Node colours**: a box's title bar shows its type (green for the start box, brown for a box kept whole from the game, blue for a box that says nothing). A red border means the box cannot be reached from any start rule or reply; an orange border means the player can only go round in circles there.
 - **Happier or angrier**: click a reply and choose how the NPC takes it. Blue replies make the NPC happier, green ones change nothing, red ones make the NPC angrier, as the Empathy perk shows them in the game.
 - **Run script**: click a reply, then **Add result** under **When chosen**, and pick **Run script**. Type your own script lines or load them from a file. Red text says what is wrong in them.
 - **Go back**: set **Goes to** to **[Go back]**, or click **Add go back reply**. The reply returns to what the NPC said before.
 - **Give the player an item**: click a reply, then **Add result** under **When chosen**. **Give item** makes a new item. **NPC hands over an item** takes it from what the NPC carries, so put the item in the NPC's inventory first. **Take item** takes one from the player.
 
-The dialogue window of the game holds nine lines of replies, or eight short replies. The editor measures them with the game's own font and warns when one does not fit: the player could never pick it. It also warns about a node with no reply for Intelligence 3 or less, because the dialogue ends there for that player.
+The dialogue window of the game holds nine lines of replies, or eight short replies. The editor measures them with the game's own font and warns when one does not fit: the player could never pick it. It also warns about a node with no reply for Intelligence 3 or less, because the dialogue ends there for that player. A node whose replies never end the dialogue is reported too: from there the player can only go round in circles. Add a reply that ends the dialogue.
 
 **More that a dialogue can do**
 - **Or**: the button between two conditions is **and** or **or**. Click it to change it.
@@ -673,6 +685,7 @@ The dialogue window of the game holds nine lines of replies, or eight short repl
 - **Add another wording** gives a reply several wordings. The game picks one by chance.
 - **Remember an answer** and **Number by chance** keep a value in a variable, for conditions further on in the dialogue.
 - The mouse wheel zooms the graph. **Fit** shows all of it. **Test from here** starts the test at the box you clicked.
+- **Quest from a node:** click a node in the graph, open **Quest from this node** and click **Make quest from this node**. The editor reads the quest variable, the stages and the rewards from the replies of that node. If a quest entry already uses the variable, the node is attached to it; if not, a new quest entry is made. With no quest variable in the replies, a new variable is made and set on the selected reply. Change the quest in **Quests**.
 
 ## A quest to bring an item {delivery}
 Someone asks for an item, and the player hands it over in the dialogue.
@@ -786,21 +799,27 @@ In the designer, **Test / Simulate** plays the dialogue like the game.
 
 - The script goes to `scripts_src`, the text to `data\text\english\dialog`, and the compiled script (with sslc) to `data\scripts`.
 - Without sslc a new dialogue cannot be added, because the game needs the compiled script. For a script the game already knows, you can compile the `.ssl` yourself.
-- To share your work, use **Export as a mod...** in the **Dialogue** tab.
+- To share your work, use **Export as a mod...** in the **Story** tab.
 - Test it with **Test in Game**.
 
 ## Quest editor {quests}
 Edit the Pip-Boy quest list.
-1. **Dialogue** tab, **Open quest editor**.
-2. Click a quest to edit its text, place, variable, and the stages where it shows and where it is done. **New quest** adds one.
-3. **Save to game folder**. Start a new game to see new quests.
+1. **Story** tab, **Open story editor**, then **Quests** at the top. **Dialogues** at the top goes back to the dialogue designer.
+2. The list on the left shows every quest; type in **Find quest** to filter it. Click one to open its stage graph: each stage is a node, connected in order. The mouse wheel zooms, right drag moves the view and **Fit view** puts the graph back at 100%. Each stage node also says how many nodes of the open dialogue check or set that stage. The panel on the right edits the quest: its text, place, variable and named stages. Named stages are listed by value. Click a stage node to select it and change its value and name; click **Shown** or **Done** to change the stages where the quest shows and where it is done. The selected stage also lists the nodes of the open dialogue that use it. The **Pip-Boy preview** below shows the place, the quest text, and the journal text of every stage: shown, each named stage, failed and done.
+3. **New quest** adds a quest under the place of the selected quest. **Delete quest** asks first, and **< Back** asks first when there are unsaved changes. **Save to game folder**. Start a new game to see new quests.
+
+With no quest selected, the panel lists problems: two named stages with the same value, a named stage outside the shown and done stages, or a reward item that is not an item of the game data. **Check story** also reports stages that no dialogue sets and prerequisites that make a loop. These problems stop the save.
+
+Under **Rewards**, the line under **Add reward** sums the XP, caps and items of the quest before export. Under **Dependencies** you see the prerequisite chain of the quest and the quests that need it.
+
+**Quest templates** on this computer save and copy a quest's stages, objectives and rewards for another quest. **Make dialogue for this quest** starts a new dialogue that offers the quest, takes it and finishes it with the quest's rewards. It is added to the game like any other dialogue. The other way round: in the dialogue designer, **Quest from this node** makes or attaches a quest entry from a selected node and its replies.
 
 In dialogues, use **Quest stage** (condition) and **Set quest stage** (result) to move a quest on.
 
-**Find who uses it** looks through every script of the game for the ones that move the quest to each stage or wait for it. It warns when nothing starts the quest or nothing can finish it.
+The quest panel reads every script of the game once, by itself. It lists every dialogue that checks or sets the quest's variable, with what it does (for example: sets stage 2; checks stage 2). Click a dialogue to open it in the story editor's Dialogues view. Other scripts that use the variable are named below the list. It warns when nothing starts the quest or nothing can finish it. Changes that are not exported yet are not in this list.
 
 ## Text lines (.MSG files) {msg}
-The **Dialogue** tab also edits message files line by line: each line has a number, an optional sound and the text. **Save to game folder** writes it where the game looks first.
+The **Story** tab also edits message files line by line: each line has a number, an optional sound and the text. **Save to game folder** writes it where the game looks first.
 
 1. Click a file name from the game data, or **New dialogue**.
 2. Change the text of a line, or **Add line** (the next free number) and **Remove line**.
@@ -808,8 +827,8 @@ The **Dialogue** tab also edits message files line by line: each line has a numb
 
 ## World map editor {worldmap}
 Edit the places on the Fallout 2 world map.
-1. Click **World Map** in the top bar.
-2. Click a circle to pick a place, drag it to move it. The list on the right also finds places.
+1. Click **Editors...** at the top, then **World Map**.
+2. Click a circle to pick a place, double click to open its map, drag it to move it. The list on the right also finds places.
 3. Change its name, size, whether it is known at the start, and its **Entrances** (which map, hex and elevation each one starts on). **Open map** opens an entrance's map.
 4. **New location** adds one. **Save to game folder**, then start a new game.
 5. **Undo world map** and **Redo world map** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo changes, until you save or reload.
@@ -831,7 +850,7 @@ Choose whom the player can meet on the way, where, and how often.
 # Your mods
 ## Start a mod {mods}
 A mod keeps your work apart from the game. It has a folder of its own, and you can switch it on and off.
-1. Click **Start new mod...** in the **Map** tab or on the start screen.
+1. Click **Start new mod...** in the **Map** tab, or **Start a new project...** on the start screen.
 2. Give it a name. The author and the few words about it can stay empty.
 3. Click **Start the mod**. The editor makes `mods\your_mod` and adds its name as the last line of `mods\mods_order.txt`.
 4. Save your map. From now on maps, dialogues, quests, items, new pictures and lists go into the folder of the mod.
@@ -874,13 +893,25 @@ On the character screen, choose a character and click **Check moves...**.
 - Many good moves of the game start a little away from the standing pose, so **?** is a hint, not a fault.
 
 ## Cache and error report {cache}
-**Cache...** on the start screen lists the prototype and learned-data cache files and their size. **Clear cache** deletes them. The next start reads prototypes and learns map data again. Maps and mods do not change.
+**Open cache...** under **Options...** lists the prototype and learned-data cache files and their size. **Clear cache** deletes them. The next start reads prototypes and learns map data again. Maps and mods do not change.
 
 **Report a problem...** on the start screen saves a text file with the version, open maps, mods, screen and last errors. Folders of your computer are left out. Read it before you share it.
 
 ## Fallout 1 world map {fallout1world}
 With a Fallout 1 folder, **World Map** lists the maps of the game by number. Fallout 1 keeps the places of its world map inside the program, so they cannot be changed.
 **Open** opens a map in a new tab. The game's own file does not change.
+
+## Total conversion project {totalconversion}
+A total conversion uses more than one source folder. The editor reads assets from each source in priority order. The first source has the highest priority. Repeated sprites are kept once. Quests and dialogues are read from the project folder only.
+
+1. Click **Start a new project...** on the start screen.
+2. Enter a project name and choose where to create it.
+3. Add one or more source game folders. Each must contain `master.dat`.
+4. Put the sources in priority order. Use **Up** and **Down**. The first source wins when two sources have the same sprite.
+5. Click **Create project**. The editor makes the project folder and opens it.
+6. Click **Open project...** to open an existing project. Recent projects are listed on the project screen.
+
+Quests, dialogues and the files you write go into the project folder. Source folders are never changed.
 
 ## Check a whole mod {modcheck}
 **Check my mod...** in the **Map** tab checks everything you changed together, not only the map on screen.
@@ -896,7 +927,7 @@ It does not play the game: try your work with **Test in Game** as well.
 ## Export as a mod {modexport}
 Puts everything you changed into one folder, one `.zip`, or both, ready to share. Your game does not change.
 1. Open your mod with **Mods...**, or save your map in the game's `data\maps` folder. Save dialogues, quests and the world map to the game.
-2. Click **Export as a mod...** in the **Map** tab, the **Dialogue** tab or the quest editor.
+2. Click **Export as a mod...** in the **Map** tab, the **Story** tab or the story editor.
 3. Give the mod a name. The author can stay empty. Write a few words about it if you like.
 4. Look through the ticks on the right. Under each file you see why it is there.
 5. Read **Good to know** on the left.
@@ -929,10 +960,12 @@ The editor adds a readme that tells how to install and remove the mod. It reads 
 - **Delete**: delete the selected object, or the selected box or reply in the dialogue designer.
 - **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo. They work on the map, the cave plan, a cave module, the world map or the dialogue: whatever is open.
 - **Double click** a cave module: edit it.
+- **Ctrl+Shift+R**: turn the Ruler on or off. **Ctrl+Shift+P**: turn Copy properties on or off.
 - **Ctrl+Q**: close the program, like **Quit** in the top bar. It asks first when something is not saved.
 - **F1**: open this help at the page for what you are doing.
 
 ## The map bar {mapbar}
+The bar is grouped: **View:** has **Zoom -**, **Zoom +** and **Fit**; **Tools:** has **Ruler** (Ctrl+Shift+R) and **Copy properties** (Ctrl+Shift+P). **Map bar ▾** folds the bar away, and **Map bar ▸** shows it again; the editor remembers it.
 - **Zoom -**, **Zoom +**, **Fit**.
 - **Hide:** **Walls**, **Roofs**, **Objects**, **Critters** hide a layer in the editor only (the map keeps it). A lit switch means hidden.
 - **Show:** **Hex grid**, **Scroll blockers**, **Wall blockers**, **Exit grids**, **Lights** show things the game does not draw. The status line says how many there are.
@@ -945,7 +978,7 @@ The editor adds a readme that tells how to install and remove the mod. It reads 
 - **Objects**: find and place objects, the selected object, containers and inventories.
 - **Variables**: the map's variables and script lists.
 - **Check**: problems in the map, and undoing **Test in Game**.
-- **Dialogue**: dialogue designer, quest editor, text lines.
+- **Story**: one story editor with two views, **Dialogues** and **Quests**, and the text lines.
 
 ## Words used here {glossary}
 - **Hex**: one cell of the map grid where objects stand and critters walk. A map is 200 x 200 hexes.
@@ -972,4 +1005,4 @@ The editor adds a readme that tells how to install and remove the mod. It reads 
 - **A piece of my cave looks wrong**: try another **Seed**. With **Cave walls** set to **Cave modules**, you can also click **Cave modules...** and edit that piece or click **Do not use**, then generate again.
 - **I see "Not usable yet" while editing a cave module**: the line says why. Its floor must be one piece and reach the yellow frame with one opening, 3 squares or wider, on a side.
 - **New, Open and Save As are gone**: a cave module is open. Click **Back to modules** to get your own map back.
-- **The text is too small or too big**: **UI size** on the right of the line under the top bar.
+- **The text is too small or too big**: drag the **UI size** slider on the right of the line under the top bar, or use **Options...**. The **-** and **+** buttons change it by 5%.
