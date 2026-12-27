@@ -9,7 +9,7 @@ namespace OFFalloutEditor
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         // Things that happen are counted, so that a step can wait for one more.
-        private int mapsMade, testsStarted, undosSeen, movesSeen, cavesSeen, copiesSeen, linksSet;
+        private int mapsMade, testsStarted, undosSeen, movesSeen, cavesSeen, copiesSeen, linksSet, worldOpened;
         private MapObject watchedPick;
         private readonly Dictionary<ToolMode, int> toolEdits = new Dictionary<ToolMode, int>();
         private object watchedState, watchedCave, watchedCopy;
@@ -71,6 +71,7 @@ namespace OFFalloutEditor
                 case "start": return map == null ? 0 : map.EnteringTile;
                 case "levels": return map == null ? 0 : map.PresentElevations().Length;
                 case "selected": return OneIf(selectedObject != null);
+                case "objectlisted": return objectListPicks;
                 case "roofs": return OneIf(canvas.ShowRoofs);
                 case "planner": return OneIf(cavePlannerOpen);
                 case "encplanner": return OneIf(encounterOpen);
@@ -107,10 +108,15 @@ namespace OFFalloutEditor
                 case "goods": return graph == null ? TutorialRun.Unknown : graph.Shop == null ? 0 : graph.Shop.Goods.Count;
                 case "follower": return OneIf(designerOpen && graph != null && graph.UsesFollower);
                 case "quests": return questBook == null ? TutorialRun.Unknown : questBook.Quests.Count;
+                case "qstage":
+                    return questBook == null ? TutorialRun.Unknown
+                        : OneIf(questEditorOpen && selQuest >= 0 && selQuest < questBook.Quests.Count && selStage >= 0);
                 case "day": return OneIf(dayOpen);
                 case "dayhexes": return dayOpen && uses != null && uses.Day != null && uses.Day.Parts.Count > 0 ? uses.Day.Parts.Max(p => p.Hexes.Count) : 0;
                 case "uses": return OneIf(usesOpen);
                 case "world": return OneIf(worldMapOpen);
+                case "projects": return OneIf(projectsOpen);
+                case "worldopened": return worldOpened;
                 case "place": return OneIf(worldMapOpen && selLocation >= 0);
                 case "places": return worldLocations == null ? TutorialRun.Unknown : worldLocations.Locations.Count;
                 case "encounters": return OneIf(encountersOpen);
@@ -139,7 +145,7 @@ namespace OFFalloutEditor
         /// <summary>Back to the map, as the Back button of each screen does it. Work in the screens stays.</summary>
         private void CloseScreens()
         {
-            introOpen = tutorialOpen = helpOpen = modsOpen = modCheckOpen = designerOpen = questEditorOpen = worldMapOpen = fixboyOpen = false;
+            introOpen = tutorialOpen = helpOpen = modsOpen = projectsOpen = editorsOpen = modCheckOpen = designerOpen = questEditorOpen = worldMapOpen = fixboyOpen = false;
             usesOpen = encounterOpen = cavePlannerOpen = caveModulesOpen = dayOpen = dayPicking = false;
             CloseAreas();
             editGroup = null;
@@ -195,6 +201,7 @@ namespace OFFalloutEditor
                 case "startscreen": OpenIntro(); break;
                 case "options": OpenOptions(); break;
                 case "mods": OpenMods(); break;
+                case "projects": OpenProjects(); break;
                 case "modcheck": OpenModCheck(); break;
                 case "modexport": OpenModExport(); break;
                 default: throw new ArgumentException("The tutorial cannot show " + what);

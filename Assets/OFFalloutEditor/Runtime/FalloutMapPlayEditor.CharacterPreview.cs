@@ -37,7 +37,7 @@ namespace OFFalloutEditor
         {
             if (chrPictures.TryGetValue(id ?? "", out SheetPicture p)) return p;
             byte[] png = chr.Bytes(id);
-            try { p = png == null ? null : SheetPicture.Decode(png); } catch (System.IO.InvalidDataException) { }
+            try { p = png == null ? null : SheetPicture.Decode(png); } catch (System.IO.InvalidDataException ex) { Debug.LogWarning(ex.Message); }
             return chrPictures[id ?? ""] = p;
         }
 

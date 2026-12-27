@@ -16,7 +16,6 @@ namespace OFFalloutEditor
             ["Delete character"] = "Delete this character here. If it is in the game, it stays there.",
             ["Character row"] = "Click to edit this character.",
             ["Save character"] = "Save it in your list. The game does not change.",
-            ["Add to the game..."] = "Write the character into the game folder. It asks first.",
             ["Update in the game..."] = "Write your changes over the same character in the game. Maps that use it stay right.",
             ["Undo character"] = "Take back the last change to the character (Ctrl+Z).",
             ["Redo character"] = "Do it again (Ctrl+Y).",

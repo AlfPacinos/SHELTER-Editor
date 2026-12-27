@@ -16,14 +16,13 @@ namespace OFFalloutEditor
         public readonly SortedSet<int> Globals = new SortedSet<int>(), Pids = new SortedSet<int>(), Maps = new SortedSet<int>();
         /// <summary>Text lines it shows: the script whose text file it is (counted from 1), and the line.</summary>
         public readonly HashSet<(int list, int line)> Lines = new HashSet<(int, int)>();
-        public bool Whole = true;
 
         /// <summary>Null when the file is not a script that can be read.</summary>
         public static ScriptFacts Of(string name, byte[] data)
         {
             ScriptCode code;
             try { code = ScriptCode.Read(data); } catch (InvalidDataException) { return null; }
-            var f = new ScriptFacts { Name = name, Whole = !code.Unread.Any() };
+            var f = new ScriptFacts { Name = name };
             foreach (ScriptProcedure p in code.Procedures) f.Look(p.Steps);
             return f;
         }
@@ -91,11 +90,28 @@ namespace OFFalloutEditor
             Done = true;
         }
 
+        /// <summary>Names every stage that the scripts use between shown and done and that has no name yet. Returns how many.</summary>
+        public int AddStages(QuestBook book)
+        {
+            int added = 0;
+            foreach (Quest q in book.Quests)
+            {
+                IEnumerable<int> used = Scripts.SelectMany(s => s.Sets.Where(x => x.gvar == q.Gvar && x.value != null).Select(x => x.value.Value)
+                    .Concat(s.Asks.Where(a => a.gvar == q.Gvar).Select(a => a.value)));
+                foreach (int v in used.Distinct().OrderBy(v => v).ToList())
+                {
+                    if (v <= q.Display || v >= q.Completed || v == q.Failed || q.Stages.Any(s => s.Value == v)) continue;
+                    q.Stages.Add(new QuestStage { Value = v, Name = "Stage " + v });
+                    added++;
+                }
+            }
+            return added;
+        }
+
         public sealed class Report
         {
-            /// <summary>Stage, and the scripts that set it. Stage null: worked out while the script runs.</summary>
-            public readonly List<(int? stage, string scripts)> SetBy = new List<(int?, string)>();
-            public string AskedBy = "";
+            /// <summary>Every script that sets or checks the quest's variable, with what it does.</summary>
+            public readonly List<(string name, string what)> Users = new List<(string, string)>();
             public readonly List<string> Problems = new List<string>();
         }
 
@@ -103,8 +119,18 @@ namespace OFFalloutEditor
         {
             var r = new Report();
             var sets = Scripts.SelectMany(s => s.Sets.Where(x => x.gvar == q.Gvar).Select(x => (x.value, s.Name))).ToList();
-            foreach (var g in sets.GroupBy(x => x.value).OrderBy(g => g.Key ?? int.MaxValue)) r.SetBy.Add((g.Key, string.Join(", ", g.Select(x => x.Name).Distinct().OrderBy(n => n, StringComparer.OrdinalIgnoreCase))));
-            r.AskedBy = string.Join(", ", Scripts.Where(s => s.Asks.Any(a => a.gvar == q.Gvar)).Select(s => s.Name).OrderBy(n => n, StringComparer.OrdinalIgnoreCase));
+            foreach (ScriptFacts s in Scripts.Where(x => x.Sets.Any(v => v.gvar == q.Gvar) || x.Asks.Any(a => a.gvar == q.Gvar))
+                .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                var parts = new List<string>();
+                List<int> values = s.Sets.Where(x => x.gvar == q.Gvar && x.value != null).Select(x => x.value.Value).Distinct().OrderBy(v => v).ToList();
+                if (values.Count > 0) parts.Add("sets stage " + string.Join(", ", values));
+                if (s.Sets.Any(x => x.gvar == q.Gvar && x.value == null)) parts.Add("sets the stage while it runs");
+                List<string> asks = s.Asks.Where(a => a.gvar == q.Gvar).Select(a => a.op == "==" ? a.value.ToString() : a.op + " " + a.value)
+                    .Distinct().OrderBy(a => a, StringComparer.Ordinal).ToList();
+                if (asks.Count > 0) parts.Add("checks stage " + string.Join(", ", asks));
+                r.Users.Add((s.Name, string.Join("; ", parts)));
+            }
             if (sets.Count == 0) { r.Problems.Add("No script moves this quest forward."); return r; }
             // A stage that is worked out, such as "one more", can be any.
             if (sets.Any(x => x.value == null)) return r;

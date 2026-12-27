@@ -146,6 +146,8 @@ namespace OFFalloutEditor
 
         private void TryLoadGameFolder(string folder, bool showResult)
         {
+            // The next start and a reload come here with the folder of a project as well.
+            if (ProjectFile.IsProjectFolder(folder)) { TryLoadProjectFolder(folder, showResult); return; }
             GameFileSystem vfs = null;
             try
             {
@@ -166,6 +168,7 @@ namespace OFFalloutEditor
                 vfs = null;
                 protos = db;
                 thumbs.Clear();
+                ClearMapPreview();
                 ResetBuildingStyles();
                 protoPickKey = null;
                 blockerProtoSearched = false;

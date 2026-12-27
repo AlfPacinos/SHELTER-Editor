@@ -11,6 +11,18 @@ namespace OFFalloutEditor
     {
         private void DrawSelectedObjectInspector()
         {
+            if (selectedObjects.Count > 1)
+            {
+                Box(selectedObjects.Count + " objects selected. Rotate or delete them all.");
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("Rotate all selected")))
+                {
+                    RotateSelected();
+                }
+                if (GUILayout.Button(Tip("Delete all selected"))) { DeleteSelectedObjects(); GUIUtility.ExitGUI(); }
+                GUILayout.EndHorizontal();
+                return;
+            }
             if (selectedObject == null)
             {
                 Box("No object selected. Use the Select tool and click a marker, or pick one from the object list.");
@@ -35,7 +47,8 @@ namespace OFFalloutEditor
             if (newLightInt != selectedObject.LightIntensity) { selectedObject.LightIntensity = newLightInt; MarkDirtyAs("Object setting"); }
 
             GUILayout.Space(6);
-            Section("Type data");
+            if (Section("object.typedata", "Type data"))
+            {
             DrawLinkInspector(selectedObject);
             if (selectedObject.Data != null)
             {
@@ -52,8 +65,10 @@ namespace OFFalloutEditor
                 if (labels.Contains("Destination built tile")) Mini("Hex -1: leads nowhere yet. Map 0 (stairs: -1): a place on this map.");
             }
 
+            }
             GUILayout.Space(6);
-            Section("Script");
+            if (Section("object.script", "Script"))
+            {
             scriptIndexInput = TextField("scripts.lst line (-1 = none)", scriptIndexInput);
             if (selectedObject.ScriptIndex >= 0 && protos != null)
             {
@@ -79,10 +94,12 @@ namespace OFFalloutEditor
             DrawUsesButton(selectedObject);
             DrawDayButton(selectedObject);
 
+            }
             GUILayout.Space(6);
             bool holder = InventorySorter.CanHold(selectedObject, protos);
             bool isStorage = InventorySorter.IsStorage(selectedObject, protos);
-            Section((isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id);
+            if (Section("object.inventory", (isStorage ? "Storage inventory" : "Inventory") + " (" + selectedObject.Inventory.Count + ") on object " + selectedObject.Id))
+            {
             if (holder) Mini(InventoryTotals(selectedObject));
             if (holder && GUILayout.Button(Tip("Contents..."))) { OpenContents(new Vector2(40f, 40f)); GUIUtility.ExitGUI(); }
             List<MapObject> storageTargets = map.AllTopLevelObjects()
@@ -180,6 +197,7 @@ namespace OFFalloutEditor
                 Wrap("Pick an item in the palette below to add it to this object.");
             }
 
+            }
             if (GUILayout.Button(Tip("Delete selected object"))) DeleteSelectedObject();
         }
 
@@ -213,6 +231,43 @@ namespace OFFalloutEditor
             }
             scriptIndexInput = obj.ScriptIndex.ToString();
             MarkDirtyAs("Object script");
+        }
+
+        /// <summary>
+        /// Keeps the list of selected objects true: Undo, another map or a tool that picks one object change the selection
+        /// without knowing the list, and an object that is gone must not be edited any more.
+        /// </summary>
+        private void SyncSelection()
+        {
+            if (map == null || selectedObject == null) { selectedObjects.Clear(); return; }
+            if (!selectedObjects.Contains(selectedObject)) { selectedObjects.Clear(); selectedObjects.Add(selectedObject); }
+            else if (selectedObjects.Count > 1)
+                selectedObjects.RemoveAll(o => o != selectedObject && (!map.HasElevation(o.Elevation) || !map.Objects[o.Elevation].Contains(o)));
+        }
+
+        private void RotateSelected()
+        {
+            StartMapStep();
+            foreach (MapObject o in selectedObjects) o.Rotation = (o.Rotation + 1) % 6;
+            MarkDirtyAs("Object edit");
+            statusMessage = "Rotated " + selectedObjects.Count + " object(s).";
+        }
+
+        private void DeleteSelectedObjects()
+        {
+            if (selectedObjects.Count == 0) return;
+            StartMapStep();
+            int count = selectedObjects.Count;
+            foreach (MapObject victim in selectedObjects.ToList())
+            {
+                selectedObject = victim;
+                RemoveBlockersOf(victim);
+                map.RemoveObject(victim);
+            }
+            selectedObject = null;
+            selectedObjects.Clear();
+            MarkDirtyAs("Delete objects");
+            statusMessage = count + " object(s) deleted.";
         }
 
         private void DeleteSelectedObject()

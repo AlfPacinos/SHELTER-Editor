@@ -101,7 +101,7 @@ namespace OFFalloutEditor
             if (files.Count <= KeepFiles) return;
             files.Sort((a, b) => File.GetLastWriteTimeUtc(a).CompareTo(File.GetLastWriteTimeUtc(b)));
             for (int i = 0; i < files.Count - KeepFiles; i++)
-                try { File.Delete(files[i]); } catch (Exception) { }
+                try { File.Delete(files[i]); } catch (Exception ex) { Debug.LogWarning(ex.Message); }
         }
 
         private static void Write(BinaryWriter w, ProtoInfo p)

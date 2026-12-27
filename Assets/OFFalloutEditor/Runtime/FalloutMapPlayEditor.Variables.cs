@@ -11,44 +11,47 @@ namespace OFFalloutEditor
     {
         private void DrawVariablesTab()
         {
-            Section("Global map variables");
-            Box("These are the map_var values in the MAP header. Fallout 2 also loads initial values from the matching .GAM file when it loads a clean map.");
-            varsScroll = GUILayout.BeginScrollView(varsScroll, GUILayout.Height(Mathf.Clamp(map.GlobalVars.Count * 24f + 8f, 28f, 190f)));
-            for (int i = 0; i < map.GlobalVars.Count; i++)
+            if (Section("vars.global", "Global map variables"))
             {
-                int v = IntField("Global var " + i, map.GlobalVars[i]);
-                if (v != map.GlobalVars[i]) { map.GlobalVars[i] = v; MarkDirtyAs("Variables"); }
+                Box("These are the map_var values in the MAP header. Fallout 2 also loads initial values from the matching .GAM file when it loads a clean map.");
+                varsScroll = GUILayout.BeginScrollView(varsScroll, GUILayout.Height(Mathf.Clamp(map.GlobalVars.Count * 24f + 8f, 28f, 190f)));
+                for (int i = 0; i < map.GlobalVars.Count; i++)
+                {
+                    int v = IntField("Global var " + i, map.GlobalVars[i]);
+                    if (v != map.GlobalVars[i]) { map.GlobalVars[i] = v; MarkDirtyAs("Variables"); }
+                }
+                GUILayout.EndScrollView();
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("Add global var"))) { map.GlobalVars.Add(0); MarkDirtyAs("Variables"); }
+                if (GUILayout.Button(Tip("Remove last")) && map.GlobalVars.Count > 0)
+                {
+                    map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1);
+                    MarkDirtyAs("Variables");
+                    GUIUtility.ExitGUI();
+                }
+                GUILayout.EndHorizontal();
             }
-            GUILayout.EndScrollView();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Add global var"))) { map.GlobalVars.Add(0); MarkDirtyAs("Variables"); }
-            if (GUILayout.Button(Tip("Remove last")) && map.GlobalVars.Count > 0)
-            {
-                map.GlobalVars.RemoveAt(map.GlobalVars.Count - 1);
-                MarkDirtyAs("Variables");
-                GUIUtility.ExitGUI();
-            }
-            GUILayout.EndHorizontal();
 
-            GUILayout.Space(6);
-            Section("Local map variables");
-            Box("Local variables back script local vars. Clean maps usually store zero-filled arrays. The engine clears script local var counts when the saved-map flag is clear.");
-            localVarsScroll = GUILayout.BeginScrollView(localVarsScroll, GUILayout.Height(Mathf.Clamp(map.LocalVars.Count * 24f + 8f, 28f, 190f)));
-            for (int i = 0; i < map.LocalVars.Count; i++)
+            if (Section("vars.local", "Local map variables"))
             {
-                int v = IntField("Local var " + i, map.LocalVars[i]);
-                if (v != map.LocalVars[i]) { map.LocalVars[i] = v; MarkDirtyAs("Variables"); }
+                Box("Local variables back script local vars. Clean maps usually store zero-filled arrays. The engine clears script local var counts when the saved-map flag is clear.");
+                localVarsScroll = GUILayout.BeginScrollView(localVarsScroll, GUILayout.Height(Mathf.Clamp(map.LocalVars.Count * 24f + 8f, 28f, 190f)));
+                for (int i = 0; i < map.LocalVars.Count; i++)
+                {
+                    int v = IntField("Local var " + i, map.LocalVars[i]);
+                    if (v != map.LocalVars[i]) { map.LocalVars[i] = v; MarkDirtyAs("Variables"); }
+                }
+                GUILayout.EndScrollView();
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("Add local var"))) { map.LocalVars.Add(0); MarkDirtyAs("Variables"); }
+                if (GUILayout.Button(Tip("Remove last")) && map.LocalVars.Count > 0)
+                {
+                    map.LocalVars.RemoveAt(map.LocalVars.Count - 1);
+                    MarkDirtyAs("Variables");
+                    GUIUtility.ExitGUI();
+                }
+                GUILayout.EndHorizontal();
             }
-            GUILayout.EndScrollView();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Add local var"))) { map.LocalVars.Add(0); MarkDirtyAs("Variables"); }
-            if (GUILayout.Button(Tip("Remove last")) && map.LocalVars.Count > 0)
-            {
-                map.LocalVars.RemoveAt(map.LocalVars.Count - 1);
-                MarkDirtyAs("Variables");
-                GUIUtility.ExitGUI();
-            }
-            GUILayout.EndHorizontal();
 
             GUILayout.Space(6);
             if (GUILayout.Button((showReserved ? "v " : "> ") + "Reserved header words (44)")) showReserved = !showReserved;
@@ -61,11 +64,12 @@ namespace OFFalloutEditor
                 }
             }
 
-            GUILayout.Space(6);
-            Section("Script lists");
-            for (int i = 0; i < 5; i++)
-                Mini(((ScriptType)i) + ": " + map.Scripts[i].Count + " record(s)");
-            Wrap("Script lists are preserved from loaded maps. New object scripts are added when you place a prototype or set one by hand.");
+            if (Section("vars.scripts", "Script lists"))
+            {
+                for (int i = 0; i < 5; i++)
+                    Mini(((ScriptType)i) + ": " + map.Scripts[i].Count + " record(s)");
+                Wrap("Script lists are preserved from loaded maps. New object scripts are added when you place a prototype or set one by hand.");
+            }
         }
 
         private void RestoreGameConfig()
@@ -100,7 +104,7 @@ namespace OFFalloutEditor
             }
         }
 
-        // ---------- Dialogue tab ----------
+        // ---------- Story tab ----------
 
     }
 }

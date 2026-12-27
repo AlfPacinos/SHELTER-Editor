@@ -37,7 +37,10 @@ namespace OFFalloutEditor
             Check(canvas.Texture != null && canvas.Texture.width == 800 && canvas.Texture.height == 600, "Canvas makes a texture that matches the canvas rect");
             Check(canvas.Zoom >= 2.99f, "Fit zooms in on a small map (" + (canvas.Zoom * 100f).ToString("0") + "%)");
             int fitTile; int fitHx, fitHy;
+            int redrawsBeforeHover = canvas.RedrawsDone;
             canvas.ScreenToHex(rect, new Vector2(rect.x + 400f, rect.y + 300f), out fitTile, out fitHx, out fitHy);
+            canvas.HexToGui(rect, fitTile, out _, out _);
+            Check(canvas.RedrawsDone == redrawsBeforeHover && !canvas.NeedsRedraw, "Moving the cursor over the map does not redraw the map");
             Check(fitTile == 20100 || fitTile == 20099, "Fit centers the view on the map content (center hex " + fitTile + ")");
             TestFitOnContent();
 

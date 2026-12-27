@@ -27,6 +27,8 @@ namespace OFFalloutEditor
         private List<int> stripTiles = new List<int>();
         private ProtoInfo blockerProto;
         private bool blockerProtoSearched;
+        private (object, int, int, int, int, int) wallGhostFor;
+        private List<int> wallGhostHexes = new List<int>();
 
         private bool StripShowsTiles { get { return stripCategory == StripCategory.FloorTiles || stripCategory == StripCategory.RoofTiles; } }
         private bool StripShowsStyles { get { return stripCategory == StripCategory.Buildings; } }
@@ -223,8 +225,13 @@ namespace OFFalloutEditor
             canvas.DrawGhost(canvasRect, hoverTile, frame, thumbs.ForObject(canvas.Art, selectedProto.Fid, placeRotation), new Color(1f, 1f, 1f, 0.6f));
             if (DrawSceneryGhost(canvasRect)) return;
             if (!autoWallBlockers || !WallBlockers.WantsBlockers(selectedProto) || !map.HasElevation(activeElevation)) return;
-            var marks = WallBlockers.Needed(map, activeElevation, frame, hoverTile, 0, 0, protos);
-            canvas.DrawHexMarks(canvasRect, marks, new Color(1f, 0.55f, 0.15f, 0.9f));
+            var key = ((object)map, map.Objects[activeElevation].Count, activeElevation, hoverTile, selectedProto.Pid, placeRotation);
+            if (!key.Equals(wallGhostFor))
+            {
+                wallGhostFor = key;
+                wallGhostHexes = WallBlockers.Needed(map, activeElevation, frame, hoverTile, 0, 0, protos);
+            }
+            canvas.DrawHexMarks(canvasRect, wallGhostHexes, new Color(1f, 0.55f, 0.15f, 0.9f));
         }
 
         /// <summary>Adds blocking hexes for a wall that was just placed. Returns how many were added.</summary>

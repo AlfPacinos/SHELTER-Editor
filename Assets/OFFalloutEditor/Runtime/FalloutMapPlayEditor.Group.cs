@@ -119,45 +119,57 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Moves the selection to a place counted from where it was picked up. Quick key presses join into one step.</summary>
-        private void MoveGroup(Vector2Int by, bool nudge = false)
+        private void MoveGroup(Vector2Int by, bool nudge = false) { MoveGroupWith(Group, groupOptions, by, nudge); }
+
+        /// <summary>Moves a group with the given options: the same lift, blockers and one Undo step as Select area.</summary>
+        private void MoveGroupWith(MapGroup moving, GroupOptions options, Vector2Int by, bool nudge = false)
         {
-            if (Group == null || !map.HasElevation(activeElevation)) return;
+            if (moving == null || !map.HasElevation(moving.Level)) return;
             CommitPendingEdit();
-            GroupLift lift = PickUpGroup();
+            GroupLift lift = moving.PickUp(map, options, protos == null ? null : protos.TileNames, GameSand);
             if (lift.Covers.Count == 0) { statusMessage = "There is nothing in the selection to move."; return; }
             if (!lift.Fit(ref by)) { statusMessage = "It does not fit there: a part would leave the map."; return; }
             if (by == lift.By) return;
             if (!nudge || !ReferenceEquals(groupNudge, history.State)) history.BreakGroup();
-            int Bare() { return map.Tiles[activeElevation].Count(t => GroundFill.IsEmpty(t)); }
+            int Bare() { return map.Tiles[moving.Level].Count(t => GroundFill.IsEmpty(t)); }
             int bare = Bare();
-            group.PutAt(map, by, groupMoveStart);
-            caveOpen.Remove(activeElevation); // the cave brush must not draw a cave again where it was
+            moving.PutAt(map, by, groupMoveStart);
+            caveOpen.Remove(moving.Level); // the cave brush must not draw a cave again where it was
             bare = Bare() - bare;
-            FinishGroupEdit(nudge);
-            int links = group.LinksToOldPlace(map, protos, LinkStaysHere);
-            statusMessage = "Moved the selection." + (bare > 0 ? " It left " + bare + (bare == 1 ? " square" : " squares") + " without floor: paint them, or undo and tick Leave floor behind." : "") + InTheWayText() + (links > 0 ? " " + links + (links == 1 ? " exit, ladder or stairs still leads" : " exits, ladders or stairs still lead") + " to its old place: change where they lead in the Objects tab." : "");
+            FinishGroupEdit(nudge, moving);
+            int links = moving.LinksToOldPlace(map, protos, LinkStaysHere);
+            string floor = bare > 0 ? " It left " + bare + (bare == 1 ? " square" : " squares")
+                + " without floor: paint them, or undo and tick Leave floor behind." : "";
+            string lead = links > 0 ? " " + links + (links == 1 ? " exit, ladder or stairs still leads" : " exits, ladders or stairs still lead")
+                + " to its old place: change where they lead in the Objects tab." : "";
+            statusMessage = "Moved the selection." + floor + InTheWayText(moving) + lead;
         }
 
-        private void FinishGroupEdit(bool join = false)
+        private void FinishGroupEdit(bool join = false, MapGroup moving = null)
         {
             blockersFor = default;
             MapEdgeFile.EnsureBlocks(edges, map);
             MarkDirtyAs("Move selection");
             CommitPendingEdit();
-            RememberGroup();
+            if (moving == null || ReferenceEquals(moving, group)) RememberGroup();
             if (join) groupNudge = history.State; else history.BreakGroup();
         }
 
-        private string InTheWayText()
+        private string InTheWayText(MapGroup moving = null)
         {
-            int count = InTheWay(group.Lift, group.Lift.By).Count;
+            MapGroup g = moving ?? group;
+            int count = g == null || g.Lift == null ? 0 : InTheWayIn(g.Lift, g.Lift.By, g).Count;
             return count == 0 ? "" : " It stands on " + count + (count == 1 ? " other object" : " other objects") + " (red). Nothing was deleted.";
         }
 
-        private List<MapObject> InTheWay(GroupLift lift, Vector2Int by)
+        private List<MapObject> InTheWay(GroupLift lift, Vector2Int by) { return InTheWayIn(lift, by, null); }
+
+        private List<MapObject> InTheWayIn(GroupLift lift, Vector2Int by, MapGroup moving)
         {
-            MapGroup g = Group;
-            return MapGroup.InTheWay(map, activeElevation, lift, by, g != null && ReferenceEquals(g.Lift, lift) ? new HashSet<MapObject>(g.Objects) : new HashSet<MapObject>());
+            MapGroup g = moving ?? Group;
+            int level = g != null ? g.Level : activeElevation;
+            var own = g != null && ReferenceEquals(g.Lift, lift) ? new HashSet<MapObject>(g.Objects) : new HashSet<MapObject>();
+            return MapGroup.InTheWay(map, level, lift, by, own);
         }
 
         /// <summary>An arrow key: one square, or one hex when only loose objects move.</summary>

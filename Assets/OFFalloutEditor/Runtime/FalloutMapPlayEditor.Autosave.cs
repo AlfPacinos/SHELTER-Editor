@@ -47,7 +47,7 @@ namespace OFFalloutEditor
         }
 
         private static readonly string[] OtherFiles =
-            { "dialogue.json", "character.character", "tileset.json", "uses.json", "world_city.txt", "quests.txt", "quests.msg", "fixboy.txt" };
+            { "dialogue.json", "character.character", "tileset.json", "uses.json", "world_city.txt", "quests.txt", "quests.msg", "quests.stages", "fixboy.txt" };
 
         /// <summary>Unsaved work of the other screens, as files. What is saved by now goes away.</summary>
         private void KeepOtherWork()
@@ -59,6 +59,7 @@ namespace OFFalloutEditor
             KeepText("world_city.txt", worldDirty && worldLocations != null ? worldLocations.Write() : null);
             bool quests = questsDirty && questBook != null;
             KeepText("quests.txt", quests ? questBook.WriteList() : null);
+            KeepText("quests.stages", quests ? questBook.WriteStages() : null);
             if (quests) questBook.SyncTexts();
             KeepBytes("quests.msg", quests ? questBook.QuestTexts.WriteBytes() : null);
             KeepBytes("fixboy.txt", fixDirty && fixBook != null ? fixBook.Write() : null);

@@ -11,118 +11,123 @@ namespace OFFalloutEditor
     {
         private void DrawMapTab()
         {
-            Section("Map header");
-            string newName = TextField("Map name (8.3)", map.Name);
-            if (newName != map.Name) { map.Name = newName; MarkDirtyAs("Map setting"); }
-            string nameError;
-            if (!MapNaming.IsValidMapName(map.Name, out nameError)) Box(nameError);
-            else Mini("Header file name: " + MapNaming.Normalize(map.Name));
-
-            int mapGameIndex = map.Game == FalloutGame.Fallout2 ? 1 : 0;
-            int newGameIndex = EnumChoice<FalloutGame>("mapgame", "Game format", mapGameIndex);
-            if (newGameIndex != mapGameIndex)
+            if (Section("map.header", "Map header"))
             {
-                FalloutGame newGame = newGameIndex == 0 ? FalloutGame.Fallout1 : FalloutGame.Fallout2;
-                if (!dirty) ChangeMapVersion(newGame);
-                else ShowConfirm("Change map format?", "Change between Fallout 1 (version 19) and Fallout 2 (version 20)? Object data for ladders and stairs is converted. Check the map afterwards.", () => ChangeMapVersion(newGame));
+                string newName = TextField("Map name (8.3)", map.Name);
+                if (newName != map.Name) { map.Name = newName; MarkDirtyAs("Map setting"); }
+                string nameError;
+                if (!MapNaming.IsValidMapName(map.Name, out nameError)) Box(nameError);
+                else Mini("Header file name: " + MapNaming.Normalize(map.Name));
+
+                int mapGameIndex = map.Game == FalloutGame.Fallout2 ? 1 : 0;
+                int newGameIndex = EnumChoice<FalloutGame>("mapgame", "Game format", mapGameIndex);
+                if (newGameIndex != mapGameIndex)
+                {
+                    FalloutGame newGame = newGameIndex == 0 ? FalloutGame.Fallout1 : FalloutGame.Fallout2;
+                    if (!dirty) ChangeMapVersion(newGame);
+                    else ShowConfirm("Change map format?", "Change between Fallout 1 (version 19) and Fallout 2 (version 20)? Object data for ladders and stairs is converted. Check the map afterwards.", () => ChangeMapVersion(newGame));
+                }
+                Box(map.Version == 19 ? "Fallout 1 format: version 19." : "Fallout 2 format: version 20. Use this format with Sfall and the Hi-Res Patch.");
+
+                int entering = IntField("Entering tile", map.EnteringTile);
+                if (entering != map.EnteringTile) { map.EnteringTile = entering; MarkDirtyAs("Map setting"); }
+                int enteringElev = Choice("entelev", "Entering elevation", Mathf.Clamp(map.EnteringElevation, 0, 2), MapConstants.ElevationNames);
+                if (enteringElev != map.EnteringElevation) { map.EnteringElevation = enteringElev; MarkDirtyAs("Map setting"); }
+                int enteringRot = Choice("entrot", "Entering rotation", Mathf.Clamp(map.EnteringRotation, 0, 5), MapConstants.RotationNames);
+                if (enteringRot != map.EnteringRotation) { map.EnteringRotation = enteringRot; MarkDirtyAs("Map setting"); }
+                Mini("Entering tile XY: " + (map.EnteringTile % MapConstants.HexWidth) + ", " + (map.EnteringTile / MapConstants.HexWidth) + "  (tile = y * 200 + x)");
+
+                int scriptIndex = IntField("Map script index", map.ScriptIndex);
+                if (scriptIndex != map.ScriptIndex) { map.ScriptIndex = scriptIndex; MarkDirtyAs("Map setting"); }
+                if (protos != null && map.ScriptIndex > 0 && protos.ScriptName(map.ScriptIndex - 1) != null)
+                    Mini("Map script: " + protos.ScriptName(map.ScriptIndex - 1) + ".int");
+                int mapIndex = IntField("Map index (maps.txt)", map.MapIndex);
+                if (mapIndex != map.MapIndex) { map.MapIndex = mapIndex; MarkDirtyAs("Map setting"); }
+                int darkness = IntField("Darkness", map.Darkness);
+                if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirtyAs("Map setting"); }
+
+                DrawMapMusic();
+                DrawEncounterJoin();
+                DrawModButtons();
+                GUILayout.Space(6);
+                int absent = map.Flags & MapConstants.ElevationAbsentMask;
+                if (GUILayout.Button(Tip("Fit map to view"))) canvas.RequestFit();
+                Mini("Header flags: 0x" + ((uint)(map.Flags & ~MapConstants.FlagSaved)).ToString("X2") + " (absent elevations: " + absent + "). Saved bit is cleared on save.");
             }
-            Box(map.Version == 19 ? "Fallout 1 format: version 19." : "Fallout 2 format: version 20. Use this format with Sfall and the Hi-Res Patch.");
 
-            int entering = IntField("Entering tile", map.EnteringTile);
-            if (entering != map.EnteringTile) { map.EnteringTile = entering; MarkDirtyAs("Map setting"); }
-            int enteringElev = Choice("entelev", "Entering elevation", Mathf.Clamp(map.EnteringElevation, 0, 2), MapConstants.ElevationNames);
-            if (enteringElev != map.EnteringElevation) { map.EnteringElevation = enteringElev; MarkDirtyAs("Map setting"); }
-            int enteringRot = Choice("entrot", "Entering rotation", Mathf.Clamp(map.EnteringRotation, 0, 5), MapConstants.RotationNames);
-            if (enteringRot != map.EnteringRotation) { map.EnteringRotation = enteringRot; MarkDirtyAs("Map setting"); }
-            Mini("Entering tile XY: " + (map.EnteringTile % MapConstants.HexWidth) + ", " + (map.EnteringTile / MapConstants.HexWidth) + "  (tile = y * 200 + x)");
-
-            int scriptIndex = IntField("Map script index", map.ScriptIndex);
-            if (scriptIndex != map.ScriptIndex) { map.ScriptIndex = scriptIndex; MarkDirtyAs("Map setting"); }
-            if (protos != null && map.ScriptIndex > 0 && protos.ScriptName(map.ScriptIndex - 1) != null)
-                Mini("Map script: " + protos.ScriptName(map.ScriptIndex - 1) + ".int");
-            int mapIndex = IntField("Map index (maps.txt)", map.MapIndex);
-            if (mapIndex != map.MapIndex) { map.MapIndex = mapIndex; MarkDirtyAs("Map setting"); }
-            int darkness = IntField("Darkness", map.Darkness);
-            if (darkness != map.Darkness) { map.Darkness = darkness; MarkDirtyAs("Map setting"); }
-
-            DrawMapMusic();
-            DrawEncounterJoin();
-            DrawModButtons();
-            GUILayout.Space(6);
-            int absent = map.Flags & MapConstants.ElevationAbsentMask;
-            if (GUILayout.Button(Tip("Fit map to view"))) canvas.RequestFit();
-            Mini("Header flags: 0x" + ((uint)(map.Flags & ~MapConstants.FlagSaved)).ToString("X2") + " (absent elevations: " + absent + "). Saved bit is cleared on save.");
-
-            GUILayout.Space(6);
-            Section("Elevations");
-            for (int e = 0; e < MapConstants.ElevationCount; e++)
+            if (Section("map.elevations", "Elevations"))
             {
-                bool present = map.HasElevation(e);
-                bool newPresent = GUILayout.Toggle(present, Tip("Elevation " + e + " present", "Elevation present"));
-                if (newPresent == present) continue;
-                int elev = e;
-                if (newPresent)
+                for (int e = 0; e < MapConstants.ElevationCount; e++)
                 {
-                    map.EnsureElevation(elev);
-                    MapEdgeFile.EnsureBlocks(edges, map);
-                    statusMessage = "Elevation " + elev + " added with 10000 empty tiles.";
-                    MarkDirtyAs("Map setting");
-                    GUIUtility.ExitGUI();
+                    bool present = map.HasElevation(e);
+                    bool newPresent = GUILayout.Toggle(present, Tip("Elevation " + e + " present", "Elevation present"));
+                    if (newPresent == present) continue;
+                    int elev = e;
+                    if (newPresent)
+                    {
+                        map.EnsureElevation(elev);
+                        MapEdgeFile.EnsureBlocks(edges, map);
+                        statusMessage = "Elevation " + elev + " added with 10000 empty tiles.";
+                        MarkDirtyAs("Map setting");
+                        GUIUtility.ExitGUI();
+                    }
+                    else if (map.Objects[elev].Count == 0)
+                    {
+                        RemoveElevation(elev);
+                    }
+                    else
+                    {
+                        ShowConfirm("Remove elevation?", "Elevation " + elev + " has " + map.Objects[elev].Count + " object(s). Removing the elevation also removes those objects from the map.", () => RemoveElevation(elev));
+                    }
                 }
-                else if (map.Objects[elev].Count == 0)
-                {
-                    RemoveElevation(elev);
-                }
-                else
-                {
-                    ShowConfirm("Remove elevation?", "Elevation " + elev + " has " + map.Objects[elev].Count + " object(s). Removing the elevation also removes those objects from the map.", () => RemoveElevation(elev));
-                }
+                Box("Each present elevation stores 10000 floor/roof squares (100 x 100) and up to 40000 object hexes.");
             }
-            Box("Each present elevation stores 10000 floor/roof squares (100 x 100) and up to 40000 object hexes.");
 
-            GUILayout.Space(6);
-            Section("View");
-            bool newHex = GUILayout.Toggle(canvas.ShowHex, Tip(" Show hex dots at close zoom"));
-            if (newHex != canvas.ShowHex) { canvas.ShowHex = newHex; canvasDirty = true; }
-            bool newGrid = GUILayout.Toggle(canvas.ShowGrid, Tip(" Show tile grid"));
-            if (newGrid != canvas.ShowGrid) { canvas.ShowGrid = newGrid; canvasDirty = true; }
-            if (canvas.ShowGrid)
+            if (Section("map.view", "View"))
             {
-                canvas.GridOpacity = OpacitySlider("Tile grid opacity", canvas.GridOpacity);
+                bool newHex = GUILayout.Toggle(canvas.ShowHex, Tip(" Show hex dots at close zoom"));
+                if (newHex != canvas.ShowHex) { canvas.ShowHex = newHex; canvasDirty = true; }
+                bool newGrid = GUILayout.Toggle(canvas.ShowGrid, Tip(" Show tile grid"));
+                if (newGrid != canvas.ShowGrid) { canvas.ShowGrid = newGrid; canvasDirty = true; }
+                if (canvas.ShowGrid)
+                {
+                    canvas.GridOpacity = OpacitySlider("Tile grid opacity", canvas.GridOpacity);
+                }
+                canvas.ShowHexGrid = ViewCheck(canvas.ShowHexGrid, " Show hex grid", true);
+                if (canvas.ShowHexGrid) canvas.HexGridOpacity = OpacitySlider("Hex grid opacity", canvas.HexGridOpacity);
+                // The same switches as on the map bar.
+                canvas.ShowRoofs = ViewCheck(canvas.ShowRoofs, " Show roofs", true);
+                canvas.ShowWalls = ViewCheck(canvas.ShowWalls, " Show walls", true);
+                canvas.ShowObjects = ViewCheck(canvas.ShowObjects, " Show objects", true);
+                canvas.ShowCritters = ViewCheck(canvas.ShowCritters, " Show critters", true);
+                canvas.ShowScrollBlockers = ViewCheck(canvas.ShowScrollBlockers, " Show scroll blockers", false);
+                canvas.ShowWallBlockers = ViewCheck(canvas.ShowWallBlockers, " Show wall blockers", false);
+                canvas.ShowExitGrids = ViewCheck(canvas.ShowExitGrids, " Show exit grids", false);
+                canvas.ShowLights = ViewCheck(canvas.ShowLights, " Show lights", false);
+                SetIdle(ViewCheck(canvas.ShowIdle, " Show idle animation", false));
             }
-            canvas.ShowHexGrid = ViewCheck(canvas.ShowHexGrid, " Show hex grid", true);
-            if (canvas.ShowHexGrid) canvas.HexGridOpacity = OpacitySlider("Hex grid opacity", canvas.HexGridOpacity);
-            // The same switches as on the map bar.
-            canvas.ShowRoofs = ViewCheck(canvas.ShowRoofs, " Show roofs", true);
-            canvas.ShowWalls = ViewCheck(canvas.ShowWalls, " Show walls", true);
-            canvas.ShowObjects = ViewCheck(canvas.ShowObjects, " Show objects", true);
-            canvas.ShowCritters = ViewCheck(canvas.ShowCritters, " Show critters", true);
-            canvas.ShowScrollBlockers = ViewCheck(canvas.ShowScrollBlockers, " Show scroll blockers", false);
-            canvas.ShowWallBlockers = ViewCheck(canvas.ShowWallBlockers, " Show wall blockers", false);
-            canvas.ShowExitGrids = ViewCheck(canvas.ShowExitGrids, " Show exit grids", false);
-            canvas.ShowLights = ViewCheck(canvas.ShowLights, " Show lights", false);
-            SetIdle(ViewCheck(canvas.ShowIdle, " Show idle animation", false));
 
             if ((compat & CompatibilityOptions.HiResPatch) != 0)
             {
-                GUILayout.Space(6);
-                Section("Hi-Res Patch map edges (.edg)");
-                Box("The high resolution patch uses these four hex positions per elevation for scrolling and edge clipping. Saving writes them to a .edg file next to the map.");
-                MapEdgeFile.EnsureBlocks(edges, map);
-                foreach (EdgeBlock b in edges)
+                if (Section("map.edg", "Hi-Res Patch map edges (.edg)"))
                 {
-                    Bold("Elevation " + b.Elevation);
-                    int left = IntField("West (left)", b.Left);
-                    int top = IntField("North (top)", b.Top);
-                    int right = IntField("East (right)", b.Right);
-                    int bottom = IntField("South (bottom)", b.Bottom);
-                    if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom) 
+                    Box("The high resolution patch uses these four hex positions per elevation for scrolling and edge clipping. Saving writes them to a .edg file next to the map.");
+                    MapEdgeFile.EnsureBlocks(edges, map);
+                    foreach (EdgeBlock b in edges)
                     {
-                        b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom;
-                        MarkDirtyAs("Map setting");
+                        Bold("Elevation " + b.Elevation);
+                        int left = IntField("West (left)", b.Left);
+                        int top = IntField("North (top)", b.Top);
+                        int right = IntField("East (right)", b.Right);
+                        int bottom = IntField("South (bottom)", b.Bottom);
+                        if (left != b.Left || top != b.Top || right != b.Right || bottom != b.Bottom)
+                        {
+                            b.Left = left; b.Top = top; b.Right = right; b.Bottom = bottom;
+                            MarkDirtyAs("Map setting");
+                        }
                     }
+                    if (GUILayout.Button(Tip("Reset edges to full map"))) { edges = MapEdgeFile.CreateDefault(map); MarkDirtyAs("Map setting"); }
                 }
-                if (GUILayout.Button(Tip("Reset edges to full map"))) { edges = MapEdgeFile.CreateDefault(map); MarkDirtyAs("Map setting"); }
             }
             else if ((compat & CompatibilityOptions.Sfall) != 0)
             {

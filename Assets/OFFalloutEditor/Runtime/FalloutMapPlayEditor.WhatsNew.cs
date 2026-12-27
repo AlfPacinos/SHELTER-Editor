@@ -11,7 +11,7 @@ namespace OFFalloutEditor
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private const string ReleasesUrl = "https://api.github.com/repos/AlfPacinos/SHELTER-Editor/releases?per_page=30";
-        private bool whatsNewOpen, whatsNewLoading, whatsNewToIntro;
+        private bool whatsNewOpen, whatsNewLoading;
         private string whatsNewError = "";
         private List<ReleaseNote> whatsNewItems = new List<ReleaseNote>();
         private Vector2 whatsNewScroll;
@@ -21,9 +21,8 @@ namespace OFFalloutEditor
         [Serializable] public sealed class ReleaseNote { public string name = "", published_at = "", body = ""; public bool draft; }
         [Serializable] private sealed class ReleaseList { public List<ReleaseNote> items = new List<ReleaseNote>(); }
 
-        private void OpenWhatsNew(bool fromIntro = false)
+        private void OpenWhatsNew()
         {
-            whatsNewToIntro = fromIntro;
             whatsNewOpen = true;
             LoadWhatsNew();
         }
@@ -72,7 +71,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("< Back")))
             {
                 whatsNewOpen = false;
-                if (whatsNewToIntro) OpenIntro();
+                OpenIntro();
                 GUIUtility.ExitGUI();
             }
             Divider();

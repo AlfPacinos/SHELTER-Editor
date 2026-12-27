@@ -3,7 +3,7 @@ namespace OFFalloutEditor
     /// <summary>The lessons about dialogue.</summary>
     public static partial class TutorialLessons
     {
-        private const string TalkClosed = "Click *Show me* to get to the dialogue designer, if it is not open.";
+        private const string TalkClosed = "Click *Show me* to get to the story editor, if it is not open.";
 
         private static TutorialLesson[] Talks()
         {
@@ -11,8 +11,8 @@ namespace OFFalloutEditor
             {
                 new TutorialLesson("talk", "Somebody who talks", "Write a dialogue with choices and try it out right away.", "dialogue",
                     Folder(),
-                    new TutorialStep("Open the dialogue designer", "Each box is something the NPC says. The player's replies stand in the box.", "designer", "owntalk", StepRule.On).Do(
-                        "Click *Show me*. On the map you find it in the *Dialogue* tab: *Open dialogue designer*.",
+                    new TutorialStep("Open the story editor", "Each box is something the NPC says. The player's replies stand in the box.", "designer", "owntalk", StepRule.On).Do(
+                        "Click *Show me*. On the map, click the *Story* tab and *Open story editor*. The editor opens on the *Dialogues* view.",
                         "Is a dialogue of the game open? Click *New* at the top for an empty one."),
                     new TutorialStep("Write what the NPC says", "The dialogue begins with the box called Greeting.", "designer", "words", StepRule.Change).Do(
                         TalkClosed,

@@ -14,8 +14,7 @@ namespace OFFalloutEditor
 
         private void DrawShop()
         {
-            GUILayout.Space(8);
-            Bold("Shop");
+            if (!Section("dlg.shop", "Shop")) return;
             ShopStock s = graph.Shop ?? (graph.Shop = new ShopStock());
             if (GUILayout.Button(Tip(shopOpen ? "Hide shop" : graph.UsesShop ? "Shop: " + s.Goods.Count + " kinds of goods..." : "Let this NPC sell things...", "Shop"))) { shopOpen = !shopOpen; GUIUtility.ExitGUI(); }
             if (!shopOpen) return;
@@ -66,8 +65,7 @@ namespace OFFalloutEditor
 
         private void DrawDelivery()
         {
-            GUILayout.Space(8);
-            Bold("Delivery quest");
+            if (!Section("dlg.delivery", "Delivery quest")) return;
             DialogueNode from = FollowerStart();
             if (gameFs == null || from == null) { Mini("Load the game and make a node with a line first."); return; }
             if (GUILayout.Button(Tip(deliveryOpen ? "Cancel the quest" : "Make a quest to bring an item...", "Delivery"))) { deliveryOpen = !deliveryOpen; GUIUtility.ExitGUI(); }

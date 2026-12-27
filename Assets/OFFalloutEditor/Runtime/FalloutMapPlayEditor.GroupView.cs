@@ -51,7 +51,16 @@ namespace OFFalloutEditor
         /// <summary>How far the drag moves the selection, counted from where it was picked up.</summary>
         private Vector2Int GroupDragStep(GroupLift lift)
         {
-            Vector2Int by = lift.By + (lift.Whole ? HexShift.OfSquares(groupStart % 100 - groupEnd % 100, groupEnd / 100 - groupStart / 100) : HexShift.Between(groupHexStart, groupHexEnd));
+            return DragStepOf(lift, groupStart, groupEnd, groupHexStart, groupHexEnd);
+        }
+
+        /// <summary>How far a drag moves a lifted group, counted from where it was picked up.</summary>
+        private static Vector2Int DragStepOf(GroupLift lift, int startSquare, int endSquare, int startHex, int endHex)
+        {
+            Vector2Int shift = lift.Whole
+                ? startSquare < 0 || endSquare < 0 ? Vector2Int.zero : HexShift.OfSquares(startSquare % 100 - endSquare % 100, endSquare / 100 - startSquare / 100)
+                : HexShift.Between(startHex, endHex);
+            Vector2Int by = lift.By + shift;
             return lift.Fit(ref by) ? by : lift.By;
         }
 

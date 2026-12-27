@@ -30,7 +30,7 @@ namespace OFFalloutEditor
         {
             GUILayout.Space(8);
             GUILayout.BeginVertical(boxStyle);
-            Bold("In the game");
+            if (!Section("dlg.ingame", "In the game")) { GUILayout.EndVertical(); return; }
             string[] lines = ScriptLines();
             string name = graph.ScriptName.Trim().ToUpperInvariant();
             MapObject npc = PickedCritter();
@@ -118,6 +118,7 @@ namespace OFFalloutEditor
                     if (npc != null) { GiveScript(npc); report += "\nGave the script to " + ObjectName(npc) + "."; }
                     report += "\n\nNow: " + (npc != null ? "save the map, so the NPC keeps the script. " : "select an NPC on the map, come back and click Give it to. ") + "Save the dialogue too, to change it later. From now on just use Export to game.";
                 }
+                if (!compiler || compiled) MarkExported();
                 ShowMessage(compiler && !compiled ? "The script did not compile" : added ? "Added to the game" : "Exported", report);
             }
             catch (Exception ex) { ShowMessage("Could not export", ex.Message); }

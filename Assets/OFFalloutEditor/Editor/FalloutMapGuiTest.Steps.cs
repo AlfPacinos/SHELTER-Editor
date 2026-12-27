@@ -147,7 +147,7 @@ namespace OFFalloutEditor
                     var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
                     if (play != null)
                     {
-                        Check((bool)Get(play, "designerOpen"), "The Dialogue tab opens the dialogue designer");
+                        Check((bool)Get(play, "designerOpen"), "The story editor opens in the dialogue view");
                         Call(play, "ToggleSim");
                         var sim = (DialogueSim)Get(play, "sim");
                         Check(sim != null && sim.Current != null && sim.Options().Any(o => !o.Visible), "Test / Simulate starts the talk and hides the reply that needs an item");

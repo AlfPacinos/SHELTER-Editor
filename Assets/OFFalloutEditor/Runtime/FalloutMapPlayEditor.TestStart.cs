@@ -19,7 +19,7 @@ namespace OFFalloutEditor
             {
                 if (testStart != null) return testStart;
                 testStartSaved = PlayerPrefs.GetString(PrefTestStart, "");
-                try { testStart = JsonUtility.FromJson<TestStart>(testStartSaved); } catch (ArgumentException) { }
+                try { testStart = JsonUtility.FromJson<TestStart>(testStartSaved); } catch (ArgumentException ex) { Debug.LogWarning(ex.Message); }
                 if (testStart == null) testStart = new TestStart();
                 testStart.Hex = -1; // The place belongs to a map, not to the next session.
                 return testStart;

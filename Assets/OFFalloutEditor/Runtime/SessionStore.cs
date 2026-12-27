@@ -28,6 +28,7 @@ namespace OFFalloutEditor
 
         private const string FileName = "session.json";
         private const string PrefRecent = "OFFalloutEditor.Play.RecentMaps";
+        private const string PrefRecentProjects = "OFFalloutEditor.Play.RecentProjects";
         private const int RecentMost = 6;
 
         public static string SessionPath(string dir) { return Path.Combine(dir, FileName); }
@@ -62,7 +63,7 @@ namespace OFFalloutEditor
         public static void Clear(string dir)
         {
             try { string path = SessionPath(dir); if (File.Exists(path)) File.Delete(path); }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogWarning(ex.Message); }
         }
 
         /// <summary>Keeps the file at the front of the recent list, without duplicates.</summary>
@@ -80,6 +81,24 @@ namespace OFFalloutEditor
         public static List<string> Recent()
         {
             string raw = PlayerPrefs.GetString(PrefRecent, "");
+            return raw.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        }
+
+        /// <summary>Keeps the project folder at the front of the recent project list.</summary>
+        public static void RememberRecentProject(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            List<string> list = RecentProjects();
+            list.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+            list.Insert(0, path);
+            if (list.Count > RecentMost) list.RemoveRange(RecentMost, list.Count - RecentMost);
+            PlayerPrefs.SetString(PrefRecentProjects, string.Join("\n", list.ToArray()));
+            PlayerPrefs.Save();
+        }
+
+        public static List<string> RecentProjects()
+        {
+            string raw = PlayerPrefs.GetString(PrefRecentProjects, "");
             return raw.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).ToList();
         }
     }

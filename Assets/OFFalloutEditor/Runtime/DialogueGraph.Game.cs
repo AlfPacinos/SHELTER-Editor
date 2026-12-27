@@ -108,8 +108,8 @@ namespace OFFalloutEditor
             return restLocal;
         }
 
-        /// <summary>Puts the boxes in columns, from the first line of the talk to the last.</summary>
-        public void Arrange()
+        /// <summary>Puts the boxes in columns, from the first line of the talk to the last. A height function, when given, keeps the boxes from overlapping.</summary>
+        public void Arrange(Func<DialogueNode, float> height = null)
         {
             var column = new Dictionary<int, int>();
             var queue = new Queue<int>();
@@ -134,7 +134,8 @@ namespace OFFalloutEditor
                 bottom.TryGetValue(c, out float y);
                 n.X = 40f + c * 310f;
                 n.Y = 40f + y;
-                bottom[c] = y + 96f + Math.Max(1, n.Replies.Count) * 21f;
+                float nodeH = height == null ? 96f + Math.Max(1, n.Replies.Count) * 21f : height(n);
+                bottom[c] = y + nodeH + (height == null ? 0f : 20f);
             }
         }
     }

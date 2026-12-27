@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -16,8 +17,10 @@ namespace OFFalloutEditor
         {
             var sb = new StringBuilder();
             sb.Append(GameRoot).Append('|').Append(IsFallout1);
+            if (projectMode) sb.Append("|project");
             foreach (var source in sources)
             {
+                if (!string.IsNullOrEmpty(FilterFor(source))) sb.Append("|F:").Append(FilterFor(source));
                 if (source is LooseSource loose) { Walk(loose.Dir, sb); continue; }
                 if (source is ArchiveSource archive)
                 {
@@ -27,7 +30,7 @@ namespace OFFalloutEditor
                         var info = new FileInfo(archive.File);
                         if (info.Exists) sb.Append(':').Append(info.Length).Append(':').Append(info.LastWriteTimeUtc.Ticks);
                     }
-                    catch (Exception) { }
+                    catch (Exception ex) { Debug.LogWarning(ex.Message); }
                 }
             }
             using (SHA256 sha = SHA256.Create())
@@ -56,10 +59,10 @@ namespace OFFalloutEditor
                         var info = new FileInfo(file);
                         sb.Append('|').Append(file.Substring(dir.Length)).Append(':').Append(info.Length).Append(':').Append(info.LastWriteTimeUtc.Ticks);
                     }
-                    catch (Exception) { }
+                    catch (Exception ex) { Debug.LogWarning(ex.Message); }
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogWarning(ex.Message); }
         }
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -94,7 +95,8 @@ namespace OFFalloutEditor
         private FalloutMap Open(string file)
         {
             if (targets.TryGetValue(file, out FalloutMap m)) return m;
-            try { byte[] d = fs.ReadMapForEdit(file); m = d == null ? null : FalloutMapIO.ReadBytes(d, db.SubtypeOf); } catch (Exception) { }
+            try { byte[] d = fs.ReadMapForEdit(file); m = d == null ? null : FalloutMapIO.ReadBytes(d, db.SubtypeOf); }
+            catch (Exception ex) { Debug.LogWarning(ex.Message); }
             // Only the last few stay in memory.
             if (targets.Count > 12) targets.Clear();
             return targets[file] = m;
@@ -136,7 +138,8 @@ namespace OFFalloutEditor
             if (texts.TryGetValue(list, out HashSet<int> ids)) return ids;
             string name = list > 0 && list <= scripts.Length ? DialogueImport.NameOf(scripts[list - 1]) : "";
             byte[] d = name.Length == 0 ? null : fs.ReadFile(DialogueDocument.Folder + "/" + name + ".msg");
-            try { if (d != null) ids = new HashSet<int>(DialogueDocument.Read(name, d).Entries.Select(e => e.Id)); } catch (InvalidDataException) { }
+            try { if (d != null) ids = new HashSet<int>(DialogueDocument.Read(name, d).Entries.Select(e => e.Id)); }
+            catch (InvalidDataException ex) { Debug.LogWarning(ex.Message); }
             return texts[list] = ids;
         }
 

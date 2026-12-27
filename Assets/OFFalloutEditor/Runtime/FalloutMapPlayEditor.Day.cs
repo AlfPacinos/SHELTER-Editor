@@ -37,7 +37,8 @@ namespace OFFalloutEditor
                 foreach (string file in Directory.GetFiles(dir, "*" + SceneryScript.Extension))
                 {
                     SceneryScript s = null;
-                    try { s = JsonUtility.FromJson<SceneryScript>(File.ReadAllText(file, Encoding.UTF8)); } catch (ArgumentException) { }
+                    try { s = JsonUtility.FromJson<SceneryScript>(File.ReadAllText(file, Encoding.UTF8)); }
+                    catch (ArgumentException ex) { Debug.LogWarning(ex.Message); }
                     if (s?.Day == null || !s.Day.On || s.Day.Critter != key || !string.Equals(s.BaseName, script, StringComparison.OrdinalIgnoreCase)) continue;
                     made = s;
                     made.ScriptIndex = DialogueSetup.LineOf(DialogueSetup.Lines(gameFs), made.Name);

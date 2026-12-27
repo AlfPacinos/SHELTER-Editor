@@ -32,9 +32,9 @@ namespace OFFalloutEditor
                         "Click *Show me*. Type the old word at *Text to find*.",
                         "At *Replace with*, type the new word.",
                         "Click *Preview replace*. It lists the files. Only *Replace all* would write them, after a question."),
-                    new TutorialStep("Look at the cache", "The editor keeps what it learned from the game, so it starts faster. It is safe to clear.", "startscreen", "cache", StepRule.On).Do(
-                        "Click *Show me*. The start screen opens.",
-                        "Click *Cache...*. *Clear cache* would delete the files; the next start makes them again."),
+                    new TutorialStep("Look at the cache", "The editor keeps what it learned from the game, so it starts faster. It is safe to clear.", "options", "cache", StepRule.On).Do(
+                        "Click *Show me*. The Options screen opens.",
+                        "Click *Open cache...*. *Clear cache* would delete the files; the next start makes them again."),
                     new TutorialStep("When something goes wrong", "A report says what was open and which errors came up.", "startscreen").Do(
                         "Click *Show me*. On the start screen, click *Report a problem...* and choose a folder.",
                         "Read the file before you share it. Then click *Next*."),
@@ -45,11 +45,11 @@ namespace OFFalloutEditor
                 new TutorialLesson("care", "Settings and all maps at once", "Set the editor up, see what is new, and change something on every map in one go.", "options", Folder(),
                     new TutorialStep("Set up the editor", "Size of the text, the start screen, the game folder, and a list of all keys.", "options").Do(
                         "Click *Show me*. The same screen opens with *Options...* in the top bar.",
-                        "Under UI size, make the text bigger or smaller. Under Keybindings you see every key.",
+                        "Under UI size, drag the slider or click *-* and *+* to make the text bigger or smaller. Under Keybindings you see every key.",
                         "Click *< Back*. Then click *Next*."),
-                    new TutorialStep("See what is new", "Every published version with what it brought. It is loaded from the internet.", "map").Do(
-                        "Click *Show me* to see the map.",
-                        "In the top bar, click *What's new...*. Scroll down to older versions.",
+                    new TutorialStep("See what is new", "Every published version with what it brought. It is loaded from the internet.", "startscreen").Do(
+                        "Click *Show me*. The start screen opens.",
+                        "Click *What's new...*. Scroll down to older versions.",
                         "Click *< Back*. Then click *Next*."),
                     new TutorialStep("Replace a thing on this map", "All objects of one kind become another kind, such as one chair for another.", "select").Do(
                         "Click *Show me*, then click a wall, an item or a piece of scenery on the map.",
@@ -71,6 +71,27 @@ namespace OFFalloutEditor
                         "Click *Show me* to see the map.",
                         "In the top bar, click *Quit to main menu*.",
                         "Click *Go to the editor* to come back.")),
+                new TutorialLesson("totalconversion", "Total conversion project", "Use more than one source folder for assets.", "totalconversion", Folder(),
+                    new TutorialStep("Open the projects screen", "A project is a folder of its own for a big mod. Its quests and dialogues are its own.", "projects", "projects", StepRule.On).Do(
+                        "Click *Show me*. On the start screen you find it at *Start a new project...*.",
+                        "It has three parts: the open project, a new one, and your older ones."),
+                    new TutorialStep("Name it and choose a place", "The editor makes a new folder with that name there.", "projects").Do(
+                        "Click *Show me* if you see another screen. At *Project name*, type a name.",
+                        "Click *Choose where...*, go to the folder that shall hold the project and click *Use this folder*."),
+                    new TutorialStep("Choose the source folders", "Art, maps and scripts are read from these games. They are never changed.", "projects").Do(
+                        "Click *Show me* if needed, then *Add current game folder*, or *Add source folder...* for another game.",
+                        "With two or more, click *Up* and *Down*, or drag a row. When two have the same file, the upper one wins.",
+                        "The ticks under a folder say what it gives. Take away the tick at sounds, for example, and its music is not used."),
+                    new TutorialStep("Make the project", "If you only practise, read this and click Next.", "projects").Do(
+                        "Click *Show me* if needed, then *Create project*. The editor makes the folder and opens it.",
+                        "From now on everything you save for the game goes into the project, and the next start opens it again."),
+                    new TutorialStep("Bring in a quest or a dialogue", "A project starts without them, so take over the ones you want to keep.", "projects").Do(
+                        "Click *Show me*. With a project open, the first part of the screen is about it.",
+                        "At *Relative path*, type for example data/quests.txt and click *Import into project*.",
+                        "*Show source conflicts* lists files that more than one folder has, and *Health check* finds missing folders."),
+                    new TutorialStep("Go back to your game", "Your project stays on the disk and waits for you.", "options").Do(
+                        "Click *Show me*, then *Change folder...*, go to your game and click *Use this folder*.",
+                        "To open the project again, click *Open project...* on the start screen and *Open* beside its name.")),
             };
         }
     }

@@ -28,6 +28,10 @@ namespace OFFalloutEditor
             uiSize = Mathf.Clamp(PlayerPrefs.GetInt(PrefUiSize, UiSizeDefault), UiSizeMin, UiSizeMax);
             sidePanelWidth = PlayerPrefs.GetFloat(PrefSideWidth, 330f);
             stripRows = Mathf.Clamp(PlayerPrefs.GetInt(PrefStripRows, 1), 1, 2);
+            LoadFoldedSections();
+            LoadModFolded();
+            checklistFolded = PlayerPrefs.GetInt(PrefChecklistFolded, 0) != 0;
+            mapBarCollapsed = PlayerPrefs.GetInt(PrefMapBarCollapsed, 0) != 0;
             LoadIdleChoice();
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
             {
@@ -164,6 +168,10 @@ namespace OFFalloutEditor
             else if (e.keyCode == KeyCode.Y) { UndoEdit(true); e.Use(); }
             else if (e.keyCode == KeyCode.T && e.shift) { ReopenClosedTab(); e.Use(); }
             else if (e.keyCode == KeyCode.S && e.shift) { RequestSaveAll(); e.Use(); }
+            else if ((e.control || e.command) && e.keyCode == KeyCode.D && GUIUtility.keyboardControl == 0) { DuplicateSelectedObject(); e.Use(); }
+            else if (e.keyCode == KeyCode.R && e.shift) { SetRuler(!rulerActive); e.Use(); }
+            else if (e.keyCode == KeyCode.P && e.shift) { SetCopyProperties(!copyPropsActive); e.Use(); }
+            else if (e.keyCode == KeyCode.R && GUIUtility.keyboardControl == 0 && tool == ToolMode.Select && selectedObjects.Count > 0) { RotateSelected(); e.Use(); }
         }
 
         private void ApplyPendingState()
@@ -226,6 +234,7 @@ namespace OFFalloutEditor
             KeepUnsavedMap(RecoveryDir);
             SaveSession();
             CloseAutosave();
+            if (miniMap != null) DestroyImmediate(miniMap);
             canvas.Dispose();
             linkCanvas.Dispose();
             thumbs.Clear();

@@ -45,7 +45,7 @@ namespace OFFalloutEditor
             string path = PathOf(fs, name);
             if (!File.Exists(path)) return null;
             DialoguePatch p = null;
-            try { p = JsonUtility.FromJson<DialoguePatch>(File.ReadAllText(path, Encoding.UTF8)); } catch (ArgumentException) { }
+            try { p = JsonUtility.FromJson<DialoguePatch>(File.ReadAllText(path, Encoding.UTF8)); } catch (ArgumentException ex) { Debug.LogWarning(ex.Message); }
             if (p?.Graph == null || p.Graph.Nodes.Count == 0 || p.OldScript.Length == 0) throw new InvalidDataException("Your saved changes for " + name + " cannot be read:\n" + path + "\n\nMove that file away to open the dialogue without them.");
             return p;
         }

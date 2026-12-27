@@ -43,8 +43,43 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(r, boxStyle);
             Bold(pickerTitle);
             GUILayout.Space(4);
+            if (pickerDir != pickerLastDir) { pickerSelected = -1; pickerLastDir = pickerDir; }
+            BuildPickerEntries();
+            HandlePickerKeys();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Up"), GUILayout.Width(51)))
+            GUILayout.Label("Drives", GUILayout.Width(51));
+            foreach (string drive in PickerDrives())
+            {
+                if (GUILayout.Button(Tip(drive, "Drive"), GUILayout.Width(62)))
+                {
+                    pickerDir = drive;
+                    pickerError = "";
+                    pickerScroll = Vector2.zero;
+                    GUIUtility.ExitGUI();
+                }
+            }
+            GUILayout.EndHorizontal();
+            LoadPickerRecent();
+            if (pickerRecent.Count > 0)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Recent", GUILayout.Width(51));
+                foreach (string recent in pickerRecent)
+                {
+                    string name = Path.GetFileName(recent.TrimEnd('\\', '/'));
+                    if (string.IsNullOrEmpty(name)) name = recent;
+                    if (GUILayout.Button(Tip(name, "Recent folder"), GUILayout.Width(110)))
+                    {
+                        pickerDir = recent;
+                        pickerError = "";
+                        pickerScroll = Vector2.zero;
+                        GUIUtility.ExitGUI();
+                    }
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Tip("Up", "Up:folder"), GUILayout.Width(51)))
             {
                 string parent = Path.GetDirectoryName(pickerDir.TrimEnd('\\', '/'));
                 if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent)) { pickerDir = parent; pickerError = ""; GUIUtility.ExitGUI(); }
@@ -67,62 +102,55 @@ namespace OFFalloutEditor
                 GUILayout.EndHorizontal();
             }
             pickerScroll = GUILayout.BeginScrollView(pickerScroll, GUILayout.ExpandHeight(true));
-            if (Directory.Exists(pickerDir))
+            if (!Directory.Exists(pickerDir))
             {
-                string[] dirs = null, files = null;
-                try
+                Mini("Folder not found: " + pickerDir);
+            }
+            else if (pickerEntryPaths.Count == 0)
+            {
+                Mini("No folders or matching files here. Try another folder or drive.");
+            }
+            else
+            {
+                for (int i = 0; i < pickerEntryPaths.Count; i++)
                 {
-                    dirs = Directory.GetDirectories(pickerDir);
-                    Array.Sort(dirs, StringComparer.OrdinalIgnoreCase);
-                    files = Directory.GetFiles(pickerDir);
-                    Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-                }
-                catch (Exception ex) { pickerError = ex.Message; }
-                int shown = 0;
-                if (dirs != null)
-                {
-                    foreach (string d in dirs)
+                    string path = pickerEntryPaths[i];
+                    bool isDir = pickerEntryIsDir[i];
+                    bool picked = !isDir && Path.GetFileName(path) == pickerFile;
+                    GUIStyle style = GUI.skin.button;
+                    if (i == pickerSelected) style = accentStyleButton;
+                    else if (isDir) style = GUI.skin.button;
+                    else if (picked && pickerMode == PickerMode.OpenMap) style = accentStyleButton;
+                    string label = isDir ? "[Folder] " + Path.GetFileName(path) : Path.GetFileName(path);
+                    GUIContent content = isDir ? Tip(label, "[Folder]") : new GUIContent(label);
+                    if (GUILayout.Button(content, style))
                     {
-                        if (shown++ >= 150) break;
-                        if (GUILayout.Button(Tip("[Folder] " + Path.GetFileName(d), "[Folder]")))
+                        pickerSelected = i;
+                        if (isDir)
                         {
-                            pickerDir = d;
+                            pickerDir = path;
                             pickerError = "";
                             pickerScroll = Vector2.zero;
+                            pickerSelected = -1;
                             GUILayout.EndScrollView();
                             KeepTip(); GUILayout.EndArea();
                             return;
                         }
-                    }
-                }
-                if (files != null && pickerMode != PickerMode.GameFolder)
-                {
-                    foreach (string f in files)
-                    {
-                        string ext = Path.GetExtension(f).ToUpperInvariant();
-                        bool show = pickerMode == PickerMode.OpenFile || pickerMode == PickerMode.SaveFile ? (pickerExt.Length == 0 || ext == pickerExt) : pickerMode == PickerMode.OpenMap ? (ext == ".MAP" || ext == ".SAV") : pickerMode == PickerMode.SaveDialogue ? (ext == ".MSG") : (ext == ".MAP" || ext == ".EDG" || pickerFile.Length == 0);
-                        if (!show) continue;
-                        if (shown++ >= 250) break;
-                        bool picked = Path.GetFileName(f) == pickerFile;
-                        if (GUILayout.Button(Path.GetFileName(f), picked && pickerMode == PickerMode.OpenMap ? accentStyleButton : GUI.skin.button))
+                        pickerFile = Path.GetFileName(path);
+                        // Maps: the first click shows the preview, the second opens.
+                        if (pickerMode == PickerMode.OpenFile || (pickerMode == PickerMode.OpenMap && picked))
                         {
-                            pickerFile = Path.GetFileName(f);
-                            // Maps: the first click shows the preview, the second opens.
-                            if (pickerMode == PickerMode.OpenFile || (pickerMode == PickerMode.OpenMap && picked))
-                            {
-                                PickerMode mode = pickerMode;
-                                Action<string> accept = pickerAccept;
-                                GUILayout.EndScrollView();
-                                KeepTip(); GUILayout.EndArea();
-                                pendingClosePicker = true;
-                                if (accept != null) accept(f);
-                                return;
-                            }
-                            GUIUtility.ExitGUI();
+                            PickerMode mode = pickerMode;
+                            Action<string> accept = pickerAccept;
+                            GUILayout.EndScrollView();
+                            KeepTip(); GUILayout.EndArea();
+                            pendingClosePicker = true;
+                            if (accept != null) accept(path);
+                            return;
                         }
+                        GUIUtility.ExitGUI();
                     }
                 }
-                if (shown == 0) Mini("No folders or matching files here.");
             }
             GUILayout.EndScrollView();
             if (pickerMode == PickerMode.OpenMap && !string.IsNullOrEmpty(pickerFile) && File.Exists(Path.Combine(pickerDir, pickerFile)))
@@ -144,6 +172,7 @@ namespace OFFalloutEditor
                     {
                         Action<string> accept = pickerAccept;
                         string dir = pickerDir;
+                        AddPickerRecent(dir);
                         GUILayout.EndHorizontal();
                         KeepTip(); GUILayout.EndArea();
                         pendingClosePicker = true;
@@ -161,6 +190,7 @@ namespace OFFalloutEditor
                     {
                         string path = Path.Combine(pickerDir, pickerFile);
                         Action<string> accept = pickerAccept;
+                        AddPickerRecent(pickerDir);
                         GUILayout.EndHorizontal();
                         KeepTip(); GUILayout.EndArea();
                         pendingClosePicker = true;

@@ -58,6 +58,10 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip(gameFs == null ? "Choose the folder..." : "Change folder...", "Game Folder..."), gameFs == null ? accentStyleButton : GUI.skin.button)) OpenFolderDialog();
             Wrap("The Fallout folder the editor reads maps, art and prototypes from.");
             GUILayout.Space(8);
+            Section("Cache");
+            Wrap("Prototype and learned-data cache files kept by the editor. Safe to clear.");
+            if (GUILayout.Button(Tip("Open cache...", "Cache..."))) OpenCache();
+            GUILayout.Space(8);
             Section("Keybindings");
             Wrap("These keys work in the editor. They are fixed for now.");
             GUILayout.Label(

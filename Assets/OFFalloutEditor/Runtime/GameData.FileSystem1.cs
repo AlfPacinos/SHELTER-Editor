@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -13,6 +14,7 @@ namespace OFFalloutEditor
         public string GameRoot { get; private set; }
         public string DataFolder { get { return System.IO.Path.Combine(GameRoot, "data"); } }
         public bool IsFallout1 { get; private set; }
+        public readonly List<string> MissingSources = new List<string>();
 
         // All file sources in engine priority order. Loose folders and DAT archives share one list,
         // so a later mod in mods_order.txt wins even when one mod is a folder and the other a .dat.
@@ -20,7 +22,8 @@ namespace OFFalloutEditor
         private sealed class LooseSource : IFileSource
         {
             public readonly string Dir;
-            public LooseSource(string dir) { Dir = dir; }
+            public readonly string Filter;
+            public LooseSource(string dir, string filter = null) { Dir = dir; Filter = filter; }
             public byte[] Read(string relativePath)
             {
                 string candidate = System.IO.Path.Combine(Dir, relativePath.Replace('/', System.IO.Path.DirectorySeparatorChar));
@@ -35,7 +38,8 @@ namespace OFFalloutEditor
         {
             public readonly IArchive Archive;
             public readonly string File;
-            public ArchiveSource(IArchive archive, string file) { Archive = archive; File = file; }
+            public readonly string Filter;
+            public ArchiveSource(IArchive archive, string file, string filter = null) { Archive = archive; File = file; Filter = filter; }
             public byte[] Read(string relativePath)
             {
                 return Archive.Contains(relativePath) ? Archive.Read(relativePath) : null;
@@ -48,6 +52,8 @@ namespace OFFalloutEditor
         private readonly List<string> looseDirs = new List<string>();
         private readonly HashSet<string> looseDirKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> baseArchiveNames = new List<string>();
+        /// <summary>True when opened from a total-conversion project: its quests and dialogues come only from its own folder.</summary>
+        private bool projectMode;
         public readonly List<string> ModNames = new List<string>();
         public string ArchiveSummary { get; private set; }
         public string ModSummary { get { return string.Join(", ", ModNames.ToArray()); } }
@@ -65,11 +71,11 @@ namespace OFFalloutEditor
                 string dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(mapPath));
                 for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
                 {
-                    if (FolderArchive.HasMaster(dir)) return dir;
+                    if (FolderArchive.HasMaster(dir) || ProjectFile.IsProjectFolder(dir)) return dir;
                     dir = System.IO.Path.GetDirectoryName(dir);
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogWarning(ex.Message); }
             return null;
         }
 
@@ -94,57 +100,7 @@ namespace OFFalloutEditor
             }
             var vfs = new GameFileSystem();
             vfs.GameRoot = root;
-
-            // Engine order from ddraw.ini: master_patches > critter_patches > mods_order.txt > PatchFileXX > patchXXX.dat > sfall.dat > critter.dat > f2_res_patches > f2_res_dat > master.dat
-            Dictionary<string, string> cfg = IniValues(GameConfigPath(root), "system");
-            vfs.AddLooseDir(vfs.ResolvePath(root, CfgValue(cfg, "master_patches", "data")));
-            vfs.AddLooseDir(vfs.ResolvePath(root, CfgValue(cfg, "critter_patches", "data")));
-            vfs.AddLooseDir(vfs.DataFolder);
-
-            // sfall mods: mods/mods_order.txt is loaded top to bottom, so later lines override earlier lines.
-            var modEntries = new List<string>();
-            modEntries.AddRange(ModOrder.Entries(root));
-            for (int i = modEntries.Count - 1; i >= 0; i--) vfs.AddModEntry(root, modEntries[i], true, modEntries[i]);
-            vfs.ModNames.Reverse();
-
-            // ddraw.ini [ExtraPatches] PatchFileXX: larger numbers take precedence over smaller numbers.
-            Dictionary<string, string> extra = IniValues(System.IO.Path.Combine(root, "ddraw.ini"), "ExtraPatches");
-            var patchFiles = new List<KeyValuePair<int, string>>();
-            foreach (var pair in extra)
-            {
-                int index;
-                if (!pair.Key.StartsWith("PatchFile", StringComparison.OrdinalIgnoreCase)) continue;
-                if (!int.TryParse(pair.Key.Substring(9), out index)) continue;
-                string value = CleanListLine(pair.Value);
-                if (value.Length > 0) patchFiles.Add(new KeyValuePair<int, string>(index, value));
-            }
-            patchFiles.Sort((a, b) => b.Key.CompareTo(a.Key));
-            foreach (var pair in patchFiles) vfs.AddModEntry(root, pair.Value, false, null);
-
-            // patchXXX.dat files: larger numbers take precedence over smaller numbers.
-            var patchDats = new List<string>();
-            foreach (string path in Directory.GetFiles(root, "patch*.dat"))
-            {
-                string name = System.IO.Path.GetFileName(path);
-                if (name.Length == 12 && name.StartsWith("patch", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase) && IsDigits(name.Substring(5, 3)))
-                    patchDats.Add(name);
-            }
-            patchDats.Sort((a, b) => b.CompareTo(a));
-            foreach (string name in patchDats) vfs.AddArchive(System.IO.Path.Combine(root, name), null);
-
-            // Base archives in engine priority order: sfall.dat > critter.dat > f2_res_patches > f2_res_dat > master.dat.
-            vfs.AddArchive(System.IO.Path.Combine(root, "sfall.dat"), null);
-            vfs.AddBase(root, cfg, "critter_dat", "critter.dat");
-            string f2ResPatches = CfgValue(IniValues(System.IO.Path.Combine(root, "f2_res.ini"), "MAIN"), "f2_res_patches", "");
-            if (f2ResPatches.Length > 0) vfs.AddModEntry(root, f2ResPatches, false, null);
-            string f2ResDat = CfgValue(cfg, "f2_res_dat", "");
-            if (f2ResDat.Length > 0) vfs.AddModEntry(root, f2ResDat, false, null);
-            vfs.AddBase(root, cfg, "master_dat", "master.dat");
-            // An unpacked master.dat has no header to tell the game by. Only Fallout 2 has a list of maps.
-            vfs.IsFallout1 = vfs.archives.Any(a => a is Dat1Archive) || vfs.archives.Any(a => a is FolderArchive) && !vfs.FileExists("data/maps.txt");
-
-            // Loose files in the game root stay available (old behavior), below every archive.
-            vfs.AddLooseDir(root);
+            vfs.AddGameInstall(root, true);
 
             string summary = vfs.baseArchiveNames.Count == 0 ? "no DAT archives" : string.Join(", ", vfs.baseArchiveNames.ToArray());
             if (vfs.ModNames.Count > 0) summary += " + " + vfs.ModNames.Count + " mod(s) from " + ModOrder.FileName(root);
@@ -152,7 +108,170 @@ namespace OFFalloutEditor
             return vfs;
         }
 
+        private bool ProjectOnly(string relativePath) { return projectMode && IsQuestOrDialogue(relativePath); }
+
+        public static bool IsQuestOrDialogue(string relativePath)
+        {
+            string rel = (relativePath ?? "").Replace('\\', '/').ToLowerInvariant().TrimStart('/');
+            if (rel.StartsWith("text/english/dialog/")) return true;
+            if (rel == "data/quests.txt") return true;
+            if (rel == "text/english/game/quests.msg") return true;
+            if (rel == "data/quests.stages") return true;
+            return false;
+        }
+
+        /// <summary>True when a loose folder belongs to the project's own folder.</summary>
+        private bool IsUnderGameRoot(string dir)
+        {
+            if (string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(GameRoot)) return false;
+            string d = dir.TrimEnd('\\', '/').ToLowerInvariant();
+            string root = GameRoot.TrimEnd('\\', '/').ToLowerInvariant();
+            return d == root || d.StartsWith(root + "\\") || d.StartsWith(root + "/");
+        }
+
+        private bool IsProjectSource(IFileSource source)
+        {
+            var loose = source as LooseSource;
+            return loose != null && IsUnderGameRoot(loose.Dir);
+        }
+
         public bool HasArchives { get { return archives.Count > 0; } }
+
+        private string FilterFor(IFileSource source)
+        {
+            var loose = source as LooseSource;
+            if (loose != null) return loose.Filter;
+            var archive = source as ArchiveSource;
+            if (archive != null) return archive.Filter;
+            return null;
+        }
+
+        private static string CategorizePath(string relativePath)
+        {
+            string rel = (relativePath ?? "").Replace('\\', '/').ToLowerInvariant().TrimStart('/');
+            string ext = System.IO.Path.GetExtension(rel);
+            if (rel.StartsWith("maps/") || ext == ".map" || ext == ".sav") return "maps";
+            if (rel.StartsWith("art/") || ext == ".frm" || ext == ".png" || ext == ".pal") return "art";
+            if (rel.StartsWith("scripts/") || ext == ".ssl" || ext == ".int") return "scripts";
+            if (rel.StartsWith("sound/") || ext == ".acm" || ext == ".wav") return "sounds";
+            return "other";
+        }
+
+        private bool CategoryAllowed(string filter, string relativePath)
+        {
+            if (string.IsNullOrEmpty(filter)) return true;
+            string category = CategorizePath(relativePath);
+            foreach (string part in filter.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                if (string.Equals(part.Trim(), category, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        private bool SourceAllows(IFileSource source, string relativePath)
+        {
+            return CategoryAllowed(FilterFor(source), relativePath);
+        }
+
+        private bool LooseDirAllowsMaps(string dir)
+        {
+            foreach (var source in sources)
+            {
+                var loose = source as LooseSource;
+                if (loose != null && string.Equals(loose.Dir, dir, StringComparison.OrdinalIgnoreCase))
+                    return CategoryAllowed(loose.Filter, "dummy.map");
+            }
+            return true;
+        }
+
+        private bool ArchiveAllowsMaps(IArchive archive)
+        {
+            foreach (var source in sources)
+            {
+                var archived = source as ArchiveSource;
+                if (archived != null && ReferenceEquals(archived.Archive, archive))
+                    return CategoryAllowed(archived.Filter, "dummy.map");
+            }
+            return true;
+        }
+
+        private string SourceLabel(IFileSource source)
+        {
+            var loose = source as LooseSource;
+            if (loose != null) return loose.Dir;
+            var archive = source as ArchiveSource;
+            if (archive != null) return archive.File;
+            return source.GetType().Name;
+        }
+
+        /// <summary>A file of the source folders, past the project's own copy of it.</summary>
+        public byte[] ReadFromSources(string relativePath)
+        {
+            string rel = (relativePath ?? "").Replace('\\', '/').TrimStart('/');
+            if (rel.Length == 0) return null;
+            foreach (var source in sources)
+            {
+                if (!IsProjectSource(source) && source.Has(rel))
+                {
+                    byte[] data = source.Read(rel);
+                    if (data != null) return data;
+                }
+            }
+            return null;
+        }
+
+        public List<string> GetSourcesForFile(string relativePath)
+        {
+            string rel = (relativePath ?? "").Replace('\\', '/').TrimStart('/');
+            var result = new List<string>();
+            if (rel.Length == 0) return result;
+            foreach (var source in sources)
+            {
+                if (ProjectOnly(rel) && !IsProjectSource(source)) continue;
+                if (!SourceAllows(source, rel)) continue;
+                if (source.Has(rel)) result.Add(SourceLabel(source));
+            }
+            return result;
+        }
+
+        public string GetSourceConflictReport()
+        {
+            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var source in sources)
+            {
+                IEnumerable<string> keys = null;
+                var loose = source as LooseSource;
+                if (loose != null && Directory.Exists(loose.Dir))
+                {
+                    var list = new List<string>();
+                    foreach (string file in Directory.GetFiles(loose.Dir, "*", SearchOption.AllDirectories))
+                        list.Add(file.Substring(loose.Dir.Length).TrimStart('\\', '/').Replace('\\', '/'));
+                    keys = list;
+                }
+                var archive = source as ArchiveSource;
+                if (archive != null) keys = archive.Archive.Keys;
+                if (keys == null) continue;
+                foreach (string key in keys)
+                {
+                    string rel = (key ?? "").Replace('\\', '/').TrimStart('/');
+                    if (rel.Length == 0) continue;
+                    if (ProjectOnly(rel) && !IsProjectSource(source)) continue;
+                    if (!SourceAllows(source, rel)) continue;
+                    int current;
+                    counts.TryGetValue(rel, out current);
+                    counts[rel] = current + 1;
+                }
+            }
+            var conflicts = new List<string>();
+            foreach (var pair in counts)
+                if (pair.Value > 1) conflicts.Add(pair.Key);
+            conflicts.Sort(StringComparer.OrdinalIgnoreCase);
+            if (conflicts.Count == 0) return "No files are provided by more than one source.";
+            var lines = new List<string>();
+            lines.Add(conflicts.Count + " file(s) are provided by more than one source. The first source wins.");
+            foreach (string conflict in conflicts.Take(50))
+                lines.Add(conflict + "  <-  " + string.Join(", ", GetSourcesForFile(conflict).ToArray()));
+            if (conflicts.Count > 50) lines.Add("... and " + (conflicts.Count - 50) + " more.");
+            return string.Join("\n", lines.ToArray());
+        }
 
         /// <summary>True when any source has the file. Does not read or unpack it.</summary>
         public bool FileExists(string relativePath)
@@ -161,6 +280,8 @@ namespace OFFalloutEditor
             if (rel.Length == 0) return false;
             foreach (var source in sources)
             {
+                if (ProjectOnly(rel) && !IsProjectSource(source)) continue;
+                if (!SourceAllows(source, rel)) continue;
                 if (source.Has(rel)) return true;
             }
             return false;
@@ -172,6 +293,8 @@ namespace OFFalloutEditor
             if (rel.Length == 0) return null;
             foreach (var source in sources)
             {
+                if (ProjectOnly(rel) && !IsProjectSource(source)) continue;
+                if (!SourceAllows(source, rel)) continue;
                 byte[] data = source.Read(rel);
                 if (data != null) return data;
             }
@@ -184,6 +307,7 @@ namespace OFFalloutEditor
             var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string dir in looseDirs)
             {
+                if (!LooseDirAllowsMaps(dir)) continue;
                 string mapsDir = System.IO.Path.Combine(dir, "maps");
                 if (!Directory.Exists(mapsDir)) continue;
                 foreach (string file in Directory.GetFiles(mapsDir))
@@ -194,6 +318,7 @@ namespace OFFalloutEditor
             }
             foreach (var archive in archives)
             {
+                if (!ArchiveAllowsMaps(archive)) continue;
                 foreach (string key in archive.Keys)
                 {
                     if (!key.StartsWith("maps/")) continue;

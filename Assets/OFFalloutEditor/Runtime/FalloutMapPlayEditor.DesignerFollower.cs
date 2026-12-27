@@ -12,8 +12,7 @@ namespace OFFalloutEditor
 
         private void DrawFollowerSettings()
         {
-            GUILayout.Space(8);
-            Bold("Follower");
+            if (!Section("dlg.follower", "Follower")) return;
             if (!graph.CanJoin)
             {
                 Mini("Let the player ask this NPC to come along. It follows, waits, keeps a distance and leaves, all from the dialogue.");

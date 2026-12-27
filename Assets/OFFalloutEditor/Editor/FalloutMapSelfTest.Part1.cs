@@ -27,9 +27,11 @@ namespace OFFalloutEditor
                 TestDialogueFormat();
                 TestGameRunnerConfig();
                 TestPlayModeEditor();
+                TestFoldPersistence();
                 TestUserManual();
                 TestExtras();
                 TestCanvasControls();
+                TestPerformanceCaches();
                 TestFixes();
                 TestMapFixBatch();
                 TestSpritesAndWalls();
@@ -51,6 +53,7 @@ namespace OFFalloutEditor
                 TestShop();
                 TestContentsAndTabs(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestDay();
+                TestProjects(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestEncounters(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestModCheck(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestGameDialogues(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");

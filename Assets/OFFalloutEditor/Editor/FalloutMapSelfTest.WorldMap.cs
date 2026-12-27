@@ -15,6 +15,14 @@ namespace OFFalloutEditor
                 "World map: city.txt gives " + w.Locations.Count + " locations; Arroyo at " + arroyo?.X + "," + arroyo?.Y + " with " + arroyo?.Entrances.Count + " entrances");
             Check(w.Maps.Count > 100 && w.MapByName("Arroyo Bridge")?.File == "ARBRIDGE.MAP", "World map: entrance map names find their files (" + w.Maps.Count + " maps; Arroyo Bridge -> " + w.MapByName("Arroyo Bridge")?.File + ")");
             Check(w.Validate().Count == 0, "World map: the game's own locations pass the checks (" + string.Join(" | ", w.Validate().Take(3)) + ")");
+            WorldMapPick pick = WorldMapOpen.Target(w, arroyo);
+            Check(pick != null && !string.IsNullOrEmpty(pick.File) && pick.Entrance != null, "World map: double click opens the first entrance map of a location (" + (pick == null ? "none" : pick.File) + ")");
+            var probe = new WorldLocation { Name = "Probe" };
+            probe.Entrances.Add(new WorldEntrance { On = false, Map = "Arroyo Bridge", Tile = 1 });
+            probe.Entrances.Add(new WorldEntrance { On = true, Map = "Arroyo Bridge", Tile = 2 });
+            WorldMapPick skipped = WorldMapOpen.Target(w, probe);
+            Check(skipped != null && skipped.Entrance != null && skipped.Entrance.Tile == 2, "World map: double click skips off entrances and picks an on one");
+            Check(WorldMapOpen.Target(w, new WorldLocation()) == null, "World map: a location with no map has no double click target");
 
             // Write, read back, compare.
             w.Locations.Add(new WorldLocation { Name = "Test Place", X = 700, Y = 800, StartOn = false, Size = "Large", LockState = "On" });

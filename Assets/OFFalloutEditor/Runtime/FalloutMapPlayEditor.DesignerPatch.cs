@@ -90,6 +90,7 @@ namespace OFFalloutEditor
                 {
                     string report = DialoguePatch.Export(gameFs, graph, line, compilerPath);
                     hasPatch = true;
+                    MarkExported();
                     ShowMessage("Exported", report);
                 }
                 catch (Exception ex) { ShowMessage("Not exported", ex.Message); }

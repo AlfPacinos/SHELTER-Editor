@@ -36,15 +36,20 @@ namespace OFFalloutEditor
             PlayerPrefs.SetInt(PrefUiSize, uiSize);
         }
 
+        /// <summary>Slider and -/+ buttons for the size of all text, buttons and panels (100% to 160%).</summary>
         private void DrawUiSize()
         {
             OneLine("UI size", miniStyle);
             GUI.enabled = uiSize > UiSizeMin;
-            if (GUILayout.Button(Tip("-", "UI smaller"), GUILayout.Width(24))) SetUiSize(uiSize - 10);
+            if (GUILayout.Button(Tip("-", "UI smaller"), GUILayout.Width(24))) SetUiSize(uiSize - 5);
             GUI.enabled = true;
+            // The slider moves in steps of 5%, like the buttons, so the layout does not jump on every pixel.
+            float slid = GUILayout.HorizontalSlider(uiSize, UiSizeMin, UiSizeMax, GUILayout.Width(96));
+            int next = Mathf.Clamp(Mathf.RoundToInt(slid / 5f) * 5, UiSizeMin, UiSizeMax);
+            if (next != uiSize) SetUiSize(next);
             GUILayout.Label(uiSize + "%", miniStyle, GUILayout.Width(37));
             GUI.enabled = uiSize < UiSizeMax;
-            if (GUILayout.Button(Tip("+", "UI bigger"), GUILayout.Width(24))) SetUiSize(uiSize + 10);
+            if (GUILayout.Button(Tip("+", "UI bigger"), GUILayout.Width(24))) SetUiSize(uiSize + 5);
             GUI.enabled = true;
         }
     }

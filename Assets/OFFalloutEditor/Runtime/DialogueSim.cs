@@ -152,6 +152,8 @@ namespace OFFalloutEditor
             return what + " roll" + (r.CheckMod != 0 ? " (" + (r.CheckMod > 0 ? "+" : "") + r.CheckMod + ")" : "");
         }
 
+
+
         /// <summary>A skill roll succeeds below skill + modifier on d100; a stat roll below (stat + modifier) on d10.</summary>
         private bool Roll(DialogueReply r)
         {

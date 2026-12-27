@@ -16,7 +16,7 @@ namespace OFFalloutEditor
         private static readonly Color ThemeDim = new Color32(196, 200, 208, 255);
 
         private GUISkin theme;
-        private GUIStyle accentStyle, panelStyle, tabStyle, accentStyleButton, miniWrap;
+        private GUIStyle accentStyle, panelStyle, tabStyle, accentStyleButton, miniWrap, foldStyle, pipBoyStyle;
         private readonly List<Texture2D> themeTextures = new List<Texture2D>();
 
         /// <summary>Unity darkens IMGUI text colours in linear colour space; this makes them show as written.</summary>
@@ -104,6 +104,10 @@ namespace OFFalloutEditor
             SetStates(accentStyleButton, accent, accent, pressed, accent, ThemeBg, ThemeBg);
             miniWrap = new GUIStyle(theme.label) { fontSize = 12, wordWrap = true, clipping = TextClipping.Clip };
             miniWrap.normal.textColor = Ink(ThemeDim);
+            foldStyle = new GUIStyle(theme.button) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold };
+            foldStyle.normal.textColor = foldStyle.hover.textColor = foldStyle.active.textColor = Ink(ThemeAccent);
+            pipBoyStyle = new GUIStyle(panelStyle) { padding = new RectOffset(12, 12, 10, 10) };
+            pipBoyStyle.normal.background = Frame(new Color32(9, 22, 13, 255), new Color32(52, 128, 72, 255));
         }
 
         /// <summary>Fills the screen with the background colour, so no camera colour shows between panels.</summary>

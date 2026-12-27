@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace OFFalloutEditor
@@ -19,6 +20,9 @@ namespace OFFalloutEditor
             if (k.keyCode == KeyCode.Delete) { DeleteSelection(); k.Use(); }
             else if ((k.control || k.command) && k.keyCode == KeyCode.Z) { UndoGraph(k.shift); k.Use(); }
             else if ((k.control || k.command) && k.keyCode == KeyCode.Y) { UndoGraph(true); k.Use(); }
+            else if ((k.control || k.command) && k.keyCode == KeyCode.S && !k.shift) { SaveGraph(graphPath); k.Use(); }
+            else if ((k.control || k.command) && k.shift && k.keyCode == KeyCode.S) { SaveGraph(null); k.Use(); }
+            else if ((k.control || k.command) && k.keyCode == KeyCode.D) { DuplicateGraph(); k.Use(); }
         }
 
         private void DrawGraphUndoButtons()
@@ -28,6 +32,38 @@ namespace OFFalloutEditor
             GUI.enabled = graphUndo.CanRedo;
             if (GUILayout.Button(Tip("Redo", "Redo dialogue"))) UndoGraph(true);
             GUI.enabled = true;
+        }
+
+        /// <summary>A free name for the copy: eight letters at most, and never the name of the original.</summary>
+        internal static string CopyName(string name)
+        {
+            string stem = (name ?? "").Trim();
+            string copy = stem.Substring(0, Math.Min(7, stem.Length)) + "2";
+            return string.Equals(copy, stem, StringComparison.OrdinalIgnoreCase) ? copy.Substring(0, copy.Length - 1) + "3" : copy;
+        }
+
+        private void DuplicateGraph()
+        {
+            if (graph == null) return;
+            if (graph.IsFromGame) { ShowMessage("Duplicate", "A dialogue of the game belongs to its script, so it cannot be copied under another name."); return; }
+            ConfirmLose(graphDirty, "dialogue has", DuplicateNow);
+        }
+
+        private void DuplicateNow()
+        {
+            try
+            {
+                DialogueGraph copy = DialogueGraph.FromJson(graph.ToJson());
+                copy.ScriptName = CopyName(graph.ScriptName);
+                copy.ScriptIndex = -1;
+                graph = copy;
+                graphPath = "";
+                graphDirty = true;
+                selNode = selReply = -1;
+                sim = null;
+                statusMessage = "Duplicated dialogue";
+            }
+            catch (Exception ex) { ShowMessage("Could not duplicate", ex.Message); }
         }
 
         private void DeleteSelection()
@@ -55,7 +91,8 @@ namespace OFFalloutEditor
         /// <summary>When the graph differs from the last step, that step goes on the undo list. A drag or typed text is one step.</summary>
         private void TrackGraphChanges(bool force)
         {
-            if (graphUndoFor != graph) { graphUndo.Clear(); graphUndoFor = graph; graphUndoState = JsonUtility.ToJson(graph); return; }
+            if (graphUndoFor != graph)
+            { graphUndo.Clear(); graphUndoFor = graph; graphUndoState = JsonUtility.ToJson(graph); graphExportBaseline = null; return; }
             if (!force)
             {
                 if (Event.current.type != EventType.Repaint || dragNode >= 0 || dragReplyNode >= 0 || linkNode >= 0 || GUIUtility.keyboardControl != 0 || Time.realtimeSinceStartup < graphUndoNext) return;
@@ -136,8 +173,7 @@ namespace OFFalloutEditor
         /// <summary>When the NPC stops talking to the player for good, and what it floats then.</summary>
         private void DrawQuietSettings()
         {
-            GUILayout.Space(8);
-            Bold("When the NPC stops talking for good");
+            if (!Section("dlg.quiet", "When the NPC stops talking for good")) return;
             bool hit = GUILayout.Toggle(graph.QuietWhenAttacked, Tip(" The player attacks them", "Quiet attacked"));
             if (hit != graph.QuietWhenAttacked) { graph.QuietWhenAttacked = hit; graphDirty = true; }
             bool rob = GUILayout.Toggle(graph.QuietWhenRobbed, Tip(" The player is caught stealing from them", "Quiet robbed"));
@@ -153,8 +189,7 @@ namespace OFFalloutEditor
 
         private void DrawGraphHead()
         {
-            GUILayout.Space(8);
-            Bold("Talking head");
+            if (!Section("dlg.head", "Talking head")) return;
             if (graph.IsFromGame && !graph.HeadIsSet) { Mini("The script picks the head itself while the game runs. It stays that way."); return; }
             if (graph.IsFromGame && !graph.BackgroundIsSet) Mini("The script picks the background itself: only the head can be set here.");
             int head = graph.Head, back = graph.Background;

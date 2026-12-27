@@ -70,7 +70,7 @@ namespace OFFalloutEditor
             {
                 Debug.LogWarning("S.H.E.L.T.E.R.: could not keep the learned data (" + area + "): " + ex.Message);
                 try { if (File.Exists(temp)) File.Delete(temp); }
-                catch (Exception) { }
+                catch (Exception ex2) { Debug.LogWarning(ex2.Message); }
             }
         }
 
@@ -78,7 +78,7 @@ namespace OFFalloutEditor
         private static void Prune(string area)
         {
             foreach (string old in Directory.GetFiles(Dir, "learn_" + area + "_*.bin").OrderByDescending(f => File.GetLastWriteTimeUtc(f)).Skip(KeepFiles))
-                try { File.Delete(old); } catch (Exception) { }
+                try { File.Delete(old); } catch (Exception ex) { Debug.LogWarning(ex.Message); }
         }
 
         // ---------- Fields ----------

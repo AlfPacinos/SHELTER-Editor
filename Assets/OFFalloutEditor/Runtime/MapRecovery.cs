@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -47,7 +48,7 @@ namespace OFFalloutEditor
                 string[] lines = File.ReadAllLines(info);
                 if (lines.Length > 0 && lines[0].Trim().Length > 0) return lines[0].Trim();
             }
-            catch { }
+            catch (Exception ex) { Debug.LogWarning(ex.Message); }
             return null;
         }
 

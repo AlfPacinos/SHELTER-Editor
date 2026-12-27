@@ -118,7 +118,7 @@ namespace OFFalloutEditor
         public static CharacterProject FromJson(string json)
         {
             CharacterProject p = null;
-            try { p = JsonUtility.FromJson<CharacterProject>(json); } catch (ArgumentException) { }
+            try { p = JsonUtility.FromJson<CharacterProject>(json); } catch (ArgumentException ex) { Debug.LogWarning(ex.Message); }
             if (p == null || !json.Contains("\"ArtName\"") || !json.Contains("\"Sheets\"")) throw new InvalidDataException("This is not a character file.");
             if (p.Version > FormatVersion) throw new InvalidDataException("This character was made with a newer version of the editor.");
             p.Data = new Dictionary<string, byte[]>();

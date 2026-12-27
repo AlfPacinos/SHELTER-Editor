@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -79,7 +80,7 @@ namespace OFFalloutEditor
                     FalloutMap map = FalloutMapIO.ReadBytes(bytes, db.SubtypeOf);
                     if (map.HasElevation(map.EnteringElevation) && map.EnteringTile >= 0) read.Add((terrain, name, bytes, map));
                 }
-                catch (Exception) { }
+                catch (Exception ex) { Debug.LogWarning(ex.Message); }
             }
             // The same thing on the same hex of three maps belongs to the land, not to the people who live there.
             var seen = new Dictionary<(int pid, int tile), int>();
@@ -115,7 +116,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>What grows on a patch. Where the original was bare, it gets the grass of another patch.</summary>
-        internal IEnumerable<(MapObject o, int x, int y)> GrassOn(GroundPatch patch, Random random)
+        internal IEnumerable<(MapObject o, int x, int y)> GrassOn(GroundPatch patch, System.Random random)
         {
             Grass.TryGetValue(patch, out var own);
             if (own != null && own.Count * 3 >= patch.Count) return own;

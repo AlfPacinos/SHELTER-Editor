@@ -29,34 +29,39 @@ namespace OFFalloutEditor
             if (narrow) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
             if (GUILayout.Button(Tip("User manual"))) OpenUserManual();
             GUILayout.EndHorizontal();
-            if (GUILayout.Button(Tip("Check my mod..."))) { OpenModCheck(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Find text..."))) { OpenFindText(); GUIUtility.ExitGUI(); }
             DrawGameExe();
             DrawTestStart();
             if (GameTestRunner.HasSavedConfig(gameFolder) && GUILayout.Button(Tip(narrow ? "Restore game files" : "Restore game files (undo Test in Game)", "Restore game files (undo Test in Game)")))
                 RestoreGameConfig();
 
-            Section("Problems");
-            Bold(checkErrors + " error(s), " + checkWarnings + " warning(s)");
-            if (checkErrors > 0) Box("Saving is blocked until all errors are fixed.");
-            if (simpleProblems > 0 && GUILayout.Button(Tip("Fix all simple problems (" + simpleProblems + ")", "Check:fixall"), accentStyleButton)) { FixAllSimple(); GUIUtility.ExitGUI(); }
-            foreach (IssueGroup g in checkGroups) DrawIssueGroup(g);
+            if (Section("check.problems", "Problems"))
+            {
+                Bold(checkErrors + " error(s), " + checkWarnings + " warning(s)");
+                if (checkErrors > 0) Box("Saving is blocked until all errors are fixed.");
+                if (simpleProblems > 0 && GUILayout.Button(Tip("Fix all simple problems (" + simpleProblems + ")", "Check:fixall"), accentStyleButton)) { FixAllSimple(); GUIUtility.ExitGUI(); }
+                foreach (IssueGroup g in checkGroups) DrawIssueGroup(g);
+            }
 
-            Section("What is missing");
-            if (moduleEdit != null) Mini("Not checked for a cave module.");
-            else if (missingGroups.Count == 0) Mini("Nothing: the map has all the editor looks for.");
-            else Mini("Hints, not errors. The map also works without them.");
-            foreach (IssueGroup g in missingGroups) DrawIssueGroup(g);
-            DrawBatchFixes();
-            DrawOutputFiles();
+            if (Section("check.missing", "What is missing"))
+            {
+                if (moduleEdit != null) Mini("Not checked for a cave module.");
+                else if (missingGroups.Count == 0) Mini("Nothing: the map has all the editor looks for.");
+                else Mini("Hints, not errors. The map also works without them.");
+                foreach (IssueGroup g in missingGroups) DrawIssueGroup(g);
+                DrawBatchFixes();
+                DrawOutputFiles();
+            }
         }
 
         private void DrawOutputFiles()
         {
-            Section("Output files");
-            string mapOut = !string.IsNullOrEmpty(currentPath) ? currentPath : MapNaming.BaseName(map.Name).ToLowerInvariant() + ".map";
-            Box("- " + Path.GetFileName(mapOut) + " (MAP, " + map.Version + ")\n" + ((compat & CompatibilityOptions.HiResPatch) != 0 ? "- " + MapNaming.BaseName(MapNaming.Normalize(Path.GetFileName(mapOut))).ToLowerInvariant() + ".edg (Hi-Res Patch edges)\n" : "") + ((compat & CompatibilityOptions.Sfall) != 0 ? "- No extra file for Sfall; the standard MAP works.\n" : "") + "Copy these files into the game's data\\maps folder.");
-            Box("To travel there from the world map, the map index must exist in data\\maps.txt (Fallout 2) or map.msg (Fallout 1). Prototypes, art and scripts must also exist in the game data. The editor does not install the map into your game automatically.");
+            if (Section("check.output", "Output files"))
+            {
+                string mapOut = !string.IsNullOrEmpty(currentPath) ? currentPath : MapNaming.BaseName(map.Name).ToLowerInvariant() + ".map";
+                Box("- " + Path.GetFileName(mapOut) + " (MAP, " + map.Version + ")\n" + ((compat & CompatibilityOptions.HiResPatch) != 0 ? "- " + MapNaming.BaseName(MapNaming.Normalize(Path.GetFileName(mapOut))).ToLowerInvariant() + ".edg (Hi-Res Patch edges)\n" : "") + ((compat & CompatibilityOptions.Sfall) != 0 ? "- No extra file for Sfall; the standard MAP works.\n" : "") + "Copy these files into the game's data\\maps folder.");
+                Box("To travel there from the world map, the map index must exist in data\\maps.txt (Fallout 2) or map.msg (Fallout 1). Prototypes, art and scripts must also exist in the game data. The editor does not install the map into your game automatically.");
+            }
         }
 
         private void DrawIssueGroup(IssueGroup g)

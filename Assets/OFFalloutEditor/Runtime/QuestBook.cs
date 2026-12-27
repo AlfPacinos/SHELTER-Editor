@@ -20,7 +20,17 @@ namespace OFFalloutEditor
         public int Display = 1;
         /// <summary>Stage at which the Pip-Boy shows it as done.</summary>
         public int Completed = 2;
+        /// <summary>Stage at which the quest is failed (-1 = never fails).</summary>
+        public int Failed = -1;
         public string Comment = "";
+        /// <summary>Optional sub-objectives.</summary>
+        public List<QuestObjective> Objectives = new List<QuestObjective>();
+        /// <summary>Rewards granted when the quest is completed.</summary>
+        public List<QuestReward> Rewards = new List<QuestReward>();
+        /// <summary>Quest global variables that must be completed before this one shows.</summary>
+        public List<int> Prerequisites = new List<int>();
+        /// <summary>Script name of the dialogue that starts this quest (for reference).</summary>
+        public string StarterDialogue = "";
         /// <summary>Named stages, for the editor and the dialogue designer (not stored by the game).</summary>
         public List<QuestStage> Stages = new List<QuestStage>();
     }
@@ -30,6 +40,30 @@ namespace OFFalloutEditor
     {
         public int Value;
         public string Name = "";
+        /// <summary>Optional journal text shown when this stage is reached.</summary>
+        public string Journal = "";
+    }
+
+    [Serializable]
+    public sealed class QuestObjective
+    {
+        public string Text = "";
+        /// <summary>Named stage value at which this objective is complete (-1 = always).</summary>
+        public int DoneAt = -1;
+    }
+
+    [Serializable]
+    public sealed class QuestReward
+    {
+        public string Text = "";
+        /// <summary>Global variable to add to, or -1 for none.</summary>
+        public int Gvar = -1;
+        public int Amount = 0;
+        /// <summary>Item PID to give, or -1 for none.</summary>
+        public int ItemPid = -1;
+        public int ItemCount = 1;
+        public int Xp = 0;
+        public int Caps = 0;
     }
 
     /// <summary>The game's quest list (data\quests.txt) with its texts (quests.msg) and place names (map.msg).</summary>
@@ -38,7 +72,7 @@ namespace OFFalloutEditor
         public readonly List<Quest> Quests = new List<Quest>();
         public readonly SortedDictionary<int, string> Places = new SortedDictionary<int, string>();
         public DialogueDocument QuestTexts = DialogueDocument.CreateNew("QUESTS.MSG");
-        public const string ListPath = "data/quests.txt", TextPath = "text/english/game/quests.msg", PlacePath = "text/english/game/map.msg";
+        public const string ListPath = "data/quests.txt", TextPath = "text/english/game/quests.msg", PlacePath = "text/english/game/map.msg", StagesPath = "data/quests.stages";
 
         public static QuestBook Load(GameFileSystem vfs)
         {
@@ -52,6 +86,8 @@ namespace OFFalloutEditor
                     if (e.Id >= 1500 && e.Id < 1600) book.Places[e.Id] = e.Text.Trim();
             byte[] list = vfs.ReadFile(ListPath);
             if (list != null) book.ReadList(Encoding.GetEncoding(28591).GetString(list));
+            byte[] stages = vfs.ReadFile(StagesPath);
+            if (stages != null) book.ReadStages(Encoding.GetEncoding(28591).GetString(stages));
             return book;
         }
 
@@ -76,6 +112,43 @@ namespace OFFalloutEditor
                 Quests.Add(q);
                 lastComment = "";
             }
+        }
+
+        /// <summary>Reads editor-only named stages from the sidecar file.</summary>
+        public void ReadStages(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            foreach (string raw in text.Split('\n'))
+            {
+                string line = raw.TrimEnd('\r').Trim();
+                if (line.Length == 0) continue;
+                string[] parts = line.Split('\t');
+                if (parts.Length < 3) continue;
+                if (QuestNotes.Read(this, parts)) continue;
+                if (!int.TryParse(parts[0].Trim(), out int gvar)) continue;
+                if (!int.TryParse(parts[1].Trim(), out int value)) continue;
+                Quest q = ByGvar(gvar);
+                if (q == null) continue;
+                if (q.Stages.Any(s => s.Value == value)) continue;
+                string name = parts[2].Replace("\r", " ").Replace("\n", " ");
+                string journal = parts.Length > 3 ? parts[3].Replace("\\n", "\n") : "";
+                q.Stages.Add(new QuestStage { Value = value, Name = name, Journal = journal });
+            }
+        }
+
+        /// <summary>Writes the editor-only named stages to the sidecar file.</summary>
+        public string WriteStages()
+        {
+            var sb = new StringBuilder();
+            foreach (Quest q in Quests)
+                foreach (QuestStage st in q.Stages)
+                {
+                    string name = (st.Name ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' ');
+                    string journal = (st.Journal ?? "").Replace("\n", "\\n").Replace('\t', ' ');
+                    sb.Append(q.Gvar).Append('\t').Append(st.Value).Append('\t').Append(name).Append('\t').Append(journal).Append("\r\n");
+                }
+            foreach (Quest q in Quests) QuestNotes.Write(q, sb);
+            return sb.ToString();
         }
 
         public Quest ByGvar(int gvar) { return Quests.FirstOrDefault(q => q.Gvar == gvar); }
@@ -117,7 +190,7 @@ namespace OFFalloutEditor
             }
         }
 
-        public List<string> Validate(GameNames names)
+        public List<string> Validate(GameNames names, ProtoDatabase protos = null)
         {
             var issues = new List<string>();
             foreach (Quest q in Quests)
@@ -128,6 +201,22 @@ namespace OFFalloutEditor
                 if (names != null && names.Globals.Count > 0 && (q.Gvar < 0 || q.Gvar >= names.Globals.Count)) issues.Add(label + ": global variable " + q.Gvar + " does not exist.");
                 if (q.Completed <= q.Display) issues.Add(label + ": the done stage must be higher than the shown stage.");
                 if (Quests.Count(o => o.DescriptionId == q.DescriptionId) > 1) issues.Add(label + ": another quest uses text " + q.DescriptionId + ".");
+                var values = new HashSet<int>();
+                foreach (QuestStage st in q.Stages)
+                {
+                    if (st.Value <= q.Display || st.Value >= q.Completed) issues.Add(label + ": named stage " + st.Value + " must be between the shown and done stages.");
+                    if (!values.Add(st.Value)) issues.Add(label + ": two named stages use value " + st.Value + ".");
+                }
+                foreach (QuestReward r in q.Rewards)
+                {
+                    if (r.Xp < 0 || r.Caps < 0) issues.Add(label + ": a reward has a negative amount.");
+                    if (names != null && names.Globals.Count > 0 && r.Gvar >= names.Globals.Count)
+                        issues.Add(label + ": reward global variable " + r.Gvar + " does not exist.");
+                    if (r.ItemPid < 0) continue;
+                    if (r.ItemCount < 1) issues.Add(label + ": reward item " + r.ItemPid + " has a count below 1.");
+                    else if (protos != null && !QuestInsights.IsRealItem(protos, r.ItemPid))
+                        issues.Add(label + ": reward item " + r.ItemPid + " is not an item in the game data.");
+                }
             }
             return issues;
         }

@@ -226,8 +226,8 @@ namespace OFFalloutEditor
                 if (picked.EndsWith(".MSG", StringComparison.OrdinalIgnoreCase))
                 {
                     findOpen = false;
-                    pendingTab = SideTab.Dialogue; hasPendingTab = true; sideScroll = Vector2.zero;
-                    // Text lines edited in the dialogue tab are not thrown away without a question.
+                    pendingTab = SideTab.Story; hasPendingTab = true; sideScroll = Vector2.zero;
+                    // Text lines edited in the story tab are not thrown away without a question.
                     ConfirmLose(TextLinesUnsaved(), "text lines have", () => { OpenDialogue(picked); statusMessage = dialogueStatus; });
                 }
                 else if (picked.EndsWith(".MAP", StringComparison.OrdinalIgnoreCase))

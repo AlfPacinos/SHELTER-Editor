@@ -17,10 +17,8 @@ namespace OFFalloutEditor
             ["Fill"] = "Fill the active elevation. Undo takes it back.",
             ["Find map"] = "Type part of a map's file name.",
             ["Elevation to copy"] = "Which elevation of that map to copy the floor from.",
-            ["Template name"] = "The name you will see in the template list.",
             ["Save this ground as a template"] = "Keep the floor of this elevation, to use in any map. Roofs and objects are not kept.",
             ["Rename template"] = "Give this template the name in the box.",
-            ["Delete template"] = "Delete this template. Maps filled with it stay as they are.",
             ["Pick:floorpattern"] = "Lay one tile, a floor of the game that repeats, or a pattern of your own from Tilesets."
         };
     }

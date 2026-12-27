@@ -12,57 +12,12 @@ namespace OFFalloutEditor
         private void DrawCanvasArea()
         {
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Zoom -"), GUILayout.Width(66)))
-            {
-                Rect r = GetCanvasRectForZoom();
-                canvas.ZoomAt(r, new Vector2(r.x + r.width * 0.5f, r.y + r.height * 0.5f), canvas.Zoom / 1.25f);
-                canvasDirty = true;
-            }
-            if (GUILayout.Button(Tip("Zoom +"), GUILayout.Width(66)))
-            {
-                Rect r = GetCanvasRectForZoom();
-                canvas.ZoomAt(r, new Vector2(r.x + r.width * 0.5f, r.y + r.height * 0.5f), canvas.Zoom * 1.25f);
-                canvasDirty = true;
-            }
-            if (GUILayout.Button(Tip("Fit"), GUILayout.Width(44))) { canvas.RequestFit(); canvasDirty = true; }
-            GUILayout.Label(string.Format("Zoom {0:0}%   Elevation {1}   Tool: {2}", canvas.Zoom * 100f, activeElevation, ToolNames[(int)tool]), miniStyle);
-            GUILayout.FlexibleSpace();
-            if (map != null)
-            {
-                if (tool == ToolMode.Floor || tool == ToolMode.Roof)
-                {
-                    string cell = hoverSqX >= 0 ? "square " + hoverSqX + ", " + hoverSqY + " (#" + (hoverSqY * MapConstants.SquareWidth + hoverSqX) + ")" : "";
-                    GUILayout.Label(cell, miniStyle);
-                }
-                else
-                {
-                    string hex = hoverTile >= 0 ? "hex " + (hoverTile % MapConstants.HexWidth) + ", " + (hoverTile / MapConstants.HexWidth) + "  tile #" + hoverTile : "";
-                    GUILayout.Label(hex, miniStyle);
-                }
-            }
-            GUILayout.EndHorizontal();
-            // Second row: layers to hide and markers to show.
-            GUILayout.BeginHorizontal(GUILayout.Height(24));
-            GUILayout.Label("Hide:", miniStyle, GUILayout.Width(37));
-            canvas.ShowWalls = HideToggle(canvas.ShowWalls, "Walls");
-            canvas.ShowRoofs = HideToggle(canvas.ShowRoofs, "Roofs");
-            canvas.ShowObjects = HideToggle(canvas.ShowObjects, "Objects");
-            canvas.ShowCritters = HideToggle(canvas.ShowCritters, "Critters");
-            GUILayout.Space(10);
-            GUILayout.Label("Show:", miniStyle, GUILayout.Width(42));
-            canvas.ShowHexGrid = ShowToggle(canvas.ShowHexGrid, "Hex grid", true);
-            canvas.ShowScrollBlockers = ShowToggle(canvas.ShowScrollBlockers, "Scroll blockers", false);
-            canvas.ShowWallBlockers = ShowToggle(canvas.ShowWallBlockers, "Wall blockers", false);
-            canvas.ShowExitGrids = ShowToggle(canvas.ShowExitGrids, "Exit grids", false);
-            canvas.ShowLights = ShowToggle(canvas.ShowLights, "Lights", false);
-            SetIdle(ShowToggle(canvas.ShowIdle, "Idle", false));
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
+            DrawMapBar();
             // Third row, under Hide and Show: the open maps as tabs.
             DrawMapTabBar();
 
-            Rect canvasRect = GUILayoutUtility.GetRect(200f, 120f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)); // small minimum keeps the sprite strip on screen
+            Rect canvasRect = GUILayoutUtility.GetRect(200f, 120f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            // Small minimum keeps the sprite strip on screen.
             DrawSpriteStrip();
             // The Layout pass gives a dummy rect: no hover, input or redraw there, or the hover flips every frame.
             if (Event.current.type == EventType.Layout) { GUILayout.EndVertical(); return; }
@@ -103,7 +58,68 @@ namespace OFFalloutEditor
                     GUIUtility.keyboardControl = 0;
                     if (e.button == 0 && !e.alt)
                     {
-                        if (e.clickCount != 2 || !TryFollowLink(canvasRect, mouse) && !TryOpenContents(canvasRect, mouse)) HandleCanvasClick(canvasRect, mouse);
+                        Rect mini = MiniMapRect(canvasRect);
+                        if (mini.Contains(mouse))
+                        {
+                            Vector2 there = MiniMapToWorld(mini, mouse);
+                            canvas.PanToCenter(there.x, there.y, canvasRect);
+                            canvasDirty = true;
+                        }
+                        else if (rulerActive && canvas.ScreenToHex(canvasRect, mouse, out int rt, out int _, out int _))
+                        {
+                            if (rulerA < 0 || (rulerA >= 0 && rulerB >= 0))
+                            {
+                                rulerA = rt;
+                                rulerB = -1;
+                                statusMessage = "Ruler: first point set. Click the second hex.";
+                            }
+                            else
+                            {
+                                rulerB = rt;
+                                int dist = HexDistance(rulerA, rulerB);
+                                statusMessage = "Ruler: " + dist + " hex" + (dist == 1 ? "" : "es") + " apart.";
+                            }
+                        }
+                        else if (copyPropsActive && canvas.ScreenToHex(canvasRect, mouse, out int cpt, out int _, out int _))
+                        {
+                            MapObject hit = ObjectAt(cpt);
+                            if (hit != null)
+                            {
+                                if (copyPropsSource == null || copyPropsSource == hit)
+                                {
+                                    copyPropsSource = hit;
+                                    selectedObjects.Clear();
+                                    selectedObjects.Add(hit);
+                                    selectedObject = hit;
+                                    scriptIndexInput = hit.ScriptIndex.ToString();
+                                    canvasDirty = true;
+                                    statusMessage = "Copy properties: source set. Click the target object.";
+                                }
+                                else
+                                {
+                                    StartMapStep();
+                                    hit.Flags = copyPropsSource.Flags;
+                                    hit.LightDistance = copyPropsSource.LightDistance;
+                                    hit.LightIntensity = copyPropsSource.LightIntensity;
+                                    if (hit.ScriptIndex != copyPropsSource.ScriptIndex) SetObjectScript(hit, copyPropsSource.ScriptIndex);
+                                    MarkDirtyAs("Object edit");
+                                    selectedObjects.Clear();
+                                    selectedObjects.Add(hit);
+                                    selectedObject = hit;
+                                    scriptIndexInput = hit.ScriptIndex.ToString();
+                                    canvasDirty = true;
+                                    statusMessage = "Copied properties to " + ObjectName(hit) + ".";
+                                    copyPropsSource = null;
+                                }
+                            }
+                        }
+                        else if (e.clickCount == 2 && (TryFollowLink(canvasRect, mouse) || TryOpenContents(canvasRect, mouse)))
+                        {
+                        }
+                        else if (!HandleSelectDown(canvasRect, mouse))
+                        {
+                            HandleCanvasClick(canvasRect, mouse);
+                        }
                         e.Use();
                     }
                     else if (e.button == 1 || e.button == 2 || (e.button == 0 && e.alt))
@@ -116,7 +132,8 @@ namespace OFFalloutEditor
                 }
                 else if (e.type == EventType.MouseDrag)
                 {
-                    if (GroupDragging && !panning) { GroupDragTo(canvasRect, mouse); e.Use(); }
+                    if (SelectDragging) { SelectDragTo(canvasRect, mouse); e.Use(); }
+                    else if (GroupDragging && !panning) { GroupDragTo(canvasRect, mouse); e.Use(); }
                     else if (mapToolDragging) { MapToolDrag(canvasRect, mouse); e.Use(); }
                     else if (panning)
                     {
@@ -139,6 +156,7 @@ namespace OFFalloutEditor
                 }
                 else if (e.type == EventType.MouseUp)
                 {
+                    if (SelectDragging) { SelectUp(canvasRect, mouse); e.Use(); }
                     if (GroupDragging && e.button == 0) { GroupUp(); e.Use(); }
                     if (mapToolDragging) { MapToolUp(); e.Use(); }
                     // A right click without dragging switches to Select, and back to the last tool.
@@ -154,9 +172,22 @@ namespace OFFalloutEditor
                 }
                 else if (e.type == EventType.ScrollWheel && inside)
                 {
-                    float factor = e.delta.y > 0 ? 0.86f : 1.16f;
-                    canvas.ZoomAt(canvasRect, mouse, canvas.Zoom * factor);
-                    canvasDirty = true;
+                    if (e.shift && (tool == ToolMode.Floor || tool == ToolMode.Roof))
+                    {
+                        brushArtId = Mathf.Clamp(brushArtId + (e.delta.y > 0 ? -1 : 1), 0, 4095);
+                        statusMessage = "Brush tile art ID: " + brushArtId + ".";
+                    }
+                    else
+                    {
+                        float factor = e.delta.y > 0 ? 0.86f : 1.16f;
+                        canvas.ZoomAt(canvasRect, mouse, canvas.Zoom * factor);
+                        canvasDirty = true;
+                    }
+                    e.Use();
+                }
+                else if (e.type == EventType.KeyDown && inside && e.keyCode == KeyCode.Delete && selectedObjects.Count > 1)
+                {
+                    DeleteSelectedObjects();
                     e.Use();
                 }
                 else if (e.type == EventType.KeyDown && inside && e.keyCode == KeyCode.Delete && selectedObject != null)
@@ -164,9 +195,18 @@ namespace OFFalloutEditor
                     DeleteSelectedObject();
                     e.Use();
                 }
+                else if (e.type == EventType.KeyDown && inside && e.keyCode == KeyCode.Home)
+                {
+                    canvas.RequestFit();
+                    canvasDirty = true;
+                    statusMessage = "View reset.";
+                    e.Use();
+                }
             }
 
-            if (canvasDirty || canvas.NeedsRedraw)
+            // Draw the map texture only when something changed and only on Repaint. Cursor moves draw the hover
+            // overlay above; several mouse events in one frame draw the map once.
+            if ((canvasDirty || canvas.NeedsRedraw) && e.type == EventType.Repaint)
             {
                 canvas.Redraw(canvasRect, map, activeElevation, -1,
                     selectedObject != null && selectedObject.Elevation == activeElevation ? selectedObject : null, true);
@@ -185,6 +225,8 @@ namespace OFFalloutEditor
             DrawDayMarks(canvasRect);
             DrawGroup(canvasRect);
             DrawIssueMark(canvasRect);
+
+            DrawCanvasOverlays(canvasRect);
 
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
             DrawRect(new Rect(canvasRect.x, canvasRect.yMax - 1, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
@@ -240,20 +282,38 @@ namespace OFFalloutEditor
                 case ToolMode.Select:
                     {
                         MapObject hit = ObjectAt(tile);
-                        selectedObject = hit;
-                        scriptIndexInput = hit != null ? hit.ScriptIndex.ToString() : "-1";
+                        bool shift = Event.current != null && Event.current.shift;
+                        if (shift)
+                        {
+                            if (hit == null) break;
+                            if (selectedObjects.Contains(hit)) selectedObjects.Remove(hit);
+                            else selectedObjects.Add(hit);
+                            selectedObject = selectedObjects.LastOrDefault();
+                            scriptIndexInput = selectedObject != null ? selectedObject.ScriptIndex.ToString() : "-1";
+                            statusMessage = selectedObjects.Count + " object(s) selected.";
+                        }
+                        else
+                        {
+                            selectedObjects.Clear();
+                            selectedObject = hit;
+                            if (hit != null) selectedObjects.Add(hit);
+                            scriptIndexInput = hit != null ? hit.ScriptIndex.ToString() : "-1";
+                            if (hit != null) statusMessage = "Selected " + ObjectName(hit) + " (id " + hit.Id + ", tile " + hit.Tile + "). See the Objects tab.";
+                            else statusMessage = "No object on hex " + tile + ".";
+                        }
                         canvasDirty = true;
-                        if (hit != null) statusMessage = "Selected " + ObjectName(hit) + " (id " + hit.Id + ", tile " + hit.Tile + "). See the Objects tab.";
-                        else statusMessage = "No object on hex " + tile + ".";
                         break;
                     }
                 case ToolMode.Delete:
                     {
                         MapObject hit = ObjectAt(tile);
+                        // A click on one of several selected objects deletes them all; a click beside them does not.
+                        if (hit != null && selectedObjects.Count > 1 && selectedObjects.Contains(hit)) { DeleteSelectedObjects(); break; }
                         if (hit == null) { statusMessage = "No object on hex " + tile + " to delete."; break; }
                         string blockers = RemoveBlockersOf(hit);
                         map.RemoveObject(hit);
                         if (selectedObject == hit) selectedObject = null;
+                        selectedObjects.Remove(hit);
                         MarkDirtyAs("Delete object");
                         statusMessage = "Deleted " + ObjectName(hit) + " (id " + hit.Id + ") from hex " + tile + "." + blockers;
                         break;
@@ -269,5 +329,6 @@ namespace OFFalloutEditor
                     }
             }
         }
+
     }
 }

@@ -135,7 +135,7 @@ namespace OFFalloutEditor
                     GUI.Label(new Rect(c.x - 80f, c.y + r + 1f, 160f, 18f), l.Name, i == selLocation ? accentStyle : overlaySmallStyle);
             }
             GUI.EndClip();
-            GUI.Label(new Rect(view.x + 8f, view.yMax - 22f, view.width - 16f, 20f), areaMeet != null ? "Click or drag over the squares where it should happen. Right drag pans, wheel zooms." : encountersOpen ? "Click a square to see whom one can meet there. Right drag pans, wheel zooms." : "Click a circle to pick it, drag to move it. Right drag pans, wheel zooms. Green: known at start, grey: hidden at start.", overlaySmallStyle);
+            GUI.Label(new Rect(view.x + 8f, view.yMax - 22f, view.width - 16f, 20f), areaMeet != null ? "Click or drag over the squares where it should happen. Right drag pans, wheel zooms." : encountersOpen ? "Click a square to see whom one can meet there. Right drag pans, wheel zooms." : "Click a circle to pick it, double click to open its map, drag to move it. Right drag pans, wheel zooms.", overlaySmallStyle);
             HandleWorldInput(view);
         }
 
@@ -171,6 +171,7 @@ namespace OFFalloutEditor
                 if (hit >= 0) worldDragOffset = new Vector2(worldLocations.Locations[hit].X, worldLocations.Locations[hit].Y) - w;
                 GUIUtility.keyboardControl = 0;
                 e.Use();
+                if (hit >= 0 && e.clickCount == 2) { OpenLocationMap(hit); return; }
             }
             else if (e.type == EventType.MouseDown && inside && (e.button == 1 || e.button == 2)) { worldPanning = true; e.Use(); }
             else if (e.type == EventType.MouseDrag && worldDragging && selLocation >= 0)

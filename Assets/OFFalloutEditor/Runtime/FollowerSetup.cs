@@ -46,7 +46,8 @@ namespace OFFalloutEditor
         {
             string path = PathOf(fs, pid);
             FollowerSetup f = null;
-            if (File.Exists(path)) try { f = JsonUtility.FromJson<FollowerSetup>(File.ReadAllText(path, Encoding.UTF8)); } catch (ArgumentException) { }
+            if (File.Exists(path)) try { f = JsonUtility.FromJson<FollowerSetup>(File.ReadAllText(path, Encoding.UTF8)); }
+            catch (ArgumentException ex) { Debug.LogWarning(ex.Message); }
             if (f != null && f.Pid == pid && f.Says?.Length == Moments.Length) return f;
             return new FollowerSetup { Pid = pid, Name = name };
         }

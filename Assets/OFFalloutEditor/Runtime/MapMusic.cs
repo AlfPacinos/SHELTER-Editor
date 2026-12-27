@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -153,7 +154,7 @@ namespace OFFalloutEditor
             folders.Add("sound\\music");
             var full = new List<string>();
             foreach (string folder in folders)
-                try { full.Add(Path.Combine(gameFolder, folder.Trim().TrimEnd('\\', '/'))); } catch (ArgumentException) { }
+                try { full.Add(Path.Combine(gameFolder, folder.Trim().TrimEnd('\\', '/'))); } catch (ArgumentException ex) { Debug.LogWarning(ex.Message); }
             return full;
         }
 

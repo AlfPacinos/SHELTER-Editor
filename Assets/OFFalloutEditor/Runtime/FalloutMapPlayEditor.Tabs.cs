@@ -129,7 +129,7 @@ namespace OFFalloutEditor
             return (on ? map.Name : t.Name) + (changed ? " *" : "");
         }
 
-        /// <summary>The tab bar: one tab per open map. Click a tab to switch. Drag it left or right to move it. Middle click or x closes it, after a warning.</summary>
+        /// <summary>The tab bar: one tab per open map. Click a tab to switch. Drag it left or right to move it. Middle or right click, or x, closes it after a warning.</summary>
         private void DrawMapTabBar()
         {
             if (mapTabs.Count == 0) return;
@@ -182,7 +182,7 @@ namespace OFFalloutEditor
 
         /// <summary>
         /// Reads the mouse for the tab bar. Drag a tab left or right: it changes places with the neighbour whose middle the mouse passed.
-        /// A click without a drag is left to the button. Returns the tab that a middle click wants to close, or -1.
+        /// A click without a drag is left to the button. Returns the tab that a middle or right click wants to close, or -1.
         /// </summary>
         private int TabMouse(Event e, EventType type)
         {
@@ -192,7 +192,7 @@ namespace OFFalloutEditor
                 int hit = System.Array.FindIndex(tabRects, r => r.Contains(e.mousePosition));
                 tabDragFrom = -1;
                 tabDragMoved = false;
-                if (hit >= 0 && e.button == 2) { e.Use(); return hit; }
+                if (hit >= 0 && (e.button == 2 || e.button == 1)) { e.Use(); return hit; }
                 if (hit >= 0 && e.button == 0) { tabDragFrom = hit; tabDragStartX = e.mousePosition.x; }
                 return -1;
             }

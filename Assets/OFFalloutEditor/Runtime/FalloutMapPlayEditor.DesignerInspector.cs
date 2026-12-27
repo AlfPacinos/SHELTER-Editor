@@ -49,8 +49,7 @@ namespace OFFalloutEditor
 
         private void DrawStarts()
         {
-            GUILayout.Space(8);
-            Bold("When the NPC talks");
+            if (!Section("dlg.starts", "When the NPC talks")) return;
             Mini("The first rule whose conditions all pass picks the opening node. With no rule passing, the NPC floats the line above.");
             for (int i = 0; i < graph.Starts.Count; i++)
             {
@@ -79,8 +78,7 @@ namespace OFFalloutEditor
 
         private void DrawExportSettings()
         {
-            GUILayout.Space(8);
-            Bold("Export");
+            if (!Section("dlg.export", "Export")) return;
             compilerPath = TextField("sslc.exe", compilerPath);
             if (GUILayout.Button(Tip("Find sslc.exe..."))) FindCompiler();
             Mini("Export writes the script source (.ssl) to <game>\\scripts_src and the text (.MSG) to the game's dialog folder. With sslc set, it also compiles data\\scripts\\<name>.int, which a new dialogue needs.");
@@ -94,13 +92,15 @@ namespace OFFalloutEditor
 
         private void DrawNodeEditor(DialogueNode n)
         {
+            if (Section("dlg.node", "Node")) {
             GUILayout.BeginHorizontal();
-            Bold("Node");
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(Tip("Delete node"))) { DeleteNode(n.Id); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             string title = TextField("Title", n.Title);
             if (title != n.Title) { n.Title = title; graphDirty = true; }
+            string comment = TextField("Note (not exported)", n.Comment);
+            if (comment != n.Comment) { n.Comment = comment; graphDirty = true; }
             if (sim == null && GUILayout.Button(Tip("Test from here"))) { TestFrom(n); GUIUtility.ExitGUI(); }
             if (n.Code.Length > 0) { DrawWholeNode(n); return; }
             GUILayout.Label("NPC says");
@@ -110,26 +110,32 @@ namespace OFFalloutEditor
             DrawLines(n);
             bool isStart = graph.IsFromGame || graph.Starts.Any(s => s.Node == n.Id);
             if (!isStart && GUILayout.Button(Tip("Open the dialogue here (add start rule)"))) { graph.Starts.Add(new DialogueStart { Node = n.Id }); graphDirty = true; }
+            }
+            if (n.Code.Length > 0) return;
             GUILayout.Space(4);
-            Bold("When the NPC says it");
+            if (Section("dlg.nodeenter", "When the NPC says it")) {
             DrawActions(n.OnEnter, "enter" + n.Id);
+            }
 
             GUILayout.Space(8);
-            Bold("Player replies");
+            if (Section("dlg.nodereplies", "Player replies")) {
             for (int i = 0; i < n.Replies.Count; i++) DrawReplyRow(n, i);
             GUILayout.BeginHorizontal();
             if (n.Replies.Count < 19 && GUILayout.Button(Tip("Add reply"))) { n.Replies.Add(new DialogueReply { Text = "..." }); selReply = n.Replies.Count - 1; graphDirty = true; GUIUtility.ExitGUI(); }
             if (n.Replies.Count < 19 && GUILayout.Button(Tip("Add go back reply"))) { n.Replies.Add(new DialogueReply { Text = "Let me ask something else.", Target = DialogueReply.GoBack }); selReply = n.Replies.Count - 1; graphDirty = true; GUIUtility.ExitGUI(); }
+            if (n.Replies.Count > 1 && GUILayout.Button(Tip("Sort replies"))) { n.Replies = n.Replies.OrderBy(r => r.MinIq).ToList(); selReply = -1; graphDirty = true; GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             if (selReply >= 0 && selReply < n.Replies.Count) DrawReplyEditor(n, n.Replies[selReply]);
             DrawNodeMore(n);
+            }
+            DrawNodeQuest(n);
         }
 
         private void DrawReplyEditor(DialogueNode n, DialogueReply r)
         {
             GUILayout.Space(6);
             GUILayout.BeginVertical(boxStyle);
-            Bold("Reply " + (selReply + 1));
+            if (Section("dlg.reply", "Reply " + (selReply + 1))) {
             string text = TextBox("reply", r.Text, 36f);
             if (text != r.Text) { r.Text = text; graphDirty = true; }
             DrawWordings(r);
@@ -140,12 +146,15 @@ namespace OFFalloutEditor
             int target = Pick("target", NodeIndex(r.Target), NodeChoices(), 0);
             if (NodeIdAt(target) != r.Target) { r.Target = NodeIdAt(target); graphDirty = true; }
 
+            }
             GUILayout.Space(4);
-            Bold("Shown only when");
+            if (Section("dlg.replyshown", "Shown only when")) {
             DrawConditions(r.Conditions, "reply");
-            Bold("When chosen");
+            }
+            if (Section("dlg.replywhen", "When chosen")) {
             DrawActions(r.Actions, "replyact");
-            Bold("Roll");
+            }
+            if (Section("dlg.replyroll", "Roll")) {
             int check = Pick("check", (int)r.Check, CheckNames, 0);
             if (check != (int)r.Check) { r.Check = (CheckKind)check; graphDirty = true; }
             if (r.Check != CheckKind.None)
@@ -158,6 +167,7 @@ namespace OFFalloutEditor
                 GUILayout.Label("If the roll fails, go to");
                 int fail = Pick("fail", NodeIndex(r.FailTarget), NodeChoices(), 0);
                 if (NodeIdAt(fail) != r.FailTarget) { r.FailTarget = NodeIdAt(fail); graphDirty = true; }
+            }
             }
             GUILayout.EndVertical();
         }

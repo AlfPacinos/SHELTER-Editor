@@ -36,7 +36,7 @@ namespace OFFalloutEditor
                     list.Add(new Info { Name = name, Bytes = fi.Length, Kind = kind, Age = fi.LastWriteTime.ToString("yyyy-MM-dd HH:mm") });
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogWarning(ex.Message); }
             return list.OrderByDescending(i => i.Bytes).ToList();
         }
 
@@ -58,9 +58,9 @@ namespace OFFalloutEditor
                 if (!Directory.Exists(Dir)) return 0;
                 foreach (string path in Directory.GetFiles(Dir, "protos_*.bin").Concat(Directory.GetFiles(Dir, "learn_*.bin")).Concat(Directory.GetFiles(Dir, "*.tmp")))
                     try { File.Delete(path); n++; }
-                    catch (Exception) { }
+                    catch (Exception ex) { Debug.LogWarning(ex.Message); }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogWarning(ex.Message); }
             return n;
         }
     }

@@ -25,14 +25,7 @@ namespace OFFalloutEditor
         {
             Section("Your mod");
             Mini(OpenMod == null ? "No mod is open: your work is saved in the game's data folder." : "Open: " + OpenMod + ". Your work is saved in mods\\" + OpenMod + ".");
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Start new mod..."), GUILayout.Height(26))) { OpenMods(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Mods..."), GUILayout.Height(26))) { OpenMods(); GUIUtility.ExitGUI(); }
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Check my mod..."), GUILayout.Height(26))) { OpenModCheck(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Export as a mod..."), GUILayout.Height(26))) { OpenModExport(); GUIUtility.ExitGUI(); }
-            GUILayout.EndHorizontal();
         }
 
         private void OpenMods()
