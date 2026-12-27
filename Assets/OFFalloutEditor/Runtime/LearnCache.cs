@@ -70,7 +70,7 @@ namespace OFFalloutEditor
             {
                 Debug.LogWarning("S.H.E.L.T.E.R.: could not keep the learned data (" + area + "): " + ex.Message);
                 try { if (File.Exists(temp)) File.Delete(temp); }
-                catch (Exception ex) { Debug.LogException(ex); }
+                catch (Exception ex2) { Debug.LogException(ex2); }
             }
         }
 

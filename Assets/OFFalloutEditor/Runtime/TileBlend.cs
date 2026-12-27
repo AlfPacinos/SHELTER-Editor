@@ -77,7 +77,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>A tile of the family for the inside of an area, picked by how often the maps use it.</summary>
-        public int InnerTile(string family, Random random, int fallback)
+        public int InnerTile(string family, System.Random random, int fallback)
         {
             if (!Inner.TryGetValue(family, out var tiles) || tiles.Count == 0) return fallback;
             int sum = tiles.Values.Sum(), roll = random.Next(sum);
@@ -89,7 +89,7 @@ namespace OFFalloutEditor
         public List<string> BrushKinds() { return Kinds.Where(k => k.kind == 'D' ? Roads.Has("DDDD") && Roads.Has("DDSS") && Roads.Has("DSSS") : Roads.CanPaint(k.kind)).Select(k => k.name).ToList(); }
 
         /// <summary>Paints the squares and gives them and the squares beside them the tiles that fit. Returns the squares changed.</summary>
-        public int Paint(FalloutMap map, int elevation, IEnumerable<int> squares, string kind, Random random)
+        public int Paint(FalloutMap map, int elevation, IEnumerable<int> squares, string kind, System.Random random)
         {
             char letter = Kinds.FirstOrDefault(k => k.name == kind).kind;
             if (letter == '\0') return 0;

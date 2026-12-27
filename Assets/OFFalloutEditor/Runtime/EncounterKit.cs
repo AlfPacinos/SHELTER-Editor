@@ -116,7 +116,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>What grows on a patch. Where the original was bare, it gets the grass of another patch.</summary>
-        internal IEnumerable<(MapObject o, int x, int y)> GrassOn(GroundPatch patch, Random random)
+        internal IEnumerable<(MapObject o, int x, int y)> GrassOn(GroundPatch patch, System.Random random)
         {
             Grass.TryGetValue(patch, out var own);
             if (own != null && own.Count * 3 >= patch.Count) return own;

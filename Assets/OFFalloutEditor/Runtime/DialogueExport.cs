@@ -121,7 +121,7 @@ namespace OFFalloutEditor
                 p.StandardInput.Close(); // nobody is there to press a key
                 if (!p.WaitForExit(limitMs))
                 {
-                    try { p.Kill(); } catch (Exception ex) { Debug.LogException(ex); }
+                    try { p.Kill(); } catch (Exception ex) { UnityEngine.Debug.LogException(ex); }
                     ok = false;
                     return "The compiler did not finish in " + limitMs / 1000 + " seconds.";
                 }
