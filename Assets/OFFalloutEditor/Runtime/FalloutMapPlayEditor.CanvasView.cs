@@ -187,6 +187,11 @@ namespace OFFalloutEditor
                     }
                     e.Use();
                 }
+                else if (e.type == EventType.KeyDown && inside && e.keyCode == KeyCode.Delete && selectedObjects.Count > 1)
+                {
+                    DeleteSelectedObjects();
+                    e.Use();
+                }
                 else if (e.type == EventType.KeyDown && inside && e.keyCode == KeyCode.Delete && selectedObject != null)
                 {
                     DeleteSelectedObject();

@@ -227,6 +227,8 @@ namespace OFFalloutEditor
             ["Pick for placing"] = "Pick this prototype, then click the map to place it.",
             ["Add storage container to map"] = "Put a container near the start point and select it.",
             ["Delete selected object"] = "Delete the selected object, its script and what it carries.",
+            ["Rotate all selected"] = "Rotate every selected object one step.",
+            ["Delete all selected"] = "Delete every selected object.",
             ["Tile"] = "Hex the object stands on.",
             ["Frame"] = "Animation frame shown.",
             ["Flags (hex)"] = "The object's flags as a hex number (flat, no block, transparency...).",

@@ -11,6 +11,21 @@ namespace OFFalloutEditor
     {
         private void DrawSelectedObjectInspector()
         {
+            if (selectedObjects.Count > 1)
+            {
+                Box(selectedObjects.Count + " objects selected. Rotate or delete them all.");
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Tip("Rotate all selected")))
+                {
+                    foreach (MapObject o in selectedObjects) o.Rotation = (o.Rotation + 1) % 6;
+                    MarkDirtyAs("Object edit");
+                    canvasDirty = true;
+                    statusMessage = "Rotated " + selectedObjects.Count + " object(s).";
+                }
+                if (GUILayout.Button(Tip("Delete all selected"))) { DeleteSelectedObjects(); GUIUtility.ExitGUI(); }
+                GUILayout.EndHorizontal();
+                return;
+            }
             if (selectedObject == null)
             {
                 Box("No object selected. Use the Select tool and click a marker, or pick one from the object list.");
@@ -219,6 +234,22 @@ namespace OFFalloutEditor
             }
             scriptIndexInput = obj.ScriptIndex.ToString();
             MarkDirtyAs("Object script");
+        }
+
+        private void DeleteSelectedObjects()
+        {
+            if (selectedObjects.Count == 0) return;
+            int count = selectedObjects.Count;
+            foreach (MapObject victim in selectedObjects.ToList())
+            {
+                selectedObject = victim;
+                RemoveBlockersOf(victim);
+                map.RemoveObject(victim);
+            }
+            selectedObject = null;
+            selectedObjects.Clear();
+            MarkDirtyAs("Delete objects");
+            statusMessage = count + " object(s) deleted.";
         }
 
         private void DeleteSelectedObject()
