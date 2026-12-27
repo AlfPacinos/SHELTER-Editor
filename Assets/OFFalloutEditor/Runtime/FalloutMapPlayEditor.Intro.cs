@@ -80,6 +80,7 @@ namespace OFFalloutEditor
         private void DrawIntroButtons()
         {
             GUILayout.Label("Start", accentStyle);
+            if (PlayerPrefs.GetInt("Onboarded", 0) == 0) { Mini("New here? Click Tutorial for a guided tour."); PlayerPrefs.SetInt("Onboarded", 1); }
             // Without the game there is little to do, so the first start asks for it here.
             if (gameFs == null && IntroButton("Choose the Fallout folder...", "Game Folder...", true)) OpenFolderDialog();
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
