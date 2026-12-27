@@ -28,6 +28,7 @@ namespace OFFalloutEditor
             {
                 string from = MapRecovery.ReadSourcePath(dir);
                 GUILayout.Label(Path.GetFileName(dir).Replace("not opened ", "") + (from != null ? "  -  " + Path.GetFileName(from) : ""), miniWrap);
+                DrawMapPreview("recovery:" + dir, () => File.ReadAllBytes(Path.Combine(dir, "recovery.map")), 120f, 75f);
                 if (GUILayout.Button(Tip("Open this snapshot"))) { OpenKeptCopy(dir); GUIUtility.ExitGUI(); }
             }
         }

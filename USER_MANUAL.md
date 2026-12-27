@@ -31,7 +31,7 @@ The editor has a toolbar at the top, a side panel on the left and the map canvas
 
 **Backups.** When the editor replaces a file of the game, the very first old file stays as `<name>.bak` for ever. The four newest after it are `<name>.bak.2` (the newest) to `<name>.bak.5`. To go back, close the game and give a copy its old name.
 
-**What's new...** loads the notes of the published versions from GitHub, only when you open it. **Recover unsaved work** shows on the start screen when a copy could not be opened after a crash; its maps open in tabs of their own.
+**What's new...** loads the notes of the published versions from GitHub, only when you open it. **Recover unsaved work** shows on the start screen when a copy could not be opened after a crash; each copy shows a small preview, and its maps open in tabs of their own.
 
 ## 2. Load the game folder
 

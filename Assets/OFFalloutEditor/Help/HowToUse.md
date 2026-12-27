@@ -27,7 +27,7 @@ The editor opens with a start screen. It shows the version and the usual first s
 - **World map**: change the places on the world map.
 - **Choose the Fallout folder...**: shows while there is no game folder yet.
 - **Options...** and **What's new...**: settings, and what each version brought.
-- **Recover unsaved work**: shows when a copy could not be opened after a crash. Click it to see the copies, then **Open this snapshot**. Its maps open in tabs of their own, and your other maps stay open.
+- **Recover unsaved work**: shows when a copy could not be opened after a crash. Click it to see the copies, each with a small preview, then **Open this snapshot**. Its maps open in tabs of their own, and your other maps stay open.
 - **Go to the editor**, or the **Esc** key: close the screen and start on an empty map.
 - **Quit**: close the program.
 
