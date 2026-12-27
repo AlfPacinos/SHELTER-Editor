@@ -142,6 +142,7 @@ namespace OFFalloutEditor
         private bool pendingClosePicker;
         private string pickerTitle = "";
         private string pickerDir = "";
+        private List<string> pickerRecent = new List<string>();
         private string pickerFile = "";
         private string pickerError = "";
         private Vector2 pickerScroll;

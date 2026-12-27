@@ -652,7 +652,7 @@ The Play mode editor has a dark theme. Its side tabs are **Map**, **Build**, **O
 
 The Play mode editor uses its own file picker instead of the Unity file dialog:
 
-- **Open Map...**, **Save As...**, **Save to game folder** and **Change folder...** (in **Options...**) open a file picker panel. Click a folder to enter it, click **Up** to go back, click a drive in the **Drives** row to switch drives, type a path and click **Go**, then click **Open**, **Save** or **Use this folder**.
+- **Open Map...**, **Save As...**, **Save to game folder** and **Change folder...** (in **Options...**) open a file picker panel. Click a folder to enter it, click **Up** to go back, click a drive in the **Drives** row to switch drives, click a folder in the **Recent** row to open it again, type a path and click **Go**, then click **Open**, **Save** or **Use this folder**.
 - Messages and questions open in a centered panel with **OK** and **Cancel**.
 - The last game folder, game format and Sfall / Hi-Res Patch choices are saved with `PlayerPrefs`.
 - On start, the Play mode editor tries common game folders (for example `D:\Games\Fallout 2`). If no folder is found, open **Options...** and choose the folder.

@@ -24,6 +24,33 @@ namespace OFFalloutEditor
             StartPicker(mode, title, startDir, startFile, accept);
         }
 
+        private void LoadPickerRecent()
+        {
+            if (pickerRecent.Count > 0) return;
+            string raw = PlayerPrefs.GetString("PickerRecent", "");
+            if (string.IsNullOrEmpty(raw)) return;
+            foreach (string part in raw.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string dir = part.Trim();
+                if (Directory.Exists(dir) && !pickerRecent.Contains(dir, StringComparer.OrdinalIgnoreCase)) pickerRecent.Add(dir);
+            }
+        }
+
+        private void SavePickerRecent()
+        {
+            PlayerPrefs.SetString("PickerRecent", string.Join("\n", pickerRecent.ToArray()));
+            PlayerPrefs.Save();
+        }
+
+        private void AddPickerRecent(string dir)
+        {
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+            pickerRecent.RemoveAll(d => string.Equals(d, dir, StringComparison.OrdinalIgnoreCase));
+            pickerRecent.Insert(0, dir);
+            while (pickerRecent.Count > 6) pickerRecent.RemoveAt(pickerRecent.Count - 1);
+            SavePickerRecent();
+        }
+
         private void RefreshPickerList()
         {
             if (!Directory.Exists(pickerDir))
@@ -57,6 +84,25 @@ namespace OFFalloutEditor
                 }
             }
             GUILayout.EndHorizontal();
+            LoadPickerRecent();
+            if (pickerRecent.Count > 0)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Recent", GUILayout.Width(51));
+                foreach (string recent in pickerRecent)
+                {
+                    string name = Path.GetFileName(recent.TrimEnd('\\', '/'));
+                    if (string.IsNullOrEmpty(name)) name = recent;
+                    if (GUILayout.Button(Tip(name, "Recent folder"), GUILayout.Width(110)))
+                    {
+                        pickerDir = recent;
+                        pickerError = "";
+                        pickerScroll = Vector2.zero;
+                        GUIUtility.ExitGUI();
+                    }
+                }
+                GUILayout.EndHorizontal();
+            }
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Up", "Up:folder"), GUILayout.Width(51)))
             {
@@ -136,7 +182,7 @@ namespace OFFalloutEditor
                         }
                     }
                 }
-                if (shown == 0) Mini("No folders or matching files here.");
+                if (shown == 0) Mini("No folders or matching files here. Try another folder or drive.");
             }
             GUILayout.EndScrollView();
             if (pickerMode == PickerMode.OpenMap && !string.IsNullOrEmpty(pickerFile) && File.Exists(Path.Combine(pickerDir, pickerFile)))
@@ -158,6 +204,7 @@ namespace OFFalloutEditor
                     {
                         Action<string> accept = pickerAccept;
                         string dir = pickerDir;
+                        AddPickerRecent(dir);
                         GUILayout.EndHorizontal();
                         KeepTip(); GUILayout.EndArea();
                         pendingClosePicker = true;
@@ -175,6 +222,7 @@ namespace OFFalloutEditor
                     {
                         string path = Path.Combine(pickerDir, pickerFile);
                         Action<string> accept = pickerAccept;
+                        AddPickerRecent(pickerDir);
                         GUILayout.EndHorizontal();
                         KeepTip(); GUILayout.EndArea();
                         pendingClosePicker = true;
