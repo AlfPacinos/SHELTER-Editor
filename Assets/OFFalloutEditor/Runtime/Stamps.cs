@@ -40,7 +40,7 @@ namespace OFFalloutEditor
                 if (Directory.Exists(Dir))
                     foreach (string file in Directory.GetFiles(Dir, "*.map")) list.Add(Path.GetFileNameWithoutExtension(file));
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
             list.Sort(StringComparer.OrdinalIgnoreCase);
             return list;
         }

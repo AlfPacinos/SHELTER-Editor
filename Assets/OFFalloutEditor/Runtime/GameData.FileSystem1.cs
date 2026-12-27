@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -74,7 +75,7 @@ namespace OFFalloutEditor
                     dir = System.IO.Path.GetDirectoryName(dir);
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
             return null;
         }
 

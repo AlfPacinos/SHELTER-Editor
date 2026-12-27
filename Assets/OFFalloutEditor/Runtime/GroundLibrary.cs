@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -77,7 +78,7 @@ namespace OFFalloutEditor
                     }
                     lib.MapsRead++;
                 }
-                catch (Exception) { }
+                catch (Exception ex) { Debug.LogException(ex); }
             }
             if (!lib.Sand.Ready) return lib;
             bool[] rough = db.TileNames.Select(n => TileBlend.Family(n)).Select(f => f == "edg" || f == "edgs").ToArray();

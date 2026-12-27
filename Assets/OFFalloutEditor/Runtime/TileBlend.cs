@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -54,7 +55,7 @@ namespace OFFalloutEditor
                     for (int e = 0; e < MapConstants.ElevationCount; e++) if (map.HasElevation(e)) blend.Add(map.Tiles[e]);
                     blend.MapsRead++;
                 }
-                catch (Exception) { }
+                catch (Exception ex) { Debug.LogException(ex); }
             }
             return blend;
         }

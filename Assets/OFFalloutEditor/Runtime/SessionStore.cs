@@ -63,7 +63,7 @@ namespace OFFalloutEditor
         public static void Clear(string dir)
         {
             try { string path = SessionPath(dir); if (File.Exists(path)) File.Delete(path); }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
         }
 
         /// <summary>Keeps the file at the front of the recent list, without duplicates.</summary>

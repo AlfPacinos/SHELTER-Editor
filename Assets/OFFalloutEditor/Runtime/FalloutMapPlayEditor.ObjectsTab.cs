@@ -53,7 +53,8 @@ namespace OFFalloutEditor
             }
             else
             {
-                if (storageProtoIndex < 0 || storageProtoIndex >= containerProtos.Count) storageProtoIndex = Mathf.Max(0, containerProtos.IndexOf(InventorySorter.PickDefaultContainer(protos)));
+                if (storageProtoIndex < 0 || storageProtoIndex >= containerProtos.Count)
+                    storageProtoIndex = Mathf.Max(0, containerProtos.IndexOf(InventorySorter.PickDefaultContainer(protos)));
                 string[] containerLabels = objectsContainerLabels;
                 storageProtoIndex = Choice("storageproto", "Storage prototype", storageProtoIndex, containerLabels);
                 ProtoInfo chosenContainer = containerProtos[Mathf.Clamp(storageProtoIndex, 0, containerProtos.Count - 1)];
@@ -119,10 +120,14 @@ namespace OFFalloutEditor
             objectListSearch = TextField("Find object", objectListSearch);
             objectListFilter = Choice("objectlistfilter", "Object type", objectListFilter, MapObjectList.FilterNames);
             int type = MapObjectList.FilterTypes[Mathf.Clamp(objectListFilter, 0, MapObjectList.FilterTypes.Length - 1)];
-            MapObject pinned = selectedObject != null && selectedObject.Elevation == activeElevation && map.Objects[activeElevation].Contains(selectedObject) ? selectedObject : null;
+            MapObject pinned = selectedObject != null && selectedObject.Elevation == activeElevation
+                && map.Objects[activeElevation].Contains(selectedObject) ? selectedObject : null;
             List<MapObject> found = MapObjectList.Filter(map, activeElevation, protos, type, objectListSearch, pinned, out int total);
-            Wrap(total + (total == 1 ? " object" : " objects") + " on elevation " + activeElevation
-                + (total > ObjectListMost ? ", showing first " + ObjectListMost : "") + ". Click a row to select it.");
+            Wrap(total + (total == 1 ? " object matches" : " objects match")
+                + " on elevation " + activeElevation
+                + (pinned != null ? " (selected shown at top)" : "")
+                + (total > ObjectListMost ? ", showing first " + ObjectListMost : "")
+                + ". Click a row to select it.");
             MapObject pick = null;
             objectListScroll = GUILayout.BeginScrollView(objectListScroll, GUILayout.Height(180f));
             if (pinned != null && GUILayout.Button("Selected: " + ObjectRowLabel(pinned), accentStyleButton, GUILayout.MinWidth(60f))) pick = pinned;

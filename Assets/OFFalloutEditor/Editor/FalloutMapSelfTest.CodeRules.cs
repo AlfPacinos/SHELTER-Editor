@@ -10,7 +10,7 @@ namespace OFFalloutEditor
     {
         private const int AimScriptLines = 300, MaxScriptLines = 400, MaxLineLength = 160;
         /// <summary>Lines that were too long when the rule came. This number only goes down: lower it when old lines are split.</summary>
-        private const int OldLongLines = 1518;
+        private const int OldLongLines = 1513;
 
         private static void TestCodeRules()
         {

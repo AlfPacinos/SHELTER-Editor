@@ -95,7 +95,7 @@ namespace OFFalloutEditor
                 string[] scripts = ScriptsLst();
                 string path = list > 0 && list <= scripts.Length ? DialogueDocument.Folder + "/" + DialogueImport.NameOf(scripts[list - 1]) + ".msg" : "";
                 try { if (path.Length > 0 && gameFs != null && gameFs.FileExists(path)) d = DialogueDocument.Read(path, gameFs.ReadFile(path)); }
-                catch (InvalidDataException) { }
+                catch (InvalidDataException ex) { Debug.LogException(ex); }
                 otherTexts[list] = d;
             }
             return d?.Entries.Find(e => e.Id == line)?.Text;

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -107,7 +108,8 @@ namespace OFFalloutEditor
 
         public static string RunCompiler(string compilerPath, string ssl, string output, out bool ok, int limitMs = 30000, int optimize = 2)
         {
-            var info = new ProcessStartInfo(compilerPath, "-q -p -l -O" + optimize + " \"" + ssl + "\" -o \"" + output + "\"")
+            string args = "-q -p -l -O" + optimize + " " + Quote(ssl) + " -o " + Quote(output);
+            var info = new ProcessStartInfo(compilerPath, args)
             {
                 UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, CreateNoWindow = true,
                 WorkingDirectory = Path.GetDirectoryName(ssl)
@@ -119,7 +121,7 @@ namespace OFFalloutEditor
                 p.StandardInput.Close(); // nobody is there to press a key
                 if (!p.WaitForExit(limitMs))
                 {
-                    try { p.Kill(); } catch (Exception) { }
+                    try { p.Kill(); } catch (Exception ex) { Debug.LogException(ex); }
                     ok = false;
                     return "The compiler did not finish in " + limitMs / 1000 + " seconds.";
                 }
@@ -127,6 +129,37 @@ namespace OFFalloutEditor
                 ok = p.ExitCode == 0 && File.Exists(output);
                 return ((text.IsCompleted ? text.Result : "") + (problems.IsCompleted ? problems.Result : "")).Trim();
             }
+        }
+
+        /// <summary>Puts a file path in quotes for a Windows command line, so spaces and quotes in it do not break the call.</summary>
+        private static string Quote(string path)
+        {
+            if (path == null) path = "";
+            var sb = new StringBuilder();
+            sb.Append('"');
+            int backslashes = 0;
+            foreach (char c in path)
+            {
+                if (c == '\\')
+                {
+                    backslashes++;
+                }
+                else if (c == '"')
+                {
+                    sb.Append('\\', backslashes * 2 + 1);
+                    sb.Append('"');
+                    backslashes = 0;
+                }
+                else
+                {
+                    sb.Append('\\', backslashes);
+                    backslashes = 0;
+                    sb.Append(c);
+                }
+            }
+            sb.Append('\\', backslashes * 2);
+            sb.Append('"');
+            return sb.ToString();
         }
     }
 }

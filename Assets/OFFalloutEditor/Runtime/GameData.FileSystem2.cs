@@ -247,7 +247,8 @@ namespace OFFalloutEditor
             foreach (var pair in patchFiles) AddModEntry(root, pair.Value, false, null, sourceFilter);
 
             var patchDats = new List<string>();
-            try { foreach (string path in Directory.GetFiles(root, "patch*.dat")) patchDats.Add(System.IO.Path.GetFileName(path)); } catch (Exception) { }
+            try { foreach (string path in Directory.GetFiles(root, "patch*.dat")) patchDats.Add(System.IO.Path.GetFileName(path)); }
+            catch (Exception ex) { Debug.LogException(ex); }
             patchDats = patchDats.Where(name => name.Length == 12 && name.StartsWith("patch", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase) && IsDigits(name.Substring(5, 3))).ToList();
             patchDats.Sort((a, b) => b.CompareTo(a));
             foreach (string name in patchDats) AddArchive(System.IO.Path.Combine(root, name), null, sourceFilter);

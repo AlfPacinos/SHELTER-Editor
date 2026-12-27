@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -27,7 +28,7 @@ namespace OFFalloutEditor
                         var info = new FileInfo(archive.File);
                         if (info.Exists) sb.Append(':').Append(info.Length).Append(':').Append(info.LastWriteTimeUtc.Ticks);
                     }
-                    catch (Exception) { }
+                    catch (Exception ex) { Debug.LogException(ex); }
                 }
             }
             using (SHA256 sha = SHA256.Create())
@@ -56,10 +57,10 @@ namespace OFFalloutEditor
                         var info = new FileInfo(file);
                         sb.Append('|').Append(file.Substring(dir.Length)).Append(':').Append(info.Length).Append(':').Append(info.LastWriteTimeUtc.Ticks);
                     }
-                    catch (Exception) { }
+                    catch (Exception ex) { Debug.LogException(ex); }
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
         }
     }
 }

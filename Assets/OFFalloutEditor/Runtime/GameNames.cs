@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -45,7 +46,7 @@ namespace OFFalloutEditor
                 foreach (DialogueEntry e in DialogueDocument.Read(path, data).Entries)
                     if (e.Id >= first && e.Id < last && !string.IsNullOrWhiteSpace(e.Text)) into[e.Id - first] = e.Text.Trim();
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
         }
 
         /// <summary>Reads "GVAR_NAME := value;" lines after GAME_GLOBAL_VARS:, numbered in order.</summary>

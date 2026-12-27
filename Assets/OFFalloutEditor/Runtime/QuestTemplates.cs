@@ -90,7 +90,7 @@ namespace OFFalloutEditor
                     }
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
             return new QuestTemplateLibrary();
         }
 

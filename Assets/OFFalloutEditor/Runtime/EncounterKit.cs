@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using UnityEngine;
 
 namespace OFFalloutEditor
 {
@@ -79,7 +80,7 @@ namespace OFFalloutEditor
                     FalloutMap map = FalloutMapIO.ReadBytes(bytes, db.SubtypeOf);
                     if (map.HasElevation(map.EnteringElevation) && map.EnteringTile >= 0) read.Add((terrain, name, bytes, map));
                 }
-                catch (Exception) { }
+                catch (Exception ex) { Debug.LogException(ex); }
             }
             // The same thing on the same hex of three maps belongs to the land, not to the people who live there.
             var seen = new Dictionary<(int pid, int tile), int>();

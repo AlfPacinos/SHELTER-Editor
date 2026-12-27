@@ -65,7 +65,7 @@ namespace OFFalloutEditor
                     TryLoadProjectFolder(projectFolder, true);
                     if (gameDataLoadFailed)
                     {
-                        try { if (Directory.Exists(projectFolder)) Directory.Delete(projectFolder, true); } catch (Exception) { }
+                        try { if (Directory.Exists(projectFolder)) Directory.Delete(projectFolder, true); } catch (Exception ex) { Debug.LogException(ex); }
                         projectsOpen = true;
                         ShowMessage("Could not create project", "The project folder was removed. Fix the error and try again.");
                     }

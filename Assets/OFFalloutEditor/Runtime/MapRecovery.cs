@@ -47,7 +47,7 @@ namespace OFFalloutEditor
                 string[] lines = File.ReadAllLines(info);
                 if (lines.Length > 0 && lines[0].Trim().Length > 0) return lines[0].Trim();
             }
-            catch { }
+            catch (Exception ex) { Debug.LogException(ex); }
             return null;
         }
 

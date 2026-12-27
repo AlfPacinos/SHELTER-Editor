@@ -162,7 +162,7 @@ namespace OFFalloutEditor
             string path = PathOf(fs, name);
             if (!File.Exists(path)) return null;
             SceneryScript s = null;
-            try { s = JsonUtility.FromJson<SceneryScript>(File.ReadAllText(path, Encoding.UTF8)); } catch (ArgumentException) { }
+            try { s = JsonUtility.FromJson<SceneryScript>(File.ReadAllText(path, Encoding.UTF8)); } catch (ArgumentException ex) { Debug.LogException(ex); }
             if (s == null || s.Rules == null || !string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("The description of this script cannot be read:\n" + path);
             return s;
         }

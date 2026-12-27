@@ -172,10 +172,10 @@ namespace OFFalloutEditor
                     foreach (string dat in Directory.GetFiles(folder, "*.dat", SearchOption.TopDirectoryOnly))
                     {
                         try { count += new DatArchive(dat).Keys.Count(); }
-                        catch (Exception) { }
+                        catch (Exception ex) { Debug.LogException(ex); }
                     }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
             sourceFileCountCache[folder] = count;
             return count;
         }

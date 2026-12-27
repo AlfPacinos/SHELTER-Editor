@@ -44,7 +44,7 @@ namespace OFFalloutEditor
                         dialogueIndexByName[name] = i;
                 }
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogException(ex); }
             return dialogueIndexByName;
         }
 
