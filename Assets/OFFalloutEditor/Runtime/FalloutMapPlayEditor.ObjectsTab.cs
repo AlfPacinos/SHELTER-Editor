@@ -128,6 +128,8 @@ namespace OFFalloutEditor
                 + (pinned != null ? " (selected shown at top)" : "")
                 + (total > ObjectListMost ? ", showing first " + ObjectListMost : "")
                 + ". Click a row to select it.");
+            if (total == 0) Mini("No objects on this elevation. Use Place object to add one.");
+            else if (found.Count == 0) Mini("No objects match this filter. Try another type or search.");
             MapObject pick = null;
             objectListScroll = GUILayout.BeginScrollView(objectListScroll, GUILayout.Height(180f));
             if (pinned != null && GUILayout.Button("Selected: " + ObjectRowLabel(pinned), accentStyleButton, GUILayout.MinWidth(60f))) pick = pinned;

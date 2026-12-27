@@ -84,6 +84,7 @@ namespace OFFalloutEditor
             if (gameFs == null && IntroButton("Choose the Fallout folder...", "Game Folder...", true)) OpenFolderDialog();
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
             if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) { introOpen = false; OpenOrShow(lastMapPath); }
+            if (!dirty && recentMaps.Count == 0) Mini("No recent maps yet.");
             if (!dirty) foreach (string recent in recentMaps.Take(4))
             {
                 if (recent == lastMapPath) continue;

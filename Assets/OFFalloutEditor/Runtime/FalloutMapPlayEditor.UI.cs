@@ -221,7 +221,8 @@ namespace OFFalloutEditor
                 gameMapSearch = TextField("Search", gameMapSearch);
                 string search = (gameMapSearch ?? "").Trim().ToUpperInvariant();
                 var filtered = gameMapNames.Where(n => search.Length == 0 || n.ToUpperInvariant().Contains(search)).ToList();
-                Mini(filtered.Count + " map(s) found. Click one to see it; click it again or press Open to open it.");
+                if (filtered.Count == 0) Mini("No maps match this search. Try another word or clear the search.");
+                else Mini(filtered.Count + " map(s) found. Click one to see it; click it again or press Open to open it.");
                 gameMapScroll = GUILayout.BeginScrollView(gameMapScroll, GUILayout.Height(190));
                 int shown = 0;
                 string open = null;

@@ -213,7 +213,7 @@ namespace OFFalloutEditor
                 }
                 GUILayout.EndHorizontal();
             }
-            if (!anyRecent) GUILayout.Label("No recent projects.", wrapStyle);
+            if (!anyRecent) GUILayout.Label("No recent projects. Start a new one or open a project folder.", wrapStyle);
             GUILayout.EndVertical();
         }
 
