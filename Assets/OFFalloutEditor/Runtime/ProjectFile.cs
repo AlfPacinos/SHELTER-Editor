@@ -108,15 +108,17 @@ namespace OFFalloutEditor
             return entries;
         }
 
+        /// <summary>A source that is also in the disabled list is written as disabled, in its own place: the order says which one wins.</summary>
         public static void Write(string folder, string name, IEnumerable<string> sources, IEnumerable<string> disabledSources = null, IDictionary<string, string> filters = null)
         {
             Directory.CreateDirectory(folder);
             var lines = new List<string>();
             lines.Add("name=" + (name ?? ""));
-            foreach (string source in sources ?? Enumerable.Empty<string>())
-                if (!string.IsNullOrWhiteSpace(source)) lines.Add("source=" + source.Trim());
-            foreach (string source in disabledSources ?? Enumerable.Empty<string>())
-                if (!string.IsNullOrWhiteSpace(source)) lines.Add("disabled=" + source.Trim());
+            var all = (sources ?? Enumerable.Empty<string>()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).ToList();
+            var off = new HashSet<string>((disabledSources ?? Enumerable.Empty<string>()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()),
+                StringComparer.OrdinalIgnoreCase);
+            foreach (string source in all) lines.Add((off.Contains(source) ? "disabled=" : "source=") + source);
+            foreach (string source in off.Where(s => !all.Contains(s, StringComparer.OrdinalIgnoreCase))) lines.Add("disabled=" + source);
             if (filters != null)
                 foreach (var pair in filters)
                     if (!string.IsNullOrWhiteSpace(pair.Key)) lines.Add("filter=" + pair.Key.Trim() + "|" + (pair.Value ?? ""));

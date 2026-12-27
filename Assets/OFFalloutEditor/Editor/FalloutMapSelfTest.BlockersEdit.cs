@@ -23,6 +23,7 @@ namespace OFFalloutEditor
                 Get<MapCanvasView>("canvas").Art = art;
                 Get<MapHistory>("history").Reset(map, Get<List<EdgeBlock>>("edges"));
             }
+            public FalloutMapPlayEditor Editor { get { return ed; } }
             public FalloutMap Map { get { return Get<FalloutMap>("map"); } }
             public string Status { get { return Get<string>("statusMessage"); } }
             public T Get<T>(string name) { return (T)typeof(FalloutMapPlayEditor).GetField(name, Any).GetValue(ed); }

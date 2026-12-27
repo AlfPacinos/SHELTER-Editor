@@ -48,6 +48,7 @@ namespace OFFalloutEditor
 
         private void ShowMap(FalloutMap shown, List<EdgeBlock> shownEdges, string path, bool unsaved, int elevation)
         {
+            if (map != shown) StopMusicPreview();
             map = shown;
             edges = shownEdges;
             currentPath = path;

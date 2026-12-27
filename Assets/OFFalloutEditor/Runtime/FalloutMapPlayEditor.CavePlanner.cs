@@ -95,6 +95,7 @@ namespace OFFalloutEditor
         /// <summary>The plan seen from above. The right side is the east of the map (hex 0 side), like square numbers in the game.</summary>
         private void DrawCaveGrid(Rect view)
         {
+            MarkArea(GuideTarget.Map, view);
             DrawRect(view, new Color(0.05f, 0.05f, 0.06f));
             float sq = Mathf.Floor(Mathf.Min(view.width - 20f, view.height - 40f) / CavePlan.Size);
             var grid = new Rect(view.x + (view.width - sq * CavePlan.Size) / 2f, view.y + 10f, sq * CavePlan.Size, sq * CavePlan.Size);

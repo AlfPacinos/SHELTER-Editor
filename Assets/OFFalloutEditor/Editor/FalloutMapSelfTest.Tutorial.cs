@@ -13,7 +13,13 @@ namespace OFFalloutEditor
             TestTutorialSteps();
             TestTutorialAhead();
             if (!Directory.Exists(game)) { Lines.Add("SKIP: tutorial in the editor, no game"); return; }
-            using (GameFileSystem fs = GameFileSystem.Open(game)) TestTutorialEditor(fs, ProtoDatabase.Load(fs));
+            using (GameFileSystem fs = GameFileSystem.Open(game))
+            {
+                ProtoDatabase db = ProtoDatabase.Load(fs);
+                TestTutorialEditor(fs, db);
+                TestHandy(fs, db);
+                TestWorkIsKept(db, new GameArt(fs));
+            }
         }
 
         /// <summary>Goes through every lesson with made up numbers: no step is done too early, each is done when its number says so.</summary>

@@ -35,7 +35,9 @@ namespace OFFalloutEditor
             Check(greet.Nodes.Count == 2 && greet.Validate().Count == 0, "Greeting template makes a valid dialogue");
             DialogueGraph shop = DialogueGraph.CreateShop("TPLSHP");
             Check(shop.Validate().Count == 0 && shop.CanTrade, "Shop template makes a valid trader");
-            DialogueGraph qg = DialogueGraph.CreateQuestGiver("TPLQG");
+            Check(DialogueGraph.CreateQuestGiver("TPLQG").Validate().Any(i => i.Contains("no quest is chosen")),
+                "Quest giver template without a quest asks for one, and does not count its stages in another variable");
+            DialogueGraph qg = DialogueGraph.CreateQuestGiver("TPLQG", 500);
             Check(qg.Validate().Count == 0 && qg.Nodes.Count == 4, "Quest giver template makes a valid delivery talk");
             qg.ApplyTemplate("greeting");
             Check(qg.Nodes.Count == 2 && qg.ScriptName == "TPLQG", "Applying a template replaces the nodes and keeps the script name");

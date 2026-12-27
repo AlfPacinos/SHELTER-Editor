@@ -136,8 +136,11 @@ namespace OFFalloutEditor
             {
                 Line(WhyOf(step), whyStyle, 0f);
                 y += 3f;
+                int lit = GuideLine();
                 for (int i = 0; i < step.How.Length; i++)
                 {
+                    if (i == lit && Event.current.type == EventType.Repaint)
+                        DrawRect(new Rect(0, y, w, howStyle.CalcHeight(new GUIContent(TutorialStep.Rich(step.How[i], howColour)), w - StripNumber)), new Color(1f, 0.85f, 0.2f, 0.13f));
                     GUI.Label(new Rect(0, y, StripNumber, 22f), "<b>" + (i + 1) + ".</b>", howStyle);
                     Line(TutorialStep.Rich(step.How[i], howColour), howStyle, StripNumber);
                 }

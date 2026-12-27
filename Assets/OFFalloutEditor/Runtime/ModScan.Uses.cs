@@ -62,6 +62,7 @@ namespace OFFalloutEditor
                 if (!listed)
                 {
                     string path = MapMusic.Folders(fs.GameRoot).Select(d => Path.Combine(d, name + ".acm")).FirstOrDefault(File.Exists);
+                    if (path == null && fs.MusicFolders().Any(d => File.Exists(Path.Combine(d, name + ".acm")))) continue; // A source of the project has it.
                     if (path == null) { if (!mods.ContainsKey(name)) Lacks("maps.txt", rel); continue; }
                     f = Add(new ModFile { Rel = rel, AtRoot = true, Path = path, Kind = ModKind.Music, Size = new FileInfo(path).Length, On = true, New = true });
                 }

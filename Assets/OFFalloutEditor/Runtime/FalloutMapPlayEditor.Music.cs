@@ -21,7 +21,7 @@ namespace OFFalloutEditor
             mapMusicFor = gameFs;
             mapMusic = MapMusic.Load(gameFs);
             if (mapMusic == null) return;
-            musicFiles = MapMusic.Files(gameFs.GameRoot);
+            musicFiles = MapMusic.Files(gameFs.MusicFolders());
             musicNames = new[] { "" }.Concat(musicFiles.Concat(mapMusic.Used()).Distinct().OrderBy(n => n, StringComparer.Ordinal)).ToList();
         }
 

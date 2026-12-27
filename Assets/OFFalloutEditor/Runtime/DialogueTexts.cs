@@ -14,7 +14,7 @@ namespace OFFalloutEditor
         public const string Player = "{player}";
         /// <summary>Finds a line in another text file of the game, by the number of the file and of the line. Only for showing it.</summary>
         public static Func<int, int, string> OtherLine;
-        private static readonly Regex Token = new Regex(@"\{(player|[a-z_][a-z_0-9]*\s*\([^{}]*\)|\([^{}]*\))\}", RegexOptions.IgnoreCase);
+        internal static readonly Regex Token = new Regex(@"\{(player|[a-z_][a-z_0-9]*\s*\([^{}]*\)|\([^{}]*\))\}", RegexOptions.IgnoreCase);
 
         public readonly DialogueDocument Doc;
         private readonly Dictionary<int, string> used = new Dictionary<int, string>();

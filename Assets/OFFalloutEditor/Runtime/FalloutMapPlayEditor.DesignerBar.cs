@@ -16,10 +16,10 @@ namespace OFFalloutEditor
             Divider();
             DrawStoryModeButtons();
             Divider();
-            if (GUILayout.Button(Tip("New"))) NewFrom(DialogueGraph.CreateNew);
+            if (GUILayout.Button(Tip("New"))) NewFrom(DialogueGraph.CreateNew, true);
             if (GUILayout.Button(Tip("Greeting", "New dialogue from the greeting template"))) NewFrom(DialogueGraph.CreateGreeting);
             if (GUILayout.Button(Tip("Shop", "New dialogue from the shop template"))) NewFrom(DialogueGraph.CreateShop);
-            if (GUILayout.Button(Tip("Quest giver", "New dialogue from the quest giver template"))) NewFrom(DialogueGraph.CreateQuestGiver);
+            if (GUILayout.Button(Tip("Quest giver", "New dialogue from the quest giver template"))) NewFrom(QuestGiverWithQuest);
             if (GUILayout.Button(Tip("Follower", "New dialogue from the follower template"))) NewFrom(DialogueGraph.CreateFollower);
             if (GUILayout.Button(Tip("Open..."))) ConfirmLose(graphDirty, "dialogue has", () => { pickerExt = ".JSON"; StartPicker(PickerMode.OpenFile, "Open dialogue (.json)", DesignerDir(), "", LoadGraph); });
             if (GUILayout.Button(Tip("From game..."))) OpenGameDialogues();
@@ -55,7 +55,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Arrange", "Arrange dialogue"))) { graph.Arrange(NodeHeight); graphDirty = true; FitGraph(); }
             if (GUILayout.Button(Tip("Fit", "Fit dialogue"))) FitGraph();
             Divider();
-            if (GUILayout.Button(sim == null ? "Test / Simulate" : "Stop test", sim == null ? GUI.skin.button : accentStyleButton)) ToggleSim();
+            if (GUILayout.Button(Tip(sim == null ? "Test / Simulate" : "Stop test"), sim == null ? GUI.skin.button : accentStyleButton)) ToggleSim();
             if (GUILayout.Button(Tip("Export to game"))) ExportGraph(false);
             if (GUILayout.Button(Tip("Check story"))) CheckStory();
             int problemCount = (graphIssues != null ? graphIssues.Count : 0) + (graphWarnings != null ? graphWarnings.Count : 0);

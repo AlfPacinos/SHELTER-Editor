@@ -22,27 +22,34 @@ namespace OFFalloutEditor
             }
         }
 
-        private static int CountWord(string text, string term)
+        /// <summary>Where the words stand. Not inside {player} and other marks that the game fills in, unless the mark itself is looked for.</summary>
+        private static IEnumerable<int> PlacesOf(string text, string term)
         {
-            int n = 0, at = 0;
-            while (!string.IsNullOrEmpty(text) && (at = text.IndexOf(term, at, StringComparison.OrdinalIgnoreCase)) >= 0)
+            if (string.IsNullOrEmpty(text)) yield break;
+            var marks = term.IndexOf('{') >= 0 ? new System.Text.RegularExpressions.Match[0]
+                : DialogueTexts.Token.Matches(text).Cast<System.Text.RegularExpressions.Match>().ToArray();
+            int at = 0;
+            while ((at = text.IndexOf(term, at, StringComparison.OrdinalIgnoreCase)) >= 0)
             {
-                n++;
+                int start = at;
+                var mark = marks.FirstOrDefault(m => start < m.Index + m.Length && start + term.Length > m.Index);
+                if (mark != null) { at = Math.Max(at + 1, mark.Index + mark.Length); continue; }
+                yield return at;
                 at += term.Length;
             }
-            return n;
         }
+
+        private static int CountWord(string text, string term) { return PlacesOf(text, term).Count(); }
 
         private static string SwapWord(string text, string term, string with)
         {
             if (string.IsNullOrEmpty(text)) return text;
             var sb = new System.Text.StringBuilder();
-            int at = 0, last = 0;
-            while ((at = text.IndexOf(term, at, StringComparison.OrdinalIgnoreCase)) >= 0)
+            int last = 0;
+            foreach (int at in PlacesOf(text, term))
             {
                 sb.Append(text, last, at - last).Append(with ?? "");
-                at += term.Length;
-                last = at;
+                last = at + term.Length;
             }
             return sb.Append(text, last, text.Length - last).ToString();
         }

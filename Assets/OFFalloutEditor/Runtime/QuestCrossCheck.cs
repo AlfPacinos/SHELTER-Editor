@@ -73,13 +73,14 @@ namespace OFFalloutEditor
                     {
                         DialogueNode n = g.Find(nid);
                         if (n == null) continue;
-                        foreach (DialogueAction a in n.OnEnter.Concat(n.Later).Where(a => (a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal) && a.Ref == q.Gvar))
+                        foreach (DialogueAction a in n.OnEnter.Concat(n.Later).Where(a => (a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal) && a.Ref == q.Gvar))
                             if (!namedValues.Contains(a.Value)) issues.Add(g.ScriptName + " node " + n.Id + ": sets quest stage " + a.Value + " which is not a named stage.");
                         foreach (DialogueReply r in n.Replies)
                         {
-                            foreach (DialogueCondition c in r.Conditions.Where(c => (c.Kind == CondKind.Quest || c.Kind == CondKind.GlobalVar) && c.Ref == q.Gvar))
+                            foreach (DialogueCondition c in r.Conditions.Where(c => (c.Kind == CondKind.Quest || c.Kind == CondKind.GlobalVar) && c.Ref == q.Gvar
+                                && (c.Op == CondOp.Equal || c.Op == CondOp.NotEqual)))
                                 if (!namedValues.Contains(c.Value)) issues.Add(g.ScriptName + " node " + n.Id + ": checks quest stage " + c.Value + " which is not a named stage.");
-                            foreach (DialogueAction a in r.Actions.Where(a => (a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal) && a.Ref == q.Gvar))
+                            foreach (DialogueAction a in r.Actions.Where(a => (a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal) && a.Ref == q.Gvar))
                                 if (!namedValues.Contains(a.Value)) issues.Add(g.ScriptName + " node " + n.Id + ": sets quest stage " + a.Value + " which is not a named stage.");
                         }
                     }

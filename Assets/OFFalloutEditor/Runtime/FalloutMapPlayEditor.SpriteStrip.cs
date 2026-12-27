@@ -7,8 +7,8 @@ namespace OFFalloutEditor
     /// <summary>Sprite strip under the map: real sprites to pick for placing or painting.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        private enum StripCategory { Buildings, Walls, Scenery, Items, Critters, FloorTiles, RoofTiles }
-        private static readonly string[] StripCategoryNames = { "Buildings", "Walls", "Scenery", "Items", "Critters", "Floors", "Roofs" };
+        private enum StripCategory { Buildings, Walls, Scenery, Items, Critters, FloorTiles, RoofTiles, Recent }
+        private static readonly string[] StripCategoryNames = { "Buildings", "Walls", "Scenery", "Items", "Critters", "Floors", "Roofs", "Recent" };
         private const float StripCellW = 104f, StripCellH = 100f;
         private const string PrefStripRows = "OFFalloutEditor.Play.StripRows";
         /// <summary>Rows of sprites in the strip: 1 or 2.</summary>
@@ -32,7 +32,7 @@ namespace OFFalloutEditor
 
         private bool StripShowsTiles { get { return stripCategory == StripCategory.FloorTiles || stripCategory == StripCategory.RoofTiles; } }
         private bool StripShowsStyles { get { return stripCategory == StripCategory.Buildings; } }
-        private int StripCount { get { return StripShowsStyles ? StripStyles.Count : StripShowsTiles ? stripTiles.Count : stripProtos.Count; } }
+        private int StripCount { get { return StripShowsStyles ? StripStyles.Count : StripShowsRecent ? stripRecent.Count : StripShowsTiles ? stripTiles.Count : stripProtos.Count; } }
 
         private void DrawSpriteStrip()
         {
@@ -59,13 +59,13 @@ namespace OFFalloutEditor
 
             RefreshStripList();
             Rect cells = GUILayoutUtility.GetRect(100f, StripCellH * stripRows, GUILayout.ExpandWidth(true), GUILayout.Height(StripCellH * stripRows));
-            if (Event.current.type != EventType.Layout) DrawStripCells(cells);
+            if (Event.current.type != EventType.Layout) { Mark(GuideTarget.Pictures, cells, 0); DrawStripCells(cells); }
             GUILayout.EndVertical();
         }
 
         private void RefreshStripList()
         {
-            string key = stripCategory + "|" + stripSearch + "|" + (protos == null ? 0 : protos.Catalog.Count);
+            string key = stripCategory + "|" + stripSearch + "|" + (protos == null ? 0 : protos.Catalog.Count) + "|" + (StripShowsRecent ? Palette.Changes : 0);
             if (key == stripCacheKey) return;
             stripCacheKey = key;
             stripProtos = new List<ProtoInfo>();
@@ -73,6 +73,7 @@ namespace OFFalloutEditor
             if (protos == null) return;
             string s = (stripSearch ?? "").Trim().ToLowerInvariant();
             if (StripShowsStyles) return;
+            if (StripShowsRecent) { stripRecent = RecentPictures(s); return; }
             if (StripShowsTiles)
             {
                 for (int i = 2; i < Mathf.Min(protos.TileNames.Length, MapConstants.ArtLimit); i++)
@@ -98,11 +99,12 @@ namespace OFFalloutEditor
             Event e = Event.current;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((area.width - 64f) / StripCellW));
             int perPage = perRow * stripRows;
+            stripPerPage = perPage;
             int pages = Mathf.Max(1, (StripCount + perPage - 1) / perPage);
             stripPage = Mathf.Clamp(stripPage, 0, pages - 1);
             Rect prev = new Rect(area.x, area.y, 28f, area.height), next = new Rect(area.xMax - 28f, area.y, 28f, area.height);
-            if (GUI.Button(prev, "<")) stripPage = Mathf.Max(0, stripPage - 1);
-            if (GUI.Button(next, ">")) stripPage = Mathf.Min(pages - 1, stripPage + 1);
+            if (GUI.Button(prev, Tip("<", "Strip:Back"))) stripPage = Mathf.Max(0, stripPage - 1);
+            if (GUI.Button(next, Tip(">", "Strip:Next"))) stripPage = Mathf.Min(pages - 1, stripPage + 1);
             if (e.type == EventType.ScrollWheel && area.Contains(e.mousePosition))
             {
                 stripPage = Mathf.Clamp(stripPage + (e.delta.y > 0 ? 1 : -1), 0, pages - 1);
@@ -110,7 +112,7 @@ namespace OFFalloutEditor
             }
             if (protos == null) { GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), "Load the game folder to see sprites.", miniStyle); return; }
             if (StripShowsStyles && buildingStyles == null) { stylesRequested = true; GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), "Reading house styles from the game's maps (one time, a few seconds)...", miniStyle); return; }
-            if (StripCount == 0) { GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), "No sprites match.", miniStyle); return; }
+            if (StripCount == 0) { GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), StripShowsRecent && stripSearch.Length == 0 ? "Nothing yet. What you place or paint comes here, and what you mark with a star stays." : "No sprites match.", miniStyle); return; }
             if (e.type == EventType.Repaint) stripHoverLabel = (stripPage + 1) + "/" + pages + " (" + StripCount + ")";
             for (int slot = 0; slot < perPage; slot++)
             {
@@ -133,21 +135,7 @@ namespace OFFalloutEditor
                 selected = selectedStyle == st && IsBuildingTool;
                 tex = HousePreview(st);
             }
-            else if (StripShowsTiles)
-            {
-                int id = stripTiles[index];
-                label = id + " " + protos.TileNames[id];
-                bool roof = stripCategory == StripCategory.RoofTiles;
-                selected = brushArtId == id && tool == (roof ? ToolMode.Roof : ToolMode.Floor);
-                tex = thumbs.ForTile(canvas.Art, id);
-            }
-            else
-            {
-                ProtoInfo p = stripProtos[index];
-                label = p.Name;
-                selected = selectedProto != null && selectedProto.Pid == p.Pid && tool == ToolMode.Object;
-                tex = thumbs.ForObject(canvas.Art, p.Fid, placeRotation);
-            }
+            else LookOf(EntryAt(index), out label, out selected, out tex);
             if (e.type == EventType.Repaint)
             {
                 bool hovered = cell.Contains(e.mousePosition);
@@ -164,6 +152,7 @@ namespace OFFalloutEditor
                 GUI.Label(new Rect(cell.x + 3, cell.yMax - 22, cell.width - 6, 20), label, miniStyle);
                 if (cell.Contains(e.mousePosition)) stripHoverLabel = label;
             }
+            if (!StripShowsStyles && DrawStar(cell, EntryAt(index), e)) return;
             if (e.type == EventType.MouseDown && e.button == 0 && cell.Contains(e.mousePosition))
             {
                 PickStripEntry(index);
@@ -175,20 +164,9 @@ namespace OFFalloutEditor
         private void PickStripEntry(int index)
         {
             GUIUtility.keyboardControl = 0;
+            MarkUsed(GuideTarget.Pictures);
             if (StripShowsStyles) { PickBuildingStyle(StripStyles[index]); canvasDirty = true; return; }
-            if (StripShowsTiles)
-            {
-                brushArtId = stripTiles[index];
-                tool = stripCategory == StripCategory.RoofTiles ? ToolMode.Roof : ToolMode.Floor;
-                statusMessage = "Brush: tile " + brushArtId + " " + protos.TileNames[brushArtId] + ". Click or drag on the map to paint.";
-            }
-            else
-            {
-                selectedProto = stripProtos[index];
-                tool = ToolMode.Object;
-                statusMessage = "Placing " + selectedProto.Name + ". Click a hex. Press R to rotate.";
-            }
-            canvasDirty = true;
+            TakeEntry(EntryAt(index));
         }
 
         private void RotatePlacement()

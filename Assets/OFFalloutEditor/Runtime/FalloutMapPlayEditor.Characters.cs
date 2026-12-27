@@ -250,7 +250,7 @@ namespace OFFalloutEditor
                     GUIUtility.ExitGUI();
                 }
             if (Characters.Items.Count == 0) Mini("None saved yet.");
-            GUILayout.EndScrollView();
+            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
         }
     }
 }

@@ -150,7 +150,7 @@ namespace OFFalloutEditor
             }
             if (questBook.Quests.Count == 0) Mini("No quests yet. Click New quest.");
             else if (!shownAny) Mini("No quest matches.");
-            GUILayout.EndScrollView();
+            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
             KeepTip(); GUILayout.EndArea();
         }
         private static bool Contains(string text, string filter) => (text ?? "").IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;

@@ -67,6 +67,7 @@ namespace OFFalloutEditor
             // still wins over a lower-priority loose map.
             foreach (var source in sources)
             {
+                if (!SourceAllows(source, "maps/" + stem + ".map")) continue;
                 var loose = source as LooseSource;
                 if (loose != null)
                 {
@@ -80,6 +81,7 @@ namespace OFFalloutEditor
             // Loose .SAV working copies are gzip-compressed saved maps. They come after every clean .MAP.
             foreach (string dir in looseDirs)
             {
+                if (!LooseDirAllowsMaps(dir)) continue;
                 string candidate = System.IO.Path.Combine(dir, "maps", stem + ".sav");
                 if (!File.Exists(candidate)) continue;
                 byte[] data = File.ReadAllBytes(candidate);
@@ -266,7 +268,8 @@ namespace OFFalloutEditor
 
             if (primary)
             {
-                IsFallout1 = archives.Any(a => a is Dat1Archive) || (archives.Any(a => a is FolderArchive) && !FileExists("data/maps.txt"));
+                // Asked of the sources: the ticks of a project may leave maps.txt out.
+                IsFallout1 = archives.Any(a => a is Dat1Archive) || (archives.Any(a => a is FolderArchive) && !sources.Any(s => s.Has("data/maps.txt")));
             }
 
             AddLooseDir(root, sourceFilter);

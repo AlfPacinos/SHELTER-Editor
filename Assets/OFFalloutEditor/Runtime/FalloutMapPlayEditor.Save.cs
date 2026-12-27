@@ -57,6 +57,7 @@ namespace OFFalloutEditor
         /// <summary>Writes the map under this name. The map takes the new name and path only when that worked.</summary>
         private bool WriteCurrent(string path, string name)
         {
+            if (StopsSourceSave(path)) return false;
             string oldName = map.Name;
             try
             {
@@ -89,6 +90,7 @@ namespace OFFalloutEditor
                 mapNumbers = null;
                 RememberMap(path);
                 currentPath = path;
+                ClearMapPreview();
                 statusMessage = "Saved " + Path.GetFileName(path) + " (" + data.Length + " bytes)." + (hiRes ? " Also wrote the .edg file." : "");
                 RefreshValidation();
                 savedMap = map.Clone();

@@ -81,7 +81,7 @@ namespace OFFalloutEditor
         private void DrawToolGroup(string title, ToolMode[] tools)
         {
             Mini(title.ToUpperInvariant());
-            GUIContent[] names = tools.Select(t => Tip(ShortToolName(t), "Tool:" + ToolNames[(int)t])).ToArray();
+            GUIContent[] names = tools.Select(ToolLabel).ToArray();
             int at = Array.IndexOf(tools, tool);
             int picked = GUILayout.SelectionGrid(at, names, sidePanelWidth < 290f ? 2 : 3);
             if (picked != at && picked >= 0) { tool = tools[picked]; canvasDirty = true; GUIUtility.ExitGUI(); }

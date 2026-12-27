@@ -84,7 +84,8 @@ namespace OFFalloutEditor
         private bool rulerActive;
         private int rulerA = -1;
         private int rulerB = -1;
-        private bool copyPropsActive;
+        private bool copyPropsActive, copyPropsOnce;
+        private ToolMode copyPropsTool;
         private MapObject copyPropsSource;
         private bool painting;
         private int lastPaintedSquare = -1;

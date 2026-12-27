@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// </summary>
     public static partial class TutorialLessons
     {
-        public static readonly TutorialLesson[] All = Maps().Concat(Talks()).Concat(Stories()).Concat(Extras()).ToArray();
+        public static readonly TutorialLesson[] All = Maps().Concat(Talks()).Concat(Stories()).Concat(Handy()).Concat(Extras()).ToArray();
 
         private static TutorialStep Folder()
         {
@@ -278,7 +278,8 @@ namespace OFFalloutEditor
                         "An exit to another map opens that map. One to the world map does nothing here."),
                     new TutorialStep("Choose the music", "This is saved in the game at once, without Save. To leave the game as it is, read this step and do not click.", "maptab").Do(
                         "Click *Show me*. Scroll down in the *Map* tab to *Music*.",
-                        "Click the button at *Map music* and choose a name.",
+                        "Click the button at *Map music* and choose a name. *Preview* plays it, and *Stop* ends that.",
+                        "To bring in music of your own, click *Add music file...* and choose an .acm file.",
                         "A new map is not in the game's list of maps yet. The editor asks if it may add it: click *OK*.")),
             };
         }

@@ -40,7 +40,7 @@ namespace OFFalloutEditor
             foreach (IFileSource source in sources)
             {
                 FileOwner owner = OwnerOf(source, out string name);
-                if (owner == FileOwner.None || owner == FileOwner.Data || !source.Has(relative)) continue;
+                if (owner == FileOwner.None || owner == FileOwner.Data || !Gives(source, relative)) continue;
                 IFileSource from = source;
                 yield return new Copy { Owner = owner, Name = name, Read = () => from.Read(relative) };
             }
@@ -52,7 +52,7 @@ namespace OFFalloutEditor
             foreach (IFileSource source in sources)
             {
                 FileOwner owner = OwnerOf(source, out name);
-                if (owner != FileOwner.None && source.Has(relative)) return owner;
+                if (owner != FileOwner.None && Gives(source, relative)) return owner;
             }
             name = "";
             return FileOwner.None;
@@ -63,14 +63,18 @@ namespace OFFalloutEditor
         {
             var names = new HashSet<string>(StringComparer.Ordinal);
             string prefix = folder.ToLowerInvariant() + "/";
-            foreach (string dir in looseDirs)
+            foreach (IFileSource source in sources)
             {
-                string full = Path.Combine(dir, folder.Replace('/', Path.DirectorySeparatorChar));
-                if (Directory.Exists(full)) names.UnionWith(Directory.GetFiles(full).Select(f => Path.GetFileName(f).ToLowerInvariant()));
+                IEnumerable<string> its;
+                if (source is LooseSource loose)
+                {
+                    string full = Path.Combine(loose.Dir, folder.Replace('/', Path.DirectorySeparatorChar));
+                    its = Directory.Exists(full) ? Directory.GetFiles(full).Select(Path.GetFileName) : new string[0];
+                }
+                else its = ((ArchiveSource)source).Archive.Keys.Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && k.IndexOf('/', prefix.Length) < 0).Select(k => k.Substring(prefix.Length));
+                names.UnionWith(its.Select(n => n.ToLowerInvariant()).Where(n => Allows(source, prefix + n)));
             }
-            foreach (IArchive archive in archives)
-                foreach (string key in archive.Keys)
-                    if (key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && key.IndexOf('/', prefix.Length) < 0) names.Add(key.Substring(prefix.Length).ToLowerInvariant());
             return names;
         }
     }

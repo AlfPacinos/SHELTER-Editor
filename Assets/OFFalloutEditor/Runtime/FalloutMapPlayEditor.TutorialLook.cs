@@ -173,7 +173,8 @@ namespace OFFalloutEditor
                 case "items": LessonList(ObjectType.Item, ""); break;
                 case "ladder": LessonList(ObjectType.Scenery, "ladder"); LessonPictures(StripCategory.Scenery, "ladder"); break;
                 case "scenery": LessonPictures(StripCategory.Scenery, ""); break;
-                case "select": tool = ToolMode.Select; LessonTab(SideTab.Objects); break;
+                case "recent": LessonPictures(StripCategory.Recent, ""); break;
+                case "select": TakeTool(ToolMode.Select); LessonTab(SideTab.Objects); break;
                 case "objects": LessonTab(SideTab.Objects); break;
                 case "maptab": LessonTab(SideTab.Map); break;
                 case "check": LessonTab(SideTab.Check); break;

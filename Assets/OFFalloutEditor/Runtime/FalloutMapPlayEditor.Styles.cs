@@ -25,12 +25,13 @@ namespace OFFalloutEditor
 
         private static GUIContent Tip(string label, string key = null) { return UiTips.Tip(label, key); }
 
-        private void Bold(string text) { GUILayout.Label(text, boldStyle); }
+        private void Bold(string text) { GUILayout.Label(text, boldStyle); MarkLast(text, 2); }
         /// <summary>Start of a section in a side tab: space above, the title in the accent colour and a thin line under it.</summary>
         private void Section(string text)
         {
             GUILayout.Space(10);
             GUILayout.Label(text, accentStyle ?? boldStyle);
+            MarkLast(text, 2);
             Rect line = GUILayoutUtility.GetRect(1f, 1f, GUILayout.ExpandWidth(true));
             if (Event.current.type == EventType.Repaint) DrawRect(line, new Color(0.87f, 0.62f, 0.2f, 0.35f));
             GUILayout.Space(4);
@@ -122,9 +123,11 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
-            value = GUILayout.TextField(value ?? "", GUILayout.MinWidth(50), GUILayout.ExpandWidth(true));
+            string typed = GUILayout.TextField(value ?? "", GUILayout.MinWidth(50), GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
-            return value;
+            MarkLast(label, 1);
+            if (typed != (value ?? "")) MarkUsed(label);
+            return typed;
         }
 
         private static int IntField(string label, int value)
@@ -133,8 +136,9 @@ namespace OFFalloutEditor
             GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
             string text = GUILayout.TextField(value.ToString(CultureInfo.InvariantCulture), GUILayout.MinWidth(50), GUILayout.ExpandWidth(true));
             int parsed;
-            if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed)) value = parsed;
+            if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed) && parsed != value) { value = parsed; MarkUsed(label); }
             GUILayout.EndHorizontal();
+            MarkLast(label, 1);
             return value;
         }
 
@@ -145,6 +149,7 @@ namespace OFFalloutEditor
             value = Mathf.RoundToInt(GUILayout.HorizontalSlider(value, min, max, GUILayout.ExpandWidth(true)));
             GUILayout.Label(value.ToString(CultureInfo.InvariantCulture), GUILayout.Width(48));
             GUILayout.EndHorizontal();
+            MarkLast(label, 1);
             return value;
         }
 
@@ -155,8 +160,12 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             GUILayout.Label(Tip(label), GUILayout.Width(fieldLabelWidth));
             if (GUILayout.Button(options[index], GUILayout.MinWidth(60f), GUILayout.ExpandWidth(true)))
+            {
                 openChoiceKey = openChoiceKey == key ? null : key;
+                MarkUsed(label);
+            }
             GUILayout.EndHorizontal();
+            MarkLast(label, 1);
             if (openChoiceKey == key)
             {
                 GUILayout.BeginVertical(boxStyle);

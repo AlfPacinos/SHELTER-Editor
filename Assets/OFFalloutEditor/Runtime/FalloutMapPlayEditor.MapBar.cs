@@ -90,6 +90,7 @@ namespace OFFalloutEditor
         private void SetCopyProperties(bool on)
         {
             copyPropsActive = on;
+            copyPropsOnce = false;
             copyPropsSource = null;
             statusMessage = on ? "Copy properties: click the source object." : "Copy properties off.";
             canvasDirty = true;

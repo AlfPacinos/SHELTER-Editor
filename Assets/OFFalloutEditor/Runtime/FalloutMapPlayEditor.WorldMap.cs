@@ -36,6 +36,7 @@ namespace OFFalloutEditor
         {
             if (gameFs == null) { ShowMessage("World map editor", "Load the game folder first: the world map lives in the game data."); return; }
             if (gameFs.IsFallout1) { OpenF1World(); return; }
+            worldDragging = worldPanning = false; // The screen may have closed between a click and its end.
             if (worldLocations == null) worldLocations = WorldLocations.Load(gameFs);
             if (worldLocations.Locations.Count == 0)
             {
@@ -118,6 +119,7 @@ namespace OFFalloutEditor
 
         private void DrawWorldView(Rect view)
         {
+            MarkArea(GuideTarget.Map, view);
             DrawRect(view, new Color(0.06f, 0.07f, 0.08f));
             GUI.BeginClip(view);
             Rect local = new Rect(0, 0, view.width, view.height);

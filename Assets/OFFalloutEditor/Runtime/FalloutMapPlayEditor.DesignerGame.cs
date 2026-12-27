@@ -60,6 +60,7 @@ namespace OFFalloutEditor
                     break;
                 }
             GUILayout.EndScrollView();
+            MarkLast(GuideTarget.List, 0);
             KeepTip(); GUILayout.EndArea();
         }
 

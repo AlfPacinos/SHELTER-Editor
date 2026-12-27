@@ -159,6 +159,7 @@ namespace OFFalloutEditor
 
         private void DrawLinkMap(Rect view)
         {
+            MarkArea(GuideTarget.Map, view);
             Event e = Event.current;
             if (e.type == EventType.Layout) return;
             if (linkCanvas.PixelScale != uiScale) { linkCanvas.PixelScale = uiScale; linkCanvas.Touch(); }

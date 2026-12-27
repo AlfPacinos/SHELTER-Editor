@@ -23,14 +23,19 @@ namespace OFFalloutEditor
             if (sim != null) RestartSim();
         }
 
+        private Rect ReplaceBarRect()
+        {
+            float w = Mathf.Min(430f, graphArea.width - 16f);
+            return new Rect(graphArea.xMax - w - 8f, graphArea.y + 32f, w, 118f);
+        }
+
         /// <summary>The small bar over the graph: the new words, how many matches there are, and Replace all.</summary>
         private void DrawGraphReplaceBar()
         {
-            float w = Mathf.Min(430f, graphArea.width - 16f);
-            if (w < 200f) return;
+            if (ReplaceBarRect().width < 200f) return;
             bool have = !string.IsNullOrWhiteSpace(graphSearch);
             int matches = have ? graph.CountText(graphSearch) : 0;
-            GUILayout.BeginArea(new Rect(graphArea.xMax - w - 8f, graphArea.y + 32f, w, 118f), boxStyle);
+            GUILayout.BeginArea(ReplaceBarRect(), boxStyle);
             GUILayout.BeginHorizontal();
             OneLine("Replace in the dialogue", boldStyle);
             GUILayout.FlexibleSpace();

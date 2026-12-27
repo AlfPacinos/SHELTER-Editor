@@ -66,7 +66,7 @@ namespace OFFalloutEditor
             if (Directory.Exists(projectFolder)) { ShowMessage("Project folder", "That folder already exists. Choose another name or folder."); return; }
             LeaveGameData(() =>
             {
-                try { ProjectFile.Write(projectFolder, newProjectName, enabled, newProjectDisabled, newProjectFilters); }
+                try { ProjectFile.Write(projectFolder, newProjectName, newProjectSources, newProjectDisabled, newProjectFilters); }
                 catch (Exception ex) { ShowMessage("Could not create project", ex.Message); return; }
                 TryLoadProjectFolder(projectFolder, true);
                 projectsOpen = gameDataLoadFailed;
@@ -129,7 +129,7 @@ namespace OFFalloutEditor
             if (enabled.Count == 0) { ShowMessage("Source folders", "Leave at least one source ticked: the project takes its art and maps from there."); return; }
             LeaveGameData(() =>
             {
-                try { ProjectFile.Write(editProjectFolder, editProjectName, enabled, editProjectDisabled, editProjectFilters); }
+                try { ProjectFile.Write(editProjectFolder, editProjectName, editProjectSources, editProjectDisabled, editProjectFilters); }
                 catch (Exception ex) { ShowMessage("Could not save project", ex.Message); return; }
                 TryLoadProjectFolder(editProjectFolder, true);
                 projectsOpen = gameDataLoadFailed;
@@ -191,7 +191,7 @@ namespace OFFalloutEditor
             {
                 string name = newTemplateName.Trim();
                 if (name.Length == 0) StopWith("Template", "Type a name for the list.");
-                SaveProjectTemplate(name, newProjectSources);
+                SaveProjectTemplate(name, newProjectSources, newProjectDisabled, newProjectFilters);
                 StopWith("Template", "Saved the list " + name + ".");
             }
             foreach (string templateName in SavedProjectTemplates())

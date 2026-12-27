@@ -10,11 +10,11 @@ namespace OFFalloutEditor
     /// </summary>
     public static class QuestNotes
     {
-        public static void Write(Quest q, StringBuilder sb)
+        public static void Write(Quest q, string key, StringBuilder sb)
         {
             void Line(string kind, params object[] values)
             {
-                sb.Append(kind).Append('\t').Append(q.Gvar);
+                sb.Append(kind).Append('\t').Append(key);
                 foreach (object v in values) sb.Append('\t').Append(v is int i ? i.ToString(CultureInfo.InvariantCulture) : Clean(v as string));
                 sb.Append("\r\n");
             }
@@ -30,7 +30,7 @@ namespace OFFalloutEditor
         {
             string kind = parts[0].Trim();
             if (Array.IndexOf(new[] { "failed", "starter", "needs", "goal", "reward" }, kind) < 0) return false;
-            Quest q = int.TryParse(parts[1], out int gvar) ? book.ByGvar(gvar) : null;
+            Quest q = book.ByNoteKey(parts[1]);
             if (q == null) return true;
             int Number(int at, int otherwise) { return parts.Length > at && int.TryParse(parts[at], out int v) ? v : otherwise; }
             string Text(int at) { return parts.Length > at ? parts[at].Trim() : ""; }

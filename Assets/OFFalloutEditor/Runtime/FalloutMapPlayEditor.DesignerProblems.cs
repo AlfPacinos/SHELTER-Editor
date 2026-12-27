@@ -11,15 +11,17 @@ namespace OFFalloutEditor
         private Vector2 graphProblemsScroll;
         private DialogueGraph graphExportBaseline;
 
+        private Rect ProblemsPanelRect()
+        {
+            return new Rect(graphArea.x + 8f, graphArea.y + 8f, Mathf.Min(360f, graphArea.width - 16f), Mathf.Min(320f, graphArea.height - 40f));
+        }
+
         private void DrawGraphProblemsPanel()
         {
             FindGraphIssues();
-            float w = 360f;
-            if (w > graphArea.width - 16f) w = graphArea.width - 16f;
-            if (w < 200f) return;
-            float h = Mathf.Min(320f, graphArea.height - 40f);
-            if (h < 80f) return;
-            GUILayout.BeginArea(new Rect(graphArea.x + 8f, graphArea.y + 8f, w, h), boxStyle);
+            Rect panel = ProblemsPanelRect();
+            if (panel.width < 200f || panel.height < 80f) return;
+            GUILayout.BeginArea(panel, boxStyle);
             GUILayout.BeginHorizontal();
             OneLine("Problems in the dialogue", boldStyle);
             GUILayout.FlexibleSpace();
@@ -31,9 +33,9 @@ namespace OFFalloutEditor
                 graphProblemsScroll, false, true, GUIStyle.none, theme.verticalScrollbar, GUILayout.ExpandHeight(true));
             var btnStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = true };
             foreach (string issue in graphIssues)
-                if (GUILayout.Button("Error: " + issue, btnStyle)) SelectProblem(issue);
+                if (GUILayout.Button(Tip("Error: " + issue, "Problem line"), btnStyle)) SelectProblem(issue);
             foreach (string warning in graphWarnings)
-                if (GUILayout.Button("Warning: " + warning, btnStyle)) SelectProblem(warning);
+                if (GUILayout.Button(Tip("Warning: " + warning, "Problem line"), btnStyle)) SelectProblem(warning);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
@@ -49,7 +51,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Starts a new dialogue from one of the templates; asks first when the open one is not saved.</summary>
-        private void NewFrom(System.Func<string, DialogueGraph> make)
+        private void NewFrom(System.Func<string, DialogueGraph> make, bool empty = false)
         {
             ConfirmLose(graphDirty, "dialogue has", () =>
             {
@@ -58,10 +60,22 @@ namespace OFFalloutEditor
                 graphZoom = 1f;
                 graphPan = new Vector2(20, 20);
                 graphPath = "";
-                graphDirty = false;
+                graphDirty = !empty; // A template is work to keep: Export all writes it, and the next one asks first.
                 selNode = selReply = -1;
                 sim = null;
             });
+        }
+
+        /// <summary>The quest giver needs a quest of its own to count its stages.</summary>
+        private DialogueGraph QuestGiverWithQuest(string name)
+        {
+            if (gameFs == null) return DialogueGraph.CreateQuestGiver(name);
+            EnsureStoryData();
+            NewQuest();
+            Quest q = questBook.Quests[selQuest];
+            q.Description = "Bring the package to the quest giver.";
+            statusMessage = "Made a dialogue and a new quest for it. Save both: Export all writes them into the game.";
+            return DialogueGraph.CreateQuestGiver(name, q.Gvar);
         }
 
         /// <summary>Selects the box (and the reply, when it can be found) a problem is about.</summary>
@@ -99,8 +113,10 @@ namespace OFFalloutEditor
                 .OrderByDescending(n => n.Title.Length).FirstOrDefault();
             if (node == null) return -1;
             if (text.Contains("reply points at a missing node"))
+            {
                 for (int i = 0; i < node.Replies.Count; i++)
                     if (node.Replies[i].Target >= 0 && g.Find(node.Replies[i].Target) == null) { reply = i; break; }
+            }
             else if (text.Contains("failed check points at a missing node"))
                 for (int j = 0; j < node.Replies.Count; j++)
                     if (node.Replies[j].Check != CheckKind.None && node.Replies[j].FailTarget >= 0

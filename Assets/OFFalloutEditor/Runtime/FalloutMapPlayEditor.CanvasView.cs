@@ -32,6 +32,7 @@ namespace OFFalloutEditor
             Event e = Event.current;
             Vector2 mouse = e.mousePosition;
             bool inside = canvasRect.Contains(mouse);
+            MarkArea(GuideTarget.Map, canvasRect);
 
             int ph = -1, psx = -1, psy = -1;
             if (inside)
@@ -50,11 +51,14 @@ namespace OFFalloutEditor
                 // The hover outline is a GUI overlay; the map texture does not change.
             }
 
-            if (inside || panning || painting || buildDragging || GroupDragging)
+            // Let go beside the map, or taken by another part of the screen: the drag ends all the same.
+            if (SelectDragging && !inside && e.rawType == EventType.MouseUp) SelectUp(canvasRect, mouse);
+            if (inside || panning || painting || buildDragging || GroupDragging || SelectDragging)
             {
                 if (e.type == EventType.MouseDown && inside)
                 {
                     history.BreakGroup();
+                    if (copyPropsOnce && tool != copyPropsTool) SetCopyProperties(false); // Another tool was taken: no copy any more.
                     GUIUtility.keyboardControl = 0;
                     if (e.button == 0 && !e.alt)
                     {
@@ -110,6 +114,7 @@ namespace OFFalloutEditor
                                     canvasDirty = true;
                                     statusMessage = "Copied properties to " + ObjectName(hit) + ".";
                                     copyPropsSource = null;
+                                    if (copyPropsOnce) copyPropsActive = copyPropsOnce = false;
                                 }
                             }
                         }
@@ -160,7 +165,7 @@ namespace OFFalloutEditor
                     if (GroupDragging && e.button == 0) { GroupUp(); e.Use(); }
                     if (mapToolDragging) { MapToolUp(); e.Use(); }
                     // A right click without dragging switches to Select, and back to the last tool.
-                    if (e.button == 1 && panning && (mouse - rightClickStart).sqrMagnitude < 16f) ToggleSelectTool();
+                    if (e.button == 1 && panning && (mouse - rightClickStart).sqrMagnitude < 16f && !OpenObjectMenu(canvasRect, mouse)) ToggleSelectTool();
                     if (buildDragging) { FinishBuildDrag(); e.Use(); }
                     if (panning || painting)
                     {
@@ -257,6 +262,7 @@ namespace OFFalloutEditor
                     lastPaintedSquare = sy * MapConstants.SquareWidth + sx;
                     LinesUpSand(tool == ToolMode.Roof);
                     PaintAt(sx, sy);
+                    RememberUsed(tool == ToolMode.Roof ? PaletteKind.Roof : PaletteKind.Floor, brushArtId);
                     painting = true;
                 }
                 return;

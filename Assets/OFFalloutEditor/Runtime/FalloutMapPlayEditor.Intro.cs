@@ -8,7 +8,8 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.7.1";
+        public const string Version = "0.7.5";
+        public const string VersionName = "Quality of Life Update";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
         private const float IntroButtonHeight = 32f;
@@ -68,6 +69,7 @@ namespace OFFalloutEditor
             GUI.Label(new Rect(x, y, inner, 44f), "S.H.E.L.T.E.R.", introTitle);
             GUI.Label(new Rect(x, y + 48f, inner, 40f), "Scripted Hex Editor for Laying out\nTerrain, Encounters and Rooms", introText);
             GUI.Label(new Rect(x, y + 94f, inner, 20f), "Version " + Version, introText);
+            GUI.Label(new Rect(x, y + 112f, inner, 26f), VersionName, introText);
             GUI.Label(new Rect(x, box.yMax - 52f, inner, 46f), "Fan-made. Needs your own copy of Fallout 1 or 2. Not affiliated with or endorsed by Bethesda or Interplay.", introSmall);
 
             GUILayout.BeginArea(new Rect(box.x + left + 24f, box.y + 24f, w - left - 48f, h - 36f));
@@ -95,9 +97,17 @@ namespace OFFalloutEditor
                 DrawMapPreview("recent:" + path, () => File.ReadAllBytes(path), 120f, 75f);
                 if (IntroButton("Recent: " + Path.GetFileName(path), "Recent:Open", false)) { introOpen = false; OpenOrShow(path); }
             }
+            GUILayout.BeginHorizontal();
+            bool fresh = !dirty && lastMapPath.Length == 0 && gameFs != null;
+            if (IntroButton("New map", "New", fresh)) { introOpen = false; ConfirmDiscardThen(() => { CreateMap(newMapGame); OfferGround(); }); }
+            if (IntroButton("Open Map...", "Open Map...", false)) OpenMapDialog();
+            if (IntroButton("Open from Game...", "Open from Game...", false)) { introOpen = showGameMapPicker = false; OpenGameMaps(); }
+            GUILayout.EndHorizontal();
             if (IntroButton("Tutorial", "Tutorial", false)) { PlayerPrefs.SetInt(PrefOnboarded, 1); OpenTutorial(); }
-            if (IntroButton("Start a new project...", "Start new project...", !dirty && lastMapPath.Length == 0)) OpenProjects();
+            GUILayout.BeginHorizontal();
+            if (IntroButton("Start a new project...", "Start new project...", false)) OpenProjects();
             if (IntroButton("Open project...", "Open project...", false)) OpenProjects();
+            GUILayout.EndHorizontal();
             if (IntroButton("Options...", "Options...", false)) { introOpen = false; OpenOptions(true); }
             if (IntroButton("Report a problem...", "Report a problem...", false)) AskErrorReport();
             if (IntroButton("How to use the editor", "Help (F1)", false)) { introOpen = false; OpenHelp(null); }

@@ -102,27 +102,27 @@ namespace OFFalloutEditor
             if (map == null) return;
             var source = selectedObjects.Count > 0 ? selectedObjects.ToList() : (selectedObject != null ? new List<MapObject> { selectedObject } : null);
             if (source == null || source.Count == 0) return;
+            // Blockers come with the objects they belong to, and are copied only when nothing else is selected.
+            if (source.Any(o => !BuildingTemplate.IsBlocker(protos, o.Pid))) source.RemoveAll(o => BuildingTemplate.IsBlocker(protos, o.Pid));
             StartMapStep();
+            int blockers = 0;
             var made = new List<MapObject>();
             foreach (MapObject o in source)
             {
                 if (!map.HasElevation(o.Elevation)) map.EnsureElevation(o.Elevation);
-                MapObject c = o.Clone();
-                c.Id = map.AllocateObjectId();
+                MapObject c = map.DuplicateObject(o); // The copy and what it carries get script records of their own.
                 c.Elevation = o.Elevation;
-                c.Sid = -1;
-                c.ScriptIndex = -1;
                 c.Tile = FindFreeTileNear(o.Tile, o.Elevation);
                 map.Objects[c.Elevation].Add(c);
                 made.Add(c);
-                if (o.ScriptIndex >= 0) SetObjectScript(c, o.ScriptIndex); // The copy gets a script record of its own.
+                blockers += AddBlockersFor(c);
             }
             selectedObjects.Clear();
             selectedObjects.AddRange(made);
             selectedObject = made.Count > 0 ? made[made.Count - 1] : null;
             if (selectedObject != null) scriptIndexInput = selectedObject.ScriptIndex.ToString();
             MarkDirtyAs("Place object");
-            statusMessage = "Duplicated " + made.Count + " object(s).";
+            statusMessage = "Duplicated " + made.Count + " object(s)." + AddedBlockers(blockers);
             canvasDirty = true;
         }
 
@@ -150,6 +150,7 @@ namespace OFFalloutEditor
                 selectedObject = obj;
                 scriptIndexInput = obj.ScriptIndex.ToString();
                 MarkDirtyAs("Place object");
+                RememberUsed(PaletteKind.Object, selectedProto.Pid);
                 canvas.Idle.PlayNow(obj);
                 statusMessage = "Placed " + ObjectName(obj) + " (id " + obj.Id + ") at hex " + tile + ", elevation " + activeElevation + ", rotation " + placeRotation + "."
                     + AddedBlockers(blockers) + (cleared > 0 ? " Took away the blocker that closed the doorway." : "");

@@ -9,6 +9,7 @@ namespace OFFalloutEditor
         private FalloutMap miniMapOf;
         private int miniMapElevation = -1;
         private bool miniMapOld;
+        private object miniMapState, miniMapArt;
         private float miniMapAt;
         private Rect miniMapWorld;
 
@@ -56,8 +57,11 @@ namespace OFFalloutEditor
         {
             if (canvas.Art == null) return;
             Rect world = Rect.MinMaxRect(canvas.BoundsMinX, canvas.BoundsMinY, canvas.BoundsMaxX, canvas.BoundsMaxY);
-            bool other = miniMap == null || miniMapOf != map || miniMapElevation != activeElevation;
-            if (pendingCommit || world != miniMapWorld) { miniMapWorld = world; miniMapOld = true; miniMapAt = Time.realtimeSinceStartup + 1f; }
+            bool other = miniMap == null || miniMapOf != map || miniMapElevation != activeElevation || miniMapArt != (object)canvas.Art;
+            miniMapArt = canvas.Art;
+            bool changed = pendingCommit || !ReferenceEquals(miniMapState, history.State);
+            miniMapState = history.State;
+            if (changed || world != miniMapWorld) { miniMapWorld = world; miniMapOld = true; miniMapAt = Time.realtimeSinceStartup + 1f; }
             if (!other && (!miniMapOld || Time.realtimeSinceStartup < miniMapAt)) return;
             if (miniMap != null) DestroyImmediate(miniMap);
             miniMapOf = map;

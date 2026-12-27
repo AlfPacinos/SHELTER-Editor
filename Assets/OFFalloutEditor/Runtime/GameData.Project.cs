@@ -36,14 +36,13 @@ namespace OFFalloutEditor
             {
                 string filter = null;
                 if (filters != null) filters.TryGetValue(src, out filter);
+                int first = vfs.sources.Count;
                 vfs.AddGameInstall(src, primary, filter);
+                vfs.sourceGames.Add((Path.GetFullPath(src).TrimEnd('\\', '/'), filter));
+                for (int i = first; i < vfs.sources.Count; i++) vfs.gameOfSource[vfs.sources[i]] = vfs.sourceGames.Count - 1;
                 primary = false;
             }
 
-            if (sourceList.Count == 0)
-            {
-                vfs.IsFallout1 = true;
-            }
 
             int count = sourceList.Count;
             int missing = vfs.MissingSources.Count;

@@ -37,7 +37,8 @@ namespace OFFalloutEditor
             GUILayout.Label("Variable: " + q.Gvar + "  " + gameNames.Global(q.Gvar), boldStyle);
             int gvar = RefEditor(CondKind.GlobalVar, q.Gvar, "qgvar");
             if (gvar != q.Gvar) { q.Gvar = gvar; questsDirty = true; }
-            Mini("Shown from stage " + q.Display + ", done from stage " + q.Completed + ". Click the Shown and Done nodes to change them.");
+            StageField(q, "Shown from stage", q.Display, v => q.Display = v);
+            StageField(q, "Done from stage", q.Completed, v => q.Completed = v);
             string comment = TextField("Note (comment)", q.Comment);
             if (comment != q.Comment) { q.Comment = comment; questsDirty = true; }
             string starter = TextField("Starter dialogue script", q.StarterDialogue);
@@ -49,21 +50,18 @@ namespace OFFalloutEditor
                         }
             GUILayout.Space(6);
             if (Section("q.named", "Named stages")) {
-            foreach (int i in Enumerable.Range(0, q.Stages.Count).OrderBy(k => q.Stages[k].Value))
+            // In the order they were made: sorted by number, a row would jump away while its number is typed.
+            for (int i = 0; i < q.Stages.Count; i++)
             {
                 QuestStage st = q.Stages[i];
                 GUILayout.BeginHorizontal();
-                int v = IntField("Value", st.Value);
+                StageField(q, "Value", st.Value, v => st.Value = v);
                 string nm = TextField("Name", st.Name);
-                if (v != st.Value || nm != st.Name) { st.Value = v; st.Name = nm; questsDirty = true; }
+                if (nm != st.Name) { st.Name = nm; questsDirty = true; }
                 if (GUILayout.Button(Tip("x", "Remove stage"), GUILayout.Width(24))) { q.Stages.RemoveAt(i); questsDirty = true; GUIUtility.ExitGUI(); }
                 GUILayout.EndHorizontal();
             }
-            var allGraphs = new List<DialogueGraph>();
-            if (graph != null) allGraphs.Add(graph);
-            DialogueGraph starter = LoadStarterDialogue(q);
-            if (starter != null && !allGraphs.Contains(starter)) allGraphs.Add(starter);
-            selStage = Mathf.Clamp(selStage, -1, QuestStages(q, allGraphs).Count - 1);
+            selStage = Mathf.Clamp(selStage, -1, QuestStages(q, StageGraphs(q)).Count - 1);
             if (GUILayout.Button(Tip("Add stage")))
             {
                 q.Stages.Add(new QuestStage { Value = NextStageValue(q), Name = "Stage" });
@@ -74,10 +72,7 @@ namespace OFFalloutEditor
             }
             GUILayout.Space(6);
             if (Section("q.selected", "Selected stage")) {
-            var graphs = new List<DialogueGraph>();
-            if (graph != null) graphs.Add(graph);
-            DialogueGraph starter2 = LoadStarterDialogue(q);
-            if (starter2 != null && !graphs.Contains(starter2)) graphs.Add(starter2);
+            List<DialogueGraph> graphs = StageGraphs(q);
             var stages = QuestStages(q, graphs);
             if (selStage >= 0 && selStage < stages.Count)
             {
@@ -85,28 +80,16 @@ namespace OFFalloutEditor
                 Mini(st.Name + "  (stage " + st.Value + ")");
                 if (st.IsPipBoy)
                 {
-                    if (st.Name == "Shown")
-                    {
-                        int v = IntField("Shown from stage", q.Display);
-                        if (v != q.Display) { q.Display = v; questsDirty = true; }
-                    }
-                    else if (st.Name == "Failed")
-                    {
-                        int v = IntField("Failed from stage", q.Failed);
-                        if (v != q.Failed) { q.Failed = v; questsDirty = true; }
-                    }
-                    else
-                    {
-                        int v = IntField("Done from stage", q.Completed);
-                        if (v != q.Completed) { q.Completed = v; questsDirty = true; }
-                    }
+                    if (st.Name == "Shown") StageField(q, "Shown from stage", q.Display, v => q.Display = v);
+                    else if (st.Name == "Failed") StageField(q, "Failed from stage", q.Failed, v => q.Failed = v);
+                    else StageField(q, "Done from stage", q.Completed, v => q.Completed = v);
                 }
                 else if (st.NamedIndex >= 0 && st.NamedIndex < q.Stages.Count)
                 {
                     QuestStage nst = q.Stages[st.NamedIndex];
-                    int v = IntField("Value", nst.Value);
+                    StageField(q, "Value", nst.Value, v => nst.Value = v);
                     string nm = TextField("Name", nst.Name);
-                    if (v != nst.Value || nm != nst.Name) { nst.Value = v; nst.Name = nm; questsDirty = true; }
+                    if (nm != nst.Name) { nst.Name = nm; questsDirty = true; }
                     if (GUILayout.Button(Tip("Remove"), GUILayout.Width(80)))
                     {
                         q.Stages.RemoveAt(st.NamedIndex);
@@ -132,19 +115,12 @@ namespace OFFalloutEditor
             }
             GUILayout.Space(6);
             if (Section("q.failed", "Failed stage")) {
-            int fv = IntField("Failed at stage (-1 = never)", q.Failed);
-            if (fv != q.Failed) { q.Failed = fv; questsDirty = true; }
+            StageField(q, "Failed at stage (-1 = never)", q.Failed, v => q.Failed = v);
             Mini("A stage between shown and done where the quest fails. Use -1 for a quest that cannot fail. The game's Pip-Boy has no failed mark: this is a note for you and for Check story.");
             }
             GUILayout.Space(6);
             if (Section("q.prereq", "Prerequisites")) {
-            string cur = string.Join(", ", q.Prerequisites);
-            string nv = TextField("Quest vars (comma separated)", cur);
-            if (nv != cur) {
-                var list = new List<int>();
-                foreach (string part in nv.Split(',')) { int v; if (int.TryParse(part.Trim(), out v)) list.Add(v); }
-                q.Prerequisites = list; questsDirty = true;
-            }
+            DrawPrerequisites(q);
             Mini("Global variables of quests that must be done first. The game does not check this by itself: add the condition Quest stage to the reply that offers the quest.");
             }
             GUILayout.Space(6);
@@ -210,7 +186,7 @@ namespace OFFalloutEditor
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(t.Name, miniStyle);
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button(Tip("Use template"), GUILayout.Width(44))) { t.ApplyTo(q); questsDirty = true; selStage = -1; GUIUtility.ExitGUI(); }
+                if (GUILayout.Button(Tip("Use template"), GUILayout.Width(44))) { AskUseTemplate(t, q); GUIUtility.ExitGUI(); }
                 if (GUILayout.Button(Tip("x", "Delete template"), GUILayout.Width(24))) { QuestTemplates.Remove(t.Name); GUIUtility.ExitGUI(); }
                 GUILayout.EndHorizontal();
             }
@@ -255,7 +231,6 @@ namespace OFFalloutEditor
                     sb.Append("display_msg(\"").Append(r.Text.Trim().Replace("\\", "").Replace('"', '\'')).Append("\");\r\n");
             }
             if (sb.Length == 0) sb.Append("// No rewards set yet.");
-            else if (sb.ToString().IndexOf("item_obj", StringComparison.Ordinal) >= 0) sb.Insert(0, "variable item_obj;\r\n");
             return sb.ToString();
         }
 

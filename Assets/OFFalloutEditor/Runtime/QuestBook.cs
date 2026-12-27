@@ -120,14 +120,13 @@ namespace OFFalloutEditor
             if (string.IsNullOrWhiteSpace(text)) return;
             foreach (string raw in text.Split('\n'))
             {
-                string line = raw.TrimEnd('\r').Trim();
-                if (line.Length == 0) continue;
+                string line = raw.TrimEnd('\r'); // Empty parts at the end count: a stage may have no name.
+                if (line.Trim().Length == 0) continue;
                 string[] parts = line.Split('\t');
                 if (parts.Length < 3) continue;
                 if (QuestNotes.Read(this, parts)) continue;
-                if (!int.TryParse(parts[0].Trim(), out int gvar)) continue;
                 if (!int.TryParse(parts[1].Trim(), out int value)) continue;
-                Quest q = ByGvar(gvar);
+                Quest q = ByNoteKey(parts[0]);
                 if (q == null) continue;
                 if (q.Stages.Any(s => s.Value == value)) continue;
                 string name = parts[2].Replace("\r", " ").Replace("\n", " ");
@@ -145,10 +144,26 @@ namespace OFFalloutEditor
                 {
                     string name = (st.Name ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' ');
                     string journal = (st.Journal ?? "").Replace("\n", "\\n").Replace('\t', ' ');
-                    sb.Append(q.Gvar).Append('\t').Append(st.Value).Append('\t').Append(name).Append('\t').Append(journal).Append("\r\n");
+                    sb.Append(NoteKey(q)).Append('\t').Append(st.Value).Append('\t').Append(name).Append('\t').Append(journal).Append("\r\n");
                 }
-            foreach (Quest q in Quests) QuestNotes.Write(q, sb);
+            foreach (Quest q in Quests) QuestNotes.Write(q, NoteKey(q), sb);
             return sb.ToString();
+        }
+
+        /// <summary>The variable names the quest in the notes. When two quests share one, the number of the text is added.</summary>
+        internal string NoteKey(Quest q)
+        {
+            string key = q.Gvar.ToString(CultureInfo.InvariantCulture);
+            return Quests.Count(o => o.Gvar == q.Gvar) > 1 ? key + "/" + q.DescriptionId.ToString(CultureInfo.InvariantCulture) : key;
+        }
+
+        internal Quest ByNoteKey(string key)
+        {
+            string[] parts = key.Trim().Split('/');
+            if (!int.TryParse(parts[0], out int gvar)) return null;
+            Quest same = parts.Length > 1 && int.TryParse(parts[1], out int text)
+                ? Quests.FirstOrDefault(q => q.Gvar == gvar && q.DescriptionId == text) : null;
+            return same ?? ByGvar(gvar);
         }
 
         public Quest ByGvar(int gvar) { return Quests.FirstOrDefault(q => q.Gvar == gvar); }

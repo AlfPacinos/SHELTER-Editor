@@ -69,10 +69,15 @@ namespace OFFalloutEditor
                 "Ctrl+Y or Ctrl+Shift+Z — Redo\n" +
                 "Ctrl+C — Copy the area selection (Area tool)\n" +
                 "Ctrl+V — Paste (when a copy exists; also Area tool)\n" +
-                "Ctrl+D — Duplicate the area selection (Area tool)\n" +
-                "Delete — Delete the area selection (Area tool)\n" +
-                "Arrow keys — Move the area selection one hex (Area tool)\n" +
-                "R — Turn the area selection (Area tool); rotate the object to place\n" +
+                "Ctrl+D — Duplicate what is selected (Select and Area tool)\n" +
+                "Delete — Delete what is selected (Select and Area tool)\n" +
+                "Arrow keys — Move what is selected one hex, or one square with walls or floor in it (Select and Area tool)\n" +
+                "R — Turn what is selected (Select and Area tool), or the object to place\n" +
+                "Q — Pick what is under the mouse, to place or paint another one\n" +
+                ToolKeyList() +
+                "Ctrl+Shift+R — Ruler\n" +
+                "Ctrl+Shift+P — Copy properties\n" +
+                "Home — See the whole map\n" +
                 "Ctrl+Shift+T — Reopen the last closed tab\n" +
                 "Ctrl+Shift+S — Save all\n" +
                 "T — Test the map from the mouse hex\n" +

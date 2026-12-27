@@ -15,6 +15,11 @@ namespace OFFalloutEditor
                 ShowMessage("No game folder", "Set the Fallout game folder first in Options... > Game folder");
                 return;
             }
+            if (InProject)
+            {
+                ShowMessage("A project is open", "A project is not a game, so nothing can be started from its folder.\n\nTo test the map, open a game folder with Options... > Change folder... and save the map there.");
+                return;
+            }
             if (gameFs != null && gameFs.IsFallout1) { RunMapInGame1(); return; }
             if (map.Version != 20)
             {

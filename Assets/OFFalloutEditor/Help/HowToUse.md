@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.7.1**.
+This is version **0.7.5**, the **Quality of Life Update**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -22,6 +22,7 @@ New here? Click **Tutorial** on the start screen. Or read **Load the game folder
 The editor opens with a start screen. It shows the version and the usual first steps:
 - **Back to** your map: shows when the editor brought back a map you had not saved.
 - **Continue**: open the map file you worked on last. It shows only when there is one.
+- **New map**, **Open Map...** and **Open from Game...**: start an empty map, open a file, or open one of the game's maps.
 - **Tutorial**: learn the editor in short lessons.
 - **Start a new project...** and **Open project...**: start a new project, or open one of your projects. A project has its own folder and can read assets from more than one source game folder.
 - **World map**: change the places on the world map.
@@ -34,14 +35,15 @@ The editor opens with a start screen. It shows the version and the usual first s
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
 ## Tutorial {tutorial}
-Learn the editor in 17 short lessons. You work with the real editor, so what you make is yours to keep.
+Learn the editor in 19 short lessons. You work with the real editor, so what you make is yours to keep.
 1. Click **Tutorial** on the start screen, or press **F1** and click **Tutorial**.
 2. Click **Start** beside a lesson. The next one for you is lit up.
 3. A strip at the bottom says what the step is for and lists every click in order. The names of buttons, tabs and fields are in colour. **Show me** opens the tool or screen for it; you do the step yourself.
 4. When a step is done, the next one comes by itself. Steps that only explain something have **Next**.
-5. The **checklist** at the top right shows all steps of the lesson and ticks them off. Click a step to go to it. Drag its title to move the list, and click **▼** to fold it or **▶** to open it again.
+5. A **yellow light** shows where to click next: a button, a field, a picture or the map. It goes on as you click, and the line it belongs to is lit too. **Scroll down** tells you that the place is further down.
+6. The **checklist** at the top right shows all steps of the lesson and ticks them off. Click a step to go to it. Drag its title to move the list, and click **▼** to fold it or **▶** to open it again.
 
-**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write one, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod; total conversion project; handy tools, such as history, move checks, replace, cache and error reports.
+**The lessons:** your first map; change what is on the map; streets, walls and ruins; caves; exits, ladders and levels; three about dialogue (write one, moods and memory, put it in the game); quests and trade; bring the map to life; the world map; your own items and looks; your own mod; total conversion project; working faster on the map; tools for stories; handy tools, such as history, move checks, replace, cache and error reports.
 
 - A house, door, person, exit or ladder that you make before its step comes counts too.
 - On screens that are full of lists the checklist is hidden; the strip stays.
@@ -126,7 +128,7 @@ Open it from the top bar (**Options...**) or from the start screen.
 These keys work in the editor:
 - **Ctrl+Z**: undo. **Ctrl+Y** or **Ctrl+Shift+Z**: redo.
 - **Ctrl+C**: copy the area selection (Area tool). **Ctrl+V**: paste (when a copy exists; also the Area tool). **Ctrl+D**: duplicate the area selection (Area tool).
-- **Delete**: delete the area selection (Area tool) or the selected object (Select tool). **Arrow keys**: move it one hex (Area tool). **R**: turn the area selection (Area tool) or selected objects (Select tool); also rotates the object to place.
+- **Delete**: delete the area selection (Area tool) or the selected object (Select tool). **Arrow keys**: move what is selected (Select and Area tool). **R**: turn the area selection (Area tool) or selected objects (Select tool); also rotates the object to place.
 - **Ctrl+D** in Select: duplicate the selected object or selection. **Shift + click** in Select: add or remove an object; drag empty ground for a lasso.
 - **Ctrl+Shift+T**: reopen the last closed tab. **Ctrl+Shift+S**: save all.
 - **T**: test the map from the mouse hex. **F1**: help. **Ctrl+Q**: quit.
@@ -282,12 +284,23 @@ The strip under the map shows the game's real sprites.
 Walls, wide scenery and containers get invisible blockers on the hexes they cover (see **Wall blockers**). Orange hexes under the mouse show where.
 
 ## Select and change an object {select}
-- **Right click** (without dragging) switches to **Select**. Right click again to go back to your tool.
+- **Right click** (without dragging) switches to **Select**. With **Select**, a right click on an object opens its menu: **Edit**, **Contents**, **Place another**, **Copy its properties**, **Duplicate**, **Turn** and **Delete**. A right click on empty ground goes back to your tool.
+- **Arrow keys** move what is selected one hex, with its blockers. With a wall in it, it moves one square (two hexes), so that walls stay on their floor. **R** turns it.
 - Click an object to select it. The **Objects** tab shows it: hex, direction, frame, light, script, the data of its type, and what it carries.
 - The **Objects on this elevation** section lists the objects on the active elevation. Use **Find object**, **Object type** and **All elevations** to filter it. The selected object stays at the top. Click a row to select the object and move the map to it.
 - Change any value there; the map changes at once. Only **Tile** waits: type the hex and press **Enter**, or click somewhere else.
 - Moving an object takes its blockers along.
 - **Shift + click** adds an object to the selection or removes it. Drag on empty ground for a lasso box; **Shift + drag** adds and **Ctrl + drag** removes. Drag a selected object to move the whole selection. Blockers go with the objects, and one Undo puts them back. **Ctrl+D** duplicates it, **Delete** deletes it, and **R** turns it.
+
+## Work faster on the map {fastmap}
+- **Q** picks what is under the mouse: the same object, turned the same way, or the floor tile where nothing stands. With the floor or roof tool it always picks the tile.
+- **Recent**, the last tab of the pictures below the map, holds the last 24 things you placed or painted. Each game folder has its own.
+- Hold the mouse over a picture and click the **star** in its corner. Pictures with a star stay in front under **Recent**. Click the star again to take it away. Houses have no star.
+- **Right click** an object with the **Select** tool for its menu.
+- Every tool has a key: **S** Select, **A** Select area, **P** Place object, **X** Delete, **F** Floor, **B** Building, **W** Wall, **D** Door, **N** Window, **C** Cave, **E** Entrance, **G** Exit grids, **O** Roof, **L** Fill, **K** Fill selection, **Z** Erase, **H** Road, **J** Street, **U** Ruin, **M** Blocker. The tooltip of a tool says its key too.
+- **T** tests the map from the mouse, **R** turns, **Home** shows the whole map.
+
+Keys work while you do not type in a field. Click the map first if a key does nothing.
 
 ## Select, move and copy an area {selectarea}
 Move or copy a whole house, or any part of a map.
@@ -849,6 +862,16 @@ Choose whom the player can meet on the way, where, and how often.
 - Many squares share one table: the screen says how many. **Give this square its own table** makes a copy to change.
 - **Paint this square onto others** gives its table to other squares: drag over the map.
 - An encounter that says more than the fields can show stays as text, in the words of the game's file.
+
+## Handy tools for stories {storytools}
+1. In the story editor, click **Greeting**, **Shop**, **Quest giver** or **Follower** for a ready dialogue.
+2. **Arrange** puts the boxes in columns, and **Fit** shows them all.
+3. Type in **Find node** to find a box. **Replace...** changes the words in the whole dialogue.
+4. **Problems** lists every mistake. Click a line to go to its box.
+5. **Duplicate** makes a copy with a new script name.
+6. **Make quest from this node** makes the quest from a box and its replies.
+7. In **Quests**, **Add stage** and **Find stages** name what each number of a quest means.
+8. **Check story** compares the dialogue with the quests. **Export all** writes both into the game.
 
 # Your mods
 ## Start a mod {mods}

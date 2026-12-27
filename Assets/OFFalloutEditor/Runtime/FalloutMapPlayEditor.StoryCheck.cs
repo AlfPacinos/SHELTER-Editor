@@ -33,8 +33,12 @@ namespace OFFalloutEditor
             foreach (string i in questBook.Validate(gameNames, protos)) if (!was.Contains(i)) blocking.Add("Quest: " + i);
             if (blocking.Count > 0) { ShowMessage("Fix these first", string.Join("\n", blocking.Take(20))); return; }
             if (gameFs == null) { ShowMessage("Export all", "Load the game folder first."); return; }
+            // A dialogue nobody has touched is not meant to go into the game.
+            bool talk = graph != null && (graphDirty || graphPath.Length > 0 || graph.IsFromGame || graph.ScriptIndex >= 0);
+            if (talk && StopsExport(ScriptLinesNow())) return;
             if (!SaveQuests(true)) return;
-            if (graph != null) ExportGraph(false);
+            if (talk) ExportGraph(false, "The quests are written already.");
+            else if (graph != null) ShowMessage("Quests saved", "The quests are written into the game. The dialogue is new and unchanged, so it stays out.");
         }
     }
 }

@@ -15,7 +15,7 @@ namespace OFFalloutEditor
         private string FindMusicFile(string name)
         {
             if (string.IsNullOrEmpty(name) || gameFs == null) return null;
-            foreach (string full in MapMusic.Folders(gameFs.GameRoot))
+            foreach (string full in gameFs.MusicFolders())
             {
                 if (!Directory.Exists(full)) continue;
                 string p = Path.Combine(full, name + ".acm");

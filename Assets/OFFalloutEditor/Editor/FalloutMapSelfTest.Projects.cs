@@ -17,7 +17,7 @@ namespace OFFalloutEditor
             TestRulerDistance();
             TestDialogueCopies();
             string root = Path.Combine(Path.GetTempPath(), "of_projects_" + Guid.NewGuid().ToString("N").Substring(0, 8));
-            try { TestProjectSources(root); }
+            try { TestProjectSources(root); TestSourcesAreSafe(root); }
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
             if (!Directory.Exists(game)) { Lines.Add("SKIP: several selected objects, no game"); return; }
             using (GameFileSystem fs = GameFileSystem.Open(game)) TestSeveralObjects(ProtoDatabase.Load(fs), new GameArt(fs));

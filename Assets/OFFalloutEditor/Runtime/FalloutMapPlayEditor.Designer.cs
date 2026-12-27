@@ -194,13 +194,17 @@ namespace OFFalloutEditor
         private void DrawGraph(Rect area)
         {
             Event e = Event.current;
+            // Replace and Problems lie on the graph: their clicks are not for the boxes under them.
+            bool onPanel = graphReplaceOpen && ReplaceBarRect().Contains(e.mousePosition)
+                || graphProblemsOpen && ProblemsPanelRect().Contains(e.mousePosition);
             if (e.type == EventType.Repaint) DrawRect(area, ThemeBg);
+            MarkArea(GuideTarget.Boxes, area);
             Matrix4x4 plain = GUI.matrix;
             GUI.matrix = plain * Matrix4x4.Scale(new Vector3(graphZoom, graphZoom, 1f));
             GUI.BeginGroup(new Rect(area.x / graphZoom, area.y / graphZoom, area.width / graphZoom, area.height / graphZoom));
             Vector2 m = e.mousePosition;
             var view = new Rect(0, 0, area.width / graphZoom, area.height / graphZoom);
-            bool inside = view.Contains(m);
+            bool inside = view.Contains(m) && !onPanel;
             // Arrows first, so the boxes cover their ends.
             DrawRoutes();
             foreach (DialogueNode n in graph.Nodes)

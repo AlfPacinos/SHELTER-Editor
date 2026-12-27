@@ -17,8 +17,10 @@ namespace OFFalloutEditor
         {
             ApplyUiSize();
             MakeRoomForStrip();
+            StartGuide();
             DrawGui();
             DrawLessonStrip();
+            DrawGuide();
             DrawTooltip();
         }
 
@@ -62,8 +64,10 @@ namespace OFFalloutEditor
             if (linkPickOpen && map != null) { DrawLinkPick(); return; }
             HandleContentsKey();
             SyncSelection();
+            HandleObjectMenu(); // First: any key closes it, also Undo.
             HandleUndoKeys();
             HandleGroupKeys();
+            HandleToolKeys();
             HandleStripKeys();
             HandleTestKey();
             // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
@@ -81,6 +85,7 @@ namespace OFFalloutEditor
             if (dayOpen && (dayMap != map || uses == null)) dayOpen = dayPicking = false;
             if (dayOpen) DrawDay(); else DrawSideTabs();
             KeepTip(); GUILayout.EndArea();
+            canvasCorner = new Vector2(sideWidth + 4f, topHeight);
             GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
             DrawCanvasArea();
             KeepTip(); GUILayout.EndArea();
@@ -95,6 +100,7 @@ namespace OFFalloutEditor
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
+            DrawObjectMenu();
         }
 
         private const float TopBarHeight = 66f;
@@ -138,8 +144,11 @@ namespace OFFalloutEditor
         {
             StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
             {
-                TryLoadGameFolder(folder, true);
-                if (recoveryFailed && !dirty && moduleEdit == null) RecoverUnsavedMap(RecoveryDir);
+                LeaveGameData(() =>
+                {
+                    TryLoadGameFolder(folder, true);
+                    if (recoveryFailed && !dirty && moduleEdit == null) RecoverUnsavedMap(RecoveryDir);
+                });
             });
         }
 
@@ -190,7 +199,7 @@ namespace OFFalloutEditor
             // One short line; the full list of archives and mods opens on click.
             string summary = gameDataLoadFailed ? "Game data failed to load" : protos == null ? "No game data loaded"
                 : "Game data: " + protos.LoadedFileCount + " prototypes" + (gameFs != null && gameFs.ModNames.Count > 0 ? ", " + gameFs.ModNames.Count + " mods" : "") + (OpenMod == null ? "" : ", saving into mod " + OpenMod);
-            if (GUILayout.Button(summary + (showGameDetails ? "  (hide)" : "  (details)"), gameDataLoadFailed ? accentStyle : miniStyle)) showGameDetails = !showGameDetails;
+            if (GUILayout.Button(Tip(summary + (showGameDetails ? "  (hide)" : "  (details)"), "Game data line"), gameDataLoadFailed ? accentStyle : miniStyle)) showGameDetails = !showGameDetails;
             GUILayout.FlexibleSpace();
             // In the second row: with big text the first one is full of buttons.
             string mapName = map == null ? "No map" : map.Name;
@@ -238,6 +247,7 @@ namespace OFFalloutEditor
                     }
                 }
                 GUILayout.EndScrollView();
+                MarkLast(GuideTarget.List, 0);
                 if (pickedGameMap.Length > 0 && filtered.Contains(pickedGameMap))
                 {
                     float w = Mathf.Max(120f, sidePanelWidth - 46f);

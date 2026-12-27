@@ -54,7 +54,7 @@ namespace OFFalloutEditor
             }
 
             GUILayout.Space(6);
-            if (GUILayout.Button((showReserved ? "v " : "> ") + "Reserved header words (44)")) showReserved = !showReserved;
+            if (GUILayout.Button(Tip((showReserved ? "v " : "> ") + "Reserved header words (44)", "Reserved header words"))) showReserved = !showReserved;
             if (showReserved)
             {
                 for (int i = 0; i < 44; i++)

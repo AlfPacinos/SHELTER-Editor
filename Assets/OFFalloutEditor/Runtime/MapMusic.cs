@@ -159,10 +159,12 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The music files (.acm) in the two folders the game looks in, without their ending.</summary>
-        public static HashSet<string> Files(string gameFolder)
+        public static HashSet<string> Files(string gameFolder) { return Files(Folders(gameFolder)); }
+
+        public static HashSet<string> Files(IEnumerable<string> folders)
         {
             var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string full in Folders(gameFolder))
+            foreach (string full in folders)
             {
                 if (!Directory.Exists(full)) continue;
                 foreach (string file in Directory.GetFiles(full, "*.acm")) found.Add(Path.GetFileNameWithoutExtension(file).ToLowerInvariant());

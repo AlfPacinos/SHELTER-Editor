@@ -25,7 +25,7 @@ namespace OFFalloutEditor
                         "Click *Show me*. In the list on the left, click a character. You made one in the lesson about your own items and looks.",
                         "At the top, click *Check moves...*. No character yet? Skip this step."),
                     new TutorialStep("Read the findings", "! is wrong, ? is worth a look, - is not there. The game does not need many of these moves.", "characters").Do(
-                        "Closed it? *Show me* opens the character screen again. On the left, click a move. The six pictures show it from all sides.",
+                        "Is it closed? Click *Show me*. The character screen opens again. On the left, click a move. The six pictures show it from all sides.",
                         "Click *Frame +* and *Frame -* to step through it. What to fix stands below the pictures.",
                         "Click *< Back to character*, then *< Back*. Then click *Next*."),
                     new TutorialStep("Replace a word in all texts", "Rename a person or a place in every dialogue at once. Look first: the preview writes nothing.", "findtext", "replaceseen", StepRule.Up).Do(

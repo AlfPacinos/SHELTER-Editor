@@ -81,6 +81,7 @@ namespace OFFalloutEditor
             ["Add start rule"] = "Add a rule that picks which box opens the dialogue.",
             ["Open the dialogue here (add start rule)"] = "Make this box open the dialogue (under the rules you set).",
             ["Test / Simulate"] = "Play the dialogue as the game would, with a test character.",
+            ["Stop test"] = "End the test and go back to editing.",
             ["Export to game"] = "Put the dialogue, or your latest changes to it, in the game. A new script is also added to the game's list, once. Asks before it replaces files it did not write.",
             ["Add to the game..."] = "Write it into the game folder. Asks first.",
             ["Give it to"] = "Give this dialogue's script to the critter selected on the map. Save the map after it.",
@@ -105,7 +106,7 @@ namespace OFFalloutEditor
             ["Make quest from this node"] = "Make a quest entry for the quest variable of this node's replies, or attach this node to the quest that uses it. The selected reply is read first.",
             ["Template name"] = "A name for this template.",
             ["Save as template"] = "Save this quest's stages, objectives and rewards as a template for other quests.",
-            ["Use template"] = "Copy the template's stages, objectives and rewards into this quest. The quest keeps its text id, variable and place.",
+            ["Use template"] = "Replace the text, stages, objectives and rewards of this quest with those of the template, after asking. The quest keeps its variable and place.",
             ["Delete template"] = "Delete this template. Quests made with it stay as they are.",
             // World map
             ["New location"] = "Add a place in the middle of the view.",

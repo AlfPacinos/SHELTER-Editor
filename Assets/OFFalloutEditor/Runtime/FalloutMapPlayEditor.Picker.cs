@@ -132,7 +132,7 @@ namespace OFFalloutEditor
                             pickerError = "";
                             pickerScroll = Vector2.zero;
                             pickerSelected = -1;
-                            GUILayout.EndScrollView();
+                            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
                             KeepTip(); GUILayout.EndArea();
                             return;
                         }
@@ -183,7 +183,7 @@ namespace OFFalloutEditor
             }
             else
             {
-                if (GUILayout.Button(pickerMode == PickerMode.OpenMap || pickerMode == PickerMode.OpenFile ? "Open" : "Save", GUILayout.Width(121)))
+                if (GUILayout.Button(pickerMode == PickerMode.OpenMap || pickerMode == PickerMode.OpenFile ? Tip("Open", "File:Open") : Tip("Save", "File:Save"), GUILayout.Width(121)))
                 {
                     if (string.IsNullOrEmpty(pickerFile)) pickerError = "Type a file name or click a file in the list.";
                     else

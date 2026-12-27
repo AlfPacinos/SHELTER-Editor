@@ -24,13 +24,14 @@ namespace OFFalloutEditor
         private void DrawModButtons()
         {
             Section("Your mod");
-            Mini(OpenMod == null ? "No mod is open: your work is saved in the game's data folder." : "Open: " + OpenMod + ". Your work is saved in mods\\" + OpenMod + ".");
+            Mini(InProject ? "A project is open: your work is saved in its data folder." : OpenMod == null ? "No mod is open: your work is saved in the game's data folder." : "Open: " + OpenMod + ". Your work is saved in mods\\" + OpenMod + ".");
             if (GUILayout.Button(Tip("Mods..."), GUILayout.Height(26))) { OpenMods(); GUIUtility.ExitGUI(); }
         }
 
         private void OpenMods()
         {
             if (gameFs == null) { ShowMessage("Your mods", "Load the game folder first: a mod lives in the game's mods folder."); return; }
+            if (InProject) { ShowMessage("Your mods", "A project is open, and it has no list of mods: your work is saved in the project itself. Open a game folder to work on a mod."); return; }
             if (gameFs.IsFallout1) { ShowMessage("Your mods", "Fallout 1 has no list of mods. Your work is saved in the data folder, and Export as a mod packs it."); return; }
             if (moduleEdit != null) { ShowMessage("Your mods", "Close the cave module first."); return; }
             introOpen = false;

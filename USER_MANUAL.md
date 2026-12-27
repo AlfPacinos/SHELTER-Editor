@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.7.1**.
+This is the manual of version **0.7.5**, the **Quality of Life Update**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -20,7 +20,8 @@ The editor opens with the **Start screen**: the program's name and version, and 
 
 - **Back to <map> (not saved)** — go on with a map that was not saved when the editor last closed. It shows only when there is one.
 - **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
-- **Tutorial** — 17 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods, total conversion projects and handy tools. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, and click **▼** to fold it or **▶** to open it again. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
+- **Tutorial** — 19 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods, total conversion projects, working faster on the map, tools for stories and handy tools. A yellow light shows where to click next and goes on as you click. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, and click **▼** to fold it or **▶** to open it again. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
+- **New map**, **Open Map...** and **Open from Game...** — the same as the buttons in the top bar.
 - **Start a new project...** and **Open project...** — start a new project, or open one of your projects. A project has its own folder and can read assets from more than one source game folder. Recent projects open from the project screen. The game's maps need a game folder. World map and the other editors open from the **Editors...** button in the top bar.
 - **Recent files** — the last map files you opened, also after a restart. Click one to open it.
 - **Report a problem...** saves a small text file with the version and last errors. **Options...** changes the UI size, whether the start screen shows at start, the game folder (**Choose the folder...** / **Change folder...**), and opens the cache (**Open cache...**). It also lists the **Keybindings**. **What's new...** shows the update history from GitHub.
@@ -125,6 +126,9 @@ Canvas controls:
 - Mouse wheel — zoom in when you scroll up and zoom out when you scroll down. The point under the mouse pointer stays under the pointer.
 - The map bar has small labeled groups: **View:** with **Zoom -**, **Zoom +**, **Fit**, and **Tools:** with **Ruler** and **Copy properties**. **Map bar ▾** folds the bar away for more room on a small screen; **Map bar ▸** shows it again. The editor remembers it.
 - **Zoom -**, **Zoom +**, **Fit** on the map bar — change the zoom. **Fit** shows the whole map, centered in the canvas.
+- **Pick from the map** (**Q**) — pick what is under the mouse, to place or paint another one. **Recent** (last tab of the pictures below the map) holds the last 24 things you placed or painted; the star in the corner of a picture keeps it in front.
+- **Right click** an object with the **Select** tool — a menu with **Edit**, **Contents**, **Place another**, **Copy its properties**, **Duplicate**, **Turn** and **Delete**. On empty ground, or with another tool, a right click changes between **Select** and your last tool. Arrow keys move what is selected one hex.
+- Each tool has a key: S Select, A Select area, P Place object, X Delete, F Floor, B Building, W Wall, D Door, N Window, C Cave, E Entrance, G Exit grids, O Roof, L Fill, K Fill selection, Z Erase, H Road, J Street, U Ruin, M Blocker. **Options...** lists all keys.
 - The **mini map** in the lower right corner of the map shows the whole elevation. The frame is the part you see. Click it to go there.
 - **Ruler** on the map bar (or **Ctrl+Shift+R**) — click two hexes to measure their distance.
 - **Copy properties** on the map bar (or **Ctrl+Shift+P**) — click the source object, then the target object. The target gets the source's flags, light distance, light intensity and script. Art and other fields do not change. The source stays selected until you choose the target.

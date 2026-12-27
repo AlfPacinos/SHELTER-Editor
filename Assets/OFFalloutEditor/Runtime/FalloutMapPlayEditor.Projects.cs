@@ -126,6 +126,7 @@ namespace OFFalloutEditor
                 selectedProto = null;
                 if (tool == ToolMode.Object) tool = ToolMode.Select;
                 gameFolder = gameFs.GameRoot;
+                DetachSourceMaps();
                 PlayerPrefs.SetString(PrefGameFolder, gameFolder);
                 PlayerPrefs.SetString(PrefLastProjectFolder, folder);
                 PlayerPrefs.Save();
@@ -138,7 +139,12 @@ namespace OFFalloutEditor
                 string missingNote = gameFs.MissingSources.Count == 0 ? "" : " Missing sources: " + string.Join(", ", gameFs.MissingSources.ToArray()) + ".";
                 gameStatus = "Project: " + Path.GetFileName(gameFolder) + ". Sources: " + sources.Count + ". " + protos.LoadedFileCount + " prototypes, " + protos.ScriptNames.Length + " scripts, " + protos.TileNames.Length + " tile names." + missingNote;
                 canvasDirty = true;
-                if (showResult) ShowMessage("Project loaded", protos.LoadedFileCount + " prototypes were loaded from " + sources.Count + " source(s)." + (gameFs.MissingSources.Count == 0 ? "" : "\n\nMissing sources:\n" + string.Join("\n", gameFs.MissingSources.ToArray())) + "\n\nWrites go into:\n" + gameFolder);
+                if (protos.LoadedFileCount == 0)
+                {
+                    gameStatus = "Project: " + Path.GetFileName(gameFolder) + ". No game data was found in its sources." + missingNote;
+                    ShowMessage("No game data", "The sources of this project give no objects and no pictures.\n\nOpen Projects... and choose folders that hold master.dat, with their ticks on." + missingNote);
+                }
+                else if (showResult) ShowMessage("Project loaded", protos.LoadedFileCount + " prototypes were loaded from " + sources.Count + " source(s)." + (gameFs.MissingSources.Count == 0 ? "" : "\n\nMissing sources:\n" + string.Join("\n", gameFs.MissingSources.ToArray())) + "\n\nWrites go into:\n" + gameFolder);
             }
             catch (Exception ex)
             {
@@ -157,14 +163,16 @@ namespace OFFalloutEditor
             sources.Insert(to, item);
         }
 
-        private void SaveProjectTemplate(string name, List<string> sources)
+        private void SaveProjectTemplate(string name, List<string> sources, HashSet<string> disabled, Dictionary<string, string> filters)
         {
             const string key = "OFFalloutEditor.Play.ProjectTemplates";
             var lines = new List<string>();
             string raw = PlayerPrefs.GetString(key, "");
             if (!string.IsNullOrEmpty(raw)) lines.AddRange(raw.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
             lines.RemoveAll(l => l.StartsWith(name + "\t", StringComparison.Ordinal));
-            lines.Add(name + "\t" + string.Join("\t", sources.ToArray()));
+            // A path cannot hold a | sign: after it come the tick of the source and what it gives.
+            lines.Add(name + "\t" + string.Join("\t", sources.Select(s => s + "|" + (disabled.Contains(s) ? "off" : "on") + "|"
+                + (filters.TryGetValue(s, out string gives) ? gives : "")).ToArray()));
             PlayerPrefs.SetString(key, string.Join("\n", lines.ToArray()));
             PlayerPrefs.Save();
         }
@@ -197,7 +205,13 @@ namespace OFFalloutEditor
                 disabled.Clear();
                 filters.Clear();
                 foreach (string part in rest.Split(new[] { '\t' }, StringSplitOptions.RemoveEmptyEntries))
-                    if (!sources.Contains(part)) sources.Add(part);
+                {
+                    string[] bits = part.Split('|');
+                    if (sources.Contains(bits[0])) continue;
+                    sources.Add(bits[0]);
+                    if (bits.Length > 1 && bits[1] == "off") disabled.Add(bits[0]);
+                    if (bits.Length > 2 && bits[2].Length > 0) filters[bits[0]] = bits[2];
+                }
                 return;
             }
         }

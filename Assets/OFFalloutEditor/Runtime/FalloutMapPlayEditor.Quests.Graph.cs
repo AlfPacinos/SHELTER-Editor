@@ -47,13 +47,14 @@ namespace OFFalloutEditor
             // Pip-Boy stages.
             stages.Add(new StageInfo { Value = q.Display, Name = "Shown", IsPipBoy = true, NamedIndex = -1 });
             stages.Add(new StageInfo { Value = q.Completed, Name = "Done", IsPipBoy = true, NamedIndex = -1 });
-            if (q.Failed >= 0 && q.Failed != q.Display && q.Failed != q.Completed)
+            if (q.Failed >= 0 && (q == failedInHand || q.Failed != q.Display && q.Failed != q.Completed))
                 stages.Add(new StageInfo { Value = q.Failed, Name = "Failed", IsPipBoy = true, NamedIndex = -1 });
             // Every named stage, even if its value is outside the shown/done range.
             int ni = 0;
             foreach (QuestStage st in q.Stages)
             {
-                if (stages.Any(s => s.Value == st.Value)) { ni++; continue; }
+                // One that is being changed stays, also while its number is that of another stage for a moment.
+                if (st != stageInHand && stages.Any(s => s.Value == st.Value)) { ni++; continue; }
                 string nm = string.IsNullOrWhiteSpace(st.Name) ? "Stage " + st.Value : st.Name;
                 stages.Add(new StageInfo { Value = st.Value, Name = nm, IsPipBoy = false, NamedIndex = ni });
                 ni++;
@@ -84,6 +85,7 @@ namespace OFFalloutEditor
 
         private void DrawStageGraph(Rect area)
         {
+            MarkArea(GuideTarget.Boxes, area);
             Event e = Event.current;
             if (e.type == EventType.Repaint) DrawRect(area, ThemeBg);
             if (selQuest < 0 || selQuest >= questBook.Quests.Count)
@@ -163,6 +165,7 @@ namespace OFFalloutEditor
             else if (e.type == EventType.MouseDown && inside && !onFit && e.button == 0)
             {
                 selStage = -1;
+                failedInHand = null;
                 for (int i = 0; i < stages.Count; i++) if (StageNodeRect(i).Contains(m)) selStage = i;
                 e.Use();
             }

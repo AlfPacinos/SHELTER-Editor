@@ -33,7 +33,7 @@ namespace OFFalloutEditor
             {
                 var loose = source as LooseSource;
                 if (loose != null && SameFolder(loose.Dir, WriteFolder)) return null;
-                if (source.Has(relative)) return loose != null ? Path.Combine(loose.Dir, relative.Replace('/', Path.DirectorySeparatorChar)) : ((ArchiveSource)source).File;
+                if (Gives(source, relative)) return loose != null ? Path.Combine(loose.Dir, relative.Replace('/', Path.DirectorySeparatorChar)) : ((ArchiveSource)source).File;
             }
             return null;
         }

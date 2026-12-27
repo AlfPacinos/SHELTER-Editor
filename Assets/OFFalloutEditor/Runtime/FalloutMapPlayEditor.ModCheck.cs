@@ -32,7 +32,7 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The scripts changed, so what was read of them is old.</summary>
-        private void ForgetQuestPaths() { questPaths = null; questPathsRun = null; dialogueIndexByName = null; }
+        private void ForgetQuestPaths() { questPaths = null; questPathsRun = null; dialogueIndexByName = null; starterGraphCache.Clear(); }
 
         private void StepRun(ref IEnumerator<string> run, ref string step)
         {

@@ -11,7 +11,7 @@ namespace OFFalloutEditor
             foreach (IFileSource source in sources)
             {
                 if (source is LooseSource loose && string.Equals(loose.Dir, data, StringComparison.OrdinalIgnoreCase)) continue;
-                byte[] found = source.Read(rel);
+                byte[] found = Gives(source, rel) ? source.Read(rel) : null;
                 if (found != null) return found;
             }
             return null;

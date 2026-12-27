@@ -15,6 +15,7 @@ namespace OFFalloutEditor
         {
             if (worldLocations == null || index < 0 || index >= worldLocations.Locations.Count) return;
             selLocation = index;
+            worldDragging = worldPanning = false;
             WorldLocation l = worldLocations.Locations[index];
             WorldMapPick pick = WorldMapOpen.Target(worldLocations, l);
             if (pick == null)

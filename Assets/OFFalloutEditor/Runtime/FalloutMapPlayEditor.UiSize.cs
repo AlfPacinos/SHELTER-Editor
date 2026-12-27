@@ -30,6 +30,8 @@ namespace OFFalloutEditor
             if (canvas.PixelScale != uiScale) { canvas.PixelScale = uiScale; canvasDirty = true; }
         }
 
+        private int uiSizeDragged;
+
         private void SetUiSize(int size)
         {
             uiSize = Mathf.Clamp(size, UiSizeMin, UiSizeMax);
@@ -43,11 +45,13 @@ namespace OFFalloutEditor
             GUI.enabled = uiSize > UiSizeMin;
             if (GUILayout.Button(Tip("-", "UI smaller"), GUILayout.Width(24))) SetUiSize(uiSize - 5);
             GUI.enabled = true;
-            // The slider moves in steps of 5%, like the buttons, so the layout does not jump on every pixel.
-            float slid = GUILayout.HorizontalSlider(uiSize, UiSizeMin, UiSizeMax, GUILayout.Width(96));
+            // Steps of 5%, like the buttons. The size changes when the mouse lets go: before, the slider would run away under it.
+            int shown = uiSizeDragged > 0 ? uiSizeDragged : uiSize;
+            float slid = GUILayout.HorizontalSlider(shown, UiSizeMin, UiSizeMax, GUILayout.Width(96));
             int next = Mathf.Clamp(Mathf.RoundToInt(slid / 5f) * 5, UiSizeMin, UiSizeMax);
-            if (next != uiSize) SetUiSize(next);
-            GUILayout.Label(uiSize + "%", miniStyle, GUILayout.Width(37));
+            if (next != shown) uiSizeDragged = next;
+            else if (uiSizeDragged > 0 && GUIUtility.hotControl == 0 && Event.current.type == EventType.Layout) { SetUiSize(uiSizeDragged); uiSizeDragged = 0; }
+            GUILayout.Label(shown + "%", miniStyle, GUILayout.Width(37));
             GUI.enabled = uiSize < UiSizeMax;
             if (GUILayout.Button(Tip("+", "UI bigger"), GUILayout.Width(24))) SetUiSize(uiSize + 5);
             GUI.enabled = true;

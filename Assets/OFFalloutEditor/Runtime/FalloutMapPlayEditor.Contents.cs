@@ -75,6 +75,12 @@ namespace OFFalloutEditor
 
         private void DrawContentsWindow(int id)
         {
+            DrawContentsBody();
+            DrawGuide(); // A window lies over the light that the editor draws.
+        }
+
+        private void DrawContentsBody()
+        {
             MapObject owner = ContentsOwner();
             if (owner == null) return;
             Rect all = new Rect(0, 0, contentsAt.width, contentsAt.height);
@@ -95,7 +101,7 @@ namespace OFFalloutEditor
             for (int i = 0; i < owner.Inventory.Count; i++) DrawContentsRow(owner, i);
             GUILayout.Space(6);
             DrawAddItemSearch(owner);
-            GUILayout.EndScrollView();
+            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
             KeepTip(); GUILayout.EndArea();
             GUI.DragWindow(new Rect(0, 0, all.width - 32, ContentsHead));
             if (Event.current.type == EventType.ScrollWheel) Event.current.Use();

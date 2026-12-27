@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.7.1**
+**Version 0.7.5** - Quality of Life Update
 
 ## About
 
@@ -12,50 +12,89 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.7.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.7.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.7.1
+## What's new in 0.7.5: Quality of Life Update
 
-**New**
-- **Total conversion projects**: a folder of its own for a big mod that takes its art, maps and scripts from more than one game folder. You choose the order and what each folder gives. Quests and dialogues are the project's own.
-- **Story editor**: dialogues and quests are one screen now, with two views at the top.
-- **Quest stages as a picture**: every stage of a quest is a box in a row. Name the stages, and see which boxes of the open dialogue use them.
-- **Quest plans**: write down goals, rewards, a failed stage and the quests that come first, and save them as a template for the next quest.
-- **Dialogue from a quest, quest from a dialogue**: one click makes a dialogue that offers, takes and pays a quest, or a quest entry from the replies of a box.
-- **Dialogue templates**: start with a greeting, a shop, a quest giver or a follower.
-- **Arrange**, **Find node**, **Replace...** and **Problems** in the dialogue designer: tidy boxes, find one, change words everywhere in the talk, and click a problem to go to its box.
-- **Several objects at once**: Shift + click or draw a box to select them. Then move, turn, duplicate or delete them together.
-- **Object list**: search all objects of the map and click one to go to it.
-- **Mini map**: a small picture of the whole elevation in the corner of the map. Click it to go there.
-- **Map bar** with a **Ruler** that counts hexes, and **Copy properties** from one object to another.
-- **Listen to the map music** before you choose it, and add music files of your own.
-- **Editors...**: the planners, the world map, items, tilesets and the other big tools in one menu.
-- **Map pictures** for recent and recovered maps on the start screen.
+### Improvements
 
-**Improved and fixed**
-- The start screen is shorter: Tutorial, projects, your recent maps and Options. New map, Open Map... and World Map are in the editor's top bar and in **Editors...**.
-- Parts of the side panel fold away with a click on their title.
-- The file window has your drives and recent folders, and works with the keyboard.
-- A double click on a place of the world map opens its map.
-- A right click closes a map tab, and Quit lists the maps that are not saved.
-- **UI size** has a slider.
-- A status line at the bottom shows the tool, the elevation, the zoom and if the map is saved.
+**Projects**
+- **Total conversion projects**: a big mod can now live in a folder of its own and take its art, maps, scripts and sounds from several game folders. The source folders are never changed.
+- **Source order and filters**: put the folders in order, and the first one that has a file wins. Tick what each folder gives: maps, art, scripts, sounds or the rest.
+- **Import into project**: a project has its own quests and dialogues. You can copy single quest or dialogue files from a source.
+- **Project reports**: see which files several folders share, where each map comes from, and which folders are missing.
+- **Saved source lists**: keep a list of folders under a name and use it for your next project.
+
+**Dialogues**
+- **Story editor**: dialogues and quests share one screen, and you switch between them at the top.
+- **Templates**: start from a ready greeting, shop, quest giver or follower instead of an empty page.
+- **Arrange**: puts the boxes in tidy columns. Boxes also grow to fit their text.
+- **Find node and Replace**: find a box by its words, or change a word in every line and reply at once.
+- **Problems list**: shows every error and warning. Click one to go to its box.
+- **Coloured borders**: red marks a box nobody can reach. Orange marks a place where the player can only go round in circles.
+- **Changed boxes**: a small dot shows what you changed since the last export.
+- **Duplicate and Sort replies**: copy a dialogue of your own to start the next one, or sort replies by the Intelligence they need.
+
+**Quests**
+- **Stages as boxes**: see a quest from start to end, name its stages, and see which dialogue boxes use them.
+- **Find stages**: looks through the game's scripts and names the stages they use.
+- **Quest plan**: write down goals, rewards, a failed stage, notes and the quests that come first. This is for you; the game does not read it.
+- **Quest templates**: use the stages, goals and rewards of one quest again for another.
+- **Dialogue from a quest**: one click makes a dialogue that offers the quest, finishes it and pays the reward. You can also make a quest from a dialogue box.
+- **Check story**: compares the open dialogue with your quests and tells you what does not match.
+- **Who uses this quest**: the scripts that check or change a quest are now listed by themselves.
+
+**Map**
+- **Pick from the map**: point at any object or tile and press **Q** to place or paint another one like it.
+- **Recent and favourites**: the last things you placed or painted wait in one place, and a star keeps your favourites in front.
+- **Menu of an object**: a right click shows what you can do with it: edit, open its contents, place another, turn, duplicate or delete.
+- **A key for each tool**: W for Wall, F for Floor, D for Door and so on. The tooltip of each tool says its key.
+- **Several objects at once**: Shift + click or draw a box, then move, turn, duplicate or delete them together. The arrow keys move them step by step. One Undo takes it back.
+- **Object list**: search objects by name, number or kind, and click one to go to it.
+- **Mini map**: shows the whole elevation in the corner, with a frame around what you see. Click it to go there.
+- **Ruler**: click two hexes to see how many steps lie between them.
+- **Copy properties**: give an object the flags, light and script of another with two clicks.
+- **Map music**: listen to a track before you choose it, and add your own `.acm` files.
+- **World map**: double click a place to open its map.
+
+**Program**
+- **Editors... menu**: all the big tools are in one place, such as the world map, planners, items and tilesets.
+- **Clearer start screen**: it shows your recent maps with small pictures, and starts or opens a map or a project.
+- **Foldable panels**: click a section title to fold it away. The map bar folds too.
+- **Better file window**: it has your drives and recent folders, and works with the keyboard.
+- **Safer closing**: Quit and Save all list the maps with unsaved changes. A right click closes a map tab, after asking.
+- **Status line**: shows the tool, elevation, zoom and whether the map is saved.
+- **UI size slider**: drag it to make text and buttons bigger or smaller.
+- **Tutorial that points**: a yellow light shows the button, field, picture or part of the map to click next, and goes on as you click.
+- **Three new lessons**: projects, working faster on the map, and tools for stories. There are 19 now.
+
+### Fixes
+These were faults in the new tools, fixed before release.
+- **Quests**: goals, rewards, failed stages and prerequisites are kept when you save, also when two quests share a variable. The Failed box no longer changes the Done stage. The selected stage stays selected while you change its number.
+- **Quest from a dialogue box**: it finds the right variable, and no longer takes a reputation for a quest. The quest giver template gets a quest of its own.
+- **Projects**: maps are never saved into a source game. A project opens again at the next start, unticked file types stay out, and Import takes the source's file. Music of the sources is found.
+- **Objects**: a placed object stays on the hex you clicked, and Undo no longer leaves old objects selected. Copies and turned objects bring their blockers along. A drag that ends beside the map no longer changes it later.
+- **Dialogue designer**: all buttons fit on the screen, also those of Replace and Problems, and saved box positions are kept. Replace leaves marks such as `{player}` whole.
+- **Mini map and map pictures**: they show the real map, the right way up, and follow every change.
+- **Music preview**: it no longer stays silent, and stops when you go to another map.
+- **Texts**: cut-off titles and wrong steps in the tutorial and manual are corrected.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.1 is version 0.7.1. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
-- **Start screen**: go on with a recent map, each with a small picture, start or open a project, choose the game folder, or take the tutorial. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 17 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Start screen**: go on with a recent map, each with a small picture, make or open a map, start or open a project, choose the game folder, or take the tutorial. You can turn it off. (5.2)
+- **Tutorial**: learn the editor in 19 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Light in the tutorial**: every step lights up the next thing to click, type in or drag on, with a sign beside it, and tells you when to scroll. (7.5)
 - **UI size**: slider and -/+ buttons make all text, buttons and panels from 100% to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
-- **Editors...**: one menu for the big tools: world map, encounter planner, cave planner, items and scenery, characters, tilesets and Fix-Boy recipes. (7.1)
-- **Foldable panels**: click the title of a part of the side panel to fold it away. The editor remembers it. (7.1)
-- **Status line**: the tool, the elevation, the zoom and if the map is saved, at the bottom of the window. (7.1)
+- **Editors...**: one menu for the big tools: world map, encounter planner, cave planner, items and scenery, characters, tilesets and Fix-Boy recipes. (7.5)
+- **Foldable panels**: click the title of a part of the side panel to fold it away. The editor remembers it. (7.5)
+- **Status line**: the tool, the elevation, the zoom and if the map is saved, at the bottom of the window. (7.5)
 - **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (7.0)
 - **Options...**: the size of the text, the start screen, the game folder and a list of all keys, on one screen. (7.0)
 - **What's new...**: read inside the editor what each published version brought. It is loaded from GitHub only when you open it. (7.0)
@@ -68,7 +107,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
 - **Fix-Boy recipes...**: for games with the EcCo mod, whose Fix-Boy lets the player craft things. See all its recipes by category, with the picture of what each one makes. Choose the item, how many, the components and tools (also "this one or that one"), the skills, the time it takes and what unlocks it. Make new recipes or copy one, and let an NPC teach a recipe in a dialogue. The button shows only when your game has the Fix-Boy. (6.4)
 - **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
-- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.1)
+- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
 
 ### Open, save and share
 - **Open any map**: search the list of all maps in the game, or open a `.MAP` or `.SAV` file from disk. A picture shows you each map before you open it.
@@ -89,9 +128,10 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Hide and show**: hide walls, roofs, objects or critters to work on what is under them. Show the things the game never draws: scroll blockers, wall blockers, exit grids and lights.
 - **Living critters**: people and animals on the map play their idle animation every few seconds, as in the game. (6.0)
 - **Follow the exits**: double click an exit grid, a ladder or stairs to open the map it leads to, at the place where the player arrives.
-- **Object list**: search the objects of the elevation or of the whole map by name, number or kind, and click one to go to it. (7.1)
-- **Mini map**: the whole elevation as a small picture in the corner, with a frame around the part you see. Click it to go there. (7.1)
-- **Ruler**: click two hexes to see how many steps lie between them. (7.1)
+- **Object list**: search the objects of the elevation or of the whole map by name, number or kind, and click one to go to it. (7.5)
+- **A key for each tool**: change tools without leaving the map. The tooltips and **Options...** list the keys. (7.5)
+- **Mini map**: the whole elevation as a small picture in the corner, with a frame around the part you see. Click it to go there. (7.5)
+- **Ruler**: click two hexes to see how many steps lie between them. (7.5)
 
 ### Paint the ground
 - **Paint floor and roof**: pick a tile from a palette with names and pictures, and paint it square by square, or use a ready-made pattern.
@@ -132,8 +172,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Objects, items and people
 - **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
 - **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
-- **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. (7.1)
-- **Copy properties**: give one object the flags, light and script of another with two clicks. (7.1)
+- **Pick from the map**: press **Q** over an object or a tile to place or paint another one like it, turned the same way. (7.5)
+- **Recent and favourites**: the last 24 things you placed or painted, and those you marked with a star, in a tab of their own below the map. Each game folder has its own. (7.5)
+- **Menu of an object**: right click an object to edit it, open its contents, place another, copy its properties, duplicate, turn or delete it. (7.5)
+- **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. (7.5)
+- **Copy properties**: give one object the flags, light and script of another with two clicks. (7.5)
 - **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
 - **Stamps**: save the selection as a stamp, with its floor, roof, objects, items and scripts, and put it down on any map, also after a new start. Each stamp is a small `.map` file; remove one from the list with its ×. (6.7)
 - **Contents window**: double-click a container or a critter on the map, and a window shows what it holds: a picture of each item, how many, the weight and the value. You can add, change and remove items there, and open a bag or box that lies inside. (6.7)
@@ -148,7 +191,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Skills on scenery**: the player can also use a skill on an object, such as Repair on a generator or Lockpick on a gate, with the same choice of what happens. An object that has a script already can keep it, with your uses added in front. (6.6)
 - **Connect by clicking**: select a ladder, stairs or an exit grid and click **Pick on the map...**. Choose the map, click the hex where the player arrives and turn the arrow. On the same map the editor can also make the way back: it puts the matching ladder, stairs or exit grids at the other end and links them. (6.2)
 - **Map music**: choose the music of the map from a list. The editor also adds a new map to the game's list of maps, which it needs for this (Fallout 2). (6.1)
-- **Listen and add music**: play a track inside the editor before you choose it, and add `.acm` files of your own to the game. (7.1)
+- **Listen and add music**: play a track inside the editor before you choose it, and add `.acm` files of your own to the game. (7.5)
 - **Map settings**: the map's script, its variables, how dark it is, and where the view stops with the Hi-Res Patch.
 - **Check tab**: looks for everything that could break the map: broken data, missing scripts, a blocked start, exits nobody can reach. **Show** takes you to the place and **Fix** repairs simple problems. **What is missing** gives friendly hints, such as no music or a ladder that leads nowhere.
 - **Fix in all maps**: repair wrong exit grids, hit points below 0, map edges and start directions on every map of the game folder. A preview lists the maps before anything is written. (7.0)
@@ -160,10 +203,10 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 ### Dialogue designer
 - **Conversations as a picture**: what the NPC says and what the player can answer are boxes joined by arrows. Drag the boxes, change the order of the replies, zoom out to see all of it.
-- **Templates**: start with a greeting, a shop, a quest giver or a follower, ready to change. (7.1)
-- **Arrange, find and replace**: put the boxes in tidy columns, find a box by its words, and change a word in all lines and replies at once. (7.1)
-- **Problems**: a list of everything that is wrong in the dialogue. Click a line to go to its box. Boxes that nobody can reach, and places where the player can only go round in circles, have a coloured border. (7.1)
-- **Duplicate**: use a dialogue of yours as the start of the next one. (7.1)
+- **Templates**: start with a greeting, a shop, a quest giver or a follower, ready to change. (7.5)
+- **Arrange, find and replace**: put the boxes in tidy columns, find a box by its words, and change a word in all lines and replies at once. (7.5)
+- **Problems**: a list of everything that is wrong in the dialogue. Click a line to go to its box. Boxes that nobody can reach, and places where the player can only go round in circles, have a coloured border. (7.5)
+- **Duplicate**: use a dialogue of yours as the start of the next one. (7.5)
 - **Conditions**: show a line or a reply only when something is true: skills, SPECIAL stats, perks, karma, items, money, quest stages, party members, time of day, health and many more. Join them with "and" or "or".
 - **Results**: a reply can give or take items, make the NPC hand over something it carries, give experience, change karma or a quest, open barter, start a fight, heal, pass time, open a place on the world map and more. Each result can have conditions of its own.
 - **Skill and stat rolls**: let the player try something, with one branch for success and one for failure.
@@ -185,16 +228,17 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 ### Quest editor
 - **Pip-Boy quests**: add and edit the quests in the player's Pip-Boy: the place, the text, and the stages that show the quest and mark it as done. New quests get their own variable in the game's files.
-- **Stages as a picture**: every stage is a box in a row. Give the stages names, and see which boxes of the open dialogue check or set them. **Find stages** names those that the game's scripts use. (7.1)
-- **Quest plan**: write down goals, rewards, a failed stage, notes for each stage and the quests that come first. The plan is kept with your quests and does not change the game by itself. (7.1)
-- **Quest templates**: use the stages, goals and rewards of one quest for the next. (7.1)
-- **Make dialogue for this quest**: one click makes a conversation that offers the quest, takes it back and pays the rewards. **Quest from this node** goes the other way and makes the quest entry from the replies of a box. (7.1)
-- **Check story**: compares the open dialogue with the quests and tells what does not fit together. (7.1)
+- **Stages as a picture**: every stage is a box in a row. Give the stages names, and see which boxes of the open dialogue check or set them. **Find stages** names those that the game's scripts use. (7.5)
+- **Quest plan**: write down goals, rewards, a failed stage, notes for each stage and the quests that come first. The plan is kept with your quests and does not change the game by itself. (7.5)
+- **Quest templates**: use the stages, goals and rewards of one quest for the next. (7.5)
+- **Make dialogue for this quest**: one click makes a conversation that offers the quest, takes it back and pays the rewards. **Quest from this node** goes the other way and makes the quest entry from the replies of a box. (7.5)
+- **Check story**: compares the open dialogue with the quests and tells what does not fit together. (7.5)
 - **Find who uses it**: see which scripts of the game start a quest, move it on and finish it, and get a warning when a stage can never be reached. (6.6)
 
 ### World map editor
 - **Maps of Fallout 1**: the first game keeps the places of its world map inside the program, so they cannot be changed. The editor lists all its maps by number, and opens the one you click. (7.0)
-- **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones. Double click a place to open its map. (7.1)
+- **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones.
+- **Open the map of a place**: double click it on the world map. (7.5)
 - **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files

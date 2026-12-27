@@ -242,6 +242,10 @@ namespace OFFalloutEditor
                 }
             }
             if (AllConditionLists().SelectMany(l => l).Where(c => c.Kind == CondKind.Script).Select(c => DialogueScript.TestProblem(c.Text)).FirstOrDefault(p => p != null) is string bad) issues.Add("A script condition cannot run: " + bad + ".");
+            foreach (DialogueNode n in Nodes)
+                if (n.Replies.Any(r => r.Conditions.Any(c => c.Kind == CondKind.Quest && c.Ref < 0)
+                    || r.Actions.Any(a => a.Kind == ActionKind.SetQuest && a.Ref < 0)))
+                    issues.Add(n.Title + ": a reply uses a quest, but no quest is chosen.");
             CheckActions(issues);
             issues.AddRange(ShopProblems());
             foreach (var p in DialogueScript.All(this))

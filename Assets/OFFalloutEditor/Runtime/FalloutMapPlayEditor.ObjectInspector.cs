@@ -247,8 +247,24 @@ namespace OFFalloutEditor
 
         private void RotateSelected()
         {
+            if (selectedObjects.Count == 1)
+            {
+                MapObject one = selectedObjects[0];
+                ChangeWithBlockers(one, () => one.Rotation = (one.Rotation + 1) % 6);
+                return;
+            }
             StartMapStep();
+            var owned = new List<(MapObject Owner, List<MapObject> Blockers)>();
+            if (autoWallBlockers && protos != null)
+                foreach (MapObject o in selectedObjects.Where(o => !BuildingTemplate.IsBlocker(protos, o.Pid)).ToList())
+                {
+                    List<MapObject> its = SceneryBlockers.Of(map, o, protos, canvas.Art, out _);
+                    foreach (MapObject b in its) map.RemoveObject(b);
+                    owned.Add((o, its));
+                }
             foreach (MapObject o in selectedObjects) o.Rotation = (o.Rotation + 1) % 6;
+            foreach (var pair in owned) SceneryBlockers.PutAgain(map, pair.Owner, protos, canvas.Art, pair.Blockers);
+            blockersFor = default;
             MarkDirtyAs("Object edit");
             statusMessage = "Rotated " + selectedObjects.Count + " object(s).";
         }

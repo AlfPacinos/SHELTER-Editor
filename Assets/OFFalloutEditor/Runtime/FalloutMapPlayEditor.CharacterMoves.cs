@@ -72,7 +72,7 @@ namespace OFFalloutEditor
             GUI.enabled = true;
             GUILayout.EndHorizontal();
             foreach (string group in CritterCodes.Groups) DrawMoveGroup(group);
-            GUILayout.EndScrollView();
+            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
         }
 
         private string ArtTail() { return chr.ArtName.Length > 2 ? chr.ArtName.Substring(2) : ""; }
@@ -188,7 +188,7 @@ namespace OFFalloutEditor
                 Event.current.Use();
                 GUIUtility.ExitGUI();
             }
-            GUILayout.EndScrollView();
+            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
         }
     }
 }

@@ -27,17 +27,14 @@ namespace OFFalloutEditor
                 int one = GvarInReply(node.Replies[replyIndex]);
                 if (one >= 0) return one;
             }
-            var count = new Dictionary<int, int>();
-            var order = new List<int>();
-            foreach (DialogueReply r in node.Replies)
-                foreach (int g in GvarsInReply(r))
-                {
-                    if (!count.ContainsKey(g)) { count[g] = 0; order.Add(g); }
-                    count[g]++;
-                }
             int best = -1, top = 0;
-            foreach (int g in order) if (count[g] > top) { best = g; top = count[g]; }
-            if (best >= 0) return best;
+            // First what is surely a quest, then other variables of the game.
+            foreach (bool quest in new[] { true, false })
+            {
+                var all = node.Replies.SelectMany(r => GvarsInReply(r, quest)).ToList();
+                foreach (int g in all) if (all.Count(x => x == g) > top) { best = g; top = all.Count(x => x == g); }
+                if (best >= 0) return best;
+            }
             // Fall back to quest uses that live on the node itself, not on its replies.
             var nodeCount = new Dictionary<int, int>();
             var nodeOrder = new List<int>();
@@ -47,7 +44,7 @@ namespace OFFalloutEditor
                 if (!nodeCount.ContainsKey(g)) { nodeCount[g] = 0; nodeOrder.Add(g); }
                 nodeCount[g]++;
             };
-            foreach (DialogueAction a in node.OnEnter.Concat(node.Later)) if ((a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal) && a.Ref >= 0) addNode(a.Ref);
+            foreach (DialogueAction a in node.OnEnter.Concat(node.Later)) if ((a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal) && a.Ref >= 0) addNode(a.Ref);
             foreach (DialogueLine l in node.Lines) foreach (DialogueCondition c in l.Conditions) if ((c.Kind == CondKind.Quest || c.Kind == CondKind.GlobalVar) && c.Ref >= 0) addNode(c.Ref);
             foreach (DialogueStart s in node.Routes) foreach (DialogueCondition c in s.Conditions) if ((c.Kind == CondKind.Quest || c.Kind == CondKind.GlobalVar) && c.Ref >= 0) addNode(c.Ref);
             best = -1; top = 0;
@@ -57,17 +54,20 @@ namespace OFFalloutEditor
 
         private static int GvarInReply(DialogueReply r)
         {
-            DialogueAction set = r.Actions.FirstOrDefault(a => a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal);
-            if (set != null && set.Ref >= 0) return set.Ref;
-            DialogueCondition c = r.Conditions.FirstOrDefault(x => x.Kind == CondKind.Quest || x.Kind == CondKind.GlobalVar);
-            return c != null && c.Ref >= 0 ? c.Ref : -1;
+            return GvarsInReply(r, true).Concat(GvarsInReply(r, false)).DefaultIfEmpty(-1).First();
         }
 
-        private static IEnumerable<int> GvarsInReply(DialogueReply r)
+        /// <summary>The variables a reply sets, then those it checks. Adding to one is a reward, such as a reputation, and no stage.</summary>
+        private static IEnumerable<int> GvarsInReply(DialogueReply r, bool quest)
         {
-            foreach (DialogueAction a in r.Actions) if ((a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal || a.Kind == ActionKind.AddGlobal) && a.Ref >= 0) yield return a.Ref;
-            foreach (DialogueCondition c in r.Conditions) if ((c.Kind == CondKind.Quest || c.Kind == CondKind.GlobalVar) && c.Ref >= 0) yield return c.Ref;
+            ActionKind set = quest ? ActionKind.SetQuest : ActionKind.SetGlobal;
+            CondKind check = quest ? CondKind.Quest : CondKind.GlobalVar;
+            return r.Actions.Where(a => a.Kind == set && a.Ref >= 0).Select(a => a.Ref)
+                .Concat(r.Conditions.Where(c => c.Kind == check && c.Ref >= 0).Select(c => c.Ref));
         }
+
+        /// <summary>Dialogues of the game set quests like any other variable.</summary>
+        private static bool Sets(DialogueAction a, int gvar) { return (a.Kind == ActionKind.SetQuest || a.Kind == ActionKind.SetGlobal) && a.Ref == gvar; }
 
         /// <summary>The stage values the node's replies set for the variable, or check when none set it.</summary>
         public static List<int> StageValues(DialogueNode node, int gvar)
@@ -104,7 +104,7 @@ namespace OFFalloutEditor
             for (int i = 0; i < node.Replies.Count; i++)
             {
                 DialogueReply r = node.Replies[i];
-                bool setsDone = r.Actions.Any(a => a.Kind == ActionKind.SetQuest && a.Ref == gvar && a.Value == completed);
+                bool setsDone = r.Actions.Any(a => Sets(a, gvar) && a.Value == completed);
                 if (!setsDone && i != replyIndex) continue;
                 int xp = 0, caps = 0;
                 foreach (DialogueAction a in r.Actions)
@@ -156,8 +156,10 @@ namespace OFFalloutEditor
                 int top = stages.Max();
                 completed = top > display ? top : display + 1;
             }
+            Quest q = book.ByGvar(gvar);
+            if (q != null && q.Completed > q.Display) completed = q.Completed;
             DialogueReply chosen = replyIndex >= 0 && replyIndex < node.Replies.Count ? node.Replies[replyIndex] : null;
-            bool hasSet = node.Replies.Any(r => r.Actions.Any(a => a.Kind == ActionKind.SetQuest && a.Ref == gvar));
+            bool hasSet = node.Replies.Any(r => r.Actions.Any(a => Sets(a, gvar)));
             if (!hasSet && chosen != null)
             {
                 chosen.Actions.Add(new DialogueAction { Kind = ActionKind.SetQuest, Ref = gvar, Value = completed });
@@ -166,7 +168,6 @@ namespace OFFalloutEditor
             List<QuestReward> rewards = RewardsOf(node, replyIndex, gvar, completed);
             string description = DescriptionOf(node);
             int place = location >= 0 ? location : book.Places.Keys.FirstOrDefault();
-            Quest q = book.ByGvar(gvar);
             if (q != null)
             {
                 result.Quest = q;
@@ -243,7 +244,7 @@ namespace OFFalloutEditor
         {
             foreach (DialogueReply r in node.Replies)
             {
-                if (!r.Actions.Any(a => a.Kind == ActionKind.SetQuest && a.Ref == gvar && a.Value == stage)) continue;
+                if (!r.Actions.Any(a => Sets(a, gvar) && a.Value == stage)) continue;
                 string t = OneLine(r.Text);
                 if (t.Length > 40) t = t.Substring(0, 40).Trim();
                 if (t.Length > 0) return t;

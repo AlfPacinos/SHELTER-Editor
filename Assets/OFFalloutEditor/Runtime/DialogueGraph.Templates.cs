@@ -38,7 +38,8 @@ namespace OFFalloutEditor
             return g;
         }
 
-        public static DialogueGraph CreateQuestGiver(string name)
+        /// <summary>Quest is the variable that counts the stages. Without one the check asks for it before an export.</summary>
+        public static DialogueGraph CreateQuestGiver(string name, int quest = -1)
         {
             var g = new DialogueGraph { ScriptName = name, NpcName = "Quest giver" };
             DialogueNode from = g.AddNode(40, 40);
@@ -46,7 +47,7 @@ namespace OFFalloutEditor
             from.NpcText = "Hello. I have work for you.";
             from.Replies.Add(new DialogueReply { Text = "Goodbye.", Target = -1 });
             g.Starts.Add(new DialogueStart { Node = from.Id });
-            g.MakeDelivery(from, 0, 40, 1, "the package", 100, 50);
+            g.MakeDelivery(from, quest, 40, 1, "package", 100, 50);
             return g;
         }
 

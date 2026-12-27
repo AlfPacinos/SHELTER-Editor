@@ -12,7 +12,7 @@ namespace OFFalloutEditor
     {
         public IEnumerable<(string name, byte[] data)> EveryArchiveMap(Func<string, bool> wanted = null)
         {
-            foreach (IArchive archive in archives)
+            foreach (IArchive archive in archives.Where(ArchiveAllowsMaps))
                 foreach (string key in archive.Keys.Where(k => k.StartsWith("maps/", StringComparison.Ordinal) && k.EndsWith(".map", StringComparison.Ordinal) && k.IndexOf('/', 5) < 0).OrderBy(k => k, StringComparer.Ordinal))
                 {
                     if (wanted != null && !wanted(key.Substring(5))) continue;

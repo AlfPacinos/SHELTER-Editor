@@ -33,6 +33,7 @@ namespace OFFalloutEditor
 
         private void DrawEncounterView(Rect view)
         {
+            MarkArea(GuideTarget.Map, view);
             DrawRect(view, new Color(0.05f, 0.05f, 0.06f));
             if (encounterPlan == null) { GUI.Label(new Rect(view.x + 20f, view.y + 20f, view.width - 40f, 30f), "Reading the encounter maps of the game...", overlaySmallStyle); return; }
             Event e = Event.current;

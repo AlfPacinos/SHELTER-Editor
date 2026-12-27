@@ -232,47 +232,6 @@ namespace OFFalloutEditor
             return result;
         }
 
-        public string GetSourceConflictReport()
-        {
-            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            foreach (var source in sources)
-            {
-                IEnumerable<string> keys = null;
-                var loose = source as LooseSource;
-                if (loose != null && Directory.Exists(loose.Dir))
-                {
-                    var list = new List<string>();
-                    foreach (string file in Directory.GetFiles(loose.Dir, "*", SearchOption.AllDirectories))
-                        list.Add(file.Substring(loose.Dir.Length).TrimStart('\\', '/').Replace('\\', '/'));
-                    keys = list;
-                }
-                var archive = source as ArchiveSource;
-                if (archive != null) keys = archive.Archive.Keys;
-                if (keys == null) continue;
-                foreach (string key in keys)
-                {
-                    string rel = (key ?? "").Replace('\\', '/').TrimStart('/');
-                    if (rel.Length == 0) continue;
-                    if (ProjectOnly(rel) && !IsProjectSource(source)) continue;
-                    if (!SourceAllows(source, rel)) continue;
-                    int current;
-                    counts.TryGetValue(rel, out current);
-                    counts[rel] = current + 1;
-                }
-            }
-            var conflicts = new List<string>();
-            foreach (var pair in counts)
-                if (pair.Value > 1) conflicts.Add(pair.Key);
-            conflicts.Sort(StringComparer.OrdinalIgnoreCase);
-            if (conflicts.Count == 0) return "No files are provided by more than one source.";
-            var lines = new List<string>();
-            lines.Add(conflicts.Count + " file(s) are provided by more than one source. The first source wins.");
-            foreach (string conflict in conflicts.Take(50))
-                lines.Add(conflict + "  <-  " + string.Join(", ", GetSourcesForFile(conflict).ToArray()));
-            if (conflicts.Count > 50) lines.Add("... and " + (conflicts.Count - 50) + " more.");
-            return string.Join("\n", lines.ToArray());
-        }
-
         /// <summary>True when any source has the file. Does not read or unpack it.</summary>
         public bool FileExists(string relativePath)
         {

@@ -38,7 +38,7 @@ namespace OFFalloutEditor
         private string DefaultMapDir()
         {
             string last = PlayerPrefs.GetString(PrefLastDir, "");
-            if (OpenMod != null && !(Directory.Exists(last) && ModPackage.Inside(last, WriteFolder)))
+            if ((OpenMod != null || InProject) && !(Directory.Exists(last) && ModPackage.Inside(last, WriteFolder)))
             {
                 string maps = Path.Combine(WriteFolder, "maps");
                 Directory.CreateDirectory(maps);
@@ -55,15 +55,26 @@ namespace OFFalloutEditor
             {
                 // A map from another game install (a mod such as FOC) loads with that install's game data.
                 string root = GameFileSystem.FindGameRootOf(path);
-                if (root != null && !GameFileSystem.SameFolder(root, gameFolder)) TryLoadGameFolder(root, false);
-                byte[] data = File.ReadAllBytes(path);
-                if (GameFileSystem.IsGzip(data)) data = GameFileSystem.DecompressGzip(data);
-                LoadMapData(data, path);
+                if (InProject && gameFs.SourceOf(path) != null) { LoadSourceMap(path); return; }
+                if (root == null || GameFileSystem.SameFolder(root, gameFolder)) { LoadMapFile(path); return; }
+                LeaveGameData(() =>
+                {
+                    TryLoadGameFolder(root, false);
+                    try { LoadMapFile(path); }
+                    catch (Exception ex) { ShowMessage("Could not open map", ex.Message); }
+                });
             }
             catch (Exception ex)
             {
                 ShowMessage("Could not open map", ex.Message);
             }
+        }
+
+        private void LoadMapFile(string path)
+        {
+            byte[] data = File.ReadAllBytes(path);
+            if (GameFileSystem.IsGzip(data)) data = GameFileSystem.DecompressGzip(data);
+            LoadMapData(data, path);
         }
 
         /// <summary>The name of the map being opened from the game's archives.</summary>
@@ -78,6 +89,7 @@ namespace OFFalloutEditor
             // Some mods have another name inside the map than the file has, too long to be saved. The game goes by the file.
             string fileName = sourcePath != null ? Path.GetFileNameWithoutExtension(sourcePath) + ".MAP" : openingName;
             if (!MapNaming.IsValidMapName(loaded.Name, out _) && MapNaming.IsValidMapName(fileName, out _)) loaded.Name = MapNaming.Normalize(fileName);
+            StopMusicPreview();
             map = loaded;
             // A .SAV belongs to a saved game: Save asks for a new file instead of writing over it.
             currentPath = sourcePath != null && sourcePath.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase) ? null : sourcePath;

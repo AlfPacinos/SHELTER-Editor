@@ -18,7 +18,23 @@ namespace OFFalloutEditor
         private GroupLift selectDragLift;
         private static readonly GroupOptions SelectDragOptions = new GroupOptions { Objects = true };
 
-        private bool SelectDragging { get { return selectDragObject != null || selectLassoStart >= 0; } }
+        /// <summary>The map the drag began on. After Undo or on another tab there is another one, and the drag is over.</summary>
+        private FalloutMap selectDragMap;
+
+        private bool SelectDragging { get { return selectDragMap == map && (selectDragObject != null || selectLassoStart >= 0); } }
+
+        private void DropSelectDrag()
+        {
+            selectLassoStart = selectLassoEnd = -1;
+            selectLassoAdd = selectLassoRemove = false;
+            selectDragObject = null;
+            selectDragStartHex = selectDragHex = -1;
+            selectDragStartSquare = selectDragEndSquare = -1;
+            selectDragStep = Vector2Int.zero;
+            selectDragMoved = false;
+            selectDragGroup = null;
+            selectDragLift = null;
+        }
 
         /// <summary>Select tool press: starts a lasso on empty ground, or a move drag on a selected object.</summary>
         private bool HandleSelectDown(Rect canvasRect, Vector2 mouse)
@@ -28,6 +44,8 @@ namespace OFFalloutEditor
             if (!canvas.ScreenToHex(canvasRect, mouse, out int hex, out int _, out int _)) return false;
             MapObject hit = ObjectAt(hex);
             bool shift = e.shift, ctrl = e.control || e.command;
+            DropSelectDrag();
+            selectDragMap = map;
             if (hit == null)
             {
                 if (!canvas.ScreenToSquare(canvasRect, mouse, out int sx, out int sy)) return false;
@@ -78,8 +96,7 @@ namespace OFFalloutEditor
             {
                 int from = selectLassoStart, to = selectLassoEnd;
                 bool add = selectLassoAdd, remove = selectLassoRemove;
-                selectLassoStart = selectLassoEnd = -1;
-                selectLassoAdd = selectLassoRemove = false;
+                DropSelectDrag();
                 if (from == to && !add && !remove)
                 {
                     selectedObjects.Clear();
@@ -125,13 +142,7 @@ namespace OFFalloutEditor
             MapGroup moving = selectDragGroup;
             Vector2Int by = selectDragStep;
             bool moved = selectDragMoved && moving != null && by != Vector2Int.zero;
-            selectDragObject = null;
-            selectDragStartHex = selectDragHex = -1;
-            selectDragStartSquare = selectDragEndSquare = -1;
-            selectDragStep = Vector2Int.zero;
-            selectDragMoved = false;
-            selectDragGroup = null;
-            selectDragLift = null;
+            DropSelectDrag();
             if (moved)
             {
                 MoveGroupWith(moving, SelectDragOptions, by);
@@ -154,13 +165,13 @@ namespace OFFalloutEditor
         private void DrawSelectOverlay(Rect canvasRect)
         {
             if (tool != ToolMode.Select || Event.current == null || Event.current.type != EventType.Repaint) return;
-            if (selectLassoStart >= 0)
+            if (selectLassoStart >= 0 && SelectDragging)
             {
                 List<int> box = BoxSquares(selectLassoStart, selectLassoEnd);
                 canvas.DrawHexMarks(canvasRect, EdgeHexes(new HashSet<int>(box)), selectLassoRemove ? GroupClash : GroupEdge);
                 return;
             }
-            if (selectDragObject != null && selectDragMoved && selectDragLift != null && selectDragGroup != null)
+            if (SelectDragging && selectDragObject != null && selectDragMoved && selectDragLift != null && selectDragGroup != null)
             {
                 GroupClip clip = GroupClip.Of(map, selectDragGroup, selectDragLift, gameFolder);
                 ShowGhost(canvasRect, clip, selectDragLift, selectDragStep);

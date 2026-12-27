@@ -65,13 +65,25 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Checks, says what will change and asks when it is more than the dialogue's own files, then exports.</summary>
-        private void ExportGraph(bool give)
+        private string[] ScriptLinesNow() { scriptLines = null; return ScriptLines(); }
+
+        /// <summary>True, with a message, when a new dialogue cannot be added to the game.</summary>
+        private bool StopsExport(string[] lines)
+        {
+            string name = graph.ScriptName.Trim().ToUpperInvariant();
+            if (graph.IsFromGame && patchNodes || DialogueSetup.IsLineOf(lines, graph.ScriptIndex, name)) return false;
+            int taken = DialogueSetup.LineOf(lines, name);
+            if (taken >= 0) { ShowMessage("This name is taken", "The game already has a script named " + name + " (line " + taken + ").\n\nIf it is yours, click empty space in the graph and then Use line. For a new NPC, choose another script name."); return true; }
+            if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "The game can only run a compiled script. Click empty space in the graph, then Find sslc.exe..., and pick sfall's script compiler. You need to do this once."); return true; }
+            return false;
+        }
+
+        private void ExportGraph(bool give, string alsoDone = null)
         {
             var issues = graph.Validate();
             if (string.IsNullOrEmpty(gameFolder) || gameFs == null) { ShowMessage("Export to game", "Load the game folder first."); return; }
             if (issues.Count > 0) { ShowMessage("Fix these first", string.Join("\n", issues)); return; }
-            scriptLines = null;
-            string[] lines = ScriptLines();
+            string[] lines = ScriptLinesNow();
             if (graph.IsFromGame && patchNodes) { ExportPatch(lines); return; }
             string name = graph.ScriptName.Trim().ToUpperInvariant();
             bool known = DialogueSetup.IsLineOf(lines, graph.ScriptIndex, name);
@@ -91,6 +103,7 @@ namespace OFFalloutEditor
             List<string> old = DialogueExport.WouldReplace(graph, gameFolder, compilerPath, gameFs.WriteFolder);
             if (old.Count > 0) ask.Add("These files are already there. Each is kept as .bak, .bak.2 and so on (up to 5 copies); a .bak that is already there stays as it is:\n" + string.Join("\n", old));
             if (known && HidesOriginal(name)) ask.Add(name + " is a script of the game or of a mod. Every NPC that has it gets this dialogue instead. To get the old one back, delete the exported files.");
+            if (alsoDone != null && ask.Count > 0) ask.Insert(0, alsoDone);
             if (ask.Count == 0) { WriteExport(null); return; }
             if (!known) ask.Add("Close the game first.");
             ShowConfirm(known ? "Export to game?" : "Add " + name + " to the game?", string.Join("\n\n", ask), () => WriteExport(npc));

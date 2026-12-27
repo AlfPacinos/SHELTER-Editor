@@ -241,7 +241,7 @@ namespace OFFalloutEditor
                 if (row.Info != protoInfo) ConfirmLose(ProtoDirty, protoInfo?.Name + " has", () => EditProto(row.Info));
                 GUIUtility.ExitGUI();
             }
-            GUILayout.EndScrollView();
+            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
         }
     }
 }
