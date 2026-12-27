@@ -67,23 +67,33 @@ namespace OFFalloutEditor
             HandleTestKey();
             // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
             float topHeight = TopBarHeight + (showGameDetails ? 64f : 0f);
+            float statusHeight = 22f;
+            float workHeight = UiHeight - topHeight - statusHeight;
             float sideWidth = Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f));
-            DrawSideSplitter(new Rect(sideWidth - 2f, topHeight, 6f, UiHeight - topHeight));
+            DrawSideSplitter(new Rect(sideWidth - 2f, topHeight, 6f, workHeight));
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, topHeight));
             DrawToolbar();
             DrawProfileBar();
             KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(0, topHeight, sideWidth, UiHeight - topHeight));
+            GUILayout.BeginArea(new Rect(0, topHeight, sideWidth, workHeight));
             if (showGameMapPicker) DrawGameMapPicker();
             if (dayOpen && (dayMap != map || uses == null)) dayOpen = dayPicking = false;
             if (dayOpen) DrawDay(); else DrawSideTabs();
             KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
+            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
             DrawCanvasArea();
             KeepTip(); GUILayout.EndArea();
-            DrawContents(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
-            DrawTabList(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
-            DrawHistoryWindow(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, UiHeight - topHeight));
+            DrawContents(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
+            DrawTabList(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
+            DrawHistoryWindow(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
+            GUILayout.BeginArea(new Rect(0, UiHeight - statusHeight, UiWidth, statusHeight));
+            GUILayout.BeginHorizontal(panelStyle);
+            string toolName = (tool >= 0 && (int)tool < ToolNames.Length) ? ToolNames[(int)tool] : tool.ToString();
+            string status = map == null ? "No map loaded" : string.Format("Tool: {0}   Elevation: {1}   Zoom: {2:0}%   {3}", toolName, activeElevation, canvas.Zoom * 100f, dirty ? "unsaved" : "saved");
+            GUILayout.Label(status, miniStyle);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            KeepTip(); GUILayout.EndArea();
         }
 
         private const float TopBarHeight = 66f;
