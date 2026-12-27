@@ -16,7 +16,7 @@ Windows: get **SHELTER-0.7.5-windows.zip** from the [releases page](https://gith
 
 ## What's new in 0.7.5: Quality of Life Update
 
-This version is about everyday work: fewer clicks, less searching, and a tutorial that shows you where to click. It also brings projects for total conversions, and one screen for dialogues and quests.
+This version is about everyday work: fewer clicks, less searching, optimization, better UI/UX and a tutorial that shows you where to click. It also brings projects for total conversions, and one screen for dialogues and quests.
 
 ### Improvements
 
