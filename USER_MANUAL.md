@@ -188,7 +188,7 @@ Fallout 1 stairs store the destination map first and the destination tile second
 
 ### Objects on this elevation
 
-The **Objects on this elevation** section lists the objects on the active elevation. Use **Find object** to search by name, id, prototype number or hex, and **Object type** to show one kind, including **Storage containers** and **Blockers**. The selected object stays at the top of the list as **Selected: ...**. Click a row to select that object and move the map to it; the editor switches to **Select**.
+The **Objects on this elevation** section lists the objects on the active elevation. Use **Find object** to search by name, id, prototype number or hex, **Object type** to show one kind, including **Storage containers** and **Blockers**, and **All elevations** to list objects on every elevation. The selected object stays at the top of the list as **Selected: ...**. Click a row to select that object and move the map to it; the editor switches to **Select**.
 
 ### Selected object inspector
 

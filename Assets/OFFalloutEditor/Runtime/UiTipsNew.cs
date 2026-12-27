@@ -32,6 +32,7 @@ namespace OFFalloutEditor
             ["Recent:Open"] = "Open this recent map file again in a new tab.",
             ["Cache"] = "Prototype and learned map data cache files kept by the editor.",
             ["Find object"] = "Type part of a name, id or hex to filter the object list on this elevation.",
+            ["All elevations"] = "List objects on every elevation, not just the active one.",
             ["Object type"] = "Show only one kind of object in the list on this elevation.",
             ["Add current game folder"] = "Add the open game folder to this project's source list. It must be a game folder.",
             ["Save sources and reload"] = "Save the source list in the project folder and load the project again.",

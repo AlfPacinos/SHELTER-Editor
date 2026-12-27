@@ -283,7 +283,7 @@ Walls, wide scenery and containers get invisible blockers on the hexes they cove
 ## Select and change an object {select}
 - **Right click** (without dragging) switches to **Select**. Right click again to go back to your tool.
 - Click an object to select it. The **Objects** tab shows it: hex, direction, frame, light, script, the data of its type, and what it carries.
-- The **Objects on this elevation** section lists the objects on the active elevation. Use **Find object** and **Object type** to filter it. The selected object stays at the top. Click a row to select the object and move the map to it.
+- The **Objects on this elevation** section lists the objects on the active elevation. Use **Find object**, **Object type** and **All elevations** to filter it. The selected object stays at the top. Click a row to select the object and move the map to it.
 - Change any value there; the map changes at once. Only **Tile** waits: type the hex and press **Enter**, or click somewhere else.
 - Moving an object takes its blockers along.
 - **Shift + click** adds an object to the selection or removes it. Drag on empty ground for a lasso box; **Shift + drag** adds and **Ctrl + drag** removes. Drag a selected object to move the whole selection. Blockers go with the objects, and one Undo puts them back. **Ctrl+D** duplicates it, **Delete** deletes it, and **R** turns it.

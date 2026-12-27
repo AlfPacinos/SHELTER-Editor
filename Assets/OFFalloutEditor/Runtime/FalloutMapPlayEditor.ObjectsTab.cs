@@ -14,6 +14,7 @@ namespace OFFalloutEditor
         private List<ProtoInfo> objectsContainers;
         private string[] objectsContainerLabels;
         private string objectListSearch = "";
+        private bool objectListAllElevations;
         private int objectListFilter;
         private Vector2 objectListScroll;
         private int objectListPicks;
@@ -119,12 +120,28 @@ namespace OFFalloutEditor
             if (map == null || !map.HasElevation(activeElevation)) { Box("This elevation is not present."); return; }
             objectListSearch = TextField("Find object", objectListSearch);
             objectListFilter = Choice("objectlistfilter", "Object type", objectListFilter, MapObjectList.FilterNames);
+            objectListAllElevations = GUILayout.Toggle(objectListAllElevations, Tip("All elevations"));
             int type = MapObjectList.FilterTypes[Mathf.Clamp(objectListFilter, 0, MapObjectList.FilterTypes.Length - 1)];
-            MapObject pinned = selectedObject != null && selectedObject.Elevation == activeElevation
+            MapObject pinned = !objectListAllElevations && selectedObject != null && selectedObject.Elevation == activeElevation
                 && map.Objects[activeElevation].Contains(selectedObject) ? selectedObject : null;
-            List<MapObject> found = MapObjectList.Filter(map, activeElevation, protos, type, objectListSearch, pinned, out int total);
+            List<MapObject> found = new List<MapObject>();
+            int total = 0;
+            if (objectListAllElevations)
+            {
+                foreach (int elev in map.PresentElevations())
+                {
+                    List<MapObject> part = MapObjectList.Filter(map, elev, protos, type, objectListSearch, null, out int partTotal);
+                    total += partTotal;
+                    found.AddRange(part);
+                }
+            }
+            else
+            {
+                found = MapObjectList.Filter(map, activeElevation, protos, type, objectListSearch, pinned, out total);
+            }
+            string elevText = objectListAllElevations ? "all elevations" : "elevation " + activeElevation;
             Wrap(total + (total == 1 ? " object matches" : " objects match")
-                + " on elevation " + activeElevation
+                + " on " + elevText
                 + (pinned != null ? " (selected shown at top)" : "")
                 + (total > ObjectListMost ? ", showing first " + ObjectListMost : "")
                 + ". Click a row to select it.");
@@ -134,7 +151,11 @@ namespace OFFalloutEditor
             objectListScroll = GUILayout.BeginScrollView(objectListScroll, GUILayout.Height(180f));
             if (pinned != null && GUILayout.Button("Selected: " + ObjectRowLabel(pinned), accentStyleButton, GUILayout.MinWidth(60f))) pick = pinned;
             for (int i = 0; i < found.Count && i < ObjectListMost; i++)
-                if (GUILayout.Button(ObjectRowLabel(found[i]), GUILayout.MinWidth(60f))) pick = found[i];
+            {
+                string label = ObjectRowLabel(found[i]);
+                if (objectListAllElevations) label = "[Elev " + found[i].Elevation + "] " + label;
+                if (GUILayout.Button(label, GUILayout.MinWidth(60f))) pick = found[i];
+            }
             GUILayout.EndScrollView();
             if (pick != null) SelectFromObjectList(pick);
         }
@@ -151,6 +172,7 @@ namespace OFFalloutEditor
             selectedObject = o;
             selectedObjects.Clear();
             selectedObjects.Add(o);
+            if (map != null && map.HasElevation(o.Elevation)) activeElevation = o.Elevation;
             scriptIndexInput = o.ScriptIndex.ToString();
             canvas.CenterOnHex(o.Tile);
             canvasDirty = true;
