@@ -13,7 +13,7 @@ namespace OFFalloutEditor
             projectScroll = GUILayout.BeginScrollView(projectScroll);
             GUILayout.BeginVertical(boxStyle);
             Bold("Total-conversion project");
-            GUILayout.Label("Quest and dialogue files are read only from the project folder. Other files come from the sources below, in priority order.", wrapStyle);
+            GUILayout.Label("Quest and dialogue files are read from the project folder only. All other files come from the sources below, in priority order.", wrapStyle);
             if (GUILayout.Button(Tip("Close"), GUILayout.Width(57))) { projectsOpen = false; GUIUtility.ExitGUI(); }
             GUILayout.EndVertical();
 
@@ -31,7 +31,7 @@ namespace OFFalloutEditor
             newProjectName = TextField("Project name", newProjectName);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Choose where..."), GUILayout.Width(120))) StartPicker(PickerMode.GameFolder, "Choose where to create the project", newProjectParent, "", folder => { newProjectParent = folder; });
-            GUILayout.Label(string.IsNullOrEmpty(newProjectParent) ? "No folder chosen." : newProjectParent, wrapStyle);
+            GUILayout.Label(string.IsNullOrEmpty(newProjectParent) ? "No folder chosen yet." : newProjectParent, wrapStyle);
             GUILayout.EndHorizontal();
             if (gameFs != null && GUILayout.Button(Tip("Add current game folder"), GUILayout.Width(180)))
             {
@@ -53,11 +53,11 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Create project"), accentStyleButton, GUILayout.Width(120)))
             {
                 string clean = ModPackage.CleanName(newProjectName);
-                if (string.IsNullOrEmpty(clean)) { ShowMessage("Project name", "Type a project name."); return; }
-                if (string.IsNullOrEmpty(newProjectParent)) { ShowMessage("Project folder", "Choose where to create the project."); return; }
+                if (string.IsNullOrEmpty(clean)) { ShowMessage("Project name", "Type a name for the project."); return; }
+                if (string.IsNullOrEmpty(newProjectParent)) { ShowMessage("Project folder", "Choose the folder where the project is created."); return; }
                 if (newProjectSources.Count == 0) { ShowMessage("Source folders", "Add at least one source game folder."); return; }
                 string projectFolder = Path.Combine(newProjectParent, clean);
-                if (Directory.Exists(projectFolder)) { ShowMessage("Project folder", "That folder already exists."); return; }
+                if (Directory.Exists(projectFolder)) { ShowMessage("Project folder", "That folder already exists. Choose another name or folder."); return; }
                 try
                 {
                     ProjectFile.Write(projectFolder, newProjectName, EnabledSources(newProjectSources, newProjectDisabled), newProjectDisabled, newProjectFilters);
@@ -81,12 +81,12 @@ namespace OFFalloutEditor
             Bold("Open project");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Choose project folder..."), GUILayout.Width(150))) StartPicker(PickerMode.GameFolder, "Choose a project folder", openProjectFolder, "", folder => { openProjectFolder = folder; PlayerPrefs.SetString(PrefLastProjectFolder, folder); PlayerPrefs.Save(); });
-            GUILayout.Label(string.IsNullOrEmpty(openProjectFolder) ? "No folder chosen." : openProjectFolder, wrapStyle);
+            GUILayout.Label(string.IsNullOrEmpty(openProjectFolder) ? "No folder chosen yet." : openProjectFolder, wrapStyle);
             GUILayout.EndHorizontal();
             if (GUILayout.Button(Tip("Open project"), accentStyleButton, GUILayout.Width(120)))
             {
-                if (string.IsNullOrEmpty(openProjectFolder)) { ShowMessage("Project folder", "Choose a project folder."); return; }
-                if (!ProjectFile.IsProjectFolder(openProjectFolder)) { ShowMessage("Not a project", "This folder has no project.sources file."); return; }
+                if (string.IsNullOrEmpty(openProjectFolder)) { ShowMessage("Project folder", "Choose the project folder."); return; }
+                if (!ProjectFile.IsProjectFolder(openProjectFolder)) { ShowMessage("Not a project", "This folder is not a project folder (no project.sources file)."); return; }
                 projectsOpen = false;
                 TryLoadProjectFolder(openProjectFolder, true);
             }
@@ -173,8 +173,8 @@ namespace OFFalloutEditor
                 catch (Exception ex) { ShowMessage("Reports", ex.Message); }
             }
 
-            GUILayout.Label("Import a quest or dialogue file from a source into this project.", wrapStyle);
-            projectImportPath = TextField("Relative file", projectImportPath);
+            GUILayout.Label("Import a quest or dialogue file from a source into the project folder.", wrapStyle);
+            projectImportPath = TextField("Relative path", projectImportPath);
             if (GUILayout.Button(Tip("Import into project"), GUILayout.Width(160)))
             {
                 string rel = (projectImportPath ?? "").Trim().Replace('\\', '/').TrimStart('/');
@@ -213,7 +213,7 @@ namespace OFFalloutEditor
                 }
                 GUILayout.EndHorizontal();
             }
-            if (!anyRecent) GUILayout.Label("No recent projects yet.", wrapStyle);
+            if (!anyRecent) GUILayout.Label("No recent projects.", wrapStyle);
             GUILayout.EndVertical();
         }
 
@@ -281,7 +281,7 @@ namespace OFFalloutEditor
                 int fileCount = CountSourceFiles(src);
                 string gameType = GameFileSystem.IsFallout1Source(src) ? "F1" : "F2";
                 GUILayout.Label((i + 1) + ". " + src + "  (" + gameType + ", " + fileCount + " files)", wrapStyle);
-                if (i > 0 && GUILayout.Button(Tip("Up"), GUILayout.Width(42))) MoveProjectSource(sources, i, i - 1);
+                if (i > 0 && GUILayout.Button(Tip("Up", "Up:source"), GUILayout.Width(42))) MoveProjectSource(sources, i, i - 1);
                 if (i >= 0 && i < sources.Count - 1 && GUILayout.Button(Tip("Down"), GUILayout.Width(50))) MoveProjectSource(sources, i, i + 1);
                 if (GUILayout.Button(Tip("Top"), GUILayout.Width(42))) MoveProjectSource(sources, i, 0);
                 if (GUILayout.Button(Tip("Bottom"), GUILayout.Width(62))) MoveProjectSource(sources, i, sources.Count - 1);

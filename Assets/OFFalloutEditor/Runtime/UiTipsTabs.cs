@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["Map tab"] = "The open maps. Click a tab to switch to that map. Drag a tab left or right to move it to another place. A * means it has unsaved changes. The middle or right mouse button closes a tab, after a warning.",
+            ["Map tab"] = "The open maps. Click a tab to switch. Drag a tab to move it. A * means unsaved changes. Middle or right mouse button closes a tab, after a warning.",
             ["Map bar"] = "Fold the map bar away for more room on a small screen, and show it again.",
             ["Map tab close"] = "Close this map. The editor always asks first, also when the map is saved.",
             ["Map tab left"] = "Show the tabs to the left.",
@@ -27,7 +27,7 @@ namespace OFFalloutEditor
             ["Text to find"] = "The word or name to look for. Upper and lower case letters count the same.",
             ["Look in"] = "Search in dialogue texts, in compiled scripts, or in both.",
             ["Find now"] = "Start the search. It can take a few seconds.",
-            ["< Back"] = "Go back to the map."
+
         };
     }
 }

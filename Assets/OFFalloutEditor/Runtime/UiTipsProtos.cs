@@ -13,7 +13,6 @@ namespace OFFalloutEditor
             ["Edit its prototype..."] = "Change what this object is made from: name, description and all values, in the whole game.",
             ["Replace this prototype in this map..."] = "Change every object on this map that uses this prototype to another one.",
             ["Replace this prototype in all maps..."] = "Change every object in every map of the game folder that uses this prototype to another one.",
-            ["Preview all maps"] = "Show which maps and how many objects would change. Nothing is written.",
             ["Replace all maps"] = "Write the replacement to every map in the game folder. Old files are kept as .bak, .bak.2 and so on (up to 5 copies).",
             ["Replace now"] = "Replace the prototype in every object on this map that uses it.",
             ["Replace with (PID or name)"] = "Type the number or the name of the prototype to use instead.",

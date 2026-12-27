@@ -58,7 +58,7 @@ namespace OFFalloutEditor
             }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("Up"), GUILayout.Width(51)))
+            if (GUILayout.Button(Tip("Up", "Up:folder"), GUILayout.Width(51)))
             {
                 string parent = Path.GetDirectoryName(pickerDir.TrimEnd('\\', '/'));
                 if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent)) { pickerDir = parent; pickerError = ""; GUIUtility.ExitGUI(); }

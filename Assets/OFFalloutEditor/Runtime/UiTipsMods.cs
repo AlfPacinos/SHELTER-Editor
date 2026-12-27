@@ -7,8 +7,8 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["Start new project..."] = "Give your project a name and a folder of its own. From then on everything you save goes in there.",
-            ["Open project..."] = "Open one of your projects and save your work into it.",
+            ["Start new project..."] = "Start a total-conversion project in a folder of its own. It can read files from more than one source game folder.",
+            ["Open project..."] = "Open a project folder you made before. Your work is saved into that folder.",
             ["Mods..."] = "Your mods: open or close one, and switch them on or off in the game.",
             ["Start the mod"] = "Make the folder in the game's mods folder, add its line to mods_order.txt, and open the mod.",
             ["Open mod"] = "Save your work into this mod from now on. It is switched on in the game too.",
@@ -19,6 +19,9 @@ namespace OFFalloutEditor
             ["Move the ticked files..."] = "Copy them into the mod, compare the copies, then set the old files aside. Asks first.",
             ["Put back"] = "Give these files of the data folder their names back. The game then reads them before your mod's files.",
             ["Report conflicts"] = "List files that more than one mod changes.",
+            ["Project name"] = "A name for the project. The project folder gets this name.",
+            ["Search sources"] = "Type part of a folder path to find it in the source list.",
+            ["Relative path"] = "The file path inside the game folder, such as data\\scripts\\*.ssl.",
         };
     }
 }
