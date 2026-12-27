@@ -16,68 +16,92 @@ Windows: get **SHELTER-0.7.5-windows.zip** from the [releases page](https://gith
 
 ## What's new in 0.7.5: Quality of Life Update
 
+This version is about everyday work: fewer clicks, less searching, and a tutorial that shows you where to click. It also brings projects for total conversions, and one screen for dialogues and quests.
+
 ### Improvements
 
-**Projects**
-- **Total conversion projects**: a big mod can now live in a folder of its own and take its art, maps, scripts and sounds from several game folders. The source folders are never changed.
-- **Source order and filters**: put the folders in order, and the first one that has a file wins. Tick what each folder gives: maps, art, scripts, sounds or the rest.
-- **Import into project**: a project has its own quests and dialogues. You can copy single quest or dialogue files from a source.
+**Tutorial**
+- **A light that shows where to click**: in every step a yellow light marks the next button, field, picture or part of the map, with a short sign beside it. It moves on as you click, and tells you when you have to scroll.
+- **Three new lessons**: make a project of your own, work faster on the map, and use the tools for stories. There are 19 lessons now, and each step says click by click how it is done.
+
+**Work faster on the map**
+- **Pick from the map**: hold the mouse over any object or tile and press **Q**. You can place or paint another one like it at once, and an object is turned the same way.
+- **Recent and favourites**: the last 24 things you placed or painted wait in a tab of their own below the map. Click the star of a picture to keep it in front for good. Each game folder has its own list.
+- **Menu of an object**: a right click on an object lets you edit it, open its contents, place another, copy its properties, duplicate, turn or delete it.
+- **A key for each tool**: W for Wall, F for Floor, D for Door, B for Building, S for Select and so on. The tooltip of each tool says its key, and **Options...** lists them all.
+- **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. The arrow keys move them step by step. Their blockers come along, and one Undo takes it back.
+- **Object list**: search the objects of one elevation or of the whole map by name, number or kind, and click one to go to it.
+- **Mini map**: a small picture of the whole elevation in the corner, with a frame around the part you see. Click it to go there.
+- **Ruler**: click two hexes to see how many steps lie between them.
+- **Copy properties**: give an object the flags, light and script of another with two clicks.
+- **Map music**: listen to a track inside the editor before you choose it, and add `.acm` files of your own to the game.
+- **World map**: double click a place to open its map.
+
+**Total conversion projects**
+- **A folder of its own for a big mod**: a project takes its art, maps, scripts and sounds from one or more game folders. Everything you save goes into the project, and the source folders are never changed.
+- **Source order and filters**: put the folders in order, and the first one that has a file wins. For each folder, tick what it gives: maps, art, scripts, sounds or the rest.
+- **Import into project**: quests and dialogues are the project's own. You can take single quest or dialogue files over from a source.
 - **Project reports**: see which files several folders share, where each map comes from, and which folders are missing.
-- **Saved source lists**: keep a list of folders under a name and use it for your next project.
+- **Saved source lists**: keep a list of folders under a name, with its ticks and filters, and use it for your next project.
 
 **Dialogues**
 - **Story editor**: dialogues and quests share one screen, and you switch between them at the top.
-- **Templates**: start from a ready greeting, shop, quest giver or follower instead of an empty page.
+- **Templates**: start from a ready greeting, shop, quest giver or follower instead of an empty page. The quest giver makes its quest for you as well.
 - **Arrange**: puts the boxes in tidy columns. Boxes also grow to fit their text.
-- **Find node and Replace**: find a box by its words, or change a word in every line and reply at once.
+- **Find node and Replace**: find a box by its words, or change a word in every line and reply at once. Marks that the game fills in, such as `{player}`, are left alone.
 - **Problems list**: shows every error and warning. Click one to go to its box.
-- **Coloured borders**: red marks a box nobody can reach. Orange marks a place where the player can only go round in circles.
+- **Coloured borders**: red marks a box that nobody can reach. Orange marks a place where the player can only go round in circles.
 - **Changed boxes**: a small dot shows what you changed since the last export.
 - **Duplicate and Sort replies**: copy a dialogue of your own to start the next one, or sort replies by the Intelligence they need.
 
 **Quests**
-- **Stages as boxes**: see a quest from start to end, name its stages, and see which dialogue boxes use them.
+- **Stages as boxes**: see a quest from start to end, name its stages, and see which dialogue boxes check or set them.
 - **Find stages**: looks through the game's scripts and names the stages they use.
-- **Quest plan**: write down goals, rewards, a failed stage, notes and the quests that come first. This is for you; the game does not read it.
+- **Quest plan**: write down goals, rewards, a failed stage, notes and the quests that come first. This is for you: the game does not read it.
 - **Quest templates**: use the stages, goals and rewards of one quest again for another.
 - **Dialogue from a quest**: one click makes a dialogue that offers the quest, finishes it and pays the reward. You can also make a quest from a dialogue box.
 - **Check story**: compares the open dialogue with your quests and tells you what does not match.
+- **Export all**: writes the open dialogue and your quests into the game together.
 - **Who uses this quest**: the scripts that check or change a quest are now listed by themselves.
 
-**Map**
-- **Pick from the map**: point at any object or tile and press **Q** to place or paint another one like it.
-- **Recent and favourites**: the last things you placed or painted wait in one place, and a star keeps your favourites in front.
-- **Menu of an object**: a right click shows what you can do with it: edit, open its contents, place another, turn, duplicate or delete.
-- **A key for each tool**: W for Wall, F for Floor, D for Door and so on. The tooltip of each tool says its key.
-- **Several objects at once**: Shift + click or draw a box, then move, turn, duplicate or delete them together. The arrow keys move them step by step. One Undo takes it back.
-- **Object list**: search objects by name, number or kind, and click one to go to it.
-- **Mini map**: shows the whole elevation in the corner, with a frame around what you see. Click it to go there.
-- **Ruler**: click two hexes to see how many steps lie between them.
-- **Copy properties**: give an object the flags, light and script of another with two clicks.
-- **Map music**: listen to a track before you choose it, and add your own `.acm` files.
-- **World map**: double click a place to open its map.
-
-**Program**
-- **Editors... menu**: all the big tools are in one place, such as the world map, planners, items and tilesets.
-- **Clearer start screen**: it shows your recent maps with small pictures, and starts or opens a map or a project.
-- **Foldable panels**: click a section title to fold it away. The map bar folds too.
+**The program itself**
+- **Clearer start screen**: start or open a map, a map of the game or a project from there. Your recent maps are shown with small pictures.
+- **Editors... menu**: all the big tools are in one place, such as the world map, the planners, items, characters and tilesets.
+- **Foldable panels**: click a section title to fold it away, and the editor remembers it. The map bar folds too.
 - **Better file window**: it has your drives and recent folders, and works with the keyboard.
 - **Safer closing**: Quit and Save all list the maps with unsaved changes. A right click closes a map tab, after asking.
-- **Status line**: shows the tool, elevation, zoom and whether the map is saved.
+- **Status line**: shows the tool, the elevation, the zoom and whether the map is saved.
 - **UI size slider**: drag it to make text and buttons bigger or smaller.
-- **Tutorial that points**: a yellow light shows the button, field, picture or part of the map to click next, and goes on as you click.
-- **Three new lessons**: projects, working faster on the map, and tools for stories. There are 19 now.
+- **Tooltips**: more buttons have one, and those of changed tools are written anew. There are more than 1,000.
 
 ### Fixes
-These were faults in the new tools, fixed before release.
-- **Quests**: goals, rewards, failed stages and prerequisites are kept when you save, also when two quests share a variable. The Failed box no longer changes the Done stage. The selected stage stays selected while you change its number.
-- **Quest from a dialogue box**: it finds the right variable, and no longer takes a reputation for a quest. The quest giver template gets a quest of its own.
-- **Projects**: maps are never saved into a source game. A project opens again at the next start, unticked file types stay out, and Import takes the source's file. Music of the sources is found.
-- **Objects**: a placed object stays on the hex you clicked, and Undo no longer leaves old objects selected. Copies and turned objects bring their blockers along. A drag that ends beside the map no longer changes it later.
-- **Dialogue designer**: all buttons fit on the screen, also those of Replace and Problems, and saved box positions are kept. Replace leaves marks such as `{player}` whole.
-- **Mini map and map pictures**: they show the real map, the right way up, and follow every change.
-- **Music preview**: it no longer stays silent, and stops when you go to another map.
-- **Texts**: cut-off titles and wrong steps in the tutorial and manual are corrected.
+
+Before this release the whole update went through a full code review. These faults were found and fixed.
+
+**Maps and objects**
+- A placed object stays on the hex you clicked.
+- Copied and turned objects bring their blockers along, so nobody walks through them.
+- Items inside a copied container or person get scripts of their own. Before, deleting one object could break the other.
+- A drag that ends beside the map is over. Before, it could change floor and roof later.
+- Undo no longer leaves old objects selected.
+- The mini map and the small map pictures show the real map, the right way up, and follow every change.
+- The music preview is no longer silent, and stops when you go to another map.
+
+**Projects**
+- Maps are never saved into a source game.
+- A project opens again at the next start.
+- File types without a tick stay out, and a source without a tick keeps its place in the list.
+- Import takes the file of the source, and music of the sources is found.
+
+**Dialogues and quests**
+- Goals, rewards, stages, failed stages and prerequisites are kept when you save, also when two quests share a variable.
+- The Failed box no longer changes the Done stage, and the selected stage stays selected while you type its number.
+- A quest made from a dialogue box finds the right variable, and no longer takes a reputation for a quest.
+- All buttons of the dialogue designer fit on the screen, those of Replace and Problems can be clicked, and saved box positions are kept.
+- Export all checks the name and the compiler before it writes anything.
+
+**Texts**
+- Cut-off titles, and wrong steps in the tutorial and the manual, are corrected.
 
 Everything the editor does is in the full list under **Features** below.
 
