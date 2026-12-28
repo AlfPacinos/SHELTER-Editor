@@ -83,6 +83,7 @@ namespace OFFalloutEditor
                 using (GameFileSystem fs = GameFileSystem.Open(temp)) Check(!fs.HasMaster && fs.HasArchives, "Game folder: an add-on without its game is told apart");
             }
             finally { try { Directory.Delete(temp, true); } catch (IOException) { } }
+            TestGameFolders();
         }
     }
 }

@@ -128,6 +128,8 @@ namespace OFFalloutEditor
                 case ToolMode.WallLine: return "Drag to draw one straight wall. Walls that meet join into corners; a closed building gets a floor and roof.";
                 case ToolMode.Door: return "Click a straight part of a building wall to open a doorway with a door.";
                 case ToolMode.Window: return "Click a straight part of a building wall to put a window in it.";
+                case ToolMode.Basement: return "Click a room of a house. It gets a basement of the same size, with stairs or a ladder in that room.";
+                case ToolMode.Upstairs: return "Click a room of a house. It gets an upper floor of the same size, with stairs or a ladder in that room.";
                 case ToolMode.Fill: case ToolMode.FillRect: case ToolMode.Erase: case ToolMode.Road: case ToolMode.Blocker: case ToolMode.ExitGrid: case ToolMode.Street: case ToolMode.Ruin: case ToolMode.Cave: return ToolHelp();
                 default: return "Click an object marker to select it. Middle or right mouse drag pans. Mouse wheel zooms.";
             }

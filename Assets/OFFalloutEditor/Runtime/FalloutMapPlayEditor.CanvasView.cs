@@ -223,6 +223,7 @@ namespace OFFalloutEditor
             canvas.DrawHoverOverlay(canvasRect, hoverTile);
             DrawPlacementGhost(canvasRect);
             DrawBuildPreview(canvasRect);
+            DrawLevelPreview(canvasRect);
             DrawMapToolPreview(canvasRect);
             DrawModuleFrame(canvasRect);
             DrawRuinGhost(canvasRect);
@@ -284,6 +285,10 @@ namespace OFFalloutEditor
                 case ToolMode.Door:
                 case ToolMode.Window:
                     ClickDoorOrWindow(tile);
+                    break;
+                case ToolMode.Basement:
+                case ToolMode.Upstairs:
+                    ClickAddLevel(tile);
                     break;
                 case ToolMode.Select:
                     {

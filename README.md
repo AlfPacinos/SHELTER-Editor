@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.7.5** - Quality of Life Update
+**Version 0.7.5.1**
 
 ## About
 
@@ -12,102 +12,31 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.7.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.7.5.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.7.5: Quality of Life Update
+## What's new in 0.7.5.1
 
-This version is about everyday work: fewer clicks, less searching, optimization, better UI/UX and a tutorial that shows you where to click. It also brings projects for total conversions, and one screen for dialogues and quests.
+### New features
+
+- **Basements and upper floors**: pick **Basement** or **Upper floor** and click a room of a house. The editor builds a room of the same size below or above it, on another level of the map, and puts in stairs or a ladder that lead both ways. The new floor looks like those of the game: basements have brick walls and lie in dark rock, upper floors lie in the black. It works with all 16 house styles, with your own tilesets and with the houses of the game.
+- **Mods that are started from their own folder**: a mod such as Mutants Rising has no `master.dat` of its own and uses the one of the game. You can now open its folder, with **Choose the folder...**, and use it as a source of a project.
+- **Loose files of a mod as a source**: a folder with only the art, maps or scripts of a mod can be a source of a project too. It goes above its game in the list.
 
 ### Improvements
 
-**Tutorial**
-- **A light that shows where to click**: in every step a yellow light marks the next button, field, picture or part of the map, with a short sign beside it. It moves on as you click, and tells you when you have to scroll.
-- **Three new lessons**: make a project of your own, work faster on the map, and use the tools for stories. There are 19 lessons now, and each step says click by click how it is done.
-
-**Work faster on the map**
-- **Pick from the map**: hold the mouse over any object or tile and press **Q**. You can place or paint another one like it at once, and an object is turned the same way.
-- **Recent and favourites**: the last 24 things you placed or painted wait in a tab of their own below the map. Click the star of a picture to keep it in front for good. Each game folder has its own list.
-- **Menu of an object**: a right click on an object lets you edit it, open its contents, place another, copy its properties, duplicate, turn or delete it.
-- **A key for each tool**: W for Wall, F for Floor, D for Door, B for Building, S for Select and so on. The tooltip of each tool says its key, and **Options...** lists them all.
-- **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. The arrow keys move them step by step. Their blockers come along, and one Undo takes it back.
-- **Object list**: search the objects of one elevation or of the whole map by name, number or kind, and click one to go to it.
-- **Mini map**: a small picture of the whole elevation in the corner, with a frame around the part you see. Click it to go there.
-- **Ruler**: click two hexes to see how many steps lie between them.
-- **Copy properties**: give an object the flags, light and script of another with two clicks.
-- **Map music**: listen to a track inside the editor before you choose it, and add `.acm` files of your own to the game.
-- **World map**: double click a place to open its map.
-
-**Total conversion projects**
-- **A folder of its own for a big mod**: a project takes its art, maps, scripts and sounds from one or more game folders. Everything you save goes into the project, and the source folders are never changed.
-- **Source order and filters**: put the folders in order, and the first one that has a file wins. For each folder, tick what it gives: maps, art, scripts, sounds or the rest.
-- **Import into project**: quests and dialogues are the project's own. You can take single quest or dialogue files over from a source.
-- **Project reports**: see which files several folders share, where each map comes from, and which folders are missing.
-- **Saved source lists**: keep a list of folders under a name, with its ticks and filters, and use it for your next project.
-
-**Dialogues**
-- **Story editor**: dialogues and quests share one screen, and you switch between them at the top.
-- **Templates**: start from a ready greeting, shop, quest giver or follower instead of an empty page. The quest giver makes its quest for you as well.
-- **Arrange**: puts the boxes in tidy columns. Boxes also grow to fit their text.
-- **Find node and Replace**: find a box by its words, or change a word in every line and reply at once. Marks that the game fills in, such as `{player}`, are left alone.
-- **Problems list**: shows every error and warning. Click one to go to its box.
-- **Coloured borders**: red marks a box that nobody can reach. Orange marks a place where the player can only go round in circles.
-- **Changed boxes**: a small dot shows what you changed since the last export.
-- **Duplicate and Sort replies**: copy a dialogue of your own to start the next one, or sort replies by the Intelligence they need.
-
-**Quests**
-- **Stages as boxes**: see a quest from start to end, name its stages, and see which dialogue boxes check or set them.
-- **Find stages**: looks through the game's scripts and names the stages they use.
-- **Quest plan**: write down goals, rewards, a failed stage, notes and the quests that come first. This is for you: the game does not read it.
-- **Quest templates**: use the stages, goals and rewards of one quest again for another.
-- **Dialogue from a quest**: one click makes a dialogue that offers the quest, finishes it and pays the reward. You can also make a quest from a dialogue box.
-- **Check story**: compares the open dialogue with your quests and tells you what does not match.
-- **Export all**: writes the open dialogue and your quests into the game together.
-- **Who uses this quest**: the scripts that check or change a quest are now listed by themselves.
-
-**The program itself**
-- **Clearer start screen**: start or open a map, a map of the game or a project from there. Your recent maps are shown with small pictures.
-- **Editors... menu**: all the big tools are in one place, such as the world map, the planners, items, characters and tilesets.
-- **Foldable panels**: click a section title to fold it away, and the editor remembers it. The map bar folds too.
-- **Better file window**: it has your drives and recent folders, and works with the keyboard.
-- **Safer closing**: Quit and Save all list the maps with unsaved changes. A right click closes a map tab, after asking.
-- **Status line**: shows the tool, the elevation, the zoom and whether the map is saved.
-- **UI size slider**: drag it to make text and buttons bigger or smaller.
-- **Tooltips**: more buttons have one, and those of changed tools are written anew. There are more than 1,000.
+- **Finding the game folder**: choose a folder inside a game, such as `mods` or `data`, and the editor finds the game it belongs to. Choose a folder above it, and the editor looks two levels down. When it finds more than one game, it tells you which ones.
+- **Source list**: it says for each folder if it is a game, a mod or loose files. The same folder cannot be added twice.
+- **Tutorial**: two new steps show how to give a house a basement and an upper floor.
 
 ### Fixes
 
-Before this release the whole update went through a full code review. These faults were found and fixed.
-
-**Maps and objects**
-- A placed object stays on the hex you clicked.
-- Copied and turned objects bring their blockers along, so nobody walks through them.
-- Items inside a copied container or person get scripts of their own. Before, deleting one object could break the other.
-- A drag that ends beside the map is over. Before, it could change floor and roof later.
-- Undo no longer leaves old objects selected.
-- The mini map and the small map pictures show the real map, the right way up, and follow every change.
-- The music preview is no longer silent, and stops when you go to another map.
-
-**Projects**
-- Maps are never saved into a source game.
-- A project opens again at the next start.
-- File types without a tick stay out, and a source without a tick keeps its place in the list.
-- Import takes the file of the source, and music of the sources is found.
-
-**Dialogues and quests**
-- Goals, rewards, stages, failed stages and prerequisites are kept when you save, also when two quests share a variable.
-- The Failed box no longer changes the Done stage, and the selected stage stays selected while you type its number.
-- A quest made from a dialogue box finds the right variable, and no longer takes a reputation for a quest.
-- All buttons of the dialogue designer fit on the screen, those of Replace and Problems can be clicked, and saved box positions are kept.
-- Export all checks the name and the compiler before it writes anything.
-
-**Texts**
-- Cut-off titles, and wrong steps in the tutorial and the manual, are corrected.
+- Choosing the folder of a mod without its own `master.dat` opened the plain game in the folder above it, without the mod.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.1 is version 0.7.5.1. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
@@ -131,7 +60,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
 - **Fix-Boy recipes...**: for games with the EcCo mod, whose Fix-Boy lets the player craft things. See all its recipes by category, with the picture of what each one makes. Choose the item, how many, the components and tools (also "this one or that one"), the skills, the time it takes and what unlocks it. Make new recipes or copy one, and let an NPC teach a recipe in a dialogue. The button shows only when your game has the Fix-Boy. (6.4)
 - **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
-- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
+- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. A source is a game, a mod that is started from its own folder, such as Mutants Rising (7.5.1), or the loose files of a mod (7.5.1). Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
 
 ### Open, save and share
 - **Open any map**: search the list of all maps in the game, or open a `.MAP` or `.SAV` file from disk. A picture shows you each map before you open it.
@@ -170,6 +99,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Draw wall**: draw single walls in the same styles. They join at the corners. Inside a house, a wall parts it into two rooms.
 - **Add door and Add window**: click a wall to put in a door that opens, with its frame, or a whole window. Both always match the style of the wall.
 - **Join buildings**: draw a box over part of a house and the two become one, with one floor and roof. Draw it inside a house to make a room, or beside one to share the wall between them. (6.0)
+- **Add basement and Add upper floor**: click a room of a house and it gets another floor of the same size, on another level of the map, with stairs or a ladder that lead both ways. Basements lie in dark rock and upper floors in the black, as in the game. A house can have both, or two floors above each other, and several houses share a level. (7.5.1)
 
 ### Streets and ruins
 - **Draw street**: drag a line and get a city street with curbs, 3, 5 or 7 squares wide, with or without a yellow line, new or half covered by sand. Streets join where they meet, also with the streets of the game's own maps, and the curbs turn round the corner.
@@ -287,7 +217,7 @@ See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from 
 
 1. Open this Unity project in Unity 6.
 2. Open a scene (for example `SampleScene`) and press **Play**. The editor opens in the **Game** view by itself.
-3. If the game folder is not found, click **Choose the Fallout folder...** on the start screen and select the folder that contains `master.dat` and `critter.dat`.
+3. If the game folder is not found, click **Choose the Fallout folder...** on the start screen and select the folder that contains `master.dat` and `critter.dat`, or the folder of a mod that is started from its own folder.
    For example: `D:\Games\Fallout 2` or `C:\Program Files (x86)\Steam\steamapps\common\Fallout`.
 
 When game data is loaded, the editor reads prototypes, names, tile names, scripts, dialogue files and maps directly from the archives and loose files. It reads Fallout 1 DAT1 archives (`master.dat`, `critter.dat`) and Fallout 2 DAT2 archives. For Fallout 2, mods are read in the same priority order as the game: `master_patches`, `critter_patches`, `mods\mods_order.txt` (folders and `.dat` files in one order), `[ExtraPatches]` `PatchFileXX` in `ddraw.ini`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. You do not need to unpack the archives. With the supplied Fallout 2 folder, 14 mods load (RPU, EcCo and more). With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load.

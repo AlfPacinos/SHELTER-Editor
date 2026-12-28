@@ -71,7 +71,7 @@ namespace OFFalloutEditor
                 string dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(mapPath));
                 for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
                 {
-                    if (FolderArchive.HasMaster(dir) || ProjectFile.IsProjectFolder(dir)) return dir;
+                    if (GameFolder.Holds(dir) || ProjectFile.IsProjectFolder(dir)) return dir;
                     dir = System.IO.Path.GetDirectoryName(dir);
                 }
             }
@@ -91,12 +91,12 @@ namespace OFFalloutEditor
         {
             if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
                 throw new DirectoryNotFoundException("The game folder does not exist: " + folder);
-            string full = System.IO.Path.GetFullPath(folder).TrimEnd('\\', '/');
-            string root = full;
-            if (!FolderArchive.HasMaster(root))
+            string root = GameFolder.Meant(folder, false, out string problem);
+            if (root == null)
             {
-                string parent = System.IO.Path.GetDirectoryName(root);
-                if (!string.IsNullOrEmpty(parent) && FolderArchive.HasMaster(parent)) root = parent;
+                // A folder without any game in or under it opens empty: what loads it says so.
+                root = System.IO.Path.GetFullPath(folder).TrimEnd('\\', '/');
+                if (GameFolder.Below(root).Count > 1) throw new DirectoryNotFoundException(problem);
             }
             var vfs = new GameFileSystem();
             vfs.GameRoot = root;

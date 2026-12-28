@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.7.5**, the **Quality of Life Update**.
+This is version **0.7.5.1**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -62,7 +62,8 @@ The editor needs the game's files to show the art and to know the objects.
 
 The editor remembers the folder. On the first start it also tries the usual places by itself. The first time, reading the prototypes takes a moment; after that the editor keeps them in a cache file and opens the same game folder faster. What it learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too. A change in the game folder or in a mod makes a new cache.
 - Mods in `mods\mods_order.txt` are loaded too, in the game's order.
-- Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection and the Megamod work too: choose the folder with their `master.dat`. It can also be a folder with that name, with the unpacked files in it. An add-on without a `master.dat` must first be installed into the game it belongs to.
+- Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection and the Megamod work too: choose the folder with their `master.dat`. It can also be a folder with that name, with the unpacked files in it. A mod that is started from its own folder and uses the `master.dat` of the game, such as Mutants Rising, works too: choose the folder of the mod. An add-on that has neither must first be installed into the game it belongs to.
+- You can also choose a folder inside a game, such as `mods` or `data`, or one above it: the editor finds the game. If there are several, it tells you their names.
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
@@ -297,7 +298,7 @@ Walls, wide scenery and containers get invisible blockers on the hexes they cove
 - **Recent**, the last tab of the pictures below the map, holds the last 24 things you placed or painted. Each game folder has its own.
 - Hold the mouse over a picture and click the **star** in its corner. Pictures with a star stay in front under **Recent**. Click the star again to take it away. Houses have no star.
 - **Right click** an object with the **Select** tool for its menu.
-- Every tool has a key: **S** Select, **A** Select area, **P** Place object, **X** Delete, **F** Floor, **B** Building, **W** Wall, **D** Door, **N** Window, **C** Cave, **E** Entrance, **G** Exit grids, **O** Roof, **L** Fill, **K** Fill selection, **Z** Erase, **H** Road, **J** Street, **U** Ruin, **M** Blocker. The tooltip of a tool says its key too.
+- Every tool has a key: **S** Select, **A** Select area, **P** Place object, **X** Delete, **F** Floor, **B** Building, **W** Wall, **D** Door, **N** Window, **V** Basement, **Y** Upper floor, **C** Cave, **E** Entrance, **G** Exit grids, **O** Roof, **L** Fill, **K** Fill selection, **Z** Erase, **H** Road, **J** Street, **U** Ruin, **M** Blocker. The tooltip of a tool says its key too.
 - **T** tests the map from the mouse, **R** turns, **Home** shows the whole map.
 
 Keys work while you do not type in a field. Click the map first if a key does nothing.
@@ -476,6 +477,22 @@ The house gets the size of your box, in steps of two hexes, with floor and roof.
 - **Add window**: click a straight part of a wall. A whole window is copied. It never adds a door, and it never covers a door; click further from a door if the editor says it is too close.
 - The game has no picture of some doors and windows. The ship and steel styles and the temple have no windows, and the temple has doors only on the left and right. The status line tells you, and which sides do have them.
 
+## Add a basement or an upper floor {floors}
+Give a house another floor with one click. The new room has the size of the house and lies on another elevation at the same place.
+1. In the **Build** tab pick **Basement** or **Upper floor**.
+2. Hold the mouse over a house. A yellow line shows how large the new floor gets.
+3. Click free floor in one of its rooms. The stairs or the ladder come into that room.
+
+The editor shows you the new floor. To go back, double click the stairs or the ladder with **Select**, or choose the level at **Active elevation**. One Undo takes the whole floor away.
+
+- **Basements** lie in dark rock, as in the game. Under town houses they have brick walls. Vaults, bases, ships and your own tilesets keep their walls.
+- **Upper floors** lie in the black, with the floor of the house.
+- Large rooms get stairs and small or full rooms a ladder. The editor picks a place where the player can walk up to it and where nothing is shut off.
+- The new floor is one empty room with lights. Part it with **Wall**, add doors with **Door**, and furnish it.
+- Several houses can have their basements on the same level. A map has three levels, so a house can have a basement and an upper floor, or two floors above each other.
+- Two houses that were joined into another shape than a box get the largest box that fits.
+- If the room is too full, clear some floor or click another room. Tents and ruins cannot get another floor. A gap in the walls has to be closed first, with a wall or a door.
+
 ## Your own tilesets {tilesets}
 A tileset is your own choice of sprites for a drawing tool. Click **Editors...** at the top, then **Tilesets...**, then make a new one:
 - **Building**: walls, corners, doors, windows, floor and roof. Start with **Copy this style** and change what you want.
@@ -652,6 +669,7 @@ Choose by clicking where a ladder, stairs or exit grid lead. No numbers to type.
 A map can have three levels, for example a house's ground floor and upstairs, or a cave below.
 - Turn levels on and off in the **Map** tab (**Elevation 0/1/2 present**).
 - Pick the level you work on in the **Build** tab (**Active elevation**).
+- A house gets a basement or an upper floor with one click: see **Add a basement or an upper floor**.
 - Stairs and ladders between levels are objects. **Connect ladders, stairs and exits** shows how to set where they lead.
 
 ## The music of a map {music}
@@ -932,7 +950,7 @@ A total conversion uses more than one source folder. The editor reads assets fro
 
 1. Click **Start a new project...** on the start screen.
 2. Enter a project name and choose where to create it.
-3. Add one or more source game folders. Each must contain `master.dat`.
+3. Add one or more source folders. A source can be a game with its `master.dat`, a mod that is started from its own folder and uses the `master.dat` of the game (such as Mutants Rising), or a folder with the loose files of a mod. Loose files need the folder of their game below them in the list.
 4. Put the sources in priority order. Use **Up** and **Down**. The first source wins when two sources have the same sprite.
 5. Click **Create project**. The editor makes the project folder and opens it.
 6. Click **Open project...** to open an existing project. Recent projects are listed on the project screen.

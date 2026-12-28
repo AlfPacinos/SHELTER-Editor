@@ -24,6 +24,7 @@ namespace OFFalloutEditor
                 var watch = Stopwatch.StartNew();
                 var tents = new TentFinder();
                 List<BuildingTemplate> styles = BuildingTemplates.Learn(vfs, db, art, tents: tents);
+                TestHouseLevels(styles, db, art);
                 long ms = watch.ElapsedMilliseconds;
                 TestDrawOrder();
                 TestOpeningsAlone(db, styles);

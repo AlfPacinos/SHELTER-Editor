@@ -57,7 +57,7 @@ namespace OFFalloutEditor
                 + @"|\bpictures below the map, click", Any)),
             (GuideTarget.Boxes, new Regex(@"\b(click|drag|pull)\b[^.]*\b(box|boxes|dot|empty space|empty place)\b|\bclick a reply\b"
                 + @"|\bclick (a|the new) stage\b", Any)),
-            (GuideTarget.Map, new Regex(@"\b(on|over) the (map|grid|picture)\b(?!,| you| gets)|\bclick the map\b|\b(free|open|empty) ground\b|\bon the hex\b"
+            (GuideTarget.Map, new Regex(@"\b(on|over) the (map|grid|picture)\b(?!,| you| gets)|\bclick the map\b|\b(free|open|empty) (ground|floor)\b|\bon the hex\b"
                 + @"|\bdouble.click (a|the) (locker|ladder)|\bdrag (a big |a )?(box|line)\b|\bto put it (down|there)\b|\bat the foot of\b|\bfoot of a\b"
                 + @"|\bfront wall\b|\b(a|the) circle\b|\ba square\b|\ban? empty hex\b|\bdraw another one\b", Any))
         };

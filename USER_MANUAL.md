@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.7.5**, the **Quality of Life Update**.
+This is the manual of version **0.7.5.1**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -39,7 +39,7 @@ The editor has a toolbar at the top, a side panel on the left and the map canvas
 The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives. The first read of a game folder is kept in a cache file (`Cache` in the editor's data folder), so the next start reads the prototypes in one go. What the editor learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too, so those tools are ready after the first read. A change in the game folder or in a mod makes a new cache file.
 
 1. Open **Options...** and click **Choose the folder...** (or **Change folder...**).
-2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`).
+2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`). A mod that is started from its own folder and uses the `master.dat` of the game, such as Mutants Rising, is opened by choosing its folder. A folder inside a game, such as `mods`, leads to that game.
 3. The status line shows how many prototypes, scripts and tile names were loaded.
 
 The editor reads loose files in `data\...` and the game archives: Fallout 1 DAT1 archives and Fallout 2 DAT2 archives. You do not need to unpack them. The status line shows the archives that were opened.
@@ -128,7 +128,7 @@ Canvas controls:
 - **Zoom -**, **Zoom +**, **Fit** on the map bar — change the zoom. **Fit** shows the whole map, centered in the canvas.
 - **Pick from the map** (**Q**) — pick what is under the mouse, to place or paint another one. **Recent** (last tab of the pictures below the map) holds the last 24 things you placed or painted; the star in the corner of a picture keeps it in front.
 - **Right click** an object with the **Select** tool — a menu with **Edit**, **Contents**, **Place another**, **Copy its properties**, **Duplicate**, **Turn** and **Delete**. On empty ground, or with another tool, a right click changes between **Select** and your last tool. Arrow keys move what is selected one hex.
-- Each tool has a key: S Select, A Select area, P Place object, X Delete, F Floor, B Building, W Wall, D Door, N Window, C Cave, E Entrance, G Exit grids, O Roof, L Fill, K Fill selection, Z Erase, H Road, J Street, U Ruin, M Blocker. **Options...** lists all keys.
+- Each tool has a key: S Select, A Select area, P Place object, X Delete, F Floor, B Building, W Wall, D Door, N Window, V Basement, Y Upper floor, C Cave, E Entrance, G Exit grids, O Roof, L Fill, K Fill selection, Z Erase, H Road, J Street, U Ruin, M Blocker. **Options...** lists all keys.
 - The **mini map** in the lower right corner of the map shows the whole elevation. The frame is the part you see. Click it to go there.
 - **Ruler** on the map bar (or **Ctrl+Shift+R**) — click two hexes to measure their distance.
 - **Copy properties** on the map bar (or **Ctrl+Shift+P**) — click the source object, then the target object. The target gets the source's flags, light distance, light intensity and script. Art and other fields do not change. The source stays selected until you choose the target.
@@ -148,7 +148,7 @@ Canvas controls:
 
 **UI size** (slider and **-** and **+**, right end of the line under the top bar, and in **Options...**) sets the size of all text, buttons and panels, from 100% to 160% (120% at first). Drag the slider or click **-** / **+** to change it by 5%. The editor remembers it. A small window uses a smaller size so the bars fit. The map is drawn at the full resolution of the screen.
 
-Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place object**, **Delete**), **Build** (**Floor**, **Building**, **Wall**, **Door**, **Window**, **Cave**) and **Start and exits** (**Entrance**, **Exit grid**). These are what a first map needs. **More tools** opens the rest: **More ground** (**Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Fill the ground...**), **Streets and ruins** (**Street**, **Ruin**) and **Helpers** (**Blocker**). The cave planner, encounter planner, tilesets, world map, items and scenery and Fix-Boy recipes are in the **Editors...** menu at the top. The editor remembers if **More tools** is open, and opens it when the active tool is in it. Closing it puts that tool away. The buttons have short names; the full name (for example **Draw building** for **Building**), what the tool does and its settings are right under its group.
+Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place object**, **Delete**), **Build** (**Floor**, **Building**, **Wall**, **Door**, **Window**, **Basement**, **Upper floor**, **Cave**) and **Start and exits** (**Entrance**, **Exit grid**). These are what a first map needs. **More tools** opens the rest: **More ground** (**Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Fill the ground...**), **Streets and ruins** (**Street**, **Ruin**) and **Helpers** (**Blocker**). The cave planner, encounter planner, tilesets, world map, items and scenery and Fix-Boy recipes are in the **Editors...** menu at the top. The editor remembers if **More tools** is open, and opens it when the active tool is in it. Closing it puts that tool away. The buttons have short names; the full name (for example **Draw building** for **Building**), what the tool does and its settings are right under its group.
 
 ## 5. Map tab
 
@@ -711,6 +711,8 @@ The Play mode editor draws houses in 16 styles. Each style is a set of the game'
 5. **Add window**: click a straight part of a wall. The editor copies a whole window from a building of the same style in the game's maps. This includes windows made of wall pieces, such as the adobe arches and portholes. The status line says when a style has no windows on that wall. A window never brings a door with it and never covers a door that is already there; too close to a door, the editor says so.
 
 **Merge overlapping buildings** (on the **Draw building** panel): a box drawn over part of another building joins it. The walls between them go, the outline gets the right corners, and floor and roof run on. Doors and windows that stay whole are kept. A box wholly inside a building becomes a room of it, with indoor walls. A box drawn against the wall of another building shares that wall, and the doors in it stay. Turn it off to draw buildings over each other as before, or to draw a whole house in a yard closed by house walls. It works with every style, also between two styles. A tent keeps its one size and is opened where it meets the other building.
+
+**Basements and upper floors.** Pick **Basement** (**Add basement**) or **Upper floor** (**Add upper floor**), hold the mouse over a house to see the yellow outline, and click free floor in one of its rooms. The house gets a room of the same size on another elevation, with stairs in large rooms and a ladder in small ones, both ways. The editor then shows the new floor. One Undo takes it away. Basements of several houses share a level. A map has three levels, so when both others are in use for something else, there is no room for another floor.
 
 **Tents.** The last pictures in **Buildings** are tents: **Hide tent 1** and **2** (Arroyo and other tribes) and **Rag tent 1** and **2** (the Vault 15 town, the camps). The number tells on which side the door is. Click a tent, then click the map: the click is its corner. Tents are always 8 x 10 hexes in the game, so they are copied whole and never stretched. The copy holds what most tents of that kind share in the game's maps: walls, poles, blocking hexes and roof. Furniture and ground are yours. **Draw wall**, **Add door** and **Add window** do not work on tents.
 

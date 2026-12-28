@@ -79,7 +79,7 @@ namespace OFFalloutEditor
                         "Click *Show me* if you see another screen. At *Project name*, type a name.",
                         "Click *Choose where...*, go to the folder that shall hold the project and click *Use this folder*."),
                     new TutorialStep("Choose the source folders", "Art, maps and scripts are read from these games. They are never changed.", "projects").Do(
-                        "Click *Show me* if needed, then *Add current game folder*, or *Add source folder...* for another game.",
+                        "Click *Show me* if needed, then *Add current game folder*, or *Add source folder...* for another game or a mod.",
                         "With two or more, click *Up* and *Down*, or drag a row. When two have the same file, the upper one wins.",
                         "The ticks under a folder say what it gives. Take away the tick at sounds, for example, and its music is not used."),
                     new TutorialStep("Make the project", "If you only practise, read this and click Next.", "projects").Do(

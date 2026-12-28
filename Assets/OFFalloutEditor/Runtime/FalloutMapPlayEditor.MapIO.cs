@@ -167,7 +167,7 @@ namespace OFFalloutEditor
                 vfs.UseMod(PlayerPrefs.GetString(OpenModKey(vfs.GameRoot), ""));
                 var db = ProtoDatabase.Load(vfs);
                 if (db.LoadedFileCount == 0 && !vfs.HasArchives)
-                    throw new InvalidDataException("No Fallout game data was found. Choose the game folder that contains master.dat and critter.dat (Fallout 1 or Fallout 2).");
+                    throw new InvalidDataException("No Fallout game data was found. Choose the game folder that contains master.dat and critter.dat (Fallout 1 or Fallout 2), or the folder of a mod that is started from its own folder.");
                 if (vfs.HasArchives && !vfs.HasMaster && db.MissingFileCount > 0)
                     throw new InvalidDataException("This folder has no master.dat, and files the mod needs are missing. It is an add-on for another game (Nevada Mod Extended, for example, needs Fallout Nevada). Install it into that game first, then choose that game's folder.");
                 if (gameFs != null) gameFs.Dispose();

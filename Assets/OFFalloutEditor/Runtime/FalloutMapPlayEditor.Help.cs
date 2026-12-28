@@ -98,6 +98,7 @@ namespace OFFalloutEditor
                 case ToolMode.Building: return "building";
                 case ToolMode.WallLine: return "walls";
                 case ToolMode.Door: case ToolMode.Window: return "doors";
+                case ToolMode.Basement: case ToolMode.Upstairs: return "floors";
                 case ToolMode.Fill: case ToolMode.FillRect: case ToolMode.Erase: return "fill";
                 case ToolMode.Road: return "road";
                 case ToolMode.Blocker: return "blockers";

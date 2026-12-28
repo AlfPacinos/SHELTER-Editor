@@ -45,7 +45,7 @@ namespace OFFalloutEditor
                 gameFolder = "";
                 foreach (string guess in guesses)
                 {
-                    if (FolderArchive.HasMaster(guess))
+                    if (GameFolder.Holds(guess))
                     {
                         gameFolder = guess;
                         break;

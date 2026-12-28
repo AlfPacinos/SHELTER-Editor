@@ -17,7 +17,7 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Add source folder..."), GUILayout.Width(170)))
-                StartPicker(PickerMode.GameFolder, "Choose a source game folder (contains master.dat)", "", "", folder => AddSource(sources, folder));
+                StartPicker(PickerMode.GameFolder, "Choose a source folder: a game, a mod, or loose files of a mod", "", "", folder => AddSource(sources, folder));
             // An open project is no source itself: it has no game files of its own.
             if (gameFs != null && gameFs.HasMaster && !ProjectFile.IsProjectFolder(gameFs.GameRoot)
                 && GUILayout.Button(Tip("Add current game folder"), GUILayout.Width(200))) { AddSource(sources, gameFs.GameRoot); GUIUtility.ExitGUI(); }
@@ -26,8 +26,14 @@ namespace OFFalloutEditor
 
         private void AddSource(List<string> sources, string folder)
         {
-            if (!FolderArchive.HasMaster(folder)) ShowMessage("Not a game folder", "This folder does not contain master.dat.");
-            else if (!sources.Contains(folder, StringComparer.OrdinalIgnoreCase)) sources.Add(folder);
+            string root = GameFolder.Meant(folder, true, out string problem);
+            if (root == null) { ShowMessage("No source folder", problem); return; }
+            sourceKinds.Remove(root);
+            if (sources.Any(s => GameFileSystem.SameFolder(s, root))) { ShowMessage("Already in the list", root + " is one of the sources."); return; }
+            sources.Add(root);
+            if (!GameFileSystem.SameFolder(root, folder)) ShowMessage("Source added", "The game of the folder you chose lies here, so this one was added:\n\n" + root);
+            else if (!GameFolder.Holds(root) && !sources.Any(GameFolder.Holds))
+                ShowMessage("Source added", "This folder holds the loose files of a mod, without a game. Add the folder of its game as well, below it in the list.");
         }
 
         private void DrawSourceList(List<string> sources, HashSet<string> disabled, Dictionary<string, string> filters, ref string search, List<string> removed)
@@ -138,11 +144,7 @@ namespace OFFalloutEditor
         private string SourceKind(string folder)
         {
             if (sourceKinds.TryGetValue(folder, out string kind)) return kind;
-            string master = Path.Combine(folder, "master.dat");
-            if (!Directory.Exists(folder)) kind = "missing";
-            else if (Directory.Exists(master)) kind = File.Exists(Path.Combine(master, "data", "maps.txt")) ? "Fallout 2" : "Fallout 1";
-            else kind = Dat1Archive.HasDat1Header(master) ? "Fallout 1" : "Fallout 2";
-            return sourceKinds[folder] = kind;
+            return sourceKinds[folder] = GameFolder.KindOf(folder);
         }
     }
 }

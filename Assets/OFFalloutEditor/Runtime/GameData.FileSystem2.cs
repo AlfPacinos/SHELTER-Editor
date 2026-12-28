@@ -152,8 +152,7 @@ namespace OFFalloutEditor
         /// <summary>A main archive under the name the game's settings give it, else under its usual name.</summary>
         private void AddBase(string root, Dictionary<string, string> cfg, string key, string usual, bool setFlags, string filter = null)
         {
-            string path = ResolvePath(root, CfgValue(cfg, key, usual));
-            if (!FolderArchive.IsArchive(path)) path = System.IO.Path.Combine(root, usual);
+            string path = GameFolder.BaseOf(root, CfgValue(cfg, key, usual), usual);
             if (setFlags)
             {
                 if (key == "master_dat") HasMaster = FolderArchive.IsArchive(path);
@@ -217,6 +216,9 @@ namespace OFFalloutEditor
             string second = System.IO.Path.Combine(root, fallout1 ? "fallout2.cfg" : "fallout.cfg");
             return File.Exists(first) || !File.Exists(second) ? first : second;
         }
+
+        /// <summary>A line of the [system] part of the game's settings; empty when it is not there.</summary>
+        internal static string Setting(string root, string key) { return CfgValue(IniValues(GameConfigPath(root), "system"), key, ""); }
 
         private static string CfgValue(Dictionary<string, string> cfg, string key, string fallback)
         {

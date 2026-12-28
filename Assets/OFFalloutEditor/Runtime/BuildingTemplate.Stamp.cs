@@ -33,6 +33,23 @@ namespace OFFalloutEditor
             return result;
         }
 
+        /// <summary>Draws only the walls and the floor between them, for a basement or an upper floor.</summary>
+        internal BuildingEdit StampRoom(FalloutMap map, int elevation, ProtoDatabase db, int x0, int y0, int w, int h)
+        {
+            var result = new BuildingEdit { X0 = x0, Y0 = y0, W = w, H = h };
+            foreach (var c in Layout(x0, y0, w, h)) result.Objects += PlaceWall(map, elevation, db, c.Value, BuildingGeometry.Tile(x0 + c.Key.Item1, y0 + c.Key.Item2));
+            for (int x = (x0 + 1) & ~1; x < x0 + w; x += 2)
+                for (int y = (y0 + 1) & ~1; y < y0 + h; y += 2)
+                {
+                    uint floor = FloorAt(x, y);
+                    if (floor <= MapConstants.NoTile) continue;
+                    int s = BuildingGeometry.SquareOf(x, y);
+                    map.Tiles[elevation][s] = (map.Tiles[elevation][s] & 0xFFFF0000u) | floor;
+                    result.Squares++;
+                }
+            return result;
+        }
+
         /// <summary>Removes walls, doors and blocking hexes on the hexes.</summary>
         public static void ClearCells(FalloutMap map, int elevation, ICollection<int> tiles, ProtoDatabase db)
         {

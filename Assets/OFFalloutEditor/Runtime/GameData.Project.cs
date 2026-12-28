@@ -31,16 +31,17 @@ namespace OFFalloutEditor
                     vfs.MissingSources.Add(src.Trim());
 
             var sourceList = (sources ?? Enumerable.Empty<string>()).Where(s => !string.IsNullOrWhiteSpace(s) && Directory.Exists(s)).ToList();
-            bool primary = true;
+            // Which game it is says the first source with a master.dat: loose files of a mod may stand before it.
+            string main = sourceList.FirstOrDefault(GameFolder.Holds) ?? sourceList.FirstOrDefault();
             foreach (string src in sourceList)
             {
+                bool primary = src == main;
                 string filter = null;
                 if (filters != null) filters.TryGetValue(src, out filter);
                 int first = vfs.sources.Count;
                 vfs.AddGameInstall(src, primary, filter);
                 vfs.sourceGames.Add((Path.GetFullPath(src).TrimEnd('\\', '/'), filter));
                 for (int i = first; i < vfs.sources.Count; i++) vfs.gameOfSource[vfs.sources[i]] = vfs.sourceGames.Count - 1;
-                primary = false;
             }
 
 

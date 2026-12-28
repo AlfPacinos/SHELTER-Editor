@@ -183,7 +183,17 @@ namespace OFFalloutEditor
                     new TutorialStep("See what the player cannot walk through", "Houses and wide things get invisible blockers by themselves.", "map").Do(
                         "Click *Show me* to see the map. Look at the line above it.",
                         "Click *Wall blockers* after *Show:* in that line. Every blocked hex is marked now.",
-                        "To change them by hand, open *More tools* in the *Build* tab and click *Blocker*.")),
+                        "To change them by hand, open *More tools* in the *Build* tab and click *Blocker*."),
+                    new TutorialStep("Give the house a basement", "One click makes the room below, with stairs or a ladder both ways.", "tool:Basement", "edit:Basement", StepRule.Up).Do(
+                        "Click *Show me*. It picks the tool *Basement* in the *Build* tab.",
+                        "Hold the mouse over your house: a yellow line shows how large the basement gets.",
+                        "Click free floor in one room of the house. The stairs or the ladder come into that room.",
+                        "The editor shows you the basement. If nothing comes, the line at the bottom says why."),
+                    new TutorialStep("Give it an upper floor", "It works the same way, but first you go back to the ground floor.", "tool:Upstairs", "edit:Upstairs", StepRule.Up).Do(
+                        "Click *Show me*. It picks the tool *Upper floor* in the *Build* tab.",
+                        "At *Active elevation* in the *Build* tab choose 0. You see your house again.",
+                        "Click free floor in a room of the house. The editor shows you the new floor.",
+                        "To walk the ways yourself, pick *Select* and double click the stairs or the ladder.")),
 
                 new TutorialLesson("cave", "Make a cave", "Plan it from above, let the editor build it, then paint one by hand.", "caveplanner",
                     Folder(), Empty(),
