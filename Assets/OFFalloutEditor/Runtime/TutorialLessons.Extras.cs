@@ -89,6 +89,11 @@ namespace OFFalloutEditor
                         "Click *Show me*. With a project open, the first part of the screen is about it.",
                         "At *Relative path*, type for example data/quests.txt and click *Import into project*.",
                         "*Show source conflicts* lists files that more than one folder has, and *Health check* finds missing folders."),
+                    new TutorialStep("Look into a mod without its game", "A mod that has no master.dat opens too, with its game read below it.", "options").Do(
+                        "Click *Show me*, then *Change folder...*, go to the folder of the mod and click *Use this folder*.",
+                        "The editor asks which game the mod is for. The one marked (fits best) knows most of its files. Click it.",
+                        "If your game is not in the list, click *Another folder...* there and choose it.",
+                        "Nothing is installed. What you save goes into the folder of the mod, and the game stays as it is."),
                     new TutorialStep("Go back to your game", "Your project stays on the disk and waits for you.", "options").Do(
                         "Click *Show me*, then *Change folder...*, go to your game and click *Use this folder*.",
                         "To open the project again, click *Open project...* on the start screen and *Open* beside its name.")),

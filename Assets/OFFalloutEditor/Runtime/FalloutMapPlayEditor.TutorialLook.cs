@@ -128,6 +128,8 @@ namespace OFFalloutEditor
                 case "movecheck": return OneIf(chrCheckOpen);
                 case "replaceseen": return replacesSeen;
                 case "cache": return OneIf(cacheOpen);
+                case "stampfiles": return OneIf(stampFilesOpen);
+                case "menuart": return OneIf(menuArtOpen);
                 case "options": return OneIf(optionsOpen);
                 case "openmod": return OneIf(OpenMod != null);
                 case "modcheck": return OneIf(modCheckOpen);
@@ -152,7 +154,7 @@ namespace OFFalloutEditor
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
             findOpen = contentsOpen = false;
-            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = optionsOpen = whatsNewOpen = false;
+            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = optionsOpen = whatsNewOpen = stampFilesOpen = menuArtOpen = false;
         }
 
         private void ShowLessonStep(string what)
@@ -199,6 +201,8 @@ namespace OFFalloutEditor
                 case "encounters": OpenWorldMapEditor(); if (worldMapOpen) { if (encounters == null) LoadEncounters(); encountersOpen = encounters != null; } break;
                 case "tilesets": OpenTilesets(); break;
                 case "characters": OpenCharacters(); break;
+                case "stampfiles": OpenStampFiles(); break;
+                case "menuart": OpenMenuArt(); break;
                 case "startscreen": OpenIntro(); break;
                 case "options": OpenOptions(); break;
                 case "mods": OpenMods(); break;
@@ -221,6 +225,7 @@ namespace OFFalloutEditor
         {
             stripCategory = what;
             stripSearch = search;
+            stripOrigin = "";
             stripPage = 0;
         }
 

@@ -36,6 +36,8 @@ namespace OFFalloutEditor
             if (optionsOpen) return "Options";
             if (whatsNewOpen) return "What's new";
             if (cacheOpen) return "Cache";
+            if (stampFilesOpen) return "Stamp files";
+            if (menuArtOpen) return "Main menu art";
             if (f1WorldOpen) return "Fallout 1 world map";
             if (helpOpen) return "Help";
             if (introOpen) return "Start screen";

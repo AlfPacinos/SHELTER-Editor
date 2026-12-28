@@ -19,7 +19,7 @@ namespace OFFalloutEditor
             ["Save As..."] = "Save the map to a folder you choose (with its .edg file when Hi-Res Patch is on).",
             ["Undo"] = "Take back the last change (Ctrl+Z).",
             ["Redo"] = "Do the last undone change again (Ctrl+Y).",
-            ["Game Folder..."] = "Choose the folder of your game, or of a mod that is started from its own folder. The editor reads art and objects from it.",
+            ["Game Folder..."] = "Choose the folder of your game, or of any mod. For a mod without a master.dat the editor asks which game it is for.",
             ["Test in Game"] = "Write the map into the game folder and start Fallout 2 on it (needs sfall), with the program chosen in the Check tab. Choose New Game there.",
             ["World Map"] = "Edit the places on the Fallout 2 world map (data\\city.txt).",
             ["Help (F1)"] = "How to use the editor: an index of pages. F1 opens the page about what you are doing.",
@@ -175,6 +175,7 @@ namespace OFFalloutEditor
             ["Strip:Buildings"] = "Houses in 16 styles of the game, and tents: click one, then drag on the map. A tent needs only a click.",
             ["2 rows"] = "Show two rows of sprites.",
             ["1 row"] = "Show one row of sprites.",
+            ["Strip:From"] = "Show only what the game itself has, or only what one mod added. A map with a piece of a mod needs that mod.",
             ["Rotate (R)"] = "Turn the object you are placing (or press R).",
             // Map tab
             ["Map name (8.3)"] = "File name of the map: 1 to 8 letters or digits plus .MAP.",
@@ -312,6 +313,7 @@ namespace OFFalloutEditor
             ["Seconds between them"] = "Seconds between events.",
             ["Seconds it waits"] = "Seconds the critter waits.",
             ["Stamp name"] = "The name of the stamp.",
+            ["Find a stamp"] = "Type a part of the name or of the kind, such as Klamath, tents or ruins.",
             ["Warnings"] = "Warnings shown.",
             ["scripts.lst line (-1 = none)"] = "The script's line in scripts.lst. -1 means none.",
         };

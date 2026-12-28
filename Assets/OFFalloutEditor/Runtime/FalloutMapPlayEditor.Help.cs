@@ -74,6 +74,8 @@ namespace OFFalloutEditor
             if (optionsOpen) return "options";
             if (whatsNewOpen) return "whatsnew";
             if (cacheOpen) return "cache";
+            if (stampFilesOpen) return "stampfiles";
+            if (menuArtOpen) return "menuart";
             if (f1WorldOpen) return "fallout1world";
             if (chrCheckOpen) return "crittermoves";
             if (worldMapOpen) return encountersOpen ? "encounters" : "worldmap";
@@ -148,7 +150,7 @@ namespace OFFalloutEditor
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen
                 && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
             if (modExportOpen || modCheckOpen || modsOpen || projectsOpen || editorsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
-                || whatsNewOpen) GUI.enabled = false;
+                || whatsNewOpen || stampFilesOpen || menuArtOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();
             GUI.enabled = true;

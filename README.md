@@ -1,10 +1,10 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.7.5.1**
+**Version 0.7.5.3**
 
 ## About
 
-**Scripted Hex Editor for Laying out Terrain, Encounters and Rooms**: a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
+**S.H.E.L.T.E.R.** stands for **S**cripted **H**ex **E**ditor for **L**aying out **T**errain, **E**ncounters and **R**ooms. It is a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
 
 Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
 
@@ -12,21 +12,26 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.7.5.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.7.5.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.7.5.1
+## What's new in 0.7.5.3
 
 ### New features
 
 - **Basements and upper floors**: pick **Basement** or **Upper floor** and click a room of a house. The editor builds a room of the same size below or above it, on another level of the map, and puts in stairs or a ladder that lead both ways. The new floor looks like those of the game: basements have brick walls and lie in dark rock, upper floors lie in the black. It works with all 16 house styles, with your own tilesets and with the houses of the game.
 - **Mods that are started from their own folder**: a mod such as Mutants Rising has no `master.dat` of its own and uses the one of the game. You can now open its folder, with **Choose the folder...**, and use it as a source of a project.
+- **Every other mod without a `master.dat`**: a mod such as Nevada Mod Extended, or a download with only a `.dat`, a `mods` folder or loose files, opens too. The editor asks which game it is for and marks the one that fits the files of the mod best. The mod is then read over that game. Nothing is installed, the game stays as it is, and the editor remembers your answer.
 - **Loose files of a mod as a source**: a folder with only the art, maps or scripts of a mod can be a source of a project too. It goes above its game in the list.
+- **Ready-made stamps of M.U.C.K. and Gecko**: click **Stamp files...** in the **Editors...** menu and choose the folder of M.U.C.K. You see its 1,588 buildings, ruins, junkyards and graveyards as pictures, by game and kind, with a search. Click one, and it hangs on the mouse until you put it on your map. The editor compares each set with the open game, and lets you use only those that fit it.
+- **Main menu art for your mod**: click **Main menu art...** in the **Editors...** menu and choose a PNG or JPG. You see it as the main menu of the game, with the buttons on it, and move and zoom it until it fits. The editor gives it the colours of the game, paints the metal plates behind the buttons, and writes it for the game itself and for the Hi-Res Patch. One click brings the old menu back.
 
 ### Improvements
 
 - **Finding the game folder**: choose a folder inside a game, such as `mods` or `data`, and the editor finds the game it belongs to. Choose a folder above it, and the editor looks two levels down. When it finds more than one game, it tells you which ones.
 - **Source list**: it says for each folder if it is a game, a mod or loose files. The same folder cannot be added twice.
-- **Tutorial**: two new steps show how to give a house a basement and an upper floor.
+- **Tutorial**: new steps show how to give a house a basement and an upper floor, how to open a mod without its game, how to use ready-made stamps, and how to change the main menu of your mod.
+- **Where a picture comes from**: the strip under the map can be split by game and mod. Click **From: all** and choose the game itself or one mod, each with its number of pictures. A small name on a picture says which mod added it, so you see at once if your map will need that mod.
+- **New start screen**: S.H.E.L.T.E.R. opens with a picture of its own: an open vault, somebody with a dog, and a dead city at sunset.
 
 ### Fixes
 
@@ -36,7 +41,7 @@ Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.1 is version 0.7.5.1. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.3 is version 0.7.5.3. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
@@ -58,9 +63,10 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Game data and mods
 - **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes and what the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) are kept in a cache file, so the next start has them ready. (6.7)
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
+- **Opens mods without a `master.dat`**: a mod that is started from its own folder finds its game by itself. For any other mod you say once which game it is for, and the editor reads it over that game without installing anything. The game that fits its files best is marked. (7.5.3)
 - **Fix-Boy recipes...**: for games with the EcCo mod, whose Fix-Boy lets the player craft things. See all its recipes by category, with the picture of what each one makes. Choose the item, how many, the components and tools (also "this one or that one"), the skills, the time it takes and what unlocks it. Make new recipes or copy one, and let an NPC teach a recipe in a dialogue. The button shows only when your game has the Fix-Boy. (6.4)
 - **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
-- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. A source is a game, a mod that is started from its own folder, such as Mutants Rising (7.5.1), or the loose files of a mod (7.5.1). Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
+- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. A source is a game, a mod that is started from its own folder, such as Mutants Rising (7.5.3), or the loose files of a mod (7.5.3). Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
 
 ### Open, save and share
 - **Open any map**: search the list of all maps in the game, or open a `.MAP` or `.SAV` file from disk. A picture shows you each map before you open it.
@@ -99,7 +105,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Draw wall**: draw single walls in the same styles. They join at the corners. Inside a house, a wall parts it into two rooms.
 - **Add door and Add window**: click a wall to put in a door that opens, with its frame, or a whole window. Both always match the style of the wall.
 - **Join buildings**: draw a box over part of a house and the two become one, with one floor and roof. Draw it inside a house to make a room, or beside one to share the wall between them. (6.0)
-- **Add basement and Add upper floor**: click a room of a house and it gets another floor of the same size, on another level of the map, with stairs or a ladder that lead both ways. Basements lie in dark rock and upper floors in the black, as in the game. A house can have both, or two floors above each other, and several houses share a level. (7.5.1)
+- **Add basement and Add upper floor**: click a room of a house and it gets another floor of the same size, on another level of the map, with stairs or a ladder that lead both ways. Basements lie in dark rock and upper floors in the black, as in the game. A house can have both, or two floors above each other, and several houses share a level. (7.5.3)
 
 ### Streets and ruins
 - **Draw street**: drag a line and get a city street with curbs, 3, 5 or 7 squares wide, with or without a yellow line, new or half covered by sand. Streets join where they meet, also with the streets of the game's own maps, and the curbs turn round the corner.
@@ -127,12 +133,15 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
 - **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
 - **Pick from the map**: press **Q** over an object or a tile to place or paint another one like it, turned the same way. (7.5)
+- **See where a picture comes from**: split the strip of sprites under the map by the game itself and by each of your mods, and read on each picture which mod added it. A map made only with pieces of the game works without mods. (7.5.3)
 - **Recent and favourites**: the last 24 things you placed or painted, and those you marked with a star, in a tab of their own below the map. Each game folder has its own. (7.5)
 - **Menu of an object**: right click an object to edit it, open its contents, place another, copy its properties, duplicate, turn or delete it. (7.5)
 - **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. (7.5)
 - **Copy properties**: give one object the flags, light and script of another with two clicks. (7.5)
 - **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
 - **Stamps**: save the selection as a stamp, with its floor, roof, objects, items and scripts, and put it down on any map, also after a new start. Each stamp is a small `.map` file; remove one from the list with its ×. (6.7)
+- **Stamp files of M.U.C.K. and Gecko**: browse the ready-made buildings, ruins, junkyards and graveyards of these two editors as pictures, and put them on your map with their floor, roof and furniture. They are sorted by game and kind, and the editor shows which sets fit the open game. (7.5.3)
+- **Main menu art**: put your own PNG or JPG behind the main menu of Fallout 1, Fallout 2 or your mod. Zoom and move it in a preview with the buttons, choose a normal or a wide picture for the Hi-Res Patch, and take it out again whenever you like. (7.5.3)
 - **Contents window**: double-click a container or a critter on the map, and a window shows what it holds: a picture of each item, how many, the weight and the value. You can add, change and remove items there, and open a bag or box that lies inside. (6.7)
 - **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
 - **Items and scenery...**: change every value of any item or piece of scenery, such as its name, description, pictures, price, damage, armor and light, all with plain names. **Duplicate...** makes a new one from an existing one, with its own name and description. **Restore the original** brings the old values back. (6.0)
@@ -217,7 +226,7 @@ See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from 
 
 1. Open this Unity project in Unity 6.
 2. Open a scene (for example `SampleScene`) and press **Play**. The editor opens in the **Game** view by itself.
-3. If the game folder is not found, click **Choose the Fallout folder...** on the start screen and select the folder that contains `master.dat` and `critter.dat`, or the folder of a mod that is started from its own folder.
+3. If the game folder is not found, click **Choose the Fallout folder...** on the start screen and select the folder that contains `master.dat` and `critter.dat`, or the folder of a mod.
    For example: `D:\Games\Fallout 2` or `C:\Program Files (x86)\Steam\steamapps\common\Fallout`.
 
 When game data is loaded, the editor reads prototypes, names, tile names, scripts, dialogue files and maps directly from the archives and loose files. It reads Fallout 1 DAT1 archives (`master.dat`, `critter.dat`) and Fallout 2 DAT2 archives. For Fallout 2, mods are read in the same priority order as the game: `master_patches`, `critter_patches`, `mods\mods_order.txt` (folders and `.dat` files in one order), `[ExtraPatches]` `PatchFileXX` in `ddraw.ini`, `patchXXX.dat`, `sfall.dat`, `critter.dat`, `f2_res_patches`, `f2_res_dat` and `master.dat`. You do not need to unpack the archives. With the supplied Fallout 2 folder, 14 mods load (RPU, EcCo and more). With the Fallout 1 folder, 2684 prototypes, 960 scripts and 1621 tile names load.

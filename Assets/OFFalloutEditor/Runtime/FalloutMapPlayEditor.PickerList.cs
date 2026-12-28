@@ -79,7 +79,8 @@ namespace OFFalloutEditor
                 foreach (string f in files)
                 {
                     string ext = Path.GetExtension(f).ToUpperInvariant();
-                    bool show = pickerMode == PickerMode.OpenFile || pickerMode == PickerMode.SaveFile ? (pickerExt.Length == 0 || ext == pickerExt) : pickerMode == PickerMode.OpenMap ? (ext == ".MAP" || ext == ".SAV") : pickerMode == PickerMode.SaveDialogue ? (ext == ".MSG") : (ext == ".MAP" || ext == ".EDG" || pickerFile.Length == 0);
+                    bool wanted = pickerExt.Length == 0 || pickerExt.Split('|').Contains(ext);
+                    bool show = pickerMode == PickerMode.OpenFile || pickerMode == PickerMode.SaveFile ? wanted : pickerMode == PickerMode.OpenMap ? (ext == ".MAP" || ext == ".SAV") : pickerMode == PickerMode.SaveDialogue ? (ext == ".MSG") : (ext == ".MAP" || ext == ".EDG" || pickerFile.Length == 0);
                     if (!show) continue;
                     if (shown++ >= 250) break;
                     pickerEntryPaths.Add(f);

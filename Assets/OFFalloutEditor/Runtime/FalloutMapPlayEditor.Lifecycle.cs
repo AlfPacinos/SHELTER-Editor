@@ -24,6 +24,7 @@ namespace OFFalloutEditor
             if (newMapGame != FalloutGame.Fallout1 && newMapGame != FalloutGame.Fallout2) newMapGame = FalloutGame.Fallout2;
             compat = (CompatibilityOptions)PlayerPrefs.GetInt(PrefCompat, (int)(CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch));
             compat &= (CompatibilityOptions.Sfall | CompatibilityOptions.HiResPatch);
+            UseModGames();
             gameFolder = PlayerPrefs.GetString(PrefGameFolder, "");
             uiSize = Mathf.Clamp(PlayerPrefs.GetInt(PrefUiSize, UiSizeDefault), UiSizeMin, UiSizeMax);
             sidePanelWidth = PlayerPrefs.GetFloat(PrefSideWidth, 330f);
@@ -35,15 +36,8 @@ namespace OFFalloutEditor
             LoadIdleChoice();
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
             {
-                string[] guesses =
-                {
-                    "D:/Games/Fallout 2", "C:/GOG Games/Fallout 2",
-                    "C:/Program Files (x86)/GOG Galaxy/Games/Fallout 2",
-                    "C:/Program Files (x86)/Steam/steamapps/common/Fallout 2",
-                    "C:/Program Files (x86)/Steam/steamapps/common/Fallout"
-                };
                 gameFolder = "";
-                foreach (string guess in guesses)
+                foreach (string guess in UsualGameFolders)
                 {
                     if (GameFolder.Holds(guess))
                     {
@@ -69,6 +63,7 @@ namespace OFFalloutEditor
             EnsureBuildingStyles();
             AutosaveTick();
         }
+
 
         private static string RecoveryDir
         {

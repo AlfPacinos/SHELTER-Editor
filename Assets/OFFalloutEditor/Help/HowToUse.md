@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.7.5.1**.
+This is version **0.7.5.3**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -62,7 +62,10 @@ The editor needs the game's files to show the art and to know the objects.
 
 The editor remembers the folder. On the first start it also tries the usual places by itself. The first time, reading the prototypes takes a moment; after that the editor keeps them in a cache file and opens the same game folder faster. What it learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too. A change in the game folder or in a mod makes a new cache.
 - Mods in `mods\mods_order.txt` are loaded too, in the game's order.
-- Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection and the Megamod work too: choose the folder with their `master.dat`. It can also be a folder with that name, with the unpacked files in it. A mod that is started from its own folder and uses the `master.dat` of the game, such as Mutants Rising, works too: choose the folder of the mod. An add-on that has neither must first be installed into the game it belongs to.
+- Total conversions such as Fallout Nevada, Sonora or 1.5: Resurrection and the Megamod work too: choose the folder with their `master.dat`. It can also be a folder with that name, with the unpacked files in it. A mod that is started from its own folder and uses the `master.dat` of the game, such as Mutants Rising, works too: choose the folder of the mod.
+- **Every other mod without a `master.dat`** opens too, for example Nevada Mod Extended or a download that holds only a `.dat` or a `mods` folder. Choose its folder, and the editor asks **Which game is this mod for?** The game that knows most of the mod's maps, scripts and dialogues is marked **(fits best)**. Click it, or **Another folder...** to look for a different one.
+- The mod is then read over that game. Nothing is installed, the game is not changed, and what you save goes into the folder of the mod. The editor remembers the game. To pick another one, choose the mod's folder again.
+- **Test in Game** cannot start such a mod, because it lies outside its game. Install it first, then open the folder of the game.
 - You can also choose a folder inside a game, such as `mods` or `data`, or one above it: the editor finds the game. If there are several, it tells you their names.
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
@@ -275,7 +278,10 @@ The strip under the map shows the game's real sprites.
 - Click a category: **Walls**, **Scenery**, **Items**, **Critters**, **Floors**, **Roofs** or **Buildings**.
 - Type in **Find** to filter by name or number.
 - **<** and **>**, or the mouse wheel over the strip, show more. **2 rows** shows a bigger strip.
-- Hover a sprite to see its name.
+- Hover a sprite to see its name, and where it comes from.
+- **From: all** splits the strip by where the pictures come from: the game itself, or one of your mods, with their number. Click it and choose one. It is there when the open game has mods or changed files.
+- A small name in the corner of a picture says which mod added it. A map that uses such a piece needs that mod, so choose the game itself when your map shall work without mods.
+- A piece of the game that a mod only gave another picture still counts as one of the game. Its hover text says who changed it.
 
 ## Place an object {place}
 1. Click a sprite in the strip (or a prototype in the **Objects** tab). The editor switches to **Place object** and a see-through copy follows the mouse.
@@ -321,6 +327,7 @@ What you can do with it:
 - Click **Place** beside a stamp in the list: it follows the mouse, and a click puts it down, also after a new start and on any map of the same game format. **Esc** or a right click stops.
 - The **×** beside a stamp removes it from the list. Maps that use it do not change. A stamp is a small `.map` file in `Stamps` in the editor's data folder.
 - A stamp cannot be put down on a map of the other game format, or when the open game folder does not have its objects.
+- **Stamp files...** opens the ready-made stamps of M.U.C.K. and Gecko: see **Ready-made stamps of M.U.C.K. and Gecko**.
 
 **Good to know**
 - With walls, floor or roof in it, a selection moves by whole squares. Loose objects move by one hex: switch off **Floor** to move furniture that way.
@@ -492,6 +499,36 @@ The editor shows you the new floor. To go back, double click the stairs or the l
 - Several houses can have their basements on the same level. A map has three levels, so a house can have a basement and an upper floor, or two floors above each other.
 - Two houses that were joined into another shape than a box get the largest box that fits.
 - If the room is too full, clear some floor or click another room. Tents and ruins cannot get another floor. A gap in the walls has to be closed first, with a wall or a door.
+
+## Ready-made stamps of M.U.C.K. and Gecko {stampfiles}
+M.U.C.K. and Gecko are two other map editors. They come with ready-made buildings, ruins, junkyards and graveyards, cut from the maps of Fallout 1, Fallout 2 and total conversions. SHELTER reads these files, and stamps that you made there yourself.
+1. Click **Stamp files...** in the **Editors...** menu, or under **Stamps** when you use **Select area**.
+2. The first time, click **Choose stamps folder...** and pick the folder of M.U.C.K. or the folder `stamps` in it. The editor remembers it.
+3. On the left, click a game and then a kind, such as **Buildings/Tents**. **Find a stamp** looks for a part of the name.
+4. Click a picture. The stamp hangs on the mouse, and a click on the map puts it down. **Esc** or a right click stops.
+
+- The pictures show the rooms without their roof. The roof comes along when you put the stamp down.
+- **Grey games**: a stamp holds only the numbers of its pieces, and each game has other pieces under the same numbers. The editor compares the stamps with the maps they were cut from, and lets you use those that fit the open game. For the others, open that game first. In a large mod of the same game a few pieces can be others: the picture shows what you get.
+- Containers are empty, and there are no people. Stairs and ladders lead nowhere until you link them.
+- Junkyards, graveyards and ruins have no floor of their own, so your ground stays.
+- To keep one with your changes, select it with **Select area** and click **Save as stamp**.
+- The files are only read. They name the people who made the maps: keep that credit when you share a map with them.
+
+## The main menu of your mod {menuart}
+Puts your own picture behind the main menu of the game or mod.
+1. Click **Editors...** at the top, then **Main menu art...**. You see the menu the game has now.
+2. Click **Choose picture...** and pick a PNG or JPG. 1280 x 960 or more looks best.
+3. Drag **Zoom %**, **Left to right** and **Top to bottom** until the right part shows. Nothing important should lie under the buttons.
+4. Look at both views: **Normal** is the game itself, **Hi-Res Patch** is the larger picture that the patch uses.
+5. Click **Put it in the game...**, then **OK**.
+
+- **Two pictures**: with the Hi-Res Patch the game shows `hr_mainmenu.frm`, without it `mainmenu.frm`. The editor writes both into `art\intrface` of your game or mod folder.
+- **Plates behind the buttons**: the normal picture needs the metal plates painted in. The editor takes them from your own game. The patch adds its own, so the large picture has none.
+- **Mix the colours**: the game has only 228 steady colours. Mixing dots of two colours keeps a sky smooth. Turn it off for drawings with flat colours.
+- **Wide picture for the Hi-Res Patch** makes the large one 1280 x 720 instead of 1280 x 960.
+- **Take it out again...** brings the old menu back. It only touches pictures that this editor wrote.
+- If a mod with its own menu stands above your folder, the editor tells you that your picture is hidden.
+- In `f2_res.ini` the patch can be told to stretch the picture (`MAIN_MENU_SIZE`) or to use the normal one (`USE_HIRES_IMAGES=0`).
 
 ## Your own tilesets {tilesets}
 A tileset is your own choice of sprites for a drawing tool. Click **Editors...** at the top, then **Tilesets...**, then make a new one:
@@ -950,7 +987,7 @@ A total conversion uses more than one source folder. The editor reads assets fro
 
 1. Click **Start a new project...** on the start screen.
 2. Enter a project name and choose where to create it.
-3. Add one or more source folders. A source can be a game with its `master.dat`, a mod that is started from its own folder and uses the `master.dat` of the game (such as Mutants Rising), or a folder with the loose files of a mod. Loose files need the folder of their game below them in the list.
+3. Add one or more source folders. A source can be a game with its `master.dat`, a mod that is started from its own folder and uses the `master.dat` of the game (such as Mutants Rising), or a folder with the loose files of a mod. A mod without a `master.dat` needs the folder of its game below it in the list. When no game is in the list yet, the editor asks which one it is and adds it.
 4. Put the sources in priority order. Use **Up** and **Down**. The first source wins when two sources have the same sprite.
 5. Click **Create project**. The editor makes the project folder and opens it.
 6. Click **Open project...** to open an existing project. Recent projects are listed on the project screen.

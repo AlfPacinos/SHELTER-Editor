@@ -113,6 +113,7 @@ namespace OFFalloutEditor
         private string ResolvePath(string baseDir, string relative)
         {
             if (string.IsNullOrEmpty(relative)) return baseDir;
+            if (System.IO.Path.IsPathRooted(relative) && relative.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase)) return relative;
             string cleaned = relative.Replace('\\', '/').TrimStart('/');
             return System.IO.Path.GetFullPath(System.IO.Path.Combine(baseDir, cleaned.Replace('/', System.IO.Path.DirectorySeparatorChar)));
         }
@@ -259,6 +260,7 @@ namespace OFFalloutEditor
             patchDats = patchDats.Where(name => name.Length == 12 && name.StartsWith("patch", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase) && IsDigits(name.Substring(5, 3))).ToList();
             patchDats.Sort((a, b) => b.CompareTo(a));
             foreach (string name in patchDats) AddArchive(System.IO.Path.Combine(root, name), null, sourceFilter);
+            if (!GameFolder.Holds(root)) foreach (string path in GameFolder.Unlisted(root)) AddModEntry(root, path, false, System.IO.Path.GetFileName(path), sourceFilter);
 
             AddArchive(System.IO.Path.Combine(root, "sfall.dat"), null, sourceFilter);
             AddBase(root, cfg, "critter_dat", "critter.dat", primary, sourceFilter);

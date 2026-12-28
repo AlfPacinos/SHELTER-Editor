@@ -121,6 +121,7 @@ namespace OFFalloutEditor
                 protoPickKey = null;
                 blockerProtoSearched = false;
                 stripCacheKey = null;
+                stripOrigin = "";
                 canvas.Art = new GameArt(gameFs);
                 if (map != null) canvas.Art.Preload(map);
                 selectedProto = null;

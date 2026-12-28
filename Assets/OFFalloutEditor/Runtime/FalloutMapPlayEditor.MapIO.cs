@@ -167,9 +167,9 @@ namespace OFFalloutEditor
                 vfs.UseMod(PlayerPrefs.GetString(OpenModKey(vfs.GameRoot), ""));
                 var db = ProtoDatabase.Load(vfs);
                 if (db.LoadedFileCount == 0 && !vfs.HasArchives)
-                    throw new InvalidDataException("No Fallout game data was found. Choose the game folder that contains master.dat and critter.dat (Fallout 1 or Fallout 2), or the folder of a mod that is started from its own folder.");
+                    throw new InvalidDataException("No Fallout game data was found. Choose the game folder that contains master.dat and critter.dat (Fallout 1 or Fallout 2), or the folder of a mod.");
                 if (vfs.HasArchives && !vfs.HasMaster && db.MissingFileCount > 0)
-                    throw new InvalidDataException("This folder has no master.dat, and files the mod needs are missing. It is an add-on for another game (Nevada Mod Extended, for example, needs Fallout Nevada). Install it into that game first, then choose that game's folder.");
+                    throw new InvalidDataException("This is a mod without a master.dat, and the game chosen for it is gone or does not have the files it needs. Click Change folder... in Options, choose the mod again and click its game.");
                 if (gameFs != null) gameFs.Dispose();
                 if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }
                 gameFs = vfs;
@@ -185,6 +185,7 @@ namespace OFFalloutEditor
                 protoPickKey = null;
                 blockerProtoSearched = false;
                 stripCacheKey = null;
+                stripOrigin = "";
                 canvas.Art = new GameArt(gameFs);
                 if (map != null) canvas.Art.Preload(map);
                 // A prototype picked from the old game data may not exist in the new one.
@@ -197,10 +198,11 @@ namespace OFFalloutEditor
                 dialogueNames = gameFs.ListDialogueNames();
                 storageProtoIndex = -1;
                 transferTarget = null;
-                gameStatus = "Game data: " + protos.LoadedFileCount + " prototypes, " + protos.ScriptNames.Length + " scripts, " + protos.TileNames.Length + " tile names (" + gameFs.ArchiveSummary + ")." + (gameFs.ModNames.Count > 0 ? " Mods: " + gameFs.ModSummary + "." : "");
+                string under = gameFs.GameUnder == null ? "" : "The game below this mod is " + gameFs.GameUnder + ".";
+                gameStatus = "Game data: " + protos.LoadedFileCount + " prototypes, " + protos.ScriptNames.Length + " scripts, " + protos.TileNames.Length + " tile names (" + gameFs.ArchiveSummary + ")." + (gameFs.ModNames.Count > 0 ? " Mods: " + gameFs.ModSummary + "." : "") + (under.Length > 0 ? " " + under : "");
                 canvasDirty = true;
                 if (showResult)
-                    ShowMessage("Game data loaded", protos.LoadedFileCount + " prototypes were loaded from:\n" + gameFolder + "\n\n" + (gameFs.ModNames.Count > 0 ? "Mods loaded from mods\\" + ModOrder.FileName(gameFolder) + ": " + gameFs.ModSummary + "\n\n" : "") + (gameFs.HasCritters ? "" : "This folder has no critter.dat, so many people have no picture. The game needs that file too: copy it from Fallout 2.\n\n") + "You can now open maps from the game and place real objects.");
+                    ShowMessage("Game data loaded", protos.LoadedFileCount + " prototypes were loaded from:\n" + gameFolder + "\n\n" + (under.Length > 0 ? under + "\n\n" : "") + (gameFs.ModNames.Count > 0 ? (under.Length > 0 ? "Mods loaded: " : "Mods loaded from mods\\" + ModOrder.FileName(gameFolder) + ": ") + gameFs.ModSummary + "\n\n" : "") + (gameFs.HasCritters ? "" : "This folder has no critter.dat, so many people have no picture. The game needs that file too: copy it from Fallout 2.\n\n") + "You can now open maps from the game and place real objects.");
             }
             catch (Exception ex)
             {

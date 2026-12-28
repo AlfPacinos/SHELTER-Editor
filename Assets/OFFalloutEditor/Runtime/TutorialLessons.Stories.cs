@@ -167,7 +167,13 @@ namespace OFFalloutEditor
                         "If another screen is open, click *< Back* at its top left. Then click *Show me*.",
                         "On the left click *From sprite sheets...* for a PNG, or *From FRM files...*. Choose your file.",
                         "One picture sheet with the standing pose is enough. The rest is borrowed from a person of the game.",
-                        "Click *Save character* at the top, then *Add to the game...*.")),
+                        "Click *Save character* at the top, then *Add to the game...*."),
+                    new TutorialStep("Your own main menu", "The first thing a player sees of your mod. You need a PNG or JPG picture; without one, just look.", "menuart").Do(
+                        "Click *Show me*. You also find it in the *Editors...* menu under *Main menu art...*.",
+                        "Click *Choose picture...*, go to your picture and click it, then click *Open*.",
+                        "Drag *Zoom %*, *Left to right* and *Top to bottom* until nothing important lies under the buttons.",
+                        "Click *Hi-Res Patch* on the left to see the large picture too.",
+                        "Click *Put it in the game...* and *OK* if you want to keep it. *Take it out again...* brings the old menu back.")),
 
                 new TutorialLesson("mod", "Your own mod", "Keep your work apart from the game, check it and share it.", "mods",
                     Folder(),

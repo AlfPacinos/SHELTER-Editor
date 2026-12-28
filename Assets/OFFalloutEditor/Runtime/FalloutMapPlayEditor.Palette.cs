@@ -35,7 +35,8 @@ namespace OFFalloutEditor
 
         private List<PaletteEntry> RecentPictures(string search)
         {
-            return Palette.All.Where(p => EntryName(p) != null && (search.Length == 0 || EntryName(p).ToLowerInvariant().Contains(search))).ToList();
+            return Palette.All.Where(p => EntryName(p) != null && (search.Length == 0 || EntryName(p).ToLowerInvariant().Contains(search))
+                && FromHere(stripOrigin.Length == 0 ? "" : OriginOf(p))).ToList();
         }
 
         /// <summary>Null when the open game does not have it.</summary>
@@ -146,7 +147,7 @@ namespace OFFalloutEditor
             stripCategory = p.Kind == PaletteKind.Floor ? StripCategory.FloorTiles : p.Kind == PaletteKind.Roof ? StripCategory.RoofTiles
                 : type == ObjectType.Wall ? StripCategory.Walls : type == ObjectType.Item ? StripCategory.Items
                 : type == ObjectType.Critter ? StripCategory.Critters : StripCategory.Scenery;
-            stripSearch = "";
+            stripSearch = stripOrigin = "";
             RefreshStripList();
             int at = StripShowsTiles ? stripTiles.IndexOf(p.Id) : stripProtos.FindIndex(x => x.Pid == p.Id);
             if (at >= 0) stripPage = at / Mathf.Max(1, stripPerPage);

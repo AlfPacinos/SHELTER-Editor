@@ -46,6 +46,8 @@ namespace OFFalloutEditor
             if (modCheckOpen) { DrawModCheck(); return; }
             if (findOpen) { DrawFindText(); return; }
             if (cacheOpen) { DrawCache(); return; }
+            if (stampFilesOpen) { DrawStampFiles(); return; }
+            if (menuArtOpen) { DrawMenuArt(); return; }
             if (optionsOpen) { DrawOptions(); return; }
             if (whatsNewOpen) { DrawWhatsNew(); return; }
             if (f1WorldOpen) { DrawF1World(); return; }
@@ -142,13 +144,12 @@ namespace OFFalloutEditor
 
         private void OpenFolderDialog()
         {
-            StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
+            StartPicker(PickerMode.GameFolder, "Choose your Fallout folder, or the folder of a mod", gameFolder, "", folder =>
             {
-                LeaveGameData(() =>
+                LeaveGameData(() => OpenGameFolder(folder, () =>
                 {
-                    TryLoadGameFolder(folder, true);
                     if (recoveryFailed && !dirty && moduleEdit == null) RecoverUnsavedMap(RecoveryDir);
-                });
+                }));
             });
         }
 
@@ -157,11 +158,10 @@ namespace OFFalloutEditor
             // The map on screen stays open in its tab, so nothing is thrown away here.
             if (gameFs == null)
             {
-                StartPicker(PickerMode.GameFolder, "Choose Fallout game folder (contains master.dat)", gameFolder, "", folder =>
+                StartPicker(PickerMode.GameFolder, "Choose your Fallout folder, or the folder of a mod", gameFolder, "", folder => OpenGameFolder(folder, () =>
                 {
-                    TryLoadGameFolder(folder, true);
                     if (gameFs != null) { gameMapNames = gameFs.ListMapNames(); gameMapSearch = ""; pendingShowGameMapPicker = true; hasPendingShowGameMapPicker = true; }
-                });
+                }));
                 return;
             }
             gameMapNames = gameFs.ListMapNames();

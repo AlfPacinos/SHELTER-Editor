@@ -31,6 +31,7 @@ namespace OFFalloutEditor
             sourceKinds.Remove(root);
             if (sources.Any(s => GameFileSystem.SameFolder(s, root))) { ShowMessage("Already in the list", root + " is one of the sources."); return; }
             sources.Add(root);
+            if (!sources.Any(GameFolder.Holds) && AskModGame(root, (mod, game) => { if (!sources.Contains(game)) sources.Add(game); })) return;
             if (!GameFileSystem.SameFolder(root, folder)) ShowMessage("Source added", "The game of the folder you chose lies here, so this one was added:\n\n" + root);
             else if (!GameFolder.Holds(root) && !sources.Any(GameFolder.Holds))
                 ShowMessage("Source added", "This folder holds the loose files of a mod, without a game. Add the folder of its game as well, below it in the list.");

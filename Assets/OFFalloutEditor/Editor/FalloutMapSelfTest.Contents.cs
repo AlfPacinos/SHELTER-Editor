@@ -17,6 +17,10 @@ namespace OFFalloutEditor
                 ProtoDatabase db = ProtoDatabase.Load(fs);
                 TestProtoCache(fs, db);
                 TestContents(db, new GameArt(fs));
+                TestStampFiles(fs, db, new GameArt(fs));
+                TestOrigins();
+                TestMenuArt(fs, db, new GameArt(fs));
+                TestStripOrigin(fs, db, new GameArt(fs));
                 TestTabRecovery(db, new GameArt(fs));
                 TestTabMouse(db, new GameArt(fs));
                 TestManyTabs(db, new GameArt(fs));

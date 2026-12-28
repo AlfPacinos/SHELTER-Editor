@@ -51,6 +51,7 @@ namespace OFFalloutEditor
             if (unsaved.Length == 0) CloseCharacters();
             stripCategory = StripCategory.Critters;
             stripSearch = proto.Name;
+            stripOrigin = "";
             stripPage = 0;
             selectedProto = proto;
             tool = ToolMode.Object;

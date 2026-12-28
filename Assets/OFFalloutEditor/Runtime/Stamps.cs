@@ -78,9 +78,21 @@ namespace OFFalloutEditor
         /// <summary>Reads a stamp as a copy that can be put down: new numbers and its own scripts when it lands.</summary>
         public static GroupClip Load(string name, ProtoDatabase db, GameArt art, string[] tileNames, Func<SandBlock> sand, string gameFolder)
         {
-            FalloutMap stamp = FalloutMapIO.ReadBytes(File.ReadAllBytes(PathOf(SafeName(name))), db == null ? (Func<int, int?>)null : db.SubtypeOf);
+            Func<int, int?> kinds = db == null ? (Func<int, int?>)null : db.SubtypeOf;
+            FalloutMap stamp = FalloutMapIO.ReadBytes(File.ReadAllBytes(PathOf(SafeName(name))), kinds);
+            return ClipOf(stamp, db, art, tileNames, sand, gameFolder, false);
+        }
+
+        /// <summary>Everything on a small map as a copy that can be put down. All its floor goes along when asked, also plain ground beside walls.</summary>
+        public static GroupClip ClipOf(FalloutMap stamp, ProtoDatabase db, GameArt art, string[] tileNames, Func<SandBlock> sand,
+            string gameFolder, bool allFloor)
+        {
             var squares = new HashSet<int>();
-            for (int s = 0; s < MapConstants.SquareCount; s++) if (!GroundFill.IsEmpty(stamp.Tiles[0][s])) squares.Add(s);
+            for (int s = 0; s < MapConstants.SquareCount; s++)
+            {
+                uint tile = stamp.Tiles[0][s];
+                if (!GroundFill.IsEmpty(tile) || allFloor && !GroundFill.IsEmpty(tile >> 16)) squares.Add(s);
+            }
             foreach (MapObject o in stamp.Objects[0])
             {
                 if (o.Tile < 0 || o.Tile >= MapConstants.HexCount) continue;
@@ -90,7 +102,9 @@ namespace OFFalloutEditor
             MapGroup group = MapGroup.Pick(stamp, 0, squares, db, art);
             // Tile names are only needed up to the highest tile number; a short list is left out.
             string[] names = tileNames != null && tileNames.Length >= MapConstants.ArtLimit ? tileNames : null;
-            GroupLift lift = GroupLift.Take(stamp, group, GroupOptions.All, names, sand);
+            GroupOptions options = GroupOptions.All;
+            options.TakeGround = allFloor;
+            GroupLift lift = GroupLift.Take(stamp, group, options, names, sand);
             return GroupClip.Of(stamp, group, lift, gameFolder);
         }
     }

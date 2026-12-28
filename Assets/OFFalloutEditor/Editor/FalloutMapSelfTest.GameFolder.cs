@@ -35,13 +35,14 @@ namespace OFFalloutEditor
                 Check(two && GameFolder.IsModOfAnother(mod), "Game folder: two games below are named, and a mod with plain settings finds the game above it");
                 Check(GameFileSystem.SameFolder(GameFileSystem.FindGameRootOf(Path.Combine(files, "maps", "new.map")), mod),
                     "Game folder: a map of such a mod is opened with the mod");
-                Check(GameFolder.Meant(Path.Combine(temp, "empty"), true, out string why) == null && why.Contains("No game was found"),
+                Check(GameFolder.Meant(Path.Combine(temp, "empty"), true, out string why) == null && why.Contains("No game and no mod"),
                     "Game folder: an empty folder is refused with a reason");
                 using (GameFileSystem fs = GameFileSystem.OpenProject(Path.Combine(temp, "project"), new[] { files, game }))
                     Check(fs.HasMaster && fs.FileExists("maps/new.map") && fs.FileExists("maps/old.map"), "Project: loose files of a mod go over the game below them");
                 TestAddSource(mod, files);
             }
             finally { try { Directory.Delete(temp, true); } catch (IOException) { } }
+            TestModsWithoutGame();
         }
 
         private static void TestAddSource(string mod, string files)

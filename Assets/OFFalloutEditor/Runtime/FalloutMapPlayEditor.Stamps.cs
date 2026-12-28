@@ -19,6 +19,7 @@ namespace OFFalloutEditor
             GUI.enabled = map != null && Group != null;
             if (GUILayout.Button(Tip("Save as stamp", "Stamp:Save"))) { SaveStamp(); GUIUtility.ExitGUI(); }
             GUI.enabled = true;
+            if (GUILayout.Button(Tip("Stamp files..."))) { OpenStampFiles(); GUIUtility.ExitGUI(); }
             List<string> names = Stamps.Names();
             if (names.Count == 0) { Mini("No stamps yet."); return; }
             stampScroll = GUILayout.BeginScrollView(stampScroll, GUILayout.Height(96));

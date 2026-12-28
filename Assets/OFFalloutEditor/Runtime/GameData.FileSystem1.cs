@@ -12,6 +12,8 @@ namespace OFFalloutEditor
     public sealed partial class GameFileSystem : IDisposable
     {
         public string GameRoot { get; private set; }
+        /// <summary>The game that is read below a mod which lies outside of it; null for a game or an installed mod.</summary>
+        public string GameUnder { get; private set; }
         public string DataFolder { get { return System.IO.Path.Combine(GameRoot, "data"); } }
         public bool IsFallout1 { get; private set; }
         public readonly List<string> MissingSources = new List<string>();
@@ -100,13 +102,16 @@ namespace OFFalloutEditor
             }
             var vfs = new GameFileSystem();
             vfs.GameRoot = root;
-            vfs.AddGameInstall(root, true);
+            vfs.GameUnder = GameFolder.GameUnder(root);
+            vfs.AddGameInstall(root, vfs.GameUnder == null);
+            if (vfs.GameUnder != null) vfs.AddGameInstall(vfs.GameUnder, true);
 
             string summary = vfs.baseArchiveNames.Count == 0 ? "no DAT archives" : string.Join(", ", vfs.baseArchiveNames.ToArray());
             if (vfs.ModNames.Count > 0) summary += " + " + vfs.ModNames.Count + " mod(s) from " + ModOrder.FileName(root);
             vfs.ArchiveSummary = summary;
             return vfs;
         }
+
 
         private bool ProjectOnly(string relativePath) { return projectMode && IsQuestOrDialogue(relativePath); }
 

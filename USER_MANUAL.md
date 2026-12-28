@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.7.5.1**.
+This is the manual of version **0.7.5.3**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -39,7 +39,7 @@ The editor has a toolbar at the top, a side panel on the left and the map canvas
 The editor reads prototypes, tile names, script names, dialogue files and maps from the game folder. You do not need to unpack the archives. The first read of a game folder is kept in a cache file (`Cache` in the editor's data folder), so the next start reads the prototypes in one go. What the editor learns from the game maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) is kept there too, so those tools are ready after the first read. A change in the game folder or in a mod makes a new cache file.
 
 1. Open **Options...** and click **Choose the folder...** (or **Change folder...**).
-2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`). A mod that is started from its own folder and uses the `master.dat` of the game, such as Mutants Rising, is opened by choosing its folder. A folder inside a game, such as `mods`, leads to that game.
+2. Select the folder that holds `master.dat` and `critter.dat` (for example `D:\Games\Fallout 2`). A mod that is started from its own folder and uses the `master.dat` of the game, such as Mutants Rising, is opened by choosing its folder. A folder inside a game, such as `mods`, leads to that game. For any other mod without a `master.dat` the editor asks **Which game is this mod for?**, with the best match marked **(fits best)**. The mod is read over that game: nothing is installed, saves go into the folder of the mod, and the answer is remembered. Choose the folder of the mod again to change it. **Test in Game** needs the mod installed in its game.
 3. The status line shows how many prototypes, scripts and tile names were loaded.
 
 The editor reads loose files in `data\...` and the game archives: Fallout 1 DAT1 archives and Fallout 2 DAT2 archives. You do not need to unpack them. The status line shows the archives that were opened.
@@ -680,6 +680,7 @@ The Play mode editor has a **sprite strip** under the map. It shows the real gam
 - Click a wall, scenery, item or critter sprite: the editor switches to **Place object**. A see-through copy of the sprite follows the mouse on the map. Click a hex to place it.
 - Click a floor or roof sprite: it becomes the paint brush, and the editor switches to **Paint floor** or **Paint roof**.
 - Press **R**, or click **Rotate (R)**, to turn the object before you place it (directions 0 to 5). R does nothing while you type in a text field.
+- **From: all** splits the strip by where the pictures come from: the game itself, or one of the loaded mods, each with its number. A small name in the corner of a picture says which mod added it, and the hover text also says which mod changed a picture of the game. A map that uses a piece of a mod needs that mod. The button is there when more than one place has pictures.
 - Click **2 rows** to show two rows of sprites (the button then says **1 row**). The choice is remembered.
 
 **Wall blockers**. In the original maps each wall object stands on one hex. When a wall sprite is wider than one hex, the other hexes under it are blocked with invisible **Blocking Hex** scenery objects. With **Wall blockers** on (the default), the editor does this for you: when you place a wall, it adds a Blocking Hex on each other hex under the bottom of the sprite that is not blocked yet. Orange hex outlines show these hexes before you click.
@@ -773,6 +774,10 @@ Roofs, walls, objects and critters are never changed. All 10,000 squares get a f
 **Select area** in the **Build** tab moves and copies a part of a map, for example a house. Every action is one **Undo** step, and Undo brings the selection back too.
 
 **Stamps** (same panel) save the selection as a stamp: a small `.map` file with its floor, roof, objects, the items in them and their scripts. Type a **Stamp name**, click **Save as stamp**, then click **Place** beside a stamp to put it down on any map, also after a new start. **Esc** or a right click stops a stamp that follows the mouse. The **×** beside a stamp removes it from the list. A stamp cannot go on a map of the other game format, or where the open game folder lacks its objects.
+
+**Stamp files...** (under **Stamps** and in the **Editors...** menu) shows the ready-made stamps of the editors M.U.C.K. and Gecko as pictures. Click **Choose stamps folder...** once and pick the folder of M.U.C.K., or its folder `stamps`. Choose a game and a kind on the left, click a picture, and click the map to put it down. A stamp holds the numbers of its pieces and no pictures, so the editor compares each set with the maps it was cut from: sets of another game are grey until you open that game. Containers are empty, there are no people, and stairs have to be linked. The files are only read.
+
+**Main menu art...** (in the **Editors...** menu) puts your own picture behind the main menu of the game or mod. Click **Choose picture...** and pick a PNG or JPG; 1280 x 960 or more looks best. **Zoom %**, **Left to right** and **Top to bottom** choose the part that shows. **Normal** shows the menu of the game itself (640 x 480, with the metal plates painted in), **Hi-Res Patch** the larger picture of the patch. **Put it in the game...** writes `art\intrface\mainmenu.frm` and `hr_mainmenu.frm` into the folder of your game or mod and keeps an old picture there as `.bak`. **Take it out again...** brings the old menu back; it only touches pictures that the editor wrote. If a mod above your folder has its own menu, the editor tells you.
 
 - **Select**: drag a box. It covers whole floor squares. **Shift + drag** adds, **Ctrl + drag** takes away. Yellow marks the edge, blue what is in it. A click beside it, **Esc** or **Deselect** lets go.
 - **Objects**, **Floor**, **Roof** choose what goes along. Blockers always go with their objects, also when they lie just outside the box. A blocker that only an object outside needs stays there. Script areas, which the map does not show, go along with **Objects**.

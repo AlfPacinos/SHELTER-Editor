@@ -17,7 +17,8 @@ namespace OFFalloutEditor
                 "Click *Change folder...* (or *Choose the folder...*). A list of folders opens.",
                 "Click a folder to go into it. *Up* goes one folder back. Or type the path at the top and click *Go*.",
                 "Go on until you are in the folder that holds master.dat. With Steam it is often steamapps, common, Fallout 2.",
-                "Click *Use this folder*. Loading takes a few seconds.");
+                "Click *Use this folder*. Loading takes a few seconds.",
+                "A mod without a master.dat works too. Choose its folder, and the editor asks which game it is for.");
         }
 
         private static TutorialStep Practice()
@@ -116,7 +117,8 @@ namespace OFFalloutEditor
                     new TutorialStep("Place something", "Everything you can place has a picture below the map.", "scenery", "objects", StepRule.Up).Do(
                         "Click *Show me*. Below the map *Scenery* is chosen. *Walls*, *Items* and *Critters* stand beside it.",
                         "Click a picture. To look for something, type a part of its name at *Find*, for example barrel.",
-                        "Press R if you want to turn it. Then click the map where it goes."),
+                        "Press R if you want to turn it. Then click the map where it goes.",
+                        "With mods loaded, a small name on a picture says which mod added it. *From: all* shows one mod, or only the game."),
                     new TutorialStep("Look inside a locker", "Containers and people can carry items.", "select", "contents", StepRule.Up).Do(
                         "Click *Show me*. It picks the tool *Select*.",
                         "Double-click a locker, a chest or a person on the map. A window with its contents opens."),
@@ -140,6 +142,12 @@ namespace OFFalloutEditor
                         "Click *Show me*, then drag a box round anything. The list of stamps is in the *Build* tab, under *Stamps*.",
                         "Click the button that begins with *Place* and has the name of your stamp.",
                         "Click free ground on the map to put it down."),
+                    new TutorialStep("Ready-made stamps of other editors", "M.U.C.K. and Gecko come with hundreds of houses and ruins. No such program? Read this and click Next.", "stampfiles").Do(
+                        "Click *Show me*. You also find it at *Stamp files...* under *Stamps* and in the *Editors...* menu.",
+                        "The first time, click *Choose stamps folder...*, go to the folder of M.U.C.K. and click *Use this folder*.",
+                        "On the left is a button for each game. Grey ones were made for another game than the one you have open.",
+                        "Click a picture to take the stamp on the mouse.",
+                        "Click free ground on the map to put it down. One Undo takes it away."),
                     new TutorialStep("Two maps at once", "Every open map has a tab, and nothing is lost when you change.", "opengame", "tabbed", StepRule.Up).Do(
                         "Click *Show me*. Choose another map in the list on the left and click it twice.",
                         "Above the map, in the line that begins with *Maps:*, there are two tabs now.",

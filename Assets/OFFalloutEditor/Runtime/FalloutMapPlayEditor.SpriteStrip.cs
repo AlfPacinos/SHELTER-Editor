@@ -37,7 +37,7 @@ namespace OFFalloutEditor
         private void DrawSpriteStrip()
         {
             // Narrow screens put the tools on a second header line, so nothing runs off the right edge.
-            float headerWidth = StripCategoryNames.Length * 73f + 610f;
+            float headerWidth = StripCategoryNames.Length * 73f + 610f + StripFromWidth;
             bool twoLines = UiWidth - Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) < headerWidth;
             GUILayout.BeginVertical(panelStyle, GUILayout.Height(StripHeight + (twoLines ? 26f : 0f)));
             GUILayout.BeginHorizontal(GUILayout.Height(26));
@@ -48,6 +48,7 @@ namespace OFFalloutEditor
             GUILayout.Label("Find", miniStyle, GUILayout.Width(31));
             string search = GUILayout.TextField(stripSearch ?? "", GUILayout.MinWidth(60), GUILayout.MaxWidth(130));
             if (search != stripSearch) { stripSearch = search; stripPage = 0; }
+            DrawOriginButton();
             GUILayout.Space(6);
             if (GUILayout.Button(Tip("Rotate (R): " + placeRotation, "Rotate (R)"), GUILayout.Width(110))) RotatePlacement();
             autoWallBlockers = GUILayout.Toggle(autoWallBlockers, Tip("Wall blockers"), GUILayout.Width(110));
@@ -65,7 +66,8 @@ namespace OFFalloutEditor
 
         private void RefreshStripList()
         {
-            string key = stripCategory + "|" + stripSearch + "|" + (protos == null ? 0 : protos.Catalog.Count) + "|" + (StripShowsRecent ? Palette.Changes : 0);
+            int things = protos == null ? 0 : protos.Catalog.Count, changes = StripShowsRecent ? Palette.Changes : 0;
+            string key = string.Join("|", stripCategory, stripSearch, stripOrigin, things, changes);
             if (key == stripCacheKey) return;
             stripCacheKey = key;
             stripProtos = new List<ProtoInfo>();
@@ -80,7 +82,7 @@ namespace OFFalloutEditor
                 {
                     string name = protos.TileNames[i] ?? "";
                     if (name.Length == 0 || name.StartsWith("reserve", System.StringComparison.OrdinalIgnoreCase)) continue;
-                    if (s.Length == 0 || name.ToLowerInvariant().Contains(s) || i.ToString() == s) stripTiles.Add(i);
+                    if (s.Length == 0 || name.ToLowerInvariant().Contains(s) || i.ToString() == s) { if (FromHere(OriginOfTile(i))) stripTiles.Add(i); }
                 }
                 return;
             }
@@ -90,7 +92,7 @@ namespace OFFalloutEditor
             {
                 if (PidUtil.TypeOf(p.Pid) != type) continue;
                 if (s.Length > 0 && !(p.Name + " " + p.SubtypeName + " " + ((uint)p.Pid).ToString("X8")).ToLowerInvariant().Contains(s)) continue;
-                stripProtos.Add(p);
+                if (FromHere(stripOrigin.Length == 0 ? "" : OriginOf(p))) stripProtos.Add(p);
             }
         }
 
@@ -112,7 +114,8 @@ namespace OFFalloutEditor
             }
             if (protos == null) { GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), "Load the game folder to see sprites.", miniStyle); return; }
             if (StripShowsStyles && buildingStyles == null) { stylesRequested = true; GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), "Reading house styles from the game's maps (one time, a few seconds)...", miniStyle); return; }
-            if (StripCount == 0) { GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), StripShowsRecent && stripSearch.Length == 0 ? "Nothing yet. What you place or paint comes here, and what you mark with a star stays." : "No sprites match.", miniStyle); return; }
+            if (StripCount == 0) { GUI.Label(new Rect(area.x + 36f, area.y + 30f, area.width - 72f, 22f), StripShowsRecent && stripSearch.Length + stripOrigin.Length == 0
+                ? "Nothing yet. What you place or paint comes here, and what you mark with a star stays." : stripOrigin.Length > 0 ? "Nothing here from " + stripOrigin + ". Click From to choose another place." : "No sprites match.", miniStyle); return; }
             if (e.type == EventType.Repaint) stripHoverLabel = (stripPage + 1) + "/" + pages + " (" + StripCount + ")";
             for (int slot = 0; slot < perPage; slot++)
             {
@@ -150,7 +153,8 @@ namespace OFFalloutEditor
                 }
                 else GUI.Label(pic, "(no art)", miniStyle);
                 GUI.Label(new Rect(cell.x + 3, cell.yMax - 22, cell.width - 6, 20), label, miniStyle);
-                if (cell.Contains(e.mousePosition)) stripHoverLabel = label;
+                if (hovered) stripHoverLabel = label;
+                if (!StripShowsStyles) DrawOriginTag(cell, EntryAt(index), hovered);
             }
             if (!StripShowsStyles && DrawStar(cell, EntryAt(index), e)) return;
             if (e.type == EventType.MouseDown && e.button == 0 && cell.Contains(e.mousePosition))

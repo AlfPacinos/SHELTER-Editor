@@ -53,8 +53,8 @@ namespace OFFalloutEditor
             Wrap("Turn this off to go straight to the editor. Open the start screen again with the Start screen button.");
             GUILayout.Space(8);
             Section("Game folder");
-            GUILayout.Label(gameFs == null ? "None yet. Choose the folder that holds master.dat to see the game's art and maps."
-                : gameFolder + "\n" + (protos == null ? 0 : protos.LoadedFileCount) + " prototypes, " + gameFs.ModNames.Count + " mods", miniWrap);
+            GUILayout.Label(gameFs == null ? "None yet. Choose the folder that holds master.dat, or the folder of a mod, to see its art and maps."
+                : gameFolder + (gameFs.GameUnder == null ? "" : "\nover " + gameFs.GameUnder) + "\n" + (protos == null ? 0 : protos.LoadedFileCount) + " prototypes, " + gameFs.ModNames.Count + " mods", miniWrap);
             if (GUILayout.Button(Tip(gameFs == null ? "Choose the folder..." : "Change folder...", "Game Folder..."), gameFs == null ? accentStyleButton : GUI.skin.button)) OpenFolderDialog();
             Wrap("The Fallout folder the editor reads maps, art and prototypes from.");
             GUILayout.Space(8);

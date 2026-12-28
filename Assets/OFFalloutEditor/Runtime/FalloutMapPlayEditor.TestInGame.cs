@@ -29,7 +29,7 @@ namespace OFFalloutEditor
             string engine = ChosenExe(gameFolder);
             if (engine == null)
             {
-                if (ExesIn(gameFolder).Length == 0) ShowMessage("No game program", "There is no .exe file in:\n" + gameFolder);
+                if (ExesIn(gameFolder).Length == 0) ShowMessage("No game program", NoProgramText());
                 else AskForExe();
                 return;
             }

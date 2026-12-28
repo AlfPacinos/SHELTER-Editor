@@ -33,6 +33,7 @@ namespace OFFalloutEditor
         public List<string> MusicFolders()
         {
             List<string> all = MapMusic.Folders(GameRoot);
+            if (GameUnder != null) all.AddRange(MapMusic.Folders(GameUnder));
             foreach (var game in sourceGames.Where(g => CategoryAllowed(g.Filter, "sound/music/x.acm"))) all.AddRange(MapMusic.Folders(game.Root));
             return all;
         }

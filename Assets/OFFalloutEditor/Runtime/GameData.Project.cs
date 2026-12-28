@@ -7,6 +7,14 @@ namespace OFFalloutEditor
 {
     public sealed partial class GameFileSystem
     {
+        /// <summary>The files of a mod without those of its game.</summary>
+        public static GameFileSystem OnlyMod(string root)
+        {
+            var vfs = new GameFileSystem { GameRoot = root };
+            vfs.AddGameInstall(root, false);
+            return vfs;
+        }
+
         public static GameFileSystem OpenProject(string projectFolder, IEnumerable<string> sources, IEnumerable<string> disabledSources = null, IDictionary<string, string> filters = null)
         {
             if (string.IsNullOrEmpty(projectFolder)) throw new DirectoryNotFoundException("The project folder is empty.");

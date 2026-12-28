@@ -9,7 +9,7 @@ namespace OFFalloutEditor
     /// What a folder is: a game with its own master.dat, a mod that runs from a folder of its own and takes master.dat from the game
     /// (Mutants Rising names it in fallout2.cfg), or only the loose files of a mod.
     /// </summary>
-    public static class GameFolder
+    public static partial class GameFolder
     {
         private static readonly string[] Parts = { "art", "maps", "proto", "scripts", "text", "sound" };
 
@@ -56,7 +56,6 @@ namespace OFFalloutEditor
         /// <summary>True when the folder holds loose files the way the game reads them, such as a mod in the mods folder.</summary>
         public static bool HasFiles(string folder) { return Directory.Exists(folder) && Parts.Any(p => Directory.Exists(Path.Combine(folder, p))); }
 
-        private static bool HasArchive(string folder) { return Directory.EnumerateFiles(folder, "*.dat").Any(); }
 
         /// <summary>The game a folder lies in: the one right above it, or further up out of its data or mods folder. Null when there is none.</summary>
         public static string Above(string folder)
@@ -99,15 +98,19 @@ namespace OFFalloutEditor
             if (Path.GetPathRoot(full) != full) full = full.TrimEnd('\\', '/');
             if (Holds(full)) return full;
             bool part = new[] { "data", "mods" }.Contains(Path.GetFileName(full).ToLowerInvariant());
-            if (filesToo && HasFiles(full) && !(part && Above(full) != null)) return full;
-            string above = Above(full);
+            string above = Above(full), outer = Path.GetDirectoryName(full);
+            if (part && above != null) return above;
+            if (part && IsMod(outer)) return outer;
+            if (filesToo && HasFiles(full)) return full;
             if (above != null) return above;
-            if (HasFiles(full) || HasArchive(full)) return full;
+            if (IsMod(full)) return full;
             List<string> below = Below(full);
+            bool games = below.Count > 0;
+            if (!games) below = ModsBelow(full);
             if (below.Count == 1) return below[0];
             problem = below.Count == 0
-                ? "No game was found in this folder:\n" + full + "\n\nChoose the folder that holds master.dat, or the folder of a mod that is started from there. Such a mod says in fallout2.cfg, at master_dat, where the game lies."
-                : "There is more than one game in this folder. Choose one of them:\n\n" + string.Join("\n", below.Take(8));
+                ? "No game and no mod was found in this folder:\n" + full + "\n\nChoose the folder that holds master.dat, or the folder with the files of a mod."
+                : "There is more than one " + (games ? "game" : "mod") + " in this folder. Choose one of them:\n\n" + string.Join("\n", below.Take(8));
             return null;
         }
 
