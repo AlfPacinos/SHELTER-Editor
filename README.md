@@ -43,22 +43,28 @@ Everything the editor does is in the full list under **Features** below.
 
 A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
-### The program
-- **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
-- **Start screen**: go on with a recent map, each with a small picture, make or open a map, start or open a project, choose the game folder, or take the tutorial. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 19 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
-- **Light in the tutorial**: every step lights up the next thing to click, type in or drag on, with a sign beside it, and tells you when to scroll. (7.5)
-- **UI size**: slider and -/+ buttons make all text, buttons and panels from 100% to 160% bigger. The map itself stays sharp. (5.1)
-- **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
-- **Editors...**: one menu for the big tools: world map, encounter planner, cave planner, items and scenery, characters, tilesets and Fix-Boy recipes. (7.5)
-- **Foldable panels**: click the title of a part of the side panel to fold it away. The editor remembers it. (7.5)
-- **Status line**: the tool, the elevation, the zoom and if the map is saved, at the bottom of the window. (7.5)
-- **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (7.0)
-- **Options...**: the size of the text, the start screen, the game folder and a list of all keys, on one screen. (7.0)
-- **What's new...**: read inside the editor what each published version brought. It is loaded from GitHub only when you open it. (7.0)
-- **Recover unsaved work**: a copy that could not be opened after a crash waits on the start screen, and opens beside your other maps. (7.0)
-- **Report a problem...**: save a small text file with the version, the open maps, the mods, the screen and the last errors, for when something goes wrong. The folders of your computer are left out. (7.0)
-- **Open cache...** (under Options): see the files the editor keeps to start faster, how large they are, and clear them. Maps and mods do not change. (7.0)
+### What it does
+
+- **Opens every map** of Fallout 1, Fallout 2 and their mods, drawn with the real art of the game.
+- **Paints the ground**: floors, roofs, roads and whole deserts, with edges that blend like in the game.
+- **Builds houses** in the styles of the game: drag a box, and walls, floor, roof, doors and windows are there.
+- **Adds basements and upper floors** to a house, with the stairs or ladder that lead there and back.
+- **Draws streets with curbs and prints ruins** taken from the city maps of the game.
+- **Makes caves**: paint the floor, and rock, cliffs and boulders form around it. A planner makes a whole cave for you.
+- **Plans random encounters**: a finished encounter map with ground, buildings, forest and enemies.
+- **Places people, items and scenery** from pictures under the map, and fills chests, lockers and pockets.
+- **Makes new characters, items and scenery**, with their own looks, values and texts.
+- **Gives people a daily plan**, a fight style, a shop, or a place at the side of the player as a companion.
+- **Writes dialogues** as boxes and lines, with moods, memory, skill checks and trade, and lets you play them before they go into the game.
+- **Plans quests** and connects them with the dialogues, so the Pip-Boy shows them.
+- **Edits the world map**: towns, entrances, and who you meet on the way.
+- **Links maps** with exits, doors, stairs and ladders: click where a way leads to.
+- **Takes your own art**: new walls, doors, tiles, tilesets, and the picture of the main menu.
+- **Checks your map** for mistakes that would break it in the game, and repairs many of them.
+- **Tests the map in the game** with one click.
+- **Works with mods**: read them in the right order, start a new one, and export yours ready to share.
+- **Starts total conversions**: a project of its own, built on one or more games and mods.
+- **Teaches you**: a tutorial that lights up where to click, a tooltip on everything, and help under **F1**.
 
 ### Game data and mods
 - **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes and what the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) are kept in a cache file, so the next start has them ready. (6.7)
@@ -219,6 +225,23 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 ### Not ready yet
 - A map generator for towns and villages. For random encounters there is the **Encounter planner**.
+
+### The program
+- **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
+- **Start screen**: go on with a recent map, each with a small picture, make or open a map, start or open a project, choose the game folder, or take the tutorial. You can turn it off. (5.2)
+- **Tutorial**: learn the editor in 19 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Light in the tutorial**: every step lights up the next thing to click, type in or drag on, with a sign beside it, and tells you when to scroll. (7.5)
+- **UI size**: slider and -/+ buttons make all text, buttons and panels from 100% to 160% bigger. The map itself stays sharp. (5.1)
+- **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
+- **Editors...**: one menu for the big tools: world map, encounter planner, cave planner, items and scenery, characters, tilesets and Fix-Boy recipes. (7.5)
+- **Foldable panels**: click the title of a part of the side panel to fold it away. The editor remembers it. (7.5)
+- **Status line**: the tool, the elevation, the zoom and if the map is saved, at the bottom of the window. (7.5)
+- **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (7.0)
+- **Options...**: the size of the text, the start screen, the game folder and a list of all keys, on one screen. (7.0)
+- **What's new...**: read inside the editor what each published version brought. It is loaded from GitHub only when you open it. (7.0)
+- **Recover unsaved work**: a copy that could not be opened after a crash waits on the start screen, and opens beside your other maps. (7.0)
+- **Report a problem...**: save a small text file with the version, the open maps, the mods, the screen and the last errors, for when something goes wrong. The folders of your computer are left out. (7.0)
+- **Open cache...** (under Options): see the files the editor keeps to start faster, how large they are, and clear them. Maps and mods do not change. (7.0)
 
 See **[USER_MANUAL.md](USER_MANUAL.md)** for the full user manual. Open it from the editor with the **User manual** button in the Check tab, or read the in-tool **Help (F1)**. The manual must be updated with every new feature: see section 17 of the manual and `AGENTS.md`.
 
