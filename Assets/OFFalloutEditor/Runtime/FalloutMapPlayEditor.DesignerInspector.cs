@@ -19,32 +19,29 @@ namespace OFFalloutEditor
 
         private void DrawInspector()
         {
+            if (Event.current.type == EventType.Layout) FollowNode();
+            DrawStoryTabs();
             inspectorScroll = GUILayout.BeginScrollView(inspectorScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
             DialogueNode node = graph.Find(selNode);
-            if (node == null) DrawGraphSettings();
+            if (storyTab == NpcTab) { DrawGraphHead(); DrawShop(); DrawDelivery(); DrawFollowerSettings(); }
+            else if (storyTab == GameTab) { DrawInGame(); DrawExportSettings(); }
+            else if (storyTab == TalkTab) DrawGraphSettings();
+            else if (node == null) Mini("Click a box to see what is in it. Double click an empty place for a new one.");
             else DrawNodeEditor(node);
             GUILayout.EndScrollView();
         }
 
         private void DrawGraphSettings()
         {
-            Bold("Dialogue");
-            Mini("Click a node in the graph to edit it.");
             string name = TextField("Script name (8 letters)", graph.ScriptName);
             if (name != graph.ScriptName) { graph.ScriptName = name.Trim().ToUpperInvariant(); graphDirty = true; }
             string npc = TextField("NPC name", graph.NpcName);
             if (npc != graph.NpcName) { graph.NpcName = npc; graphDirty = true; }
-            DrawInGame();
             if (!graph.IsFromGame) GUILayout.Label("Line it floats when it will not talk");
             string refuse = graph.IsFromGame ? graph.RefuseText : TextBox("refuse", graph.RefuseText, 36f);
             if (refuse != graph.RefuseText) { graph.RefuseText = refuse; graphDirty = true; }
-            DrawGraphHead();
             if (graph.IsFromGame) DrawGameNotes(); else DrawStarts();
-            DrawShop();
-            DrawDelivery();
-            DrawFollowerSettings();
             DrawQuietSettings();
-            DrawExportSettings();
         }
 
         private void DrawStarts()

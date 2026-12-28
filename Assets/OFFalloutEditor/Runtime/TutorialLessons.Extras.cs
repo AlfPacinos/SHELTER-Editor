@@ -44,6 +44,10 @@ namespace OFFalloutEditor
                         "With a copy there, a button Recover unsaved work stands below the others. Click it, then *Open this snapshot*.",
                         "No such button? Then nothing was lost. Click *Next*.")),
                 new TutorialLesson("care", "Settings and all maps at once", "Set the editor up, see what is new, and change something on every map in one go.", "options", Folder(),
+                    new TutorialStep("Go on where you stopped", "Your project comes back with its maps, its screen and its dialogue.", "startscreen").Do(
+                        "Click *Show me*. The start screen opens.",
+                        "Look at the top of the list for *Continue project*. The line below it says where you were. It shows only when you have a project.",
+                        "Click it to go on there. *Continue map* opens only the last map, without the rest."),
                     new TutorialStep("Set up the editor", "Size of the text, the start screen, the game folder, and a list of all keys.", "options").Do(
                         "Click *Show me*. The same screen is in the *File* menu: *Options...*.",
                         "Under UI size, drag the slider or click *-* and *+* to make the text bigger or smaller. Under Keybindings you see every key.",
@@ -88,7 +92,7 @@ namespace OFFalloutEditor
                         "From now on everything you save for the game goes into the project, and the next start opens it again."),
                     new TutorialStep("Bring in quests and dialogues", "A project starts without them, so take over the ones you want to keep.", "projectopen").Do(
                         "Click *Show me*. With a project open, its settings stand below the list of your projects.",
-                        "Click *Import all dialogues and quests* beside a source, then *OK*. What the project has already stays as it is.",
+                        "Click *Import all dialogues and quests* beside a source, then *OK*. What the project has already stays. The empty lists of dialogues and quests have this button too.",
                         "For one file only, type for example data/quests.txt at *Relative path* and click *Import into project*.",
                         "*Show source conflicts* lists files that more than one folder has, and *Health check* finds missing folders."),
                     new TutorialStep("Look into a mod without its game", "A mod that has no master.dat opens too, with its game read below it.", "options").Do(

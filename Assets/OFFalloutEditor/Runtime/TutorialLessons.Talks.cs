@@ -13,7 +13,7 @@ namespace OFFalloutEditor
                     Folder(),
                     new TutorialStep("Open the story editor", "Each box is something the NPC says. The player's replies stand in the box.", "designer", "owntalk", StepRule.On).Do(
                         "Click *Show me*. On the map, click the *Story* tab and *Open story editor*. The editor opens on the *Dialogues* view.",
-                        "Is a dialogue of the game open? Click *New* at the top for an empty one."),
+                        "Is a dialogue of the game open? Click *File* at the top, then *New* for an empty one."),
                     new TutorialStep("Write what the NPC says", "The dialogue begins with the box called Greeting.", "designer", "words", StepRule.Change).Do(
                         TalkClosed,
                         "Click the box called Greeting. The panel on the right now shows what is in it.",
@@ -67,7 +67,7 @@ namespace OFFalloutEditor
                     Folder(),
                     new TutorialStep("Open your dialogue", "Go on with the dialogue of the last lesson.", "designer", "owntalk", StepRule.On).Do(
                         "Click *Show me*. If your dialogue is on screen, this step is done.",
-                        "If not, click *Open...* at the top, click your file and click *Open*. Or click *New* for an empty dialogue."),
+                        "If not, click *File* at the top, then *Open...*, click your file and click *Open*. For an empty dialogue click *New* there."),
                     new TutorialStep("Let luck decide", "With a roll, a reply works for one player and fails for another.", "designer", "rolls", StepRule.Up).Do(
                         "Click *Show me* if needed, then click a reply. On the right, click the button under *Goes to* and choose a box.",
                         "Scroll down to *Roll*. Click *No roll* and choose *Skill roll*.",
@@ -94,12 +94,12 @@ namespace OFFalloutEditor
                         "On the right, type the second greeting under *NPC says*, and click *Add reply*, so that the player can answer.",
                         "Scroll up a little and click *Open the dialogue here (add start rule)*."),
                     new TutorialStep("When they have not met yet", "Rules say which box opens the dialogue. The first one is for the first meeting.", "designer").Do(
-                        "Click *Show me* if needed, then click an empty place between the boxes. The panel on the right shows the whole dialogue.",
+                        "Click *Show me* if needed, then click the tab *Dialogue* on the right. It shows the whole dialogue.",
                         "Find *When the NPC talks*. In the frame of rule 1 click *Add condition*.",
                         "Click *Skill* in the new row and choose *Local variable*.",
                         "Leave the first number at 0. Click *at least* and choose *is*. Set the number beside it to 0."),
                     new TutorialStep("When they have met", "The second rule asks for the 1 that the NPC wrote down.", "designer", "startrules", StepRule.Up).Do(
-                        "Stay in the same panel. If it is gone, click *Show me* and an empty place.",
+                        "Stay in the same panel. If it is gone, click *Show me* and the tab *Dialogue*.",
                         "In the frame of the last rule click *Add condition*, then *Skill*, and choose *Local variable*.",
                         "Leave the first number at 0, and change *at least* to *is*.",
                         "Set the number beside it to 1."),
@@ -110,12 +110,12 @@ namespace OFFalloutEditor
                         "Click *Show me* if needed. The rude reply must still be open on the right.",
                         "Type the words in the field under *Line it floats then, and on every new try*."),
                     new TutorialStep("Give the NPC a face", "Some people in the game have a big talking head. Most have none, so you can leave this out.", "designer").Do(
-                        "Click *Show me* if needed, then click an empty place between the boxes.",
-                        "On the right, click *Choose head...* and click one of the pictures.",
+                        "Click *Show me* if needed, then click the tab *NPC* on the right.",
+                        "Click *Choose head...* and click one of the pictures.",
                         "*No head* takes it away again."),
                     new TutorialStep("Read the warnings", "The editor finds replies that do not fit the window of the game, dead ends and more.", "designer").Do(
-                        "Click *Show me* if needed, then click an empty place between the boxes.",
-                        "Scroll down to the end of the panel on the right. The problems stand under *Export*.",
+                        "Click *Show me* if needed, then click the tab *In the game* on the right.",
+                        "Scroll down to the end of the panel. The problems stand under *Export*.",
                         "Click the box that is named there and change it.")),
 
                 new TutorialLesson("talkgame", "Put a dialogue in the game", "Give your dialogue to a person, or change one the game has.", "export",
@@ -125,16 +125,16 @@ namespace OFFalloutEditor
                         "Click a person on the map."),
                     new TutorialStep("Choose the script compiler", "The game only runs compiled scripts. The compiler, sslc.exe, is in the modders pack of sfall. You do this only once.", "designer", "compiler", StepRule.On).Do(
                         "Download the modders pack from the page of sfall and unpack it, if you do not have it yet.",
-                        "Click *Show me*, then click an empty place between the boxes.",
-                        "On the right, scroll down to *Export* and click *Find sslc.exe...*.",
+                        "Click *Show me*, then click the tab *In the game* on the right.",
+                        "Scroll down to *Export* and click *Find sslc.exe...*.",
                         "Go to the folder where you unpacked it and click sslc.exe."),
                     new TutorialStep("Name the script", "The game finds your dialogue by this name.", "designer", "scriptname", StepRule.Change).Do(
-                        "Click *Show me*. If your own dialogue is not on screen, click *Open...* at the top and choose it.",
-                        "Click an empty place between the boxes.",
-                        "On the right, at *Script name (8 letters)*, type a name that the game does not have yet."),
+                        "Click *Show me*. If your own dialogue is not on screen, click *File* at the top, then *Open...*, and choose it.",
+                        "Click the tab *Dialogue* on the right.",
+                        "At *Script name (8 letters)*, type a name that the game does not have yet."),
                     new TutorialStep("Add it to the game", "The editor adds a line to the game's list of scripts and writes the files.", "designer", "inlist", StepRule.On).Do(
-                        "Close the game if it is running. Click *Show me* if needed, then an empty place between the boxes.",
-                        "On the right, under *In the game*, click *Add to the game...*.",
+                        "Close the game if it is running. Click *Show me* if needed, then the tab *In the game* on the right.",
+                        "Click *Add to the game...*.",
                         "If a list with Fix these first comes up, repair that. Most often a box has no reply yet.",
                         "Read what will be written and click *OK*. The person on the map gets the script in the same click."),
                     new TutorialStep("Save the map", "The map remembers that this person has your script.", "save", "saved", StepRule.On).Do(
@@ -144,7 +144,7 @@ namespace OFFalloutEditor
                         "Click *Show me*, then *Save* at the top. Your file now remembers its place in the game.",
                         "When you change the dialogue again, click *Export to game* at the top and *OK*."),
                     new TutorialStep("Open a dialogue of the game", "You can also change what the people of the game say.", "designer", "gametalk", StepRule.On).Do(
-                        "Click *Show me*, then *From game...* at the top. A list opens.",
+                        "Click *Show me*, then *File* at the top and *From game...*. A list opens.",
                         "Type a part of a name at *Find dialogue*, or scroll through it.",
                         "Click a line. The dialogue opens as boxes.",
                         "For a person on the map: select them, and click *Open its dialogue* in the *Objects* tab."),
@@ -152,8 +152,8 @@ namespace OFFalloutEditor
                         "Click *Show me* if needed, then click a box.",
                         "On the right, change the words under *NPC says*."),
                     new TutorialStep("Put only that box in the game", "The rest of the script stays as the game has it. If you only practise, just read this.", "designer").Do(
-                        "Click *Show me* if needed, then click an empty place between the boxes.",
-                        "On the right, see that *Change only the nodes I edited* is ticked.",
+                        "Click *Show me* if needed, then click the tab *In the game* on the right.",
+                        "See that *Change only the nodes I edited* is ticked.",
                         "Click *Export to game* at the top and *OK*.",
                         "To undo it later, click *Take my changes out...* in the same panel.")),
             };

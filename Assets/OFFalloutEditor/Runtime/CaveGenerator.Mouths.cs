@@ -55,7 +55,8 @@ namespace OFFalloutEditor
             int seam = e.X + m.Seam;
             bool Outside(int s) { return (s % 100 - seam) * m.Outward > 0; }
             var sand = new HashSet<int>(e.Footprint().Where(s => s.open && s.x >= 0 && s.y >= 0 && s.x < 100 && s.y < 100).Select(s => s.y * 100 + s.x).Where(s => Outside(s) && squares.Contains(s)));
-            int most = 2 * sand.Count + 30;
+            // The ground behind the way out is sand too.
+            int most = 2 * sand.Count + 90;
             var queue = new Queue<int>(sand);
             while (queue.Count > 0)
             {

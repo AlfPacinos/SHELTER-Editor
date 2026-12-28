@@ -143,7 +143,8 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Copies blocks of the original caves next to each other.</summary>
-        private static string GenerateBlocks(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, int seed, IList<CaveMouth> mouths, out int start, GameArt art)
+        private static string GenerateBlocks(FalloutMap map, int elevation, ProtoDatabase db, Kit kit, CavePlan plan, int seed, IList<CaveMouth> mouths,
+            out int start, GameArt art, bool rough = false)
         {
             if (kit.Modules == null && kit.Small != null) kit = kit.Small;
             var random = new Random(seed);
@@ -196,8 +197,12 @@ namespace OFFalloutEditor
             // Clearing a path can leave a cliff piece standing alone.
             strays += RemoveStrayCliffs(map, elevation, db, kit, openSquares);
             sealedHexes += Seal(map, elevation, db, plan, kit.Modules != null ? M - 1 : 4) + BlockRock(map, elevation, db, kit, plan);
+            HashSet<int> walk = WalkFromExits(map, elevation, CaveCheck.Blocked(map, elevation, db), plan);
+            if (!rough) foreach (WayOut w in WaysOut(walk, plan, false)) CutOutside(map, elevation, db, art, w, walk, openSquares);
+            sealedHexes += SealFloor(map, elevation, db, walk, plan);
             int gaps = CountCliffGaps(map, elevation, kit, cliffs);
             start = FindStart(map, elevation, db, openSquares, plan);
+            grids -= DropFarGrids(map, elevation, db, start);
             if (start >= 0) { map.EnteringTile = start; map.EnteringElevation = elevation; }
             return "Generated a cave in the style of " + kit.Style.Label + ": " + openSquares.Count + " walkable squares, " + walls + " cave wall pieces, "
                 + mouthCount + " cave mouth(s), " + grids + " exit grids; " + (kit.Modules != null ? region + " modules, " + exact + " with exactly the openings wanted" : (region == 0 ? 0 : followed * 100 / region) + "% of blocks go on along the original cave")

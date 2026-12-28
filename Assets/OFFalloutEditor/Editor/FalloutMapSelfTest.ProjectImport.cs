@@ -39,6 +39,33 @@ namespace OFFalloutEditor
             finally { Directory.Delete(root, true); }
         }
 
+        /// <summary>The empty list of dialogues of a new project fills when the import is clicked there.</summary>
+        private static void TestStoryImport(string source, string note)
+        {
+            string project = Path.Combine(Path.GetTempPath(), "of_story_import");
+            if (Directory.Exists(project)) Directory.Delete(project, true);
+            ProjectFile.Write(project, "Story", new[] { source });
+            GameFileSystem fs = GameFileSystem.OpenProject(project, ProjectFile.ReadSources(project));
+            try
+            {
+                using (var hand = new EditorHand(FalloutMap.CreateNew("P.MAP", FalloutGame.Fallout2), null, null))
+                {
+                    int Listed() { return hand.Get<System.Collections.IList>("gameDialogues").Count; }
+                    hand.Set("gameFs", fs);
+                    hand.Set("designerOpen", true);
+                    hand.Call("OpenGameDialogues");
+                    int before = Listed();
+                    hand.Call("AskImportAll", source);
+                    hand.Get<Action>("pendingModalYes")();
+                    int after = Listed(), quests = hand.Get<QuestBook>("questBook").Quests.Count;
+                    Check(before == 0 && after > 100 && quests > 50,
+                        "Project import: the empty list of dialogues fills after the import (" + note + ": " + after + " dialogues, " + quests + " quests)");
+                    hand.Set("gameFs", null);
+                }
+            }
+            finally { fs.Dispose(); Directory.Delete(project, true); }
+        }
+
         /// <summary>Taking over all dialogues and quests of a source, and the two screens for projects.</summary>
         private static void TestProjectImport()
         {
@@ -79,6 +106,7 @@ namespace OFFalloutEditor
             using (var hand = new EditorHand(FalloutMap.CreateNew("P.MAP", FalloutGame.Fallout2), null, null))
             {
                 TestOpeningMods(hand);
+                TestStoryImport(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2", "Fallout 2");
                 hand.Call("OpenProjects", true);
                 bool make = hand.Get<bool>("projectsOpen") && hand.Get<bool>("projectNew");
                 hand.Call("OpenProjects", false);

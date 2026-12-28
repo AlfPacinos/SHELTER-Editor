@@ -170,6 +170,7 @@ namespace OFFalloutEditor
         {
             // The next start and a reload come here with the folder of a project as well.
             if (ProjectFile.IsProjectFolder(folder)) { TryLoadProjectFolder(folder, showResult); return; }
+            KeepProjectPlace();
             GameFileSystem vfs = null;
             try
             {
@@ -236,6 +237,7 @@ namespace OFFalloutEditor
                 if (data == null) throw new FileNotFoundException("Map " + mapName + " was not found in the game folder or archives.");
                 openingName = mapName;
                 try { LoadMapData(data, null); } finally { openingName = null; }
+                RememberFrontMap();
                 statusMessage = "Loaded " + map.Name + " from the game data. Save As writes your edited copy.";
                 pendingShowGameMapPicker = false;
                 hasPendingShowGameMapPicker = true;

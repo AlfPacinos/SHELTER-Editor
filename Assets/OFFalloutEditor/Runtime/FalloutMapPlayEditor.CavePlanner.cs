@@ -82,12 +82,14 @@ namespace OFFalloutEditor
             if (known != null && known.Line == null && known.LineKit != null && !caveByModules) Mini("This style has too few cliffs for a line: the cliffs come from " + known.LineKit.Style.Label.Split(',')[0] + ", the ground is its own.");
             DrawMouthList();
             Section("How it works");
-            Wrap("Each small grid cell is 5 x 5 floor squares of the map, and the brush fills whole cells. Paint where people walk with Floor. Pick an entrance above, choose Entrance and click the grid to place it: green is where it opens. Then paint a tunnel from it into the cave. Right click erases floor or an entrance.");
+            Wrap("Each small grid cell is 5 x 5 floor squares of the map, and the brush fills whole cells. Paint where people walk with Floor. Pick an entrance above, choose Entrance and click the grid to place it: green is where it opens. A cave mouth goes to the edge of the cave by itself and leads off the map. Right click erases floor or an entrance.");
             Wrap("Generate cave turns all of elevation " + activeElevation + " into rock and opens the painted floor. " + (caveByModules ? "Cave modules: each block of 10 x 10 squares gets a piece cut from the original caves." : "Cliff line: one unbroken cliff goes round the floor, piece after piece in the order the original caves use, with round corners and boulders.") + " Critters and items stay; Undo takes it back.");
             Section("Check");
             List<string> problems = cavePlan.Problems();
             foreach (string p in problems) Box(p);
             int cut = cavePlan.CutOffCells();
+            foreach (CavePlan.Entrance shut in cavePlan.ShutEntrances())
+                Box(shut.Mouth.Label + " has floor behind it and no room to move out. Erase it, or pick an entrance that opens to another side.");
             if (problems.Count == 0 && cut > 0) Box(cut + " floor cell(s) cannot reach an entrance.");
             if (problems.Count == 0 && cut == 0) Wrap("Ready to generate.");
         }
@@ -111,7 +113,10 @@ namespace OFFalloutEditor
                         if (cavePlan.Get(x, y) == CavePlan.Floor) DrawRect(SquareRect(grid, sq, x, y), new Color(0.62f, 0.5f, 0.34f));
                 foreach (CavePlan.Entrance en in cavePlan.Entrances) DrawFootprint(grid, sq, en.Footprint(), 1f);
                 if (over && cavePaint == CavePlan.Exit && chosen != null)
-                    DrawFootprint(grid, sq, chosen.Squares.Select(s => (ClampMouthX(chosen, mx) + s.dx, ClampMouthY(chosen, my) + s.dy, s.open)), 0.55f);
+                {
+                    (int px, int py) = EdgePlace(chosen, mx, my);
+                    DrawFootprint(grid, sq, chosen.Squares.Select(s => (px + s.dx, py + s.dy, s.open)), 0.55f);
+                }
                 else if (over && cavePaint != CavePlan.Exit)
                 {
                     int n = cavePlanRadius + 1, gx = mx / CavePlan.CellSize - (n - 1) / 2, gy = my / CavePlan.CellSize - (n - 1) / 2, w = n * CavePlan.CellSize;
@@ -132,13 +137,21 @@ namespace OFFalloutEditor
                 int gx = mx / CavePlan.CellSize, gy = my / CavePlan.CellSize, size = cavePlanRadius + 1;
                 if (e.button == 1 || cavePaint == CavePlan.Rock) { if (!cavePlan.RemoveEntranceAt(mx, my)) cavePlan.PaintCells(gx, gy, size, CavePlan.Rock); }
                 else if (cavePaint == CavePlan.Floor) cavePlan.PaintCells(gx, gy, size, CavePlan.Floor);
-                else if (e.type == EventType.MouseDown && chosen != null) cavePlan.PlaceEntrance(chosen, ClampMouthX(chosen, mx), ClampMouthY(chosen, my));
+                else if (e.type == EventType.MouseDown && chosen != null) { (int px, int py) = EdgePlace(chosen, mx, my); cavePlan.PlaceEntrance(chosen, px, py); }
+                cavePlan.SettleEntrances();
                 e.Use();
             }
             if (e.type == EventType.MouseMove && over) e.Use();
         }
 
-        /// <summary>Keeps the whole mouth inside the map, so no part of it is cut off at the edge.</summary>
+        /// <summary>Where a click puts a mouth: a way out goes on to the edge of the cave, and all of it stays inside the map.</summary>
+        private (int x, int y) EdgePlace(CaveMouth m, int x, int y)
+        {
+            x = ClampMouthX(m, x); y = ClampMouthY(m, y);
+            cavePlan.ToEdge(m, ref x, ref y);
+            return (x, y);
+        }
+
         private static int ClampMouthX(CaveMouth m, int x) { return Mathf.Clamp(x, -m.Squares.Min(s => s.dx), CavePlan.Size - 1 - m.Squares.Max(s => s.dx)); }
         private static int ClampMouthY(CaveMouth m, int y) { return Mathf.Clamp(y, -m.Squares.Min(s => s.dy), CavePlan.Size - 1 - m.Squares.Max(s => s.dy)); }
 

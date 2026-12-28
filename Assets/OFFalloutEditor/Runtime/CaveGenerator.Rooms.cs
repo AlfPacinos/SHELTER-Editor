@@ -10,7 +10,7 @@ namespace OFFalloutEditor
         private static string GenerateRooms(FalloutMap map, int elevation, ProtoDatabase db, Kit line, Kit kit, CavePlan plan, int seed, GameArt art, out int start)
         {
             FalloutMap rooms = FalloutMap.CreateNew("ROOMS.MAP", map.Game);
-            string report = GenerateBlocks(rooms, 0, db, kit, plan, seed, null, out int from, art);
+            string report = GenerateBlocks(rooms, 0, db, kit, plan, seed, null, out int from, art, true);
             HashSet<int> blocked = CaveCheck.Blocked(rooms, 0, db);
             HashSet<int> walk = from < 0 ? new HashSet<int>() : CaveCheck.Walk(from, blocked);
             bool Rock(FalloutMap m, int level, int s) { int t = (int)(m.Tiles[level][s] & 0x0FFF); return t <= 1 || kit.RockTiles.Contains(t) || line.RockTiles.Contains(t); }
@@ -32,6 +32,7 @@ namespace OFFalloutEditor
                     if (squares.Count(open.Contains) * 5 < squares.Count * 2) continue;
                     foreach (int s in squares.Where(s => plan.Cells[s] != CavePlan.Exit)) shape.Cells[s] = open.Contains(s) ? CavePlan.Floor : CavePlan.Rock;
                 }
+            shape.OpenBehind(plan);
             string cliffs = GenerateLine(map, elevation, db, line, kit, shape, seed, out int begin);
             start = begin;
 

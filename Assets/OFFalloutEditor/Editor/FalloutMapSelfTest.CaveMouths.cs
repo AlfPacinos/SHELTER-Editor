@@ -11,6 +11,7 @@ namespace OFFalloutEditor
             int Kind(int s)
             {
                 int t = (int)(map.Tiles[0][s] & 0x0FFF);
+                if (t <= MapConstants.NoTile) return 0; // Past the end of the map.
                 string n = (db.TileNames[t] ?? "").ToLowerInvariant();
                 return n.StartsWith("edg") ? 1 : caves.RockTiles.Contains(t) || n.StartsWith("cav4012") || n.StartsWith("cav4013") || n.StartsWith("cav4014") || n.StartsWith("cav4015") || n.StartsWith("cav4016") || n.StartsWith("cav4017") ? 0 : 2;
             }

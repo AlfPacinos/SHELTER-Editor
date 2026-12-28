@@ -61,6 +61,7 @@ namespace OFFalloutEditor
             CommitPendingEdit();
             EnsureBuildingStyles();
             AutosaveTick();
+            if (!introOpen && InProject) placeLive = true;
         }
 
 

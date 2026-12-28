@@ -72,6 +72,7 @@ namespace OFFalloutEditor
                 TestCaveLine(db, art, caves);
                 TestCaveEntrances(db, art, caves);
                 TestCaveMouthGround(db, art, caves);
+                TestCaveEdge(vfs, db, art, caves);
                 TestJoinedTools(db, art, caves);
                 TestCaveIslands(db, art, caves);
                 TestRandomCaves(db, art, caves);

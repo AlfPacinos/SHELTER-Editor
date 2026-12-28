@@ -22,6 +22,7 @@ namespace OFFalloutEditor
             autosaveNext = Time.realtimeSinceStartup + AutosaveSeconds;
             if (map == null || mapTabs.Count == 0) return;
             AutosaveNow();
+            KeepProjectPlace();
         }
 
         private void AutosaveNow()

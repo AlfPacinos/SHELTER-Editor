@@ -23,6 +23,8 @@ namespace OFFalloutEditor
             HashSet<int> closed = ShapeMouths(inside, plan);
             JoinUp(inside, closed);
             DropSmallPockets(inside);
+            List<WayOut> ways = WaysOut(inside, plan, true);
+            foreach (WayOut w in ways) inside.UnionWith(w.Behind);
             var rows = new List<CaveLine.Step>();
             var boulders = new List<MapObject>();
             string report = DrawCliffs(map, elevation, db, kit, inside, random, out HashSet<int> floor, out HashSet<int> wall, rows, boulders);
@@ -50,11 +52,14 @@ namespace OFFalloutEditor
             foreach (int s in squares) map.Tiles[elevation][s] = ((uint)MapConstants.NoTile << 16) | (uint)plain[random.Next(plain.Count)];
             // The ground of an entrance comes along: sand that runs into the cave.
             foreach (CavePlan.Entrance e in plan.Entrances) LayMouthGround(map, elevation, e, squares, random);
-            int grids = ExitGrids(map, elevation, db, plan, floor, squares, boulders, out int mouths);
+            int grids = ExitGrids(map, elevation, db, plan, ways, floor, squares, boulders, out int mouths);
+            foreach (WayOut w in ways) { grids += CutOutside(map, elevation, db, look.Art, w, floor, squares); mouths++; }
+            boulders.RemoveAll(b => !map.Objects[elevation].Contains(b));
             DropMarksOnRock(map, elevation, kit, squares, rows);
             FreeTheWay(map, elevation, db, floor, boulders);
             int blockers = BlockRock(map, elevation, db, look, plan) + SealFloor(map, elevation, db, floor, plan);
             start = FindStart(map, elevation, db, squares, plan);
+            grids -= DropFarGrids(map, elevation, db, start);
             if (start >= 0) { map.EnteringTile = start; map.EnteringElevation = elevation; DropFloorOutside(map, elevation, db, look, plan, squares, start); }
             return "Generated the cave: " + floor.Count + " hexes of floor, " + report + ", " + boulders.Count + " boulders, " + mouths + " cave mouth(s), " + grids + " exit grids, " + blockers + " blockers.";
         }
@@ -174,7 +179,8 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The exit grids of every entrance, on the floor the cliffs enclose there.</summary>
-        private static int ExitGrids(FalloutMap map, int elevation, ProtoDatabase db, CavePlan plan, HashSet<int> floor, HashSet<int> squares, List<MapObject> boulders, out int mouths)
+        private static int ExitGrids(FalloutMap map, int elevation, ProtoDatabase db, CavePlan plan, List<WayOut> ways, HashSet<int> floor,
+            HashSet<int> squares, List<MapObject> boulders, out int mouths)
         {
             mouths = 0;
             // Not on floor that the cliffs cut off, and not on rock top.
@@ -182,7 +188,7 @@ namespace OFFalloutEditor
             floor = new HashSet<int>(floor.Where(h => squares.Contains(CaveBrush.SquareOf(h))));
             int grids = 0;
             db.TryGet(MapConstants.ExitGridFirstPid, out ProtoInfo proto);
-            foreach (CavePlan.Entrance e in plan.Entrances)
+            foreach (CavePlan.Entrance e in plan.Entrances.Where(e => ways.All(w => w.Entrance != e)))
             {
                 if (e.Mouth.Way != null)
                 {

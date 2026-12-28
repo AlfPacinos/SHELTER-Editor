@@ -216,7 +216,7 @@ namespace OFFalloutEditor
                         "Hold the left button and drag over the grid. The brown part is the floor. The right button erases."),
                     new TutorialStep("Add a way in", "A cave needs at least one entrance.", "planner", "planways", StepRule.On).Do(
                         "Click *Show me*. In the panel on the right click a picture under *Entrance*.",
-                        "Move over the grid. The bright green part is the opening: it must touch your brown floor.",
+                        "Move over the grid. A cave mouth goes to the edge of the cave by itself; the bright green part is its opening. Ladders and stairs stay where you point.",
                         "Click to put it there. A right click on an entrance takes it away."),
                     new TutorialStep("Build the cave", "The whole level becomes rock, with your cave in it.", "planner", "caves", StepRule.Up).Do(
                         "Click *Show me*. On the right, under *Cave style*, choose how the rock looks.",

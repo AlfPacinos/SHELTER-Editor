@@ -79,7 +79,8 @@ namespace OFFalloutEditor
             Lines.Add("INFO corner plan: " + CaveGenerator.Generate(cmap, 0, db, CaveGenerator.PrepareModules(caves, cs, db), corner, 3, null, out int cstart, art));
             var walk = new HashSet<int>(Enumerable.Range(0, 10000).Where(s => corner.Cells[s] != CavePlan.Rock));
             Check(cstart >= 0, "Cave planner: the hand-drawn plan gets a player start");
-            Check(Enumerable.Range(0, 10000).All(s => (cmap.Tiles[0][s] & 0x0FFF) > 1), "Cave planner: every square of the map has floor or rock, even under an entrance in the corner");
+            Check(Enumerable.Range(0, 10000).All(s => (cmap.Tiles[0][s] & 0x0FFF) > 1 || corner.Cells[s] != CavePlan.Floor),
+                "Cave planner: every painted square has floor or rock, also with an entrance in the corner");
             CaveCheck cc = CaveCheck.Run(cmap, 0, db, art, corner, cs.DarkPids);
             Lines.Add("INFO corner plan check: " + cc);
             Check(cc.RockLeaks == 0 && cc.UnreachedCells == 0, "Cave planner: the player can walk all of the drawn cave and never into the rock");

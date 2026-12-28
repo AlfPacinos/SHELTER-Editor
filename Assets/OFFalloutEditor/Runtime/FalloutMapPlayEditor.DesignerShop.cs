@@ -105,7 +105,7 @@ namespace OFFalloutEditor
             deliverPid = -1;
             selNode = offer.Id;
             selReply = -1;
-            statusMessage = "Added the quest and its dialogue. Click an empty place in the graph, then Save quests, so that the game knows it.";
+            statusMessage = "Added the quest and its dialogue. Click the tab NPC, then Save quests, so that the game knows it.";
         }
     }
 }

@@ -39,21 +39,21 @@ namespace OFFalloutEditor
                     Folder(),
                     new TutorialStep("Start from a template", "You do not have to begin with an empty page.", "designer", "owntalk", StepRule.On).Do(
                         "Click *Show me*. The story editor opens.",
-                        "Click *Greeting*, *Shop*, *Quest giver* or *Follower* at the top. A ready dialogue comes up. Change its words.",
+                        "Click *File* at the top, then *Greeting*, *Shop*, *Quest giver* or *Follower*. A ready dialogue comes up. Change its words.",
                         "If it asks about a dialogue that is not saved, *OK* throws that one away. *Cancel* keeps it."),
                     new TutorialStep("Tidy up the boxes", "After some work the boxes lie everywhere.", "designer").Do(
-                        "Click *Show me*, then *Arrange*. The boxes go into columns, from the first one to the right.",
-                        "Click *Fit* to see them all."),
+                        "Click *Show me*, then *View* at the top and *Arrange*. The boxes go into columns, from the first one to the right.",
+                        "Click *View* again, then *Fit*, to see them all."),
                     new TutorialStep("Find and replace words", "For a name that you want to change everywhere in this dialogue.", "designer").Do(
-                        "Click *Show me*. Type a word in *Find node*. When only one box has it, that box is selected.",
-                        "Click *Replace...*. A small window opens. Type the new words at *Replace with*.",
+                        "Click *Show me*. Type a word in *Find node*, over the boxes at the right. When only one box has it, that box is selected.",
+                        "Click *Edit* at the top, then *Replace...*. A small window opens. Type the new words at *Replace with*.",
                         "Click *Replace all*. *Undo* takes it back."),
                     new TutorialStep("Go through the problems", "Red boxes cannot be reached. From orange ones the player never gets out.", "designer").Do(
                         "Click *Show me*, then *Problems*. Every mistake stands in a list. Click a line to go to its box.",
                         "Click *Close* when you are done."),
                     new TutorialStep("Use a dialogue again", "A copy with a new name is a good start for the next person.", "designer").Do(
                         "Click *Show me*. Save your dialogue first with *Save*.",
-                        "Click *Duplicate*. The copy has a new script name, and the first one stays as it is.",
+                        "Click *File* at the top, then *Duplicate*. The copy has a new script name, and the first one stays as it is.",
                         "In a box, *Sort replies* on the right puts the replies for clever and slow players in order."),
                     new TutorialStep("Make a quest from a box", "The box where the player takes the job can make the quest for you.", "designer").Do(
                         "Click *Show me*, then click the box where the job is offered, and in it the reply that takes the job.",
@@ -61,13 +61,13 @@ namespace OFFalloutEditor
                     new TutorialStep("Name the stages of a quest", "A quest is a number that goes up. Names say what each number means.", "quests").Do(
                         "Click *Show me*. Click a quest on the left, then click *Add stage* on the right.",
                         "Click the new stage in the middle. On the right, change its number and its name.",
-                        "In a quest of the game, *Find stages* at the top names the numbers that the scripts use."),
+                        "In a quest of the game, *Find stages* in the *View* menu names the numbers that the scripts use."),
                     new TutorialStep("Plan goals and failing", "These are notes for you. The game shows only the place and the text of a quest.", "quests").Do(
                         "Click *Show me*. Click a quest on the left, then scroll the right panel to *Objectives* and click *Add objective*.",
                         "At *Failed at stage (-1 = never)* type the stage that means the player has failed."),
                     new TutorialStep("Check both together", "Dialogue and quest must use the same numbers.", "designer").Do(
-                        "Click *Show me*, then *Check story*. A list says what does not fit. Click *OK*.",
-                        "*Export all* at the top writes the dialogue and the quests into the game together. To practise, leave it out."))
+                        "Click *Show me*, then *View* at the top and *Check story*. A list says what does not fit. Click *OK*.",
+                        "*Export all* in the *File* menu writes the dialogue and the quests into the game together. To practise, leave it out."))
             };
         }
     }

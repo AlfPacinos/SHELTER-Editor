@@ -11,16 +11,16 @@ namespace OFFalloutEditor
                     Folder(),
                     new TutorialStep("Open the story editor", "Quests are given and finished in a dialogue.", "designer", "owntalk", StepRule.On).Do(
                         "Click *Show me*.",
-                        "Is a dialogue of the game open? Click *New* at the top, or *Open...* for a dialogue of your own."),
+                        "Is a dialogue of the game open? Click *File* at the top, then *New*, or *Open...* for a dialogue of your own."),
                     new TutorialStep("Make a quest to bring an item", "The editor writes the quest and the dialogue for it.", "designer", "quests", StepRule.Up).Do(
-                        "Click *Show me* if needed, then click an empty place between the boxes.",
-                        "On the right, scroll to *Delivery quest* and click *Make a quest to bring an item...*.",
+                        "Click *Show me* if needed, then click the tab *NPC* on the right.",
+                        "Scroll to *Delivery quest* and click *Make a quest to bring an item...*.",
                         "At *Find* type a part of the item's name and click it in the list. *How many*, *Experience* and *Money* are below.",
                         "Under *Text in the Pip-Boy* type what the player reads there.",
                         "Click *Make the quest*."),
                     new TutorialStep("Change the words", "New boxes stand in the dialogue: taking the job, bringing the item, being paid.", "designer", "words", StepRule.Change).Do(
                         TalkClosed,
-                        "Click *Fit* at the top to see all boxes. Click one of the new ones.",
+                        "Click *View* at the top, then *Fit*, to see all boxes. Click one of the new ones.",
                         "On the right, change the words under *NPC says*, so that they fit your NPC."),
                     new TutorialStep("Try the quest", "Take the job first, then come back with the item.", "designer").Do(
                         "Click *Show me* if needed, then *Test / Simulate* at the top. On the right, click the replies that take the job.",
@@ -59,15 +59,15 @@ namespace OFFalloutEditor
                         "The editor adds boxes for offering the quest, taking it and paying the rewards. It opens the dialogue designer.",
                         "Change the words to fit your NPC. Then put the dialogue in the game as in the lesson Put a dialogue in the game."),
                     new TutorialStep("Let the NPC trade", "The goods are what the NPC has in the pockets.", "designer", "goods", StepRule.Up).Do(
-                        "Click *Show me*, then click an empty place between the boxes.",
-                        "On the right, scroll to *Shop* and click *Let this NPC sell things...*. If it has goods already, that button says how many.",
+                        "Click *Show me*, then click the tab *NPC* on the right.",
+                        "Scroll to *Shop* and click *Let this NPC sell things...*. If it has goods already, that button says how many.",
                         "Click *Add goods*."),
                     new TutorialStep("Choose the goods", "Each row is one kind of goods.", "designer").Do(
-                        "Stay in the same panel. If it is gone, click *Show me* and an empty place, and open *Shop* again.",
+                        "Stay in the same panel. If it is gone, click *Show me* and the tab *NPC*, and open *Shop* again.",
                         "In the new row, type a part of a name at *Find* and click the item in the list.",
                         "*At least* and *At most* say how many the NPC has. Below the goods you set the money."),
                     new TutorialStep("Open the trade screen", "A reply has to open it.", "designer", "results", StepRule.Up).Do(
-                        "Stay in the same panel. If it is gone, click *Show me* and an empty place, and open *Shop* again.",
+                        "Stay in the same panel. If it is gone, click *Show me* and the tab *NPC*, and open *Shop* again.",
                         "Click *Add a reply to trade*. If there is no such button, the dialogue can trade already: click Skip.")),
 
                 new TutorialLesson("life", "Bring the map to life", "Daily plans, guards, companions, and things to use an item on.", "critterday",
@@ -100,8 +100,8 @@ namespace OFFalloutEditor
                         "Click the button under *The object* and choose what it does, for example *Opens* or *Is gone*.",
                         "*Put it in the game* at the top writes it. If you only practise, leave it."),
                     new TutorialStep("Make a companion", "The dialogue for joining, waiting and leaving is written for you.", "designer", "follower", StepRule.On).Do(
-                        "Click *Show me*, then click an empty place between the boxes.",
-                        "On the right, scroll to *Follower* and click *Make this NPC a follower*.",
+                        "Click *Show me*, then click the tab *NPC* on the right.",
+                        "Scroll to *Follower* and click *Make this NPC a follower*.",
                         "Put the dialogue in the game as in the lesson Put a dialogue in the game.")),
 
                 new TutorialLesson("world", "The world map", "Places to travel to, and whom the player meets on the way.", "worldmap",

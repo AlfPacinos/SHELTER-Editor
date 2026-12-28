@@ -99,6 +99,7 @@ namespace OFFalloutEditor
 
         private void TryLoadProjectFolder(string folder, bool showResult)
         {
+            KeepProjectPlace();
             GameFileSystem vfs = null;
             try
             {
@@ -132,6 +133,7 @@ namespace OFFalloutEditor
                 if (tool == ToolMode.Object) tool = ToolMode.Select;
                 gameFolder = gameFs.GameRoot;
                 DetachSourceMaps();
+                placeLive = false;
                 PlayerPrefs.SetString(PrefGameFolder, gameFolder);
                 PlayerPrefs.SetString(PrefLastProjectFolder, folder);
                 PlayerPrefs.Save();

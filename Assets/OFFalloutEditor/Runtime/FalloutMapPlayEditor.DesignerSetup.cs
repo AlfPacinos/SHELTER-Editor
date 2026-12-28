@@ -73,8 +73,8 @@ namespace OFFalloutEditor
             string name = graph.ScriptName.Trim().ToUpperInvariant();
             if (graph.IsFromGame && patchNodes || DialogueSetup.IsLineOf(lines, graph.ScriptIndex, name)) return false;
             int taken = DialogueSetup.LineOf(lines, name);
-            if (taken >= 0) { ShowMessage("This name is taken", "The game already has a script named " + name + " (line " + taken + ").\n\nIf it is yours, click empty space in the graph and then Use line. For a new NPC, choose another script name."); return true; }
-            if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "The game can only run a compiled script. Click empty space in the graph, then Find sslc.exe..., and pick sfall's script compiler. You need to do this once."); return true; }
+            if (taken >= 0) { ShowMessage("This name is taken", "The game already has a script named " + name + " (line " + taken + ").\n\nIf it is yours, click the tab In the game and then Use line. For a new NPC, choose another script name."); return true; }
+            if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "The game can only run a compiled script. Click the tab In the game, then Find sslc.exe..., and pick sfall's script compiler. You need to do this once."); return true; }
             return false;
         }
 
@@ -91,8 +91,8 @@ namespace OFFalloutEditor
             if (!known)
             {
                 int taken = DialogueSetup.LineOf(lines, name);
-                if (taken >= 0) { ShowMessage("This name is taken", "The game already has a script named " + name + " (line " + taken + ").\n\nIf it is yours, click empty space in the graph and then Use line. For a new NPC, choose another script name."); return; }
-                if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "The game can only run a compiled script. Click empty space in the graph, then Find sslc.exe..., and pick sfall's script compiler. You need to do this once."); return; }
+                if (taken >= 0) { ShowMessage("This name is taken", "The game already has a script named " + name + " (line " + taken + ").\n\nIf it is yours, click the tab In the game and then Use line. For a new NPC, choose another script name."); return; }
+                if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "The game can only run a compiled script. Click the tab In the game, then Find sslc.exe..., and pick sfall's script compiler. You need to do this once."); return; }
                 ask.Add("New script: " + name + " gets a line at the end of the game's script list (scripts.lst). This is needed only once for each new script.");
             }
             else if (DialogueSetup.LocalsOf(lines[graph.ScriptIndex]) < graph.LocalVarCount())

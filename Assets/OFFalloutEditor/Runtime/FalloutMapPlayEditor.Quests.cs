@@ -46,41 +46,48 @@ namespace OFFalloutEditor
             if (selQuest < 0 && lastQ >= 0 && lastQ < questBook.Quests.Count) selQuest = lastQ;
         }
 
+        private void AskDeleteQuest()
+        {
+            Quest target = questBook.Quests[selQuest];
+            string name = questBook.NameOf(target.Gvar, gameNames);
+            ShowConfirm("Delete quest?", "Remove \"" + name + "\" from the list? Save to game folder to write the change.", () =>
+            {
+                int idx = questBook.Quests.IndexOf(target);
+                if (idx < 0) return;
+                questBook.Quests.RemoveAt(idx);
+                selQuest = -1;
+                selStage = -1;
+                questsDirty = true;
+            });
+        }
+
+        private void ReloadQuests()
+        {
+            ConfirmLose(questsDirty, "quests have", () =>
+            {
+                questBook = QuestBook.Load(gameFs);
+                gameNames = GameNames.Load(gameFs);
+                addedGlobals.Clear();
+                selQuest = -1;
+                selStage = -1;
+                questsDirty = false;
+            });
+        }
+
         private void DrawQuestEditor()
         {
+            HandleMenus();
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back to map"))) questEditorOpen = false;
             Divider();
             DrawStoryModeButtons();
             Divider();
-            if (GUILayout.Button(Tip("New quest"))) { NewQuest(); GUIUtility.ExitGUI(); }
-            GUI.enabled = selQuest >= 0 && selQuest < questBook.Quests.Count;
-            if (GUILayout.Button(Tip("Delete quest")))
-            {
-                Quest target = questBook.Quests[selQuest];
-                string name = questBook.NameOf(target.Gvar, gameNames);
-                ShowConfirm("Delete quest?", "Remove \"" + name + "\" from the list? Save to game folder to write the change.", () =>
-                {
-                    int idx = questBook.Quests.IndexOf(target);
-                    if (idx < 0) return;
-                    questBook.Quests.RemoveAt(idx);
-                    selQuest = -1;
-                    selStage = -1;
-                    questsDirty = true;
-                });
-            }
-            GUI.enabled = true;
+            DrawStoryMenuHeads();
             Divider();
+            if (GUILayout.Button(Tip("New quest"))) { NewQuest(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Save to game folder"))) SaveQuests();
             if (GUILayout.Button(Tip("Check story"))) CheckStory();
-            if (GUILayout.Button(Tip("Find stages")))
-            {
-                FindQuestStages();
-                GUIUtility.ExitGUI();
-            }
-            if (GUILayout.Button(Tip("Export all"))) { ExportAllStory(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Reload"))) ConfirmLose(questsDirty, "quests have", () => { questBook = QuestBook.Load(gameFs); gameNames = GameNames.Load(gameFs); addedGlobals.Clear(); selQuest = -1; selStage = -1; questsDirty = false; });
             GUILayout.FlexibleSpace();
             GUILayout.Label(questBook.Quests.Count + " quests", accentStyle);
             if (questsDirty) GUILayout.Label("unsaved", miniStyle);
@@ -98,6 +105,7 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(inspectorArea);
             DrawQuestInspector();
             KeepTip(); GUILayout.EndArea();
+            DrawOpenMenu();
         }
 
         private void DrawQuestList(Rect area)
@@ -148,7 +156,11 @@ namespace OFFalloutEditor
                     if (GUILayout.Button(Tip(label, "Open this quest's stages"), sel ? accentStyle : miniStyle)) { selQuest = i; selStage = -1; PlayerPrefs.SetInt("OFFalloutEditor.Play.LastQuest", i); }
                 }
             }
-            if (questBook.Quests.Count == 0) Mini("No quests yet. Click New quest.");
+            if (questBook.Quests.Count == 0)
+            {
+                Mini("No quests yet. Click New quest.");
+                DrawStoryImport("quests");
+            }
             else if (!shownAny) Mini("No quest matches.");
             GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
             KeepTip(); GUILayout.EndArea();

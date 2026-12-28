@@ -23,6 +23,11 @@ namespace OFFalloutEditor
         {
             if (gameFs == null) { ShowMessage("Open a game dialogue", "Load the game folder first."); return; }
             if (gameDialogues != null) { gameDialogues = null; return; }
+            ReadGameDialogues();
+        }
+
+        private void ReadGameDialogues()
+        {
             try
             {
                 string[] lines = ScriptsLst();
@@ -52,6 +57,7 @@ namespace OFFalloutEditor
             List<GameDialogue> found = gameDialogues.Where(d => s.Length == 0 || (d.Name + " " + d.About).IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
             Mini(found.Count + " of " + gameDialogues.Count + " scripts. The name is the script; the text after it is the note in scripts.lst.");
             gameDialogueScroll = GUILayout.BeginScrollView(gameDialogueScroll, false, true, GUIStyle.none, theme.verticalScrollbar);
+            if (gameDialogues.Count == 0) DrawStoryImport("dialogues");
             var left = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip, wordWrap = false };
             foreach (GameDialogue d in found)
                 if (GUILayout.Button(Tip(d.Name + (d.About.Length > 0 ? "   " + d.About : ""), "Game dialogue"), left, GUILayout.MinWidth(60f)))

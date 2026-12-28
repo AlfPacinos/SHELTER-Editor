@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.8.5.3";
+        public const string Version = "0.8.5.6";
         public const string VersionName = "The Creator Update";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
@@ -28,8 +28,7 @@ namespace OFFalloutEditor
 
         private void OpenIntro()
         {
-            lastMapPath = PlayerPrefs.GetString(PrefLastMap, "");
-            if (lastMapPath.Length > 0 && !File.Exists(lastMapPath)) lastMapPath = "";
+            FindLastWork();
             LoadRecentMaps();
             helpOpen = false;
             introOpen = true;
@@ -88,7 +87,7 @@ namespace OFFalloutEditor
             // Without the game there is little to do, so the first start asks for it here.
             if (gameFs == null && IntroButton("Choose the Fallout folder...", "Game Folder...", true)) OpenFolderDialog();
             if (dirty && IntroButton("Back to " + map.Name + " (not saved)", "Back to my map", true)) introOpen = false;
-            if (lastMapPath.Length > 0 && IntroButton("Continue " + Path.GetFileName(lastMapPath), "Continue", !dirty)) { introOpen = false; OpenOrShow(lastMapPath); }
+            DrawContinue();
             if (!dirty && recentMaps.Count == 0) Mini("No recent maps yet.");
             if (!dirty) foreach (string recent in recentMaps.Take(4))
             {
@@ -98,7 +97,7 @@ namespace OFFalloutEditor
                 if (IntroButton("Recent: " + Path.GetFileName(path), "Recent:Open", false)) { introOpen = false; OpenOrShow(path); }
             }
             GUILayout.BeginHorizontal();
-            bool fresh = !dirty && lastMapPath.Length == 0 && gameFs != null;
+            bool fresh = !dirty && lastProject.Length + lastMapPath.Length + lastGameMap.Length == 0 && gameFs != null;
             if (IntroButton("New map", "New", fresh)) { introOpen = false; ConfirmDiscardThen(() => { CreateMap(newMapGame); OfferGround(); }); }
             if (IntroButton("Open Map...", "Open Map...", false)) OpenMapDialog();
             if (IntroButton("Open from Game...", "Open from Game...", false)) { introOpen = showGameMapPicker = false; OpenGameMaps(); }

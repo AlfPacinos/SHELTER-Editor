@@ -39,8 +39,8 @@ namespace OFFalloutEditor
                         "Click *Save talking head*. From now on it stands on the left.",
                         "Click *Add to the game...* if you want to use it. This writes to your game folder. Only looking? Click *< Back*."),
                     new TutorialStep("Give it to somebody", "Any dialogue can use the head, once it is in the game.", "").Do(
-                        "In the story editor, click empty space, then *Choose head...*, and click your head. It is the last one.",
-                        "Click *Add to the game...* there, or *Export to game* when the game knows the dialogue already.",
+                        "In the story editor, click the tab *NPC*, then *Choose head...*, and click your head. It is the last one.",
+                        "Click the tab *In the game*, then *Add to the game...*, or *Export to game* when the game knows the dialogue already.",
                         "For a person the game has, select it on the map. *Choose head...* is under Talking head in the Objects tab.")),
             };
         }

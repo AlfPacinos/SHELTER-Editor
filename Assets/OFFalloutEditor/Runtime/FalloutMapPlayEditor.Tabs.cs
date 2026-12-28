@@ -77,6 +77,7 @@ namespace OFFalloutEditor
             StoreActiveTab();
             LoadTab(i);
             tabSwitches++;
+            RememberFrontMap();
             statusMessage = "Switched to " + map.Name + ".";
         }
 

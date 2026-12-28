@@ -13,7 +13,7 @@ namespace OFFalloutEditor
 
         private Rect ProblemsPanelRect()
         {
-            return new Rect(graphArea.x + 8f, graphArea.y + 8f, Mathf.Min(360f, graphArea.width - 16f), Mathf.Min(320f, graphArea.height - 40f));
+            return new Rect(graphArea.x + 8f, graphArea.y + 32f, Mathf.Min(360f, graphArea.width - 16f), Mathf.Min(320f, graphArea.height - 40f));
         }
 
         private void DrawGraphProblemsPanel()
@@ -85,6 +85,7 @@ namespace OFFalloutEditor
             int id = ProblemTarget(graph, text, out reply);
             if (id < 0) return;
             selNode = id;
+            storyTab = NodeTab;
             selReply = reply;
         }
 

@@ -14,14 +14,15 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.8.5.3**, **The Creator Update**.
+This is version **0.8.5.6**, **The Creator Update**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
 ## The start screen {start}
 The editor opens with a start screen. It shows the version and the usual first steps:
 - **Back to** your map: shows when the editor brought back a map you had not saved.
-- **Continue**: open the map file you worked on last. It shows only when there is one.
+- **Continue project**: open your last project where its last session ended: the same maps with their zoom and place, the same screen and the same dialogue. The line below it says where you were.
+- **Continue map**: open the map you worked on last, from a file or from the game.
 - **New map**, **Open Map...** and **Open from Game...**: start an empty map, open a file, or open one of the game's maps.
 - **Tutorial**: learn the editor in short lessons.
 - **Start a new project...**: a form for a new project. **Open project...**: the list of your projects, with the settings of the open one below. A project has its own folder and can read assets from more than one source game folder.
@@ -677,7 +678,7 @@ Paint a cave straight onto the map. For a whole planned cave with entrances, use
 Plan a cave from above, then let the editor build it in the style of a cave from the game (the caves under Arroyo, the cave encounters, the Abbey, the Vault 13 entrance and more).
 1. Click **Create** at the top, then **Cave planner...**. A top view of the map opens. Each small grid cell is 5 x 5 floor squares; the stronger lines mark blocks of 2 x 2 cells.
 2. With the **Floor** brush, paint the rooms and tunnels where people walk. **Size** (1 to 4 cells) sets the brush: 1 makes a narrow tunnel, 2 a wide one. A light square shows what the brush will fill. Right click erases.
-3. In the **Entrance** list on the right, pick one of 20: 17 cave mouths, each with a picture of how it looks in the game and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room. Then click the grid: a green preview follows the mouse and shows where it opens. Click to place it, and paint a tunnel from the green opening into the cave. A cave needs at least one entrance; right click on one removes it. The player starts near an entrance.
+3. In the **Entrance** list on the right, pick one of 20: 17 cave mouths, each with a picture of how it looks in the game and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room. Then click the grid: a green preview follows the mouse and shows where it opens. Click to place it. A cave mouth goes to the outer edge of the cave by itself, on the side it opens to, because it leads out of the map. When you paint floor behind it later, it moves further out. A cave needs at least one entrance; right click on one removes it. The player starts near an entrance.
 4. Pick the **Cave style** on the right. **Seed** gives a different cave from the same plan.
 5. Click **Generate cave** and confirm. The whole active elevation becomes rock, and the painted floor opens up.
 
@@ -687,7 +688,9 @@ Plan a cave from above, then let the editor build it in the style of a cave from
 
 With **Cliff line**, every painted cell can be reached on foot. **Cave modules** follows the shape of its pieces, so the edge of a room can be a little inside or outside of what you painted. The player cannot walk into the rock. An entrance that does not touch the floor gets a passage to it. With **Cliff line**, the cliffs of an entrance are drawn with the rest of the cave, so it can look different from its picture; its exit grids stay in place. Caves have no sky.
 
-Entrances with **desert sand** bring their own passage: the green part of the preview. Place them beside your floor, on the side they open to. The rock round the passage stays rock, so floor you painted there goes. The sand ends inside the passage, at a clean edge of tiles from the game.
+Behind a cave mouth the map ends in a straight black edge, as in the game's own caves: the passage leads off the map there, and the exit grids lie across its whole width. When there is floor behind a mouth and no room to move it, **Check** says so. Erase that floor, or pick an entrance that opens to another side.
+
+Entrances with **desert sand** bring their own passage: the green part of the preview. They stand beside your floor, so nothing you painted is lost. The sand ends inside the passage, at a clean edge of tiles from the game.
 
 Exit grids lead to the world map until you change them. A ladder or stairs lead nowhere yet: after Generate, select it with **Select**, open the **Objects** tab and click **Pick on the map...** (see **Connect ladders, stairs and exits**). Or type the numbers under **Type data**: **Leads to hex**, **Leads to level** and **Arrives facing** say where the player arrives. **Destination map** 0 means this map; another number is a map of the game's list. **Make the way back** puts a second ladder at the other end.
 
@@ -804,9 +807,10 @@ Write a conversation with an NPC as a graph.
 - **Delete a box**: click the **x** on its title, or click it and press **Delete**.
 - **Change the order of replies**: drag a reply up or down in its box, or use **Up** and **Down** in the side panel.
 - **Undo** and **Redo** (**Ctrl+Z**, **Ctrl+Y**) take back and redo changes.
-- **Start from a template**: in the top bar, **Greeting**, **Shop**, **Quest giver** and **Follower** make a ready talk. **Follower** adds "Come with me." and the boxes to wait, keep a distance and leave.
-- **Arrange**: puts the boxes in columns, from the box the talk opens at to the right. A box grows to fit its NPC line and its replies, and the boxes are spaced so they do not overlap. **Fit** then shows the whole talk. A dialogue opened from the game is arranged this way.
-- **Find and replace**: type words in **Find node** at the top. Click **Replace...**, type the new words and click **Replace all**. It changes every match in the NPC lines and the player replies, in all boxes, in one step. **Undo** takes the whole change back.
+- **The panel on the right** has four tabs. **Node**: the box you clicked. **Dialogue**: its name, which box opens it, and when the NPC stops talking. **NPC**: talking head, shop, delivery quest and follower. **In the game**: adding it to the game, the compiler and the problems.
+- **Start from a template**: in the **File** menu, **Greeting**, **Shop**, **Quest giver** and **Follower** make a ready talk. **Follower** adds "Come with me." and the boxes to wait, keep a distance and leave.
+- **Arrange** (**View** menu): puts the boxes in columns, from the box the talk opens at to the right. A box grows to fit its NPC line and its replies, and the boxes are spaced so they do not overlap. **Fit** then shows the whole talk. A dialogue opened from the game is arranged this way.
+- **Find and replace**: type words in **Find node**, over the boxes at the right. Click **Replace...** in the **Edit** menu, type the new words and click **Replace all**. It changes every match in the NPC lines and the player replies, in all boxes, in one step. **Undo** takes the whole change back.
 - **Problems**: click **Problems** at the top to list every check error and warning. Click a row to select the box it is about.
 - **Changed box**: a small dot on a box means it differs from the dialogue as it was last exported. **Export to game** clears the dots; they stay when compilation fails.
 - **Node colours**: a box's title bar shows its type (green for the start box, brown for a box kept whole from the game, blue for a box that says nothing). A red border means the box cannot be reached from any start rule or reply; an orange border means the player can only go round in circles there.
@@ -829,7 +833,7 @@ The dialogue window of the game holds nine lines of replies, or eight short repl
 Someone asks for an item, and the player hands it over in the dialogue.
 
 **In one step**
-1. In the dialogue designer, click empty space to see the dialogue's settings. Under **Delivery quest** click **Make a quest to bring an item...**.
+1. In the dialogue designer, click the tab **NPC** on the right. Under **Delivery quest** click **Make a quest to bring an item...**.
 2. Choose the item and how many, the reward, and the place in the Pip-Boy.
 3. Click **Make the quest**. The editor adds the quest, three boxes of dialogue, and the replies to take the job and to hand the item over. Change the words to fit your NPC.
 4. Click **Save quests**, then put the dialogue in the game as always.
@@ -846,13 +850,13 @@ The item is gone after that: the NPC does not carry it. To let the NPC have it, 
 
 ## Change a dialogue of the game {gamedialogue}
 You can open the dialogue of any character in the game and change it.
-1. In the dialogue designer click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
+1. In the dialogue designer open the **File** menu and click **From game...**, type part of a name and click the script. Or select a critter on the map, open the **Objects** tab and click **Open its dialogue**.
 2. Change it like your own dialogues.
 3. **Save** keeps your version as a file. **Export to game** puts it in the game; you need sfall's **sslc.exe** for that, and old copies are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 
 **Change one node and leave the rest alone**
 
-This is how it works when **Change only the nodes I edited** is ticked. Click empty space to see it, under **In the game**.
+This is how it works when **Change only the nodes I edited** is ticked. It is in the tab **In the game**.
 - Only your changed and new nodes go into the NPC's script. Every other part keeps the code it has. Your replies can lead back to any node of the old dialogue.
 - The box lists what you changed.
 - **A mod you patched has a new version?** Install it, open the dialogue with **From game...** and your changes are put into the new script. If the mod changed the same node too, the editor tells you. Click **Export to game** to use it.
@@ -869,7 +873,7 @@ The game keeps the words in `text\english\dialog` and the flow in compiled scrip
 
 ## Make an NPC your follower {follower}
 The player can ask an NPC to come along, and tell it to wait, stay close or leave.
-1. In the dialogue designer, click empty space to see the dialogue's settings.
+1. In the dialogue designer, click the tab **NPC** on the right.
 2. Under **Follower**, click **Make this NPC a follower**. It adds the reply "Come with me." and the boxes for the follower's talk.
 3. Change the words to fit the NPC. To make the player earn it, click "Come with me." and add conditions, such as a quest stage or a Speech skill of 60.
 4. Click **Test / Simulate** to try it: after the NPC joins, click **Talk again** to see its new dialogue.
@@ -883,7 +887,7 @@ The player can ask an NPC to come along, and tell it to wait, stay close or leav
 
 ## Let an NPC sell things {shop}
 Turn an NPC into a trader.
-1. In the dialogue designer, click empty space to see the dialogue's settings. Under **Shop** click **Let this NPC sell things...**.
+1. In the dialogue designer, click the tab **NPC** on the right. Under **Shop** click **Let this NPC sell things...**.
 2. **Add goods** for each kind of item: how many at least and at most, and the chance that it is there.
 3. Choose how much money the NPC has, and after how many days it is filled up again.
 4. Click **Add a reply to trade**. It adds the reply "Show me what you have.", which opens the trade screen.
@@ -894,7 +898,7 @@ Turn an NPC into a trader.
 
 ## Make an NPC stop talking {quiet}
 An NPC can refuse to talk to the player for good, and float a line instead.
-1. In the dialogue designer, click empty space to see the dialogue's settings.
+1. In the dialogue designer, click the tab **Dialogue** on the right.
 2. Under **When the NPC stops talking for good**, tick **The player attacks them** or **The player is caught stealing from them**, or add conditions.
 3. To do it from a reply, click the reply and tick **The NPC never talks to the player again**. The box shows **[never again]** before that reply.
 4. Write the line it floats. It shows at once, and each time the player tries to talk again.
@@ -928,7 +932,7 @@ Fallout 2 only. A talking head is the large moving face in the dialogue window. 
 ## Give an NPC a talking head {heads}
 **An NPC on the map:** select the critter, open the **Objects** tab and find **Talking head**. Click **Choose head...**, click a picture, pick a **Background**, then **Save head to the script**. The head belongs to the script, so every NPC that uses it gets the same head. It works for NPCs that open the dialogue window, not for those that only float text.
 
-**A dialogue you make:** in the dialogue designer, click empty space and use **Talking head** in the settings. The head is written when you export.
+**A dialogue you make:** in the dialogue designer, use **Talking head** in the tab **NPC**. The head is written when you export.
 
 A head moves, but it is silent, unless the lines of its dialogue have a recorded voice. See **Make a talking head**.
 
@@ -941,7 +945,7 @@ In the designer, **Test / Simulate** plays the dialogue like the game.
 
 ## Put a dialogue in the game {export}
 **A new dialogue: once**
-1. Set **sslc.exe**, sfall's script compiler, in the dialogue settings (click empty space in the graph). You do this once for all dialogues.
+1. Set **sslc.exe**, sfall's script compiler, in the dialogue designer, in the tab **In the game**. You do this once for all dialogues.
 2. Give the dialogue its own **Script name**.
 3. Select the NPC on the map, go back to the designer and click **Add to the game...** in the settings, under **In the game**.
 4. Save the map, so the NPC keeps the script. Save the dialogue too.
@@ -1049,14 +1053,14 @@ Choose whom the player can meet on the way, where, and how often.
 - An encounter that says more than the fields can show stays as text, in the words of the game's file.
 
 ## Handy tools for stories {storytools}
-1. In the story editor, click **Greeting**, **Shop**, **Quest giver** or **Follower** for a ready dialogue.
-2. **Arrange** puts the boxes in columns, and **Fit** shows them all.
-3. Type in **Find node** to find a box. **Replace...** changes the words in the whole dialogue.
+1. In the story editor, open the **File** menu and click **Greeting**, **Shop**, **Quest giver** or **Follower** for a ready dialogue.
+2. In the **View** menu, **Arrange** puts the boxes in columns, and **Fit** shows them all.
+3. Type in **Find node** to find a box. **Replace...** in the **Edit** menu changes the words in the whole dialogue.
 4. **Problems** lists every mistake. Click a line to go to its box.
-5. **Duplicate** makes a copy with a new script name.
+5. **Duplicate** in the **File** menu makes a copy with a new script name.
 6. **Make quest from this node** makes the quest from a box and its replies.
-7. In **Quests**, **Add stage** and **Find stages** name what each number of a quest means.
-8. **Check story** compares the dialogue with the quests. **Export all** writes both into the game.
+7. In **Quests**, **Add stage** and **Find stages** (**View** menu) name what each number of a quest means.
+8. **Check story** compares the dialogue with the quests. **Export all** (**File** menu) writes both into the game.
 
 # Your mods
 ## Start a mod {mods}
@@ -1122,7 +1126,7 @@ A total conversion uses more than one source folder. The editor reads assets fro
 5. Click **Create project**. The editor makes the project folder and opens it.
 6. Later, click **Open project...** on the start screen to open one of your projects. When you choose a game or a mod there, such as Mutants Rising, the editor offers to start a new project with it, or to open it without a project. Below the list you change the sources of the open project, read its reports and take over quests and dialogues.
 
-A new project has no quests and dialogues. **Import all dialogues and quests** beside a source copies all of them into the project. Files the project has already are never replaced. **Import into project** takes over one file.
+A new project has no quests and dialogues. **Import all dialogues and quests** beside a source copies all of them into the project. The same button is in the empty lists of **From game...** and of the quest editor. Files the project has already are never replaced. **Import into project** takes over one file.
 
 Quests, dialogues and the files you write go into the project folder. Source folders are never changed.
 

@@ -40,6 +40,7 @@ namespace OFFalloutEditor
             var icon = UnityEngine.Resources.Load<UnityEngine.Texture2D>(FalloutMapPlayEditor.IconResource);
             Check(icon != null && icon.width == icon.height && icon.width >= 256, "Start screen: the program icon loads");
             string readme = Path.Combine(Directory.GetParent(UnityEngine.Application.dataPath).FullName, "README.md");
+            TestReadmeIndex(File.ReadAllLines(readme));
             Check(File.ReadAllText(readme).Contains("**Version " + FalloutMapPlayEditor.Version + "**") && File.ReadAllText(path).Contains("version **" + FalloutMapPlayEditor.Version + "**"), "The README and the help name version " + FalloutMapPlayEditor.Version);
         }
     }

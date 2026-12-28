@@ -71,6 +71,7 @@ namespace OFFalloutEditor
 
         private void DrawDesigner()
         {
+            HandleMenus();
             HandleDesignerKeys();
             TrackGraphChanges(false);
             FindGraphIssues();
@@ -79,12 +80,13 @@ namespace OFFalloutEditor
 
             float top = DesignerBarHeight + 2f, inspectorW = Mathf.Clamp(UiWidth * 0.32f, 320f, 460f);
             graphArea = new Rect(0, top, UiWidth - inspectorW - 4f, UiHeight - top);
-            if (gameDialogues != null) DrawGameDialogues(graphArea); else DrawGraph(graphArea);
+            if (gameDialogues != null) DrawGameDialogues(graphArea); else { DrawGraph(graphArea); DrawFindBar(); }
             if (graphReplaceOpen && graph != null && gameDialogues == null) DrawGraphReplaceBar();
             if (graphProblemsOpen && graph != null && gameDialogues == null) DrawGraphProblemsPanel();
             GUILayout.BeginArea(new Rect(UiWidth - inspectorW, top, inspectorW, UiHeight - top));
             if (sim != null) DrawSimPanel(); else DrawInspector();
             KeepTip(); GUILayout.EndArea();
+            DrawOpenMenu();
         }
 
         /// <summary>The folder of the last dialogue file: exporting makes scripts_src, but the files stay where they were saved.</summary>
@@ -195,7 +197,7 @@ namespace OFFalloutEditor
         {
             Event e = Event.current;
             // Replace and Problems lie on the graph: their clicks are not for the boxes under them.
-            bool onPanel = graphReplaceOpen && ReplaceBarRect().Contains(e.mousePosition)
+            bool onPanel = FindBarRect().Contains(e.mousePosition) || graphReplaceOpen && ReplaceBarRect().Contains(e.mousePosition)
                 || graphProblemsOpen && ProblemsPanelRect().Contains(e.mousePosition);
             if (e.type == EventType.Repaint) DrawRect(area, ThemeBg);
             MarkArea(GuideTarget.Boxes, area);
@@ -291,6 +293,7 @@ namespace OFFalloutEditor
                     Rect r = NodeRect(n);
                     if (!r.Contains(m)) continue;
                     selNode = n.Id;
+                    storyTab = NodeTab;
                     float y = m.y - r.y - NodeHead - NodeInfo - NodeTextHeight(n);
                     if (y < 0 || n.Replies.Count == 0) selReply = -1;
                     else

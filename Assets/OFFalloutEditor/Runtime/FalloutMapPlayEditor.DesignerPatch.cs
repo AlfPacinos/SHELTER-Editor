@@ -82,7 +82,7 @@ namespace OFFalloutEditor
         {
             string name = graph.ScriptName;
             if (!DialogueSetup.IsLineOf(lines, graph.ScriptIndex, name)) { ShowMessage("Export to game", "Line " + graph.ScriptIndex + " of the game's script list does not belong to " + name + ". Open the dialogue again with From game..."); return; }
-            if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "Click empty space in the graph, then Find sslc.exe..., and choose sfall's script compiler."); return; }
+            if (string.IsNullOrEmpty(compilerPath) || !File.Exists(compilerPath)) { ShowMessage("The script compiler is missing", "Click the tab In the game, then Find sslc.exe..., and choose sfall's script compiler."); return; }
             string line = lines[graph.ScriptIndex];
             void Write()
             {

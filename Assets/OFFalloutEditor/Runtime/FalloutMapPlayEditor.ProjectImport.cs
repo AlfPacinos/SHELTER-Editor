@@ -20,6 +20,21 @@ namespace OFFalloutEditor
             }
         }
 
+        /// <summary>The empty lists of dialogues and quests say why they are empty in a project, and import from here.</summary>
+        private void DrawStoryImport(string what)
+        {
+            if (gameFs == null || !ProjectFile.IsProjectFolder(gameFs.GameRoot)) return;
+            GUILayout.Label("This project has no " + what + " of its own yet. Take them over from a source:", wrapStyle);
+            var wrapped = new GUIStyle(GUI.skin.button) { wordWrap = true, fixedHeight = 0f };
+            foreach (string source in ProjectFile.ReadSources(gameFs.GameRoot))
+            {
+                if (!Directory.Exists(source)) continue;
+                GUILayout.Space(8f);
+                Mini(source);
+                if (GUILayout.Button(Tip("Import all dialogues and quests"), wrapped, GUILayout.MinWidth(60f))) { AskImportAll(source); GUIUtility.ExitGUI(); }
+            }
+        }
+
         private void AskImportAll(string source)
         {
             ProjectImport import;
@@ -35,6 +50,8 @@ namespace OFFalloutEditor
                 catch (Exception ex) { ShowMessage("Nothing was imported", ex.Message); return; }
                 ForgetGameEdits();
                 dialogueNames = gameFs.ListDialogueNames();
+                if (designerOpen || questEditorOpen) EnsureStoryData();
+                if (gameDialogues != null) ReadGameDialogues();
                 ShowMessage("Imported", "The project has " + what + " more. You find them in Create, Dialogues and quests.");
             }));
         }

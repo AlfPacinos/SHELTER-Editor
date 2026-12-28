@@ -39,6 +39,7 @@ namespace OFFalloutEditor
 
         private List<MenuLine> LinesOf(string menu)
         {
+            if (StoryOpen) return StoryLines(menu);
             switch (menu)
             {
                 case "File": return FileMenu();
@@ -51,9 +52,9 @@ namespace OFFalloutEditor
         }
 
         /// <summary>The button that opens a menu, in the row that is laid out now.</summary>
-        private void MenuHead(string name)
+        private void MenuHead(string name, string tip = null)
         {
-            GUILayout.Button(Tip(name + " \u25BE", "Menu head:" + name), menuOpen == name ? accentStyleButton : GUI.skin.button, GUILayout.ExpandWidth(false));
+            GUILayout.Button(Tip(name + " \u25BE", tip ?? "Menu head:" + name), menuOpen == name ? accentStyleButton : GUI.skin.button, GUILayout.ExpandWidth(false));
             // The button only draws: the click was taken by HandleMenus.
             if (Event.current.type == EventType.Repaint) menuHeads[name] = InWindow(GUILayoutUtility.GetLastRect());
         }
@@ -143,6 +144,7 @@ namespace OFFalloutEditor
         private bool HeadHit(string name, Vector2 mouse) { return menuHeads.TryGetValue(name, out Rect r) && r.Contains(mouse); }
         private string HeadAt(Vector2 mouse)
         {
+            if (StoryOpen) return StoryMenuNames.FirstOrDefault(n => HeadHit(n, mouse)) ?? "";
             if (map != null && HeadHit(ShowMenu, mouse)) return ShowMenu;
             return moduleEdit != null ? "" : MenuNames.FirstOrDefault(n => HeadHit(n, mouse)) ?? "";
         }

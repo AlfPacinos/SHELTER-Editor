@@ -23,6 +23,9 @@ namespace OFFalloutEditor
         public sealed class Data
         {
             public int Active;
+            /// <summary>Only for a project: the screen that was open, and its dialogue as a file or as a script of the game.</summary>
+            public string Screen = "", Dialogue = "";
+            public int GameDialogue = -1;
             public List<Entry> Tabs = new List<Entry>();
         }
 
@@ -55,7 +58,7 @@ namespace OFFalloutEditor
             try
             {
                 Data d = JsonUtility.FromJson<Data>(File.ReadAllText(path));
-                return d != null && d.Tabs != null && d.Tabs.Count > 0 ? d : null;
+                return d != null && d.Tabs != null && (d.Tabs.Count > 0 || !string.IsNullOrEmpty(d.Screen)) ? d : null;
             }
             catch (Exception) { return null; }
         }

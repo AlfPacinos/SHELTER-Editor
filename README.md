@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.8.5.3** - The Creator Update
+**Version 0.8.5.6** - The Creator Update
 
 ## About
 
@@ -16,21 +16,52 @@ New to modding? A **tutorial** lights up where to click, every button has a **to
 
 > Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods: it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
 
+## Index
+
+- [Download](#download)
+- [What's new](#whats-new-in-0856-the-creator-update)
+- [Features](#features)
+  - [What it does](#what-it-does)
+  - [Game data and mods](#game-data-and-mods)
+  - [Open, save and share](#open-save-and-share)
+  - [Map view](#map-view)
+  - [Paint the ground](#paint-the-ground)
+  - [Buildings](#buildings)
+  - [Streets and ruins](#streets-and-ruins)
+  - [Caves](#caves)
+  - [Random encounter maps](#random-encounter-maps)
+  - [Your own art](#your-own-art)
+  - [Objects, items and people](#objects-items-and-people)
+  - [Make a map playable](#make-a-map-playable)
+  - [Dialogue designer](#dialogue-designer)
+  - [Quest editor](#quest-editor)
+  - [World map editor](#world-map-editor)
+  - [Text files](#text-files)
+  - [Help and safety](#help-and-safety)
+  - [Not ready yet](#not-ready-yet)
+  - [The program](#the-program)
+- For your first steps and for developers: [Start](#start), [Editor choices](#editor-choices), [Make a map](#make-a-map), [Storage containers and item sorting](#storage-containers-and-item-sorting), [Make a dialogue](#make-a-dialogue), [Test a map in the game](#test-a-map-in-the-game), [Validation and tests](#validation-and-tests), [Current test status](#current-test-status)
+
 ## Download
 
-Windows: get **SHELTER-0.8.5.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.8.5.6-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.8.5.3: The Creator Update
+## What's new in 0.8.5.6: The Creator Update
 
 ### Improvements
 
-- **All dialogues and quests at once**: a project begins without dialogues and quests, and until now you took them over one file at a time. Now one click on **Import all dialogues and quests** copies all of a source, such as the 1,699 dialogues of Mutants Rising. What your project has already is never replaced.
+- **All dialogues and quests at once**: a project begins without dialogues and quests, and until now you took them over one file at a time. Now one click on **Import all dialogues and quests** copies all of a source, such as the 1,699 dialogues of Mutants Rising. What your project has already is never replaced. The empty lists of **From game...** and of the quest editor say why they are empty and have the same button.
 
 - **A mod in Open project...**: when you choose a game or a mod there, such as Mutants Rising, the editor now offers to start a new project with it, or to open it without one. Before, it only said that the folder is not a project.
+
+- **Story editor with menus**: the two rows of 22 buttons above the dialogues are one row now, with the menus **File**, **Edit** and **View** and seven buttons for what is used all the time. **Find node** stands over the boxes. The panel on the right has the tabs **Node**, **Dialogue**, **NPC** and **In the game**; before, the settings of the dialogue showed only after a click on empty space. The quest editor has the same menus.
+
+- **Continue project and Continue map**: the start screen opens your last project where its last session ended: the saved maps with zoom, place and elevation, the map in front, the screen and the dialogue. Every project keeps its own place. **Continue map** now also knows maps opened from the game data; before, it knew only map files.
 
 ### Fixes
 
 - **Maps of a mod in a project**: when the plain game stood above the mod in the list of sources, its prototype lists hid those of the mod, so the objects of the mod were missing and its maps stopped with "Prototype PID ... was not found" (67 of the 267 maps of Mutants Rising). The editor now puts a mod above its game in `project.sources`, and offers to repair projects that have them the other way round.
+- **Cave entrances in the middle of the rock**: the cave planner put an entrance wherever you clicked and closed it with rock behind the exit grids. In 16 of the 17 entrances of the original caves the map ends a few squares behind the exit grids, in a straight black edge. Now every cave mouth goes to the outer edge of the cave on the side it opens to, its passage runs off the map behind a frame of the game's own black pieces (`black002` and `black003`), and the exit grids lie across the whole passage. It moves further out when you paint floor behind it. Works with **Cliff line** and **Cave modules**.
 - **Start a new project...** and **Open project...** on the start screen opened the same long screen. Now the first shows only the form for a new project, and the second shows your projects, with the settings of the open one below.
 
 Everything the editor does is in the full list under **Features** below.
@@ -134,7 +165,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 
 *The cave it makes, with cliffs and boulders*
 
-- **Cave planner**: paint the plan of your cave on a grid seen from above, add its entrances, choose a style and click **Generate cave**. The editor turns the elevation into rock with your cave cut into it: cliffs all round, boulders, floor, blockers, the player start and exit grids. Every part you painted can be reached, and nobody can walk into the rock.
+- **Cave planner**: paint the plan of your cave on a grid seen from above, add its entrances, choose a style and click **Generate cave**. The editor turns the elevation into rock with your cave cut into it: cliffs all round, boulders, floor, blockers, the player start and exit grids. A cave mouth stands at the edge of the cave and leads off the map, as in the game's own caves. Every part you painted can be reached, and nobody can walk into the rock.
 - **Cave brush**: drag on the map to paint a cave floor of any shape. Rock, cliffs, boulders and blockers form round it in the style you choose, strokes that touch become one cave, and the rest of your map stays. (6.6)
 - **Cave styles**: the look of the game's own caves, such as the cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and the temple under Arroyo.
 - **Cave entrances**: 20 to pick from, with pictures: 17 ways out from the original caves, towards every side, and a ladder up, a ladder down and stairs. Desert sand runs from the exit into the cave, as in the game.
@@ -308,6 +339,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Foldable panels**: click the title of a part of the side panel to fold it away. The editor remembers it. (7.5)
 - **Status line**: the tool, the elevation, the zoom and if the map is saved, at the bottom of the window. (7.5)
 - **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (7.0)
+- **Continue project** and **Continue map**: on the start screen, go back to your last project with its maps, screen and dialogue as you left them, or only to the last map. (8.5)
 - **Options...**: the size of the text, the start screen, the game folder and a list of all keys, on one screen. (7.0)
 - **What's new...**: read inside the editor what each published version brought. It is loaded from GitHub only when you open it. (7.0)
 - **Recover unsaved work**: a copy that could not be opened after a crash waits on the start screen, and opens beside your other maps. (7.0)

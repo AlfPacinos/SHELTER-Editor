@@ -14,6 +14,7 @@ namespace OFFalloutEditor
             LoadMapFile(path);
             currentPath = null;
             StoreActiveTab();
+            RememberFrontMap();
             statusMessage = "Loaded " + map.Name + " from a source of the project. Save puts your copy into the project.";
         }
 

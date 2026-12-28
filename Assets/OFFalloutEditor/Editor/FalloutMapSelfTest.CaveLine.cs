@@ -36,7 +36,8 @@ namespace OFFalloutEditor
                 walls.Add(string.Join(",", map.Objects[0].Where(o => o.ObjectType == ObjectType.Wall).Select(o => o.Tile)));
                 Check(report.Contains("2 cliff lines of") && !report.Contains("could not") && start >= 0 && c.RockLeaks == 0 && c.UnreachedCells == 0 && c.CoveredFloor == 0 && c.LooseWalls == 0,
                     "Cave cliffs, seed " + seed + ": one line round the floor and one round the rock inside it, all of it can be walked (" + report + " " + c + ")");
-                Check(map.Objects[0].Count(o => PidUtil.IsExitGrid(o.Pid)) >= 5 && Enumerable.Range(0, 10000).All(s => (map.Tiles[0][s] & 0x0FFF) > 1), "Cave cliffs, seed " + seed + ": the entrance has exit grids, and no square is empty");
+                Check(map.Objects[0].Count(o => PidUtil.IsExitGrid(o.Pid)) >= 5 && Enumerable.Range(0, 10000).All(s => (map.Tiles[0][s] & 0x0FFF) > 1 || plan.Cells[s] != CavePlan.Floor),
+                    "Cave cliffs, seed " + seed + ": the entrance has exit grids, and no painted square is empty");
                 if (seed == 1) { int mid = CaveBrush.HexesOfSquare(45 * 100 + 50).First(); SaveBuildingShot(map, art, "caveline", BuildingGeometry.Hx(mid), BuildingGeometry.Hy(mid), 0.3f, false); }
             }
             Check(walls.Distinct().Count() == walls.Count, "Cave cliffs: every seed gives another cave");

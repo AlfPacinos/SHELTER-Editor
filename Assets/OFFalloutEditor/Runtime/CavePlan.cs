@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     /// A top-view plan of a cave. It is kept per floor square (100 x 100), but painted in grid cells of 5 x 5 squares.
     /// Cells are rock or walkable floor; entrances are real cave mouths placed on the plan, and their open squares are exits.
     /// </summary>
-    public sealed class CavePlan
+    public sealed partial class CavePlan
     {
         public const int Size = 100, CellSize = 5, Grid = Size / CellSize;
         public const byte Rock = 0, Floor = 1, Exit = 2;
