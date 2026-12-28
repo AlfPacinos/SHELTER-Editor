@@ -17,6 +17,7 @@ namespace OFFalloutEditor
                 ProtoDatabase db = ProtoDatabase.Load(fs);
                 TestProtoCache(fs, db);
                 TestContents(db, new GameArt(fs));
+                TestGameEdges(db, new GameArt(fs));
                 TestStampFiles(fs, db, new GameArt(fs));
                 TestOrigins();
                 TestMenuArt(fs, db, new GameArt(fs));

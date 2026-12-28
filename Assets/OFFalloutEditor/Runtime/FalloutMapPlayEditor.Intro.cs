@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.7.5.3";
+        public const string Version = "0.7.5.6";
         public const string VersionName = "Quality of Life Update";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
@@ -16,7 +16,7 @@ namespace OFFalloutEditor
 
         private bool introOpen, showIntroAtStart = true;
         private string lastMapPath = "";
-        private Texture2D introIcon, introArt;
+        private Texture2D introIcon, introPattern;
         private GUIStyle introTitle, introText, introSmall;
 
         /// <summary>Shown at start, unless it is turned off.</summary>
@@ -49,7 +49,6 @@ namespace OFFalloutEditor
             introText = new GUIStyle(wrapStyle) { fontSize = 14, alignment = TextAnchor.UpperCenter };
             introSmall = new GUIStyle(miniWrap) { alignment = TextAnchor.UpperCenter };
             introIcon = Resources.Load<Texture2D>(IconResource);
-            introArt = Resources.Load<Texture2D>("ShelterMenu");
         }
 
         private void DrawIntro()
@@ -57,11 +56,9 @@ namespace OFFalloutEditor
             EnsureIntroStyles();
             Event e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { introOpen = false; e.Use(); return; }
-            DrawIntroArt();
+            DrawIntroPattern();
             float w = Mathf.Min(900f, UiWidth - 40f), h = Mathf.Min(554f, UiHeight - 40f), left = Mathf.Round(w * 0.46f);
-            // On the right, so the vault on the left of the picture shows.
-            float space = UiWidth - w;
-            Rect box = new Rect(Mathf.Round(space > 200f ? space - Mathf.Min(60f, space * 0.12f) : space * 0.5f), Mathf.Round((UiHeight - h) * 0.5f), w, h);
+            Rect box = new Rect(Mathf.Round((UiWidth - w) * 0.5f), Mathf.Round((UiHeight - h) * 0.5f), w, h);
             DrawRect(new Rect(box.x - 1f, box.y - 1f, box.width + 2f, box.height + 2f), ThemeAccent);
             DrawRect(box, ThemePanel);
             DrawRect(new Rect(box.x, box.y, left, box.height), ThemeBg);
@@ -132,15 +129,31 @@ namespace OFFalloutEditor
             return GUILayout.Button(Tip(label, tipKey), main ? accentStyleButton : GUI.skin.button, GUILayout.Height(IntroButtonHeight));
         }
 
-        /// <summary>The dead city and the open vault behind the box. It fills the window and keeps its lower left corner, where the vault is.</summary>
-        private void DrawIntroArt()
+        /// <summary>A quiet hex grid behind the box, made once and repeated.</summary>
+        private void DrawIntroPattern()
         {
             if (Event.current.type != EventType.Repaint) return;
-            Rect all = new Rect(0, 0, UiWidth, UiHeight);
-            if (introArt == null) { DrawRect(all, ThemeBg); return; }
-            float scale = Mathf.Max(all.width / introArt.width, all.height / introArt.height);
-            Rect part = new Rect(0f, 0f, all.width / (introArt.width * scale), all.height / (introArt.height * scale));
-            GUI.DrawTextureWithTexCoords(all, introArt, part, false);
+            const int W = 56, H = 96;
+            if (introPattern == null)
+            {
+                introPattern = new Texture2D(W, H, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Repeat };
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        // A hex edge is where the two nearest centres are equally far away.
+                        float first = float.MaxValue, second = float.MaxValue;
+                        for (int row = -1; row <= 3; row++)
+                            for (int col = -1; col <= 2; col++)
+                            {
+                                float d = Vector2.Distance(new Vector2(x, y), new Vector2(col * W + ((row & 1) != 0 ? W * 0.5f : 0f), row * H * 0.5f));
+                                if (d < first) { second = first; first = d; } else if (d < second) second = d;
+                            }
+                        introPattern.SetPixel(x, y, Color.Lerp(ThemeRaised, ThemeBg, Mathf.Clamp01((second - first) * 0.5f)));
+                    }
+                introPattern.Apply();
+                themeTextures.Add(introPattern);
+            }
+            GUI.DrawTextureWithTexCoords(new Rect(0, 0, UiWidth, UiHeight), introPattern, new Rect(0, 0, UiWidth / W, UiHeight / H));
         }
     }
 }

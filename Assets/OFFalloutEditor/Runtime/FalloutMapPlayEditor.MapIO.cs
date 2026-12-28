@@ -77,6 +77,16 @@ namespace OFFalloutEditor
             LoadMapData(data, path);
         }
 
+        /// <summary>The edge file beside the map. A map of the game can have its edges in an archive instead: without them, saving would undo them.</summary>
+        private byte[] EdgeBytesFor(string sourcePath)
+        {
+            if (string.IsNullOrEmpty(sourcePath)) return MapEdgeFile.OfGame(gameFs, openingName);
+            string edg = MapEdgeFile.GetEdgePath(sourcePath);
+            if (File.Exists(edg)) return File.ReadAllBytes(edg);
+            string root = gameFs == null ? null : GameFileSystem.FindGameRootOf(sourcePath);
+            return root != null && GameFileSystem.SameFolder(root, gameFs.GameRoot) ? MapEdgeFile.OfGame(gameFs, sourcePath) : null;
+        }
+
         /// <summary>The name of the map being opened from the game's archives.</summary>
         private string openingName;
 
@@ -104,14 +114,14 @@ namespace OFFalloutEditor
             lastIssues = new List<ValidationIssue>();
             edges = MapEdgeFile.CreateDefault(map);
             string edgNote = null;
+            try
+            {
+                byte[] edg = EdgeBytesFor(sourcePath);
+                if (edg != null) { edges = MapEdgeFile.Read(edg); MapEdgeFile.EnsureBlocks(edges, map); }
+            }
+            catch (Exception ex) { edgNote = " The .edg file could not be read: " + ex.Message; }
             if (!string.IsNullOrEmpty(sourcePath))
             {
-                string edg = MapEdgeFile.GetEdgePath(sourcePath);
-                if (File.Exists(edg))
-                {
-                    try { edges = MapEdgeFile.Read(File.ReadAllBytes(edg)); MapEdgeFile.EnsureBlocks(edges, map); }
-                    catch (Exception ex) { edgNote = " The .edg file could not be read: " + ex.Message; }
-                }
                 PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(sourcePath) ?? "");
                 RememberMap(sourcePath);
             }

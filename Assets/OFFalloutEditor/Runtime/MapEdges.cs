@@ -105,6 +105,12 @@ namespace OFFalloutEditor
             return w.ToArray();
         }
 
+        /// <summary>The edges the game itself uses for this map, from its archives, mods or loose files; null when it has none.</summary>
+        public static byte[] OfGame(GameFileSystem fs, string mapName)
+        {
+            return fs == null || string.IsNullOrEmpty(mapName) ? null : fs.ReadFile("maps/" + Path.GetFileNameWithoutExtension(mapName).ToLowerInvariant() + ".edg");
+        }
+
         public static string GetEdgePath(string mapPath)
         {
             return Path.ChangeExtension(mapPath, ".edg");

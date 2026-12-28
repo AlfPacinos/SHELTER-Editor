@@ -71,7 +71,8 @@ namespace OFFalloutEditor
             {
                 FalloutMap fresh = FalloutMapIO.ReadBytes(gameFs.ReadMapForEdit(t.Name), SubtypeResolver);
                 string edg = MapEdgeFile.GetEdgePath(MapBatch.PathOf(gameFs, t.Name));
-                List<EdgeBlock> blocks = File.Exists(edg) ? MapEdgeFile.Read(File.ReadAllBytes(edg)) : MapEdgeFile.CreateDefault(fresh);
+                byte[] own = File.Exists(edg) ? File.ReadAllBytes(edg) : MapEdgeFile.OfGame(gameFs, t.Name);
+                List<EdgeBlock> blocks = own != null ? MapEdgeFile.Read(own) : MapEdgeFile.CreateDefault(fresh);
                 MapEdgeFile.EnsureBlocks(blocks, fresh);
                 t.Map = fresh; t.Edges = blocks; t.Selected = null;
                 t.SavedMap = fresh.Clone(); t.SavedEdges = MapHistory.CloneEdges(blocks);

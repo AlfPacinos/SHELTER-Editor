@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.7.5.3**
+**Version 0.7.5.6**
 
 ## About
 
@@ -12,9 +12,9 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.7.5.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.7.5.6-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.7.5.3
+## What's new in 0.7.5.6
 
 ### New features
 
@@ -31,17 +31,17 @@ Windows: get **SHELTER-0.7.5.3-windows.zip** from the [releases page](https://gi
 - **Source list**: it says for each folder if it is a game, a mod or loose files. The same folder cannot be added twice.
 - **Tutorial**: new steps show how to give a house a basement and an upper floor, how to open a mod without its game, how to use ready-made stamps, and how to change the main menu of your mod.
 - **Where a picture comes from**: the strip under the map can be split by game and mod. Click **From: all** and choose the game itself or one mod, each with its number of pictures. A small name on a picture says which mod added it, so you see at once if your map will need that mod.
-- **New start screen**: S.H.E.L.T.E.R. opens with a picture of its own: an open vault, somebody with a dog, and a dead city at sunset.
 
 ### Fixes
 
 - Choosing the folder of a mod without its own `master.dat` opened the plain game in the folder above it, without the mod.
+- A map opened from the game lost its own screen edges when the `.edg` file was inside a `.dat`. Saving it then wrote edges for the whole map, and the view could scroll into the black. The editor now reads those edges and keeps them.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.3 is version 0.7.5.3. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
@@ -63,10 +63,10 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Game data and mods
 - **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes and what the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) are kept in a cache file, so the next start has them ready. (6.7)
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
-- **Opens mods without a `master.dat`**: a mod that is started from its own folder finds its game by itself. For any other mod you say once which game it is for, and the editor reads it over that game without installing anything. The game that fits its files best is marked. (7.5.3)
+- **Opens mods without a `master.dat`**: a mod that is started from its own folder finds its game by itself. For any other mod you say once which game it is for, and the editor reads it over that game without installing anything. The game that fits its files best is marked. (7.5.6)
 - **Fix-Boy recipes...**: for games with the EcCo mod, whose Fix-Boy lets the player craft things. See all its recipes by category, with the picture of what each one makes. Choose the item, how many, the components and tools (also "this one or that one"), the skills, the time it takes and what unlocks it. Make new recipes or copy one, and let an NPC teach a recipe in a dialogue. The button shows only when your game has the Fix-Boy. (6.4)
 - **Several installs**: the editor finds the game folder by itself, and switches to the right install when you open a map that belongs to another one.
-- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. A source is a game, a mod that is started from its own folder, such as Mutants Rising (7.5.3), or the loose files of a mod (7.5.3). Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
+- **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. A source is a game, a mod that is started from its own folder, such as Mutants Rising (7.5.6), or the loose files of a mod (7.5.6). Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and single files can be taken over from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
 
 ### Open, save and share
 - **Open any map**: search the list of all maps in the game, or open a `.MAP` or `.SAV` file from disk. A picture shows you each map before you open it.
@@ -105,7 +105,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Draw wall**: draw single walls in the same styles. They join at the corners. Inside a house, a wall parts it into two rooms.
 - **Add door and Add window**: click a wall to put in a door that opens, with its frame, or a whole window. Both always match the style of the wall.
 - **Join buildings**: draw a box over part of a house and the two become one, with one floor and roof. Draw it inside a house to make a room, or beside one to share the wall between them. (6.0)
-- **Add basement and Add upper floor**: click a room of a house and it gets another floor of the same size, on another level of the map, with stairs or a ladder that lead both ways. Basements lie in dark rock and upper floors in the black, as in the game. A house can have both, or two floors above each other, and several houses share a level. (7.5.3)
+- **Add basement and Add upper floor**: click a room of a house and it gets another floor of the same size, on another level of the map, with stairs or a ladder that lead both ways. Basements lie in dark rock and upper floors in the black, as in the game. A house can have both, or two floors above each other, and several houses share a level. (7.5.6)
 
 ### Streets and ruins
 - **Draw street**: drag a line and get a city street with curbs, 3, 5 or 7 squares wide, with or without a yellow line, new or half covered by sand. Streets join where they meet, also with the streets of the game's own maps, and the curbs turn round the corner.
@@ -133,15 +133,15 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
 - **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
 - **Pick from the map**: press **Q** over an object or a tile to place or paint another one like it, turned the same way. (7.5)
-- **See where a picture comes from**: split the strip of sprites under the map by the game itself and by each of your mods, and read on each picture which mod added it. A map made only with pieces of the game works without mods. (7.5.3)
+- **See where a picture comes from**: split the strip of sprites under the map by the game itself and by each of your mods, and read on each picture which mod added it. A map made only with pieces of the game works without mods. (7.5.6)
 - **Recent and favourites**: the last 24 things you placed or painted, and those you marked with a star, in a tab of their own below the map. Each game folder has its own. (7.5)
 - **Menu of an object**: right click an object to edit it, open its contents, place another, copy its properties, duplicate, turn or delete it. (7.5)
 - **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. (7.5)
 - **Copy properties**: give one object the flags, light and script of another with two clicks. (7.5)
 - **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
 - **Stamps**: save the selection as a stamp, with its floor, roof, objects, items and scripts, and put it down on any map, also after a new start. Each stamp is a small `.map` file; remove one from the list with its ×. (6.7)
-- **Stamp files of M.U.C.K. and Gecko**: browse the ready-made buildings, ruins, junkyards and graveyards of these two editors as pictures, and put them on your map with their floor, roof and furniture. They are sorted by game and kind, and the editor shows which sets fit the open game. (7.5.3)
-- **Main menu art**: put your own PNG or JPG behind the main menu of Fallout 1, Fallout 2 or your mod. Zoom and move it in a preview with the buttons, choose a normal or a wide picture for the Hi-Res Patch, and take it out again whenever you like. (7.5.3)
+- **Stamp files of M.U.C.K. and Gecko**: browse the ready-made buildings, ruins, junkyards and graveyards of these two editors as pictures, and put them on your map with their floor, roof and furniture. They are sorted by game and kind, and the editor shows which sets fit the open game. (7.5.6)
+- **Main menu art**: put your own PNG or JPG behind the main menu of Fallout 1, Fallout 2 or your mod. Zoom and move it in a preview with the buttons, choose a normal or a wide picture for the Hi-Res Patch, and take it out again whenever you like. (7.5.6)
 - **Contents window**: double-click a container or a critter on the map, and a window shows what it holds: a picture of each item, how many, the weight and the value. You can add, change and remove items there, and open a bag or box that lies inside. (6.7)
 - **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
 - **Items and scenery...**: change every value of any item or piece of scenery, such as its name, description, pictures, price, damage, armor and light, all with plain names. **Duplicate...** makes a new one from an existing one, with its own name and description. **Restore the original** brings the old values back. (6.0)
