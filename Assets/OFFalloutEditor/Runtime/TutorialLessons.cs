@@ -96,6 +96,7 @@ namespace OFFalloutEditor
                         "Click *Show me* to see the map.",
                         "Click *Create* at the top. All that you can make beside the map is there: people, places and things. Press Escape to close it.",
                         "Click *View* at the top. It has the zoom, the *Ruler* and the size of the text.",
+                        "Click the tool *Building* at the left. Its settings are in the *Tool* tab at the right. *More settings* and *How it works* open more of it.",
                         "Press Ctrl+Shift+R for the Ruler, and Ctrl+Shift+P for Copy properties."),
                     new TutorialStep("Look under the roofs", "Roofs hide what is inside a house.", "map", "roofs", StepRule.Change).Do(
                         "Click *Show me* to see the map. You see the button *Show* in its upper left corner.",

@@ -34,7 +34,7 @@ namespace OFFalloutEditor
             var noTip = keys.Where(k => !UiTips.Text.ContainsKey(k)).ToList();
             // Every button and switch written with a fixed label.
             var labels = Directory.GetFiles(Path.Combine(UnityEngine.Application.dataPath, "OFFalloutEditor", "Runtime"), "FalloutMapPlayEditor*.cs")
-                .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "Tip\\(\"([^\"]+)\"\\)").Cast<System.Text.RegularExpressions.Match>()).Select(m => m.Groups[1].Value.Trim()).Distinct().Where(k => !UiTips.Text.ContainsKey(k)).ToList();
+                .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "(?:Tip\\(\"([^\"]+)\"\\)|(?:IntSlider|IntField)\\(\"([^\"]+)\",)").Cast<System.Text.RegularExpressions.Match>()).Select(m => (m.Groups[1].Value + m.Groups[2].Value).Trim()).Distinct().Where(k => !UiTips.Text.ContainsKey(k)).ToList();
             Check(labels.Count == 0, "Tooltips: every button with a fixed label has one" + (labels.Count > 0 ? " MISSING: " + string.Join(", ", labels) : ""));
             Check(noTip.Count == 0, "Tooltips: every tool, tab, menu, strip category, personality and line of Show has one (" + UiTips.Text.Count + " tooltips)" + (noTip.Count > 0 ? " MISSING: " + string.Join(", ", noTip) : ""));
             var icon = UnityEngine.Resources.Load<UnityEngine.Texture2D>(FalloutMapPlayEditor.IconResource);

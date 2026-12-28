@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.8.5**
+**Version 0.8.5.1** - The Creator Update
 
 ## About
 
@@ -12,42 +12,33 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.8.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.8.5.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.8.5
+## What's new in 0.8.5.1: The Creator Update
+
+This version is about making things of your own: people from 3D models, talking heads with a personality and a voice, scenery, and the land of the world map. It also has a new main screen, with everything you can make in one menu.
 
 ### New features
 
-- **Characters from a 3D model**: give the editor a 3D model of a person (`.glb`), and it makes the whole critter for you: 103 moves from all six sides, with walking, running, fighting, falling, getting up and a set for each of ten kinds of weapons. No Blender and no animations are needed. A model without a skeleton works too: the editor finds the joints, and you drag the dots that are wrong. It moves like the men or women of the game, with the moves of **FOnline 3D** (used with permission, from the critter kit of M.U.C.K. by HogLord). You see each move beside a person of the game before you make it.
-- **Talking heads from a 3D model**: give the editor a 3D model of a head or a whole person (`.glb`), and it makes a talking head for the dialogue window: three moods and the changes between them, blinking, looking aside, and the nine mouths of the game. The editor finds the face by itself, and you drag the dots that are wrong or show it the eyes and the chin with three clicks. A model without face moves borrows them, together with teeth and a tongue, and one that ends at the neck gets shoulders. You see it in the window of the game beside one of the game's own heads. No Blender is needed.
-- **Paint the world map**: change the land of the world map square by square: seas, mountains, snow, rivers and roads. Every square joins the ones beside it by itself, so coasts go round, mountains grow into chains and rivers run into lakes, without a hard edge anywhere. New land is made of large pieces of the map your game or mod already has, so it looks the same. Copy land from this map or from another game, make grounds of your own such as a swamp or a glass desert, or let the editor make a whole new land. The game then knows where one can walk, and the old map comes back with one click.
+- **Paint the world map**: change the land of the world map square by square: seas, mountains, snow, rivers and roads. Every square joins the ones beside it by itself, so coasts go round, mountains grow into chains and rivers run into lakes. New land is made from pieces of the map your game or mod already has, so it fits its art. Copy land from another game, make grounds of your own such as a swamp or a glass desert, or let the editor make a whole new land. The game then knows where one can walk, and the old map comes back with one click.
+- **Characters from a 3D model**: give the editor a 3D model of a person (`.glb`, `.fbx` or `.obj`), and it makes the whole critter: 103 moves from all six sides, with walking, running, fighting, falling, getting up and a set for each of ten kinds of weapons. No Blender and no animations are needed. The editor finds the joints, puts a model that lies down on its feet, and matches its colours to the game with one click. Make the body stronger, heavier or thinner, and see each move beside a person of the game before you make it. No model at hand? Nine ready people come with the editor. The moves come from **FOnline 3D** (used with permission, from the critter kit of M.U.C.K. by HogLord).
+- **Talking heads from a 3D model**: give the editor a model of a head or a whole person, or take one of the nine ready people, and it makes a talking head for the dialogue window: three moods and the changes between them, blinking, looking aside, and the nine mouths of the game. The editor finds the face by itself, and you drag the dots that are wrong. You see it in the window of the game beside one of the game's own heads.
 - **Personalities for talking heads**: choose how somebody acts: plain, commanding, friendly, nervous, tired, rough, sly or cold. Each has its own face, moods and gestures. Change any of them with sliders and keep your own for other heads.
-- **Voices with moving lips**: add a recording (`.wav`) to a line of a dialogue. The editor writes the sound and the lip file of the game, and the lips follow the words.
-- **Pieces from other games**: take walls, scenery, containers and floor tiles of another Fallout game or total conversion into your own. Click **Pieces from other games...** in the **Create** menu, choose the folder of the other game and click the pictures you want. The editor copies each picture with its values, gives it new numbers at the end of your lists, and marks what your game has already. The other game is only read.
+- **Voices with moving lips**: add a recording (`.wav`) to a line of a dialogue. The editor writes the sound and the lip file of the game, and the lips follow the words. When you export the dialogue again, the lines you did not change keep their voice.
+- **Pieces from other games**: take walls, scenery, containers and floor tiles of another Fallout game or total conversion into your own. Choose the folder of the other game and click the pictures you want. The editor copies each one with its values, gives it new numbers at the end of your lists, and marks what your game has already. The other game is only read.
 - **Stamps of every game**: the ready-made stamps of M.U.C.K. that were cut from another game, such as Sonora, Nevada or Olympus, now work in yours. Choose where that game is, click a stamp, and the editor brings along the pieces your game lacks. When there is little room for new tiles, it can use the closest ones you have.
 - **Spray brush**: hold the mouse and drag to scatter desert plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance, as thick as you like. You can also make a mix of your own from any scenery, keep it off floors under a roof, and take it away with the same brush.
 - **New scenery**: make a piece of scenery from your own PNG or JPG, or from an object of the game that you mirror or make larger or smaller. You see it beside a person, choose where it stands and if it blocks the way, and place it on the map.
 - **Town labels**: type a name for a place on the world map and click **Make label**. The editor draws the strip for the list of towns in the style of the game.
 - **In front or behind**: when several objects stand on one hex, right click one and choose **Draw in front** or **Draw behind**.
-- **Sounds for new characters**: a creature takes over the sounds of the critter it copies, or of any other one you choose, for its attacks, wounds and falls. People can get other sounds too.
-- **Picture for aimed shots**: a new character gets its own green picture in the window for aimed shots, drawn from its standing pose.
+- **Sounds and aimed shots for new characters**: a creature takes over the sounds of the critter it copies, or of any other one you choose, for its attacks, wounds and falls. A new character also gets its own green picture in the window for aimed shots.
 
 ### Improvements
 
 - **A new main screen**: five menus at the top (**File**, **Edit**, **View**, **Create**, **Help**), every tool with a picture and its key in a narrow column at the left, only the settings of the tool you use at the right, and one status line at the bottom. The map gets much more room. **Create** lists everything you can make, and **Show** in the corner of the map hides roofs and walls or shows grids and blockers.
 - **Characters in one place**: the screen for characters begins with the ones you made before, so you can go on with them, and offers the ways to make a new one below.
-- **Better models for talking heads**: nine realistic people come with the editor, and it reads `.fbx` and `.obj` files besides `.glb`. The skin keeps its wrinkles and pores.
-- **3D characters that fit in better**: make a model stronger, heavier or thinner, or change each part of its body. One click matches its colours to the people of the game. See all six sides at once, and turn the body by dragging. `.fbx` and `.obj` models and the ready people work here too.
-- **Eyes found by the editor**: when a model has eyeballs, the dots sit on the corners and the lids of its eyes from the start.
 - **Sprite sheets are read by the editor**: choose a PNG, and it finds the rows, the frames, the background colour, the size and the foot point by itself. One single picture is enough, for example a screenshot. Sheets with the directions side by side work too, and with **Mark a part** you drag a box over one move in a picture that holds many.
-- **Models that lie down**: a 3D model that lies or stands on its head is put on its feet by the editor, and you can correct it with one click.
-- **Voices stay in a dialogue**: when you export a dialogue again, the lines you did not change keep their recorded voice.
-- **Tutorial**: the new lesson **Make a talking head** goes from the model to somebody who talks.
-- **Tutorial**: the new lesson **A person from pictures** shows how to make a character from a sprite sheet or a single picture.
-- **Tutorial**: the lesson **A person from a 3D model** goes through it click by click.
-- **Tutorial**: the new lesson **Paint the world map** goes from the first lake to a whole new land.
-- **Tutorial**: a new lesson, **More to build with**, shows the spray brush, the order on a hex, new scenery, and pieces and stamps of other games. The lesson about the world map has a step for labels.
-- **Stamp files**: the sets of other games are no longer locked. Click one, and the editor asks for its folder.
+- **Five new lessons in the Tutorial**: **Paint the world map**, **A person from a 3D model**, **A person from pictures**, **Make a talking head** and **More to build with**. Every step says where to click.
 
 ### Fixes
 

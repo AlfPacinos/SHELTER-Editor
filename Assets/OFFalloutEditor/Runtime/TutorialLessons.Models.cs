@@ -49,7 +49,7 @@ namespace OFFalloutEditor
                         "Under Its build, click *Strong*, *Heavy* or *Thin*. *Change each part...* has a slider for each part, and *As the model is* goes back.",
                         "Click *Match the game's colours*. The editor sets light and colours as in the game.",
                         "Drag the slider at *Height, pixels*, then the one at *Brightness, %*. The small figure on the right changes with them.",
-                        "*Contrast, %*, *Colour, %* and *Shadow on the ground* work the same way.",
+                        "*Contrast, %* and *Colour, %* work the same way. *Lighter, darker* changes the person, and *Shadow on the ground* its shadow.",
                         "Under How it moves, click *Like a man* or *Like a woman*.",
                         "Under Weapons it can use, take the tick away from weapons it will never hold. That makes the files smaller."),
                     new TutorialStep("Make all moves", "Now the editor draws every move from six sides.", "", "models", StepRule.Up).Do(

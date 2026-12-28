@@ -28,6 +28,7 @@ namespace OFFalloutEditor
             ["New ground..."] = "Make a ground of your own, for example a swamp, a forest or a glass desert. It starts like the chosen one.",
             ["Change ground"] = "Change the chosen ground. Every square that has it changes too. Only for grounds you made.",
             ["Squares at once"] = "How many squares wide each click is.",
+            ["Brush size"] = "How wide the brush is, in points of the map. A square is 50 points wide.",
             ["Show the places"] = "Show the towns and other places over the land.",
             ["Sea, %"] = "How much of the new land is sea, at the left side. 0: no sea.",
             ["Mountains, %"] = "How much of the new land is mountains.",
