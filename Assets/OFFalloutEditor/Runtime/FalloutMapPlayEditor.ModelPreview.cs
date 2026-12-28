@@ -15,7 +15,7 @@ namespace OFFalloutEditor
         private StageFigure modelFigure, modelOther;
         private char modelWeapon = 'h';
 
-        private string ModelPreviewKey() { return modelBodyKey + "|" + chr.Model.LookKey() + "|" + chrCode + chrDirection; }
+        private string ModelPreviewKey() { return modelBodyKey + "|" + chr.Model.LookKey() + "|" + chrCode + (modelSides ? 6 : chrDirection); }
 
         /// <summary>Takes a finished move and starts the next one. The old one stays on the stage until then.</summary>
         private void FeedModelPreview()
@@ -40,7 +40,7 @@ namespace OFFalloutEditor
             uint[] palette = canvas.Art.PaletteArgb;
             ModelMoves moves = ModelMaker.Moves;
             string code = chrCode, style = chr.Model.Style;
-            int direction = chrDirection;
+            int direction = modelSides ? -1 : chrDirection;
             modelTask = Task.Run(() => ModelMaker.Make(new ModelActor(body, moves, style), ModelMaker.Render(look, palette), code, direction));
         }
 
@@ -81,9 +81,10 @@ namespace OFFalloutEditor
             chrPlay = GUILayout.Toggle(chrPlay, Tip("Play"));
             if (GUILayout.Button(Tip(chrZoom + "x", "Preview zoom"), GUILayout.Width(36f))) chrZoom = chrZoom % 4 + 1;
             GUILayout.EndHorizontal();
+            modelSides = GUILayout.Toggle(modelSides, Tip("All six sides"));
             CritterMove move = CritterCodes.Find(chrCode);
             Mini((CritterCodes.IsWeapon(chrCode) ? WeaponName(chrCode[0]) + ": " : "")
-                + move.Name + ", " + SpriteSheet.DirectionNames[chrDirection].ToLowerInvariant()
+                + move.Name + ", " + (modelSides ? "all sides" : SpriteSheet.DirectionNames[chrDirection].ToLowerInvariant())
                 + (modelShownKey == ModelPreviewKey() || !modelBody.Stands ? "" : ", working..."));
             Rect stage = GUILayoutUtility.GetRect(area.width - 20f, 60f, GUILayout.ExpandHeight(true));
             if (Event.current.type == EventType.Repaint)
@@ -91,7 +92,8 @@ namespace OFFalloutEditor
                 // In a low window two people one above the other only fit when they are smaller.
                 int zoom = chrZoom;
                 chrZoom = Mathf.Clamp((int)(stage.height / 175f), 1, zoom);
-                DrawModelStage(stage);
+                ReadModelOther();
+                if (modelSides) DrawModelSides(stage); else DrawModelStage(stage);
                 chrZoom = zoom;
             }
             KeepTip(); GUILayout.EndArea();
@@ -104,6 +106,16 @@ namespace OFFalloutEditor
             chrCode = codes[(Array.IndexOf(codes, chrCode) + 1) % codes.Length];
         }
 
+        /// <summary>The person of the game beside it, in the same move.</summary>
+        private void ReadModelOther()
+        {
+            string other = chr.Sort == 1 ? "hfjmps" : "hmjmps";
+            if (modelOtherKey == other + chrCode) return;
+            modelOtherKey = other + chrCode;
+            DropFigure(modelOther);
+            modelOther = Figure(CritterPlace.ReadPlaced(gameFs, other, chrCode));
+        }
+
         private void DrawModelStage(Rect stage)
         {
             GUI.BeginGroup(stage);
@@ -112,13 +124,6 @@ namespace OFFalloutEditor
                 high = Mathf.Floor(h * 0.42f);
             GUI.DrawTextureWithTexCoords(new Rect(0, 0, stage.width, stage.height), HexPattern(), new Rect(-(midX - 16f) / 32f,
                 (low - 8f - h) / 24f, w / 32f, h / 24f));
-            string other = chr.Sort == 1 ? "hfjmps" : "hmjmps";
-            if (modelOtherKey != other + chrCode)
-            {
-                modelOtherKey = other + chrCode;
-                DropFigure(modelOther);
-                modelOther = Figure(CritterPlace.ReadPlaced(gameFs, other, chrCode));
-            }
             DrawFigure(modelOther, midX, high, false, 0);
             // A finished figure holds one direction. It stays until the next one is there.
             if (modelBody.Stands) DrawFigure(modelFigure, midX, low, false, 0);

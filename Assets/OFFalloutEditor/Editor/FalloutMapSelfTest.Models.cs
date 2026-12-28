@@ -22,6 +22,7 @@ namespace OFFalloutEditor
             TestModelFiles(glb);
             TestOddModels();
             TestModelJoints(glb);
+            TestModelForms(glb, vfs, art);
             TestModelMoves(glb, vfs, art);
             TestModelSetup(glb, vfs, art);
         }

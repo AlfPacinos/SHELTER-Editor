@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.8.0.3**
+**Version 0.8.5**
 
 ## About
 
@@ -12,16 +12,18 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.8.0.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.8.5-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.8.0.3
+## What's new in 0.8.5
 
 ### New features
 
 - **Characters from a 3D model**: give the editor a 3D model of a person (`.glb`), and it makes the whole critter for you: 103 moves from all six sides, with walking, running, fighting, falling, getting up and a set for each of ten kinds of weapons. No Blender and no animations are needed. A model without a skeleton works too: the editor finds the joints, and you drag the dots that are wrong. It moves like the men or women of the game, with the moves of **FOnline 3D** (used with permission, from the critter kit of M.U.C.K. by HogLord). You see each move beside a person of the game before you make it.
 - **Talking heads from a 3D model**: give the editor a 3D model of a head or a whole person (`.glb`), and it makes a talking head for the dialogue window: three moods and the changes between them, blinking, looking aside, and the nine mouths of the game. The editor finds the face by itself, and you drag the dots that are wrong or show it the eyes and the chin with three clicks. A model without face moves borrows them, together with teeth and a tongue, and one that ends at the neck gets shoulders. You see it in the window of the game beside one of the game's own heads. No Blender is needed.
+- **Paint the world map**: change the land of the world map square by square: seas, mountains, snow, rivers and roads. Every square joins the ones beside it by itself, so coasts go round, mountains grow into chains and rivers run into lakes, without a hard edge anywhere. New land is made of large pieces of the map your game or mod already has, so it looks the same. Copy land from this map or from another game, make grounds of your own such as a swamp or a glass desert, or let the editor make a whole new land. The game then knows where one can walk, and the old map comes back with one click.
+- **Personalities for talking heads**: choose how somebody acts: plain, commanding, friendly, nervous, tired, rough, sly or cold. Each has its own face, moods and gestures. Change any of them with sliders and keep your own for other heads.
 - **Voices with moving lips**: add a recording (`.wav`) to a line of a dialogue. The editor writes the sound and the lip file of the game, and the lips follow the words.
-- **Pieces from other games**: take walls, scenery, containers and floor tiles of another Fallout game or total conversion into your own. Click **Pieces from other games...** in the **Editors...** menu, choose the folder of the other game and click the pictures you want. The editor copies each picture with its values, gives it new numbers at the end of your lists, and marks what your game has already. The other game is only read.
+- **Pieces from other games**: take walls, scenery, containers and floor tiles of another Fallout game or total conversion into your own. Click **Pieces from other games...** in the **Create** menu, choose the folder of the other game and click the pictures you want. The editor copies each picture with its values, gives it new numbers at the end of your lists, and marks what your game has already. The other game is only read.
 - **Stamps of every game**: the ready-made stamps of M.U.C.K. that were cut from another game, such as Sonora, Nevada or Olympus, now work in yours. Choose where that game is, click a stamp, and the editor brings along the pieces your game lacks. When there is little room for new tiles, it can use the closest ones you have.
 - **Spray brush**: hold the mouse and drag to scatter desert plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance, as thick as you like. You can also make a mix of your own from any scenery, keep it off floors under a roof, and take it away with the same brush.
 - **New scenery**: make a piece of scenery from your own PNG or JPG, or from an object of the game that you mirror or make larger or smaller. You see it beside a person, choose where it stands and if it blocks the way, and place it on the map.
@@ -32,13 +34,18 @@ Windows: get **SHELTER-0.8.0.3-windows.zip** from the [releases page](https://gi
 
 ### Improvements
 
-- **Characters button**: your own characters now have a button in the top bar, **Characters...**. The screen begins with the ones you made before, so you can go on with them, and offers the ways to make a new one below.
+- **A new main screen**: five menus at the top (**File**, **Edit**, **View**, **Create**, **Help**), every tool with a picture and its key in a narrow column at the left, only the settings of the tool you use at the right, and one status line at the bottom. The map gets much more room. **Create** lists everything you can make, and **Show** in the corner of the map hides roofs and walls or shows grids and blockers.
+- **Characters in one place**: the screen for characters begins with the ones you made before, so you can go on with them, and offers the ways to make a new one below.
+- **Better models for talking heads**: nine realistic people come with the editor, and it reads `.fbx` and `.obj` files besides `.glb`. The skin keeps its wrinkles and pores.
+- **3D characters that fit in better**: make a model stronger, heavier or thinner, or change each part of its body. One click matches its colours to the people of the game. See all six sides at once, and turn the body by dragging. `.fbx` and `.obj` models and the ready people work here too.
+- **Eyes found by the editor**: when a model has eyeballs, the dots sit on the corners and the lids of its eyes from the start.
 - **Sprite sheets are read by the editor**: choose a PNG, and it finds the rows, the frames, the background colour, the size and the foot point by itself. One single picture is enough, for example a screenshot. Sheets with the directions side by side work too, and with **Mark a part** you drag a box over one move in a picture that holds many.
 - **Models that lie down**: a 3D model that lies or stands on its head is put on its feet by the editor, and you can correct it with one click.
 - **Voices stay in a dialogue**: when you export a dialogue again, the lines you did not change keep their recorded voice.
 - **Tutorial**: the new lesson **Make a talking head** goes from the model to somebody who talks.
 - **Tutorial**: the new lesson **A person from pictures** shows how to make a character from a sprite sheet or a single picture.
 - **Tutorial**: the lesson **A person from a 3D model** goes through it click by click.
+- **Tutorial**: the new lesson **Paint the world map** goes from the first lake to a whole new land.
 - **Tutorial**: a new lesson, **More to build with**, shows the spray brush, the order on a hex, new scenery, and pieces and stamps of other games. The lesson about the world map has a step for labels.
 - **Stamp files**: the sets of other games are no longer locked. Click one, and the editor asks for its folder.
 
@@ -50,7 +57,7 @@ Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6, and 8.0 is version 0.8. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6, and 8.5 is version 0.8.5. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### What it does
 
@@ -66,7 +73,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Gives people a daily plan**, a fight style, a shop, or a place at the side of the player as a companion.
 - **Writes dialogues** as boxes and lines, with moods, memory, skill checks and trade, and lets you play them before they go into the game.
 - **Plans quests** and connects them with the dialogues, so the Pip-Boy shows them.
-- **Edits the world map**: towns, entrances, and who you meet on the way.
+- **Edits the world map**: paints land, rivers and roads, and sets towns, entrances, and who you meet on the way.
 - **Links maps** with exits, doors, stairs and ladders: click where a way leads to.
 - **Takes your own art**: new walls, doors, tiles, tilesets, and the picture of the main menu.
 - **Checks your map** for mistakes that would break it in the game, and repairs many of them.
@@ -98,7 +105,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Map view
 - **Move around the map**: zoom with the mouse wheel, drag to pan, **Fit** to see all of it, and switch between the three elevations.
 - **Hex grid and tile grid**: see the hexes that people walk on and the squares that hold the floor, each with its own opacity.
-- **Map tabs**: several maps open at once, as tabs under the Hide row. Click a tab to switch; drag a tab left or right to move it. With many tabs, use < and >, or All for the full list. Each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. Reopen opens the last closed tab again (Ctrl+Shift+T); Save all saves every changed map after one question (Ctrl+Shift+S); Close all closes every map after one question. (6.7)
+- **Map tabs**: several maps open at once, as tabs over the map. Click a tab to switch; drag a tab left or right to move it. With many tabs, use < and >, or All for the full list. Each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. Reopen opens the last closed tab again (Ctrl+Shift+T); Save all saves every changed map after one question (Ctrl+Shift+S); Close all closes every map after one question. (6.7)
 - **Hide and show**: hide walls, roofs, objects or critters to work on what is under them. Show the things the game never draws: scroll blockers, wall blockers, exit grids and lights.
 - **Living critters**: people and animals on the map play their idle animation every few seconds, as in the game. (6.0)
 - **Follow the exits**: double click an exit grid, a ladder or stairs to open the map it leads to, at the place where the player arrives.
@@ -113,7 +120,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Seamless desert**: the game's sand is one big picture cut into tiles. The editor puts every tile in its right place, so the desert shows no seams. (5.1)
 - **Road brush**: paint asphalt, sidewalk, dark earth or rough ground in any direction. The edges blend into the ground around them with the game's own edge tiles.
 - **Fill the ground**: lay the floor of a whole map in one go, from a template such as desert with rough patches, grass, a farm field or a vault floor. Click **New seed** until you like the result. You can also copy the ground of any map in the game, or save your own as a template. (6.0)
-- **Spray brush**: drag over the ground to scatter plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance. Set the size and the amount, mix your own from any scenery, and take it away with the same brush. (8.0)
+- **Spray brush**: drag over the ground to scatter plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance. Set the size and the amount, mix your own from any scenery, and take it away with the same brush. (8.5)
 
 ### Buildings
 - **Draw building**: drag a box and get a complete house at that size, with walls, corners, floor, roof and the blockers that stop the player. There are 16 styles, among them brick, plaster, metal, shack, adobe, warehouse, vault, Navarro, military base, Enclave, rusty ship and stone temple.
@@ -142,11 +149,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Your own art
 - **Tilesets**: make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
 - **New pictures**: add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
-- **New scenery**: make scenery from your own PNG or JPG, or a mirrored, larger or smaller copy of an object of the game. You see it beside a person before it goes into the game, and choose if it blocks the way, lets shots pass or lies flat. (8.0)
-- **Pieces from other games**: copy walls, scenery, containers and floor tiles of another Fallout game or total conversion into yours, with their pictures, names and values. They get new numbers at the end of your lists, and pictures you have already are not added twice. (8.0)
-- **Characters from a 3D model**: choose a `.glb` model of a person, and the editor draws all its moves in the style of the game, from six sides and with ten kinds of weapons, moving like a man or a woman (moves by FOnline 3D). The weapons look like those of the game. It uses the skeleton of the model or finds the joints itself. Set the height, brightness, contrast and colour beside a person of the game, and try every move before you make them. An example body comes along. (8.0)
+- **New scenery**: make scenery from your own PNG or JPG, or a mirrored, larger or smaller copy of an object of the game. You see it beside a person before it goes into the game, and choose if it blocks the way, lets shots pass or lies flat. (8.5)
+- **Pieces from other games**: copy walls, scenery, containers and floor tiles of another Fallout game or total conversion into yours, with their pictures, names and values. They get new numbers at the end of your lists, and pictures you have already are not added twice. (8.5)
+- **Characters from a 3D model**: choose a `.glb`, `.fbx` or `.obj` model of a person, and the editor draws all its moves in the style of the game, from six sides and with ten kinds of weapons, moving like a man or a woman (moves by FOnline 3D). The weapons look like those of the game. It uses the skeleton of the model or finds the joints itself. Set the height, brightness, contrast and colour beside a person of the game, make the body stronger, heavier or thinner, match its colours to the people of the game with one click, and try every move from all six sides before you make them. An example body and nine ready people come along. (8.5)
 - **Characters**: add your own critters from sprite sheets or FRM files, and change them later. The editor finds the rows and frames of a sheet by itself. One picture of the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
-- **Sounds and aimed shots of a new character**: it can take over the sounds of any critter of the game, and gets a green picture of its own for the window of aimed shots. (8.0)
+- **Sounds and aimed shots of a new character**: it can take over the sounds of any critter of the game, and gets a green picture of its own for the window of aimed shots. (8.5)
 - **Check moves...**: every move of your character from all six sides, frame by frame, with a list of what to fix: missing moves, uneven frames, colours that flicker, figures cut off by their cell, moves that do not start like the standing pose, get-ups and bleeding that do not fit the fall. (7.0)
 
 ### Objects, items and people
@@ -156,13 +163,13 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **See where a picture comes from**: split the strip of sprites under the map by the game itself and by each of your mods, and read on each picture which mod added it. A map made only with pieces of the game works without mods. (7.5.6)
 - **Recent and favourites**: the last 24 things you placed or painted, and those you marked with a star, in a tab of their own below the map. Each game folder has its own. (7.5)
 - **Menu of an object**: right click an object to edit it, open its contents, place another, copy its properties, duplicate, turn or delete it. (7.5)
-- **In front or behind**: choose which object covers the others when several stand on one hex. (8.0)
+- **In front or behind**: choose which object covers the others when several stand on one hex. (8.5)
 - **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. (7.5)
 - **Copy properties**: give one object the flags, light and script of another with two clicks. (7.5)
 - **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
 - **Stamps**: save the selection as a stamp, with its floor, roof, objects, items and scripts, and put it down on any map, also after a new start. Each stamp is a small `.map` file; remove one from the list with its ×. (6.7)
 - **Stamp files of M.U.C.K. and Gecko**: browse the ready-made buildings, ruins, junkyards and graveyards of these two editors as pictures, and put them on your map with their floor, roof and furniture. They are sorted by game and kind, and the editor shows which sets fit the open game. (7.5.6)
-- **Stamps of other games**: put a stamp that was cut from another game, such as Sonora or Olympus, on your map. The editor brings along the pieces and tiles your game lacks. (8.0)
+- **Stamps of other games**: put a stamp that was cut from another game, such as Sonora or Olympus, on your map. The editor brings along the pieces and tiles your game lacks. (8.5)
 - **Main menu art**: put your own PNG or JPG behind the main menu of Fallout 1, Fallout 2 or your mod. Zoom and move it in a preview with the buttons, choose a normal or a wide picture for the Hi-Res Patch, and take it out again whenever you like. (7.5.6)
 - **Contents window**: double-click a container or a critter on the map, and a window shows what it holds: a picture of each item, how many, the weight and the value. You can add, change and remove items there, and open a bag or box that lies inside. (6.7)
 - **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
@@ -205,8 +212,8 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **NPCs that stop talking to you**: after a reply, an attack, a theft or anything else you choose, an NPC never talks to the player again and only shows a line over its head. (6.0)
 - **Empathy colours**: replies are blue when they please the NPC, green when they change nothing and red when they make it angry, like the Empathy perk in the game. (6.0)
 - **Talking heads**: give any critter that talks one of the game's animated heads, chosen from pictures, with a background. (6.0)
-- **New talking heads from a 3D model**: choose a `.glb` model of a head or a whole person, and the editor draws all 117 pictures of a talking head in the colours, size and light of the game: neutral, good and bad mood, the changes between them, blinking, looking aside, and nine mouths. It finds the eyes, the nose and the mouth by itself; you correct them by dragging dots, or show the face with three clicks. It uses the face moves of the model, or gives it some, with teeth, a tongue, eyelids and shoulders in a shirt. A preview shows it in the dialogue window beside a head of the game. (8.0)
-- **Voices for dialogues**: add your own recordings (`.wav`) to the lines of a dialogue. The editor cuts the silence, sets the loudness, writes the `.acm` sound and the `.lip` file, and puts the name of the sound into the dialogue. The lips follow the words of the line in English, or the sound alone for any other language. (8.0)
+- **New talking heads from a 3D model**: choose a `.glb` model of a head or a whole person, and the editor draws all 117 pictures of a talking head in the colours, size and light of the game: neutral, good and bad mood, the changes between them, blinking, looking aside, and nine mouths. It finds the eyes, the nose and the mouth by itself; you correct them by dragging dots, or show the face with three clicks. It uses the face moves of the model, or gives it some, with teeth, a tongue, eyelids and shoulders in a shirt. A preview shows it in the dialogue window beside a head of the game. (8.5)
+- **Voices for dialogues**: add your own recordings (`.wav`) to the lines of a dialogue. The editor cuts the silence, sets the loudness, writes the `.acm` sound and the `.lip` file, and puts the name of the sound into the dialogue. The lips follow the words of the line in English, or the sound alone for any other language. (8.5)
 - **Your own script lines**: run your own code when a reply is chosen or a line is spoken, typed in or loaded from a file. (6.0)
 - **Test / Simulate**: talk through the conversation inside the editor, with a test character whose skills, stats, items and perks you set. It tells you why a reply is hidden, and you can start at any box.
 - **Open the game's own dialogues**: load the dialogue of any character in the game, change it and write it back. What the editor cannot show stays as the game has it. (6.0)
@@ -226,7 +233,12 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Maps of Fallout 1**: the first game keeps the places of its world map inside the program, so they cannot be changed. The editor lists all its maps by number, and opens the one you click. (7.0)
 - **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones.
 - **Open the map of a place**: double click it on the world map. (7.5)
-- **Town labels**: type a name and the editor draws the label for the list of towns, in the style of the game. (8.0)
+- **Paint the land**: put down squares of sea, plain, mountains, snowy mountains, river and road on the world map. Each square adapts to its neighbours and to the old map: coasts go round, mountains join, rivers and roads connect. New land is cut from the game's own map, so it fits the art of Fallout 2 and of each mod. A free brush adds small things. (8.5)
+- **Copied land**: take any part of this world map, or of the map of another game, turn or mirror it, and put it down elsewhere. It goes over into the land around it. Keep pieces for later. (8.5)
+- **Own grounds**: make a swamp, a forest, ash or a toxic sea from a part of a map or a picture of yours, with its own colours, edge and height. Say if one can walk there and which random encounters it has. (8.5)
+- **A whole new land**: the editor makes a world map by chance, with as much sea, mountains and rivers as you like. You can also lay your own picture over the map, or save the map as a picture. (8.5)
+- **Into the game and back**: the painted map goes into your game or mod with its pictures, the places where nobody can walk, and the ground of each square. One click brings the old map back, and the painting is kept. (8.5)
+- **Town labels**: type a name and the editor draws the label for the list of towns, in the style of the game. (8.5)
 - **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files
@@ -248,11 +260,13 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: go on with a recent map, each with a small picture, make or open a map, start or open a project, choose the game folder, or take the tutorial. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 20 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Tutorial**: learn the editor in short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
 - **Light in the tutorial**: every step lights up the next thing to click, type in or drag on, with a sign beside it, and tells you when to scroll. (7.5)
 - **UI size**: slider and -/+ buttons make all text, buttons and panels from 100% to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.
-- **Editors...**: one menu for the big tools: world map, encounter planner, cave planner, items and scenery, characters, tilesets and Fix-Boy recipes. (7.5)
+- **Menus**: File, Edit, View, Create and Help. Create lists all the big tools: characters, talking heads, dialogues and quests, world map, encounter planner, cave planner, items and scenery, new scenery, tilesets, stamps, pieces from other games, main menu art and Fix-Boy recipes. (8.5)
+- **Tool column**: every tool with a picture, its name and its key at the left of the map, and only its own settings at the right. (8.5)
+- **Personalities for talking heads**: eight ready ones, from commanding to nervous, each with its own face, three moods and gestures while it waits. All of it can be changed with sliders and saved as your own. (8.5)
 - **Foldable panels**: click the title of a part of the side panel to fold it away. The editor remembers it. (7.5)
 - **Status line**: the tool, the elevation, the zoom and if the map is saved, at the bottom of the window. (7.5)
 - **Go on where you stopped**: the saved maps that were open come back as tabs after a new start, each with its zoom, place and elevation, and the start screen lists your last map files. (7.0)
@@ -283,7 +297,7 @@ When game data is loaded, the editor reads prototypes, names, tile names, script
 
 1. Select the game format, Sfall and Hi-Res Patch choices.
 2. Click **New**, or open a map from the game data with **Open from Game**.
-3. Paint tiles in the **Build** tab, or place prototypes in the **Objects** tab.
+3. Paint tiles with the tools at the left, or place prototypes in the **Objects** tab.
 4. Set the entering point, variables, scripts, inventory and edge values as needed.
 5. Open the **Check** tab. Errors block saving.
 6. Click **Save As...** and write the map into the game's `data\maps` folder (or a copy of it).
@@ -306,7 +320,7 @@ A storage container is a normal Fallout container prototype with its own script 
 
 ## Make a dialogue
 
-1. Open the **Story** tab in the side panel and click **Open story editor**.
+1. Open the **Story** tab at the right and click **Open story editor**.
 2. Click a dialogue name from the game data to edit it, or click **New dialogue**.
 3. Each line has a message ID, a sound ID (usually empty) and text. Scripts show a line by its message ID.
 4. Click **Save to game folder** to write `data\text\english\dialog\<NAME>.MSG`. The game reads this loose file before `master.dat`. **Save As...** writes the file to any folder.
@@ -344,7 +358,7 @@ The runtime code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEdi
 - The self test checks undo and redo, script cleanup when objects, inventory items or elevations are removed, split stacks with their own script record, scripts kept by collected items, Fallout 1 stairs data order, misc prototypes without scripts (exit grids), `.edg` version 2 files, dialogue comments, zero-filled script padding, and Test in Game backups and restore on a temporary game folder (replaced maps come back, added maps are deleted, later `ddraw.ini` changes and non-English text stay).
 - The Play mode editor has a sprite strip under the map with real game sprites (walls, scenery, items, critters, floor and roof tiles), a see-through placement preview, rotation with R, and automatic Blocking Hex objects under wide wall sprites (not under doorways, archways, entrances or pipes). The self test checks the hex lookup, the blocker rules and the thumbnails; the GUI test picks and places a wall and a doorway from the strip in Play mode.
 - The Play mode editor draws houses in 16 styles, at any size. Each style has only its own walls, corners, doors, windows, floor and roof. Add door copies a door with its doorframe, and Add window copies whole windows. The Play mode editor has a dark theme, all six tabs as tabs, a short game data line, and house pictures in the strip. The self test checks that every building style is found in the game, draws houses of each style in several sizes and looks for faults in them.
-- The Play mode editor has a dialogue designer (node graph, conditions, actions, a test character simulator, export to .SSL and .MSG), a quest editor (quests.txt, quests.msg, global variables), a world map editor (Fallout 2 locations and entrances in city.txt, drawn on the world map), a container editor with item weights, map tools (fill, fill selection, erase, road brush with edge tiles learned from the game maps, wall blockers, exit grids), Hide and Show switches on the map bar, map pictures when browsing maps, Draw street (cross-sections learned from the game maps, such as New Reno) and Print ruin (pieces copied from the city encounter maps). Double clicking an exit grid opens the map it leads to. The Cave planner paints rooms, tunnels and exits on a top-view grid and generates the cave from cells of the original caves (CAVE6, CAVE7, the Abbey, Vault 13 and others); the self test generates a planned cave in four styles. The self test learns road edges, streets, cave pieces and ruins from the game maps and renders streets, a cave and ruins to PNG files; the GUI test clicks a map bar switch with a real mouse event in Play mode.
+- The Play mode editor has a dialogue designer (node graph, conditions, actions, a test character simulator, export to .SSL and .MSG), a quest editor (quests.txt, quests.msg, global variables), a world map editor (Fallout 2 locations and entrances in city.txt, drawn on the world map), a container editor with item weights, map tools (fill, fill selection, erase, road brush with edge tiles learned from the game maps, wall blockers, exit grids), a Show menu on the map, map pictures when browsing maps, Draw street (cross-sections learned from the game maps, such as New Reno) and Print ruin (pieces copied from the city encounter maps). Double clicking an exit grid opens the map it leads to. The Cave planner paints rooms, tunnels and exits on a top-view grid and generates the cave from cells of the original caves (CAVE6, CAVE7, the Abbey, Vault 13 and others); the self test generates a planned cave in four styles. The self test learns road edges, streets, cave pieces and ruins from the game maps and renders streets, a cave and ruins to PNG files; the GUI test clicks a map bar switch with a real mouse event in Play mode.
 - The self test checks that the canvas keeps its size and click mapping through IMGUI Layout passes (these used to send clicks in the Play mode editor to the wrong hex and redraw the map twice per frame), and that the hover outline sits on the hex under the mouse. The GUI test checks the same in Play mode.
 - Every real map the self test reads is compared field by field with the original file after one rewrite: all data is kept. The bytes can differ because the editor writes clean maps (objects sorted by tile, padded script blocks, cleared program pointers and unused name bytes).
 - The self test passes in Unity batch mode with the supplied Fallout 2 game folder. It covers Fallout 1/2 new-map round trips, scripts, inventory, `.edg` files, validation, the prototype database, six clean Fallout 2 maps and 12 more sample maps from the game archives.

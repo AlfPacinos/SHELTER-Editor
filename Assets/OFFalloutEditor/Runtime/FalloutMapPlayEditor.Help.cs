@@ -64,7 +64,6 @@ namespace OFFalloutEditor
             if (introOpen) return "start";
             if (projectsOpen) return "totalconversion";
             if (modsOpen) return "mods";
-            if (editorsOpen) return "editors";
             if (fixboyOpen) return "fixboy";
             if (usesOpen && map != null) return "useitem";
             if (dayOpen) return "critterday";
@@ -80,7 +79,7 @@ namespace OFFalloutEditor
             if (menuArtOpen) return "menuart";
             if (f1WorldOpen) return "fallout1world";
             if (chrCheckOpen) return "crittermoves";
-            if (worldMapOpen) return encountersOpen ? "encounters" : "worldmap";
+            if (worldMapOpen) return worldPaintOpen ? "paintworld" : encountersOpen ? "encounters" : "worldmap";
             if (tilesetsOpen) return "tilesets";
             if (protoEditorOpen) return "protos";
             if (headScreenOpen) return "newheads";
@@ -153,7 +152,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen
                 && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !headScreenOpen && !linkPickOpen;
-            if (modExportOpen || modCheckOpen || modsOpen || projectsOpen || editorsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
+            if (modExportOpen || modCheckOpen || modsOpen || projectsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
                 || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();

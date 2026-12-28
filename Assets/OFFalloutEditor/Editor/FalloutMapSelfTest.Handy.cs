@@ -52,7 +52,7 @@ namespace OFFalloutEditor
                 }
             Check(none.Count == 0, "Tutorial light: every step has a place to point at " + string.Join("; ", none));
 
-            var step = new TutorialStep("T", "Why it is.", "x", "y", StepRule.Up).Do("Click *Show me*. It opens the *Build* tab.",
+            var step = new TutorialStep("T", "Why it is.", "x", "y", StepRule.Up).Do("Click *Show me*. It opens the *Tool* tab.",
                 "Click *Save*, then *OK*.", "Type a name at *Stamp name*.", "Click free ground on the map.");
             string got = string.Join(" ", TutorialGuide.Of(step).Select(t => t.Name + "/" + t.Sign));
             Check(got == "Show me/Click here Save/Click here OK/Click here Stamp name/Fill this in @map/Click here", "Tutorial light: only what has to be clicked, in order (" + got + ")");
@@ -63,7 +63,7 @@ namespace OFFalloutEditor
             Check(got == "Stamps/Look here @list/Click here Add stage/Click here @boxes/Drag here @map/Drag here @pictures/Click here @map/Press Ctrl+C Learn streets/Click here",
                 "Tutorial light: lists, pictures, keys and dragging are told apart, and optional clicks stay dark (" + got + ")");
             var save = new GuideTarget { Name = "Save" };
-            bool fits = save.Fits("Save") && save.Fits("▼ Save") && !save.Fits("Save all") && !save.Fits("")
+            bool fits = save.Fits("Save") && save.Fits("▼ Save") && new GuideTarget { Name = "File" }.Fits("File \u25BE") && !save.Fits("Save all") && !save.Fits("")
                 && new GuideTarget { Name = "Place", Begins = true }.Fits("Place my house");
             Check(fits, "Tutorial light: finds a button by its name, also a folded part");
         }

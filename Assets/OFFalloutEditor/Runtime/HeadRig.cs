@@ -13,6 +13,8 @@ namespace OFFalloutEditor
         private readonly HeadTemplate face;
         private readonly HeadMesh m;
         private Vector3[] places;
+        /// <summary>The first triangle of the mouth that was put into the model.</summary>
+        public int Added { get; private set; } = int.MaxValue;
         /// <summary>The dots as they are used, found or set by hand.</summary>
         public Vector3[] Dots { get; private set; }
         public bool OwnShapes { get; private set; }
@@ -65,6 +67,7 @@ namespace OFFalloutEditor
             rig.Eyes();
             if (rig.OwnShapes) rig.Own(file, at, names);
             else rig.Borrow();
+            m.Inside = HeadInside.Find(m, rig.Dots, rig.Added);
             // A head that ends at the neck gets shoulders, if a shirt is wanted.
             if (shirt.HasValue && HeadShoulders.Missing(m)) HeadShoulders.Add(m, face, rig.places, HeadShoulders.SkinOf(m), shirt.Value);
             m.Follow = m.Points.Select(Followed).ToArray();
@@ -85,6 +88,7 @@ namespace OFFalloutEditor
                 .Where(i => Enumerable.Range(i * 3, 3).Any(k => t.Points[t.Triangles[k]].Y > -1.2f)).ToArray();
             m.Triangles = keep.SelectMany(i => new[] { t.Triangles[i * 3], t.Triangles[i * 3 + 1], t.Triangles[i * 3 + 2] }).ToArray();
             m.TriangleMaterial = keep.Select(i => t.TriangleMaterial[i]).ToArray();
+            m.Inside = m.TriangleMaterial.Select(k => k != HeadTemplate.SkinMaterial && k != HeadTemplate.EyeMaterial).ToArray();
             foreach (string name in t.Shapes.Keys) m.Shapes[name] = t.Shapes[name];
             HeadShoulders.Add(m, face, t.Points, HeadShoulders.SkinOf(t), shirt);
             m.Follow = m.Points.Select(Followed).ToArray();
@@ -194,22 +198,27 @@ namespace OFFalloutEditor
             var points = names.Select(n => new List<int>()).ToArray();
             var by = names.Select(n => new List<Vector3>()).ToArray();
             var sum = new Vector3[names.Length];
+            float[] shared = HeadLips.Corners(m);
             for (int i = 0; i < m.Points.Length; i++)
             {
                 Vector3 p = m.Points[i];
                 if (m.Part[i] != HeadMesh.Skin || p.Z < -0.9f || p.Y < -1.8f || p.Y > 1.1f) continue;
                 bool low = m.Side[i] == 2;
-                HeadSurface on = low ? down : up;
-                HeadSurface.Hit h = on.Near(p, m.Normals[i], Gone, 0.1f);
-                if (h.Triangle < 0) h = on.Near(p, Vector3.Zero, Gone);
-                if (h.Triangle < 0) continue;
-                float much = 1 - Math.Clamp((h.Distance - Fade) / (Gone - Fade), 0, 1);
-                List<int> of = low ? below : above;
                 Array.Clear(sum, 0, sum.Length);
-                for (int c = 0; c < 3; c++)
-                    if (moves.TryGetValue(of[h.Triangle + c], out var l)) foreach (var (s, v) in l) sum[s] += v * (c == 0 ? h.U : c == 1 ? h.V : h.W);
+                void Lend(HeadSurface on, List<int> of, float part)
+                {
+                    HeadSurface.Hit h = on.Near(p, m.Normals[i], Gone, 0.1f);
+                    if (h.Triangle < 0) h = on.Near(p, Vector3.Zero, Gone);
+                    if (h.Triangle < 0) return;
+                    part *= 1 - Math.Clamp((h.Distance - Fade) / (Gone - Fade), 0, 1);
+                    for (int c = 0; c < 3; c++)
+                        if (moves.TryGetValue(of[h.Triangle + c], out var l)) foreach (var (s, v) in l) sum[s] += v * part * (c == 0 ? h.U
+                            : c == 1 ? h.V : h.W);
+                }
+                Lend(low ? down : up, low ? below : above, 1 - shared[i]);
+                if (shared[i] > 0) Lend(low ? up : down, low ? above : below, shared[i]);
                 for (int s = 0; s < sum.Length; s++)
-                    if (sum[s].LengthSquared() > 1e-7f) { points[s].Add(i); by[s].Add(sum[s] * much); }
+                    if (sum[s].LengthSquared() > 1e-7f) { points[s].Add(i); by[s].Add(sum[s]); }
             }
             for (int s = 0; s < names.Length; s++) m.Shapes[names[s]] = new HeadShape { Points = points[s].ToArray(), Moves = by[s].ToArray() };
         }
@@ -221,6 +230,7 @@ namespace OFFalloutEditor
                 || k.Name.IndexOf("tooth", StringComparison.OrdinalIgnoreCase) >= 0)) return;
             HeadMesh t = face.Mesh;
             int first = m.Materials.Count, before = m.Points.Length;
+            Added = m.TriangleMaterial.Length;
             m.Materials.AddRange(t.Materials);
             int[] of = inside.SelectMany(i => new[] { t.Triangles[i * 3], t.Triangles[i * 3 + 1], t.Triangles[i * 3 + 2] }).Distinct().ToArray();
             var at = new Dictionary<int, int>();

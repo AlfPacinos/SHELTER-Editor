@@ -12,13 +12,10 @@ namespace OFFalloutEditor
         private void DrawCanvasArea()
         {
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-            DrawMapBar();
-            // Third row, under Hide and Show: the open maps as tabs.
+            // The open maps as tabs, and the elevation.
             DrawMapTabBar();
 
             Rect canvasRect = GUILayoutUtility.GetRect(200f, 120f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-            // Small minimum keeps the sprite strip on screen.
-            DrawSpriteStrip();
             // The Layout pass gives a dummy rect: no hover, input or redraw there, or the hover flips every frame.
             if (Event.current.type == EventType.Layout) { GUILayout.EndVertical(); return; }
             lastCanvasRect = canvasRect;
@@ -238,8 +235,7 @@ namespace OFFalloutEditor
             DrawRect(new Rect(canvasRect.x, canvasRect.y, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
             DrawRect(new Rect(canvasRect.x, canvasRect.yMax - 1, canvasRect.width, 1), new Color(0, 0, 0, 0.8f));
 
-            MapLine(canvasRect, canvasRect.y + 7f, ToolHint(), overlayStyle);
-            MapLine(canvasRect, canvasRect.yMax - 31f, statusMessage, overlaySmallStyle);
+            DrawShowButton(canvasRect);
             if (!map.HasElevation(activeElevation))
             {
                 GUI.Label(new Rect(canvasRect.x + 12, canvasRect.y + 36, canvasRect.width - 24, 22), "Elevation " + activeElevation + " is not present. Paint or place an object to create it.", overlayStyle);

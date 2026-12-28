@@ -22,14 +22,16 @@ namespace OFFalloutEditor
             return sum;
         }
 
+        private static Vector2 wallsRow;
+
         private static void ClickBarSwitch(FalloutMapPlayEditor play, string label) { SendBarSwitch(play, label, true, true); }
 
         /// <summary>Sends the press, the release, or both, at the switch.</summary>
         private static void SendBarSwitch(FalloutMapPlayEditor play, string label, bool down, bool up)
         {
             if (play == null) return;
-            var rects = (Dictionary<string, Rect>)Get(play, "barRects");
-            if (!rects.TryGetValue(label, out Rect r)) { Log("INFO no rect for switch " + label); return; }
+            var r = (Rect)Call(play, "MenuPlace", label);
+            if (r.width < 1f) { Log("INFO no line " + label + " in the open menu"); return; }
             Type gameViewType = typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
             var gameView = Resources.FindObjectsOfTypeAll(gameViewType).OfType<EditorWindow>().FirstOrDefault();
             if (gameView == null) { Log("INFO no Game view"); return; }

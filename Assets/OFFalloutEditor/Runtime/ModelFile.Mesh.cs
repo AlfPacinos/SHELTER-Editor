@@ -34,6 +34,8 @@ namespace OFFalloutEditor
                     if (!known.TryGetValue(image, out material.Picture)) known[image] = material.Picture = ReadPicture(image, picture);
                     if (material.Picture == null && Warnings.Count == 0) Warnings.Add("One of its pictures could not be read, so that part has a plain colour.");
                 }
+                int bumps = json["textures"][m["normalTexture"]["index"].Int(-1)]["source"].Int(-1);
+                if (bumps >= 0 && !known.TryGetValue(bumps, out material.Relief)) known[bumps] = material.Relief = ReadPicture(bumps, picture);
                 ModelJson move = texture["extensions"]["KHR_texture_transform"];
                 material.UvSet = move["texCoord"].Int(texture["texCoord"].Int());
                 if (move["offset"].Count == 2) material.UvShift = new Vector2(move["offset"][0].Float(), move["offset"][1].Float());

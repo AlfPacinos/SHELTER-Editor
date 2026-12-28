@@ -149,6 +149,45 @@ namespace OFFalloutEditor
             m.Changed();
         }
 
+        /// <summary>
+        /// How much each point also moves like the other lip: a half where both lips are one skin, at the corners of the mouth, and
+        /// nothing a little further on. Without it the corner would be torn when the mouth opens.
+        /// </summary>
+        public static float[] Corners(HeadMesh m)
+        {
+            const float Soft = 0.13f;
+            int[] one = m.Joined();
+            var beside = new Dictionary<int, HashSet<int>>();
+            var far = new Dictionary<int, float>();
+            for (int i = 0; i < m.Triangles.Length; i++)
+            {
+                int a = one[m.Triangles[i]], b = one[m.Triangles[i % 3 == 2 ? i - 2 : i + 1]];
+                if (m.Side[a] + m.Side[b] == 0) continue;
+                foreach (var (x, y) in new[] { (a, b), (b, a) })
+                {
+                    if (!beside.TryGetValue(x, out HashSet<int> l)) beside[x] = l = new HashSet<int>();
+                    l.Add(y);
+                }
+                if (m.Side[a] + m.Side[b] == 3 && m.Side[a] != 0 && m.Side[b] != 0) far[a] = far[b] = 0;
+            }
+            var todo = new SortedSet<(float, int)>(far.Select(k => (k.Value, k.Key)));
+            while (todo.Count > 0)
+            {
+                (float d, int i) = todo.Min;
+                todo.Remove((d, i));
+                if (!beside.TryGetValue(i, out HashSet<int> next)) continue;
+                foreach (int k in next)
+                {
+                    float to = d + (m.Points[i] - m.Points[k]).Length();
+                    if (to >= Soft || far.TryGetValue(k, out float old) && old <= to) continue;
+                    if (far.ContainsKey(k)) todo.Remove((far[k], k));
+                    far[k] = to;
+                    todo.Add((to, k));
+                }
+            }
+            return one.Select(i => far.TryGetValue(i, out float d) ? 0.5f * (1 - d / Soft) : 0).ToArray();
+        }
+
         private static HashSet<int> Reached(Dictionary<int, List<int>> beside, int[] from)
         {
             var seen = new HashSet<int>(from);

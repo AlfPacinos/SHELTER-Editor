@@ -67,14 +67,21 @@ namespace OFFalloutEditor
 
         private void NewHeadFromModel()
         {
-            ConfirmLose(thdDirty, "talking head has", () => PickHeadModel("Choose a 3D model with a head (.glb)", (glb, file, name) =>
-            {
-                var p = new HeadProject { Name = name, Source = name, FileName = HeadProject.CleanName(name, HeadProject.LongestName) };
-                p.Model = p.Keep(glb);
-                StartHead(p);
-                thdFile = file;
-                thdFileId = p.Model;
-            }));
+            ConfirmLose(thdDirty, "talking head has", () => PickModelFile("Choose a 3D model with a head", NewHeadFrom));
+        }
+
+        private void NewHeadFromPerson()
+        {
+            ConfirmLose(thdDirty, "talking head has", () => ChooseReadyPerson(i => ReadyModel(i, NewHeadFrom)));
+        }
+
+        private void NewHeadFrom(byte[] glb, ModelFile file, string name)
+        {
+            var p = new HeadProject { Name = name, Source = name, FileName = ReadyPeople.FileOf(name, n => HeadProject.CleanName(n, HeadProject.LongestName)) };
+            p.Model = p.Keep(glb);
+            StartHead(p);
+            thdFile = file;
+            thdFileId = p.Model;
         }
 
         private void NewHeadFromExample()
@@ -84,7 +91,7 @@ namespace OFFalloutEditor
 
         private void ChangeHeadModel()
         {
-            PickHeadModel("Choose another 3D model (.glb)", (glb, file, name) =>
+            PickModelFile("Choose another 3D model", (glb, file, name) =>
             {
                 CommitHeadStep();
                 thd.Model = thd.Keep(glb);
@@ -94,23 +101,6 @@ namespace OFFalloutEditor
                 thdFile = file;
                 thdFileId = thd.Model;
                 LeaveHeadPointing();
-            });
-        }
-
-        private void PickHeadModel(string title, Action<byte[], ModelFile, string> take)
-        {
-            pickerExt = ".GLB";
-            StartPicker(PickerMode.OpenFile, title, DefaultMapDir(), "", path =>
-            {
-                try
-                {
-                    byte[] glb = File.ReadAllBytes(path);
-                    ModelFile file = ModelMaker.Read(glb);
-                    PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(path) ?? "");
-                    take(glb, file, Path.GetFileNameWithoutExtension(path));
-                    if (file.Warnings.Count > 0) ShowMessage("The model opened, but", string.Join("\n", file.Warnings));
-                }
-                catch (Exception ex) { ShowMessage("Could not open the model", ex.Message); }
             });
         }
 
@@ -232,6 +222,7 @@ namespace OFFalloutEditor
             StopHeadSpeech();
             LeaveHeadPointing();
             ForgetHeadMaker();
+            CloseReadyPeople();
             thdChoosing = null;
             headScreenOpen = false;
             if (thdDirty) EditHead(null);

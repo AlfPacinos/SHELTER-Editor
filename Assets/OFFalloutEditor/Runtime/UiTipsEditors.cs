@@ -143,7 +143,6 @@ namespace OFFalloutEditor
             ["Open..."] = "Open a saved dialogue file.",
             ["Close"] = "Close this panel.",
             // Start screen
-            ["Editors..."] = "Open the editors: world map, encounters, caves, items and scenery, characters, tilesets and Fix-Boy recipes.",
             ["Start screen"] = "Open the start screen again: continue, new map, open, game folder.",
             ["Main menu"] = "Go back to the start screen (main menu). Open work stays in the editor.",
             ["Recover unsaved work"] = "Open a recovery snapshot kept after a crash.",

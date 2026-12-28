@@ -50,6 +50,9 @@ namespace OFFalloutEditor
         /// <summary>Blender writes the side after a point: "Smile.L".</summary>
         private static readonly Regex Side = new Regex(@"\.(?i:(l|r|left|right))$", RegexOptions.CultureInvariant);
 
+        /// <summary>Some libraries put several sets into one model: "AK_25_JawOpen" beside "SR_21_Jaw_Open". Only the best set may count.</summary>
+        private static readonly Regex Set = new Regex(@"^([A-Z]{2})_(VI_)?\d+_", RegexOptions.CultureInvariant);
+
         private readonly Dictionary<string, List<int>> whole = new Dictionary<string, List<int>>(), sided = new Dictionary<string, List<int>>();
         private readonly HashSet<string> kinds = new HashSet<string>();
         private readonly HashSet<int> known = new HashSet<int>();
@@ -66,6 +69,7 @@ namespace OFFalloutEditor
 
         public FaceNames(IReadOnlyList<string> names)
         {
+            names = OneSet(names);
             for (int i = 0; i < names.Count; i++)
             {
                 string key = Key(names[i], out string plain, out char side);
@@ -81,6 +85,23 @@ namespace OFFalloutEditor
             }
             foreach (string target in Shapes.Concat(Visemes)) Find(target);
             Missing.AddRange(Important.Where(t => !Has(t)));
+        }
+
+        private static IReadOnlyList<string> OneSet(IReadOnlyList<string> names)
+        {
+            string Of(string n) { Match m = Set.Match(n ?? ""); return m.Success && !m.Groups[2].Success ? m.Groups[1].Value : null; }
+            var own = new HashSet<string>(Shapes.Select(s => s.ToLowerInvariant()));
+            string[] bare = names.Select(n => n == null ? "" : n.Substring(n.LastIndexOf('.') + 1)).ToArray();
+            string best = bare.Where(n => Of(n) != null).GroupBy(Of)
+                .OrderByDescending(g => g.Count(n => own.Contains(Set.Replace(n, "").ToLowerInvariant()))).Select(g => g.Key).FirstOrDefault();
+            if (best == null) return names;
+            return bare.Select((n, i) =>
+            {
+                Match m = Set.Match(n);
+                if (!m.Success) return names[i];
+                if (m.Groups[2].Success) return "viseme_" + Set.Replace(n, "");
+                return m.Groups[1].Value == best ? Set.Replace(n, "") : "";
+            }).ToArray();
         }
 
         /// <summary>The shapes that make this target, or an empty list.</summary>

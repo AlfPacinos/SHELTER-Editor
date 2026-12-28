@@ -16,13 +16,13 @@ namespace OFFalloutEditor
         private bool ChecklistPlace(out Vector2 corner)
         {
             corner = Vector2.zero;
-            if (helpOpen || modsOpen || projectsOpen || editorsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen
+            if (helpOpen || modsOpen || projectsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen
                 || charactersOpen || headScreenOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen || cacheOpen || f1WorldOpen || optionsOpen
                     || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen) return false;
             if (designerOpen) corner = new Vector2(graphArea.xMax, graphArea.y);
             else if (worldMapOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), TopBarHeight - 24f);
             else if (cavePlannerOpen || encounterOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.28f, 280f, 420f), TopBarHeight - 24f);
-            else corner = new Vector2(UiWidth, TopBarHeight + (showGameDetails ? 64f : 0f) + lastCanvasRect.y);
+            else corner = canvasCorner + new Vector2(lastCanvasRect.xMax, lastCanvasRect.y);
             return true;
         }
 

@@ -20,12 +20,12 @@ namespace OFFalloutEditor
                         "Click the star. Then click *Recent*: the picture stands in front. Click its star again to take it away."),
                     new TutorialStep("One key for each tool", "You can change the tool without leaving the map.", "map").Do(
                         "Click *Show me*. Press W for Wall, F for Floor, D for Door and B for Building. S goes back to Select.",
-                        "Hold the mouse over a tool in the *Build* tab: the end of the yellow text says its key.",
+                        "Hold the mouse over a tool in the column at the left. Its key stands at the end of the line.",
                         "All keys are in the list at the end of *Options...*."),
                     new TutorialStep("Use the menu of an object", "A right click on an object shows what you can do with it.", "select").Do(
                         "Click *Show me*. It picks the tool *Select*.",
                         "Click an object on the map with the right mouse button, without moving the mouse. A small menu opens.",
-                        "Click *Turn*, *Duplicate* or *Place another*. *Edit* shows all its values on the left.",
+                        "Click *Turn*, *Duplicate* or *Place another*. *Edit* shows all its values on the right.",
                         "On empty ground a right click goes back to the tool you had before."),
                     new TutorialStep("Work on many objects", "Move, turn, copy or delete a whole group at once.", "select", "moved", StepRule.Up).Do(
                         "Click *Show me*. Hold the left button on empty ground and drag a box round some objects.",

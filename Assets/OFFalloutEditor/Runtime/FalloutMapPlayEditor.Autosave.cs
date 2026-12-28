@@ -52,6 +52,7 @@ namespace OFFalloutEditor
         /// <summary>Unsaved work of the other screens, as files. What is saved by now goes away.</summary>
         private void KeepOtherWork()
         {
+            if (worldPainting != null && !paintStroke && worldPainting.Unkept) KeepPainting();
             KeepText("dialogue.json", graphDirty && graph != null ? graph.ToJson() : null);
             KeepText("character.character", chrDirty && chr != null ? chr.ToJson() : null);
             KeepText("head.talkinghead", thdDirty && thd != null ? thd.ToJson() : null);

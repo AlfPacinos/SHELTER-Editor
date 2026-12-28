@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.8.0.3**.
+This is the manual of version **0.8.5**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -20,15 +20,15 @@ The editor opens with the **Start screen**: the program's name and version, and 
 
 - **Back to <map> (not saved)** — go on with a map that was not saved when the editor last closed. It shows only when there is one.
 - **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
-- **Tutorial** — 20 lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods, total conversion projects, working faster on the map, tools for stories and handy tools. A yellow light shows where to click next and goes on as you click. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, and click **▼** to fold it or **▶** to open it again. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
-- **New map**, **Open Map...** and **Open from Game...** — the same as the buttons in the top bar.
-- **Start a new project...** and **Open project...** — start a new project, or open one of your projects. A project has its own folder and can read assets from more than one source game folder. Recent projects open from the project screen. The game's maps need a game folder. World map and the other editors open from the **Editors...** button in the top bar.
+- **Tutorial** — lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods, total conversion projects, working faster on the map, tools for stories and handy tools. A yellow light shows where to click next and goes on as you click. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, and click **▼** to fold it or **▶** to open it again. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
+- **New map**, **Open Map...** and **Open from Game...** — the same as in the **File** menu.
+- **Start a new project...** and **Open project...** — start a new project, or open one of your projects. A project has its own folder and can read assets from more than one source game folder. Recent projects open from the project screen. The game's maps need a game folder. World map and the other editors open from the **Create** menu.
 - **Recent files** — the last map files you opened, also after a restart. Click one to open it.
 - **Report a problem...** saves a small text file with the version and last errors. **Options...** changes the UI size, whether the start screen shows at start, the game folder (**Choose the folder...** / **Change folder...**), and opens the cache (**Open cache...**). It also lists the **Keybindings**. **What's new...** shows the update history from GitHub.
 - **Go to the editor**, or **Esc** — close the screen.
 - **Show this screen at start** — turn it off to go straight to the editor. **Help (F1)** > **Start screen** opens it again.
 
-The editor has a toolbar at the top, a side panel on the left and the map canvas on the right. Section 18 has more about how it runs in Play mode.
+The editor has menus at the top, the tools in a column at the left, the map in the middle, the settings at the right, the sprite strip under them and a status line at the bottom. Section 18 has more about how it runs in Play mode.
 
 **Backups.** When the editor replaces a file of the game, the very first old file stays as `<name>.bak` for ever. The four newest after it are `<name>.bak.2` (the newest) to `<name>.bak.5`. To go back, close the game and give a copy its old name.
 
@@ -96,15 +96,15 @@ Toolbar buttons:
 
 ### Map tabs
 
-Several maps can be open at once. Each map shows as a tab in the row under **Hide** and **Show** on the map bar.
+Several maps can be open at once. Each map shows as a tab in the row over the map.
 
 - **New**, **Open Map...**, **Open from Game...** and a double click on an exit open the map in a new tab. An empty new map that was never changed makes room instead.
 - Click a tab to switch to that map. Each tab keeps its own file, view, elevation, selection, undo steps and unsaved state. A `*` after the name means unsaved changes.
 - Drag a tab left or right to move it. It changes places with the tab you pass. The open map stays open.
 - The tab bar shows as many tabs as fit. When there are more, **<** and **>** appear and scroll through them. **All** opens a list of every open tab; click one to switch to it. When you switch to a map, its tab comes on screen.
-- **Reopen** (or **Ctrl+Shift+T**) opens the last closed tab again, at its old place, with its undo steps. The editor remembers the last ten closed tabs.
-- **Save all** (or **Ctrl+Shift+S**) asks once and lists the unsaved maps and their files. If an open map has errors, that map is shown and nothing is saved. A new map with no file yet is saved first with Save As.
-- **Close all** closes every open map after one question, names the maps with unsaved changes, and starts a new empty map.
+- **Reopen** in the **File** menu (or **Ctrl+Shift+T**) opens the last closed tab again, at its old place, with its undo steps. The editor remembers the last ten closed tabs.
+- **Save all** in the **File** menu (or **Ctrl+Shift+S**) asks once and lists the unsaved maps and their files. If an open map has errors, that map is shown and nothing is saved. A new map with no file yet is saved first with Save As.
+- **Close all** in the **File** menu closes every open map after one question, names the maps with unsaved changes, and starts a new empty map.
 - Drag a tab left or right to move it. It changes places with the tab you pass. The open map stays open.
 - Close a tab with its small **×**, or with the **middle or right mouse button** on the tab. The editor always asks first, also when the map is saved. Closing the last tab starts a new empty map.
 - A cave module is closed with **< Back** first; the tabs wait while a module is open.
@@ -116,7 +116,7 @@ Several maps can be open at once. Each map shows as a tab in the row under **Hid
 - **New**, **Open** and **Reload** in the dialogue designer, the text lines, the quest editor and the world map editor ask before unsaved changes are lost. Only the map is kept for the next start; save the others before you close.
 - Changes to object **Flags (hex)** and **Art FID (hex)** also count as unsaved changes.
 
-Side tabs: **Map**, **Build**, **Objects**, **Variables**, **Check**, and on a second row **Story**. The sections of the side tabs have a fold button: click the title with **▼** to fold a section, and click **▶** to open it again.
+Tabs at the right: **Tool**, **Objects**, **Map**, **Variables**, **Story**, **Check**. The sections of the side tabs have a fold button: click the title with **▼** to fold a section, and click **▶** to open it again.
 
 Canvas controls:
 
@@ -124,21 +124,22 @@ Canvas controls:
 - Right or middle drag, or Alt + left drag — move the view.
 - Right click (without dragging) — switch to the **Select** tool, to pick an object already on the map. Right click again to go back to the tool you had before (for example **Place object** or **Draw building**).
 - Mouse wheel — zoom in when you scroll up and zoom out when you scroll down. The point under the mouse pointer stays under the pointer.
-- The map bar has small labeled groups: **View:** with **Zoom -**, **Zoom +**, **Fit**, and **Tools:** with **Ruler** and **Copy properties**. **Map bar ▾** folds the bar away for more room on a small screen; **Map bar ▸** shows it again. The editor remembers it.
-- **Zoom -**, **Zoom +**, **Fit** on the map bar — change the zoom. **Fit** shows the whole map, centered in the canvas.
+- The menus are **File**, **Edit**, **View**, **Create** and **Help**. Only **Save**, **Undo**, **Redo** and **Test in Game** are buttons beside them. **Create** lists everything the editor can make: characters, talking heads, dialogues and quests, the world map, encounters, caves, items and scenery, new scenery, tilesets, stamps, pieces from other games and main menu art. Escape or a click beside a menu closes it.
+- **Zoom +**, **Zoom -**, **Fit** in the **View** menu — change the zoom. **Fit** shows the whole map, centered in the canvas.
 - **Pick from the map** (**Q**) — pick what is under the mouse, to place or paint another one. **Recent** (last tab of the pictures below the map) holds the last 24 things you placed or painted; the star in the corner of a picture keeps it in front.
 - **Right click** an object with the **Select** tool — a menu with **Edit**, **Contents**, **Place another**, **Copy its properties**, **Duplicate**, **Turn** and **Delete**. On empty ground, or with another tool, a right click changes between **Select** and your last tool. Arrow keys move what is selected one hex.
 - Each tool has a key: S Select, A Select area, P Place object, X Delete, F Floor, B Building, W Wall, D Door, N Window, V Basement, Y Upper floor, C Cave, E Entrance, G Exit grids, O Roof, L Fill, K Fill selection, Z Erase, H Road, J Street, U Ruin, M Blocker. **Options...** lists all keys.
 - The **mini map** in the lower right corner of the map shows the whole elevation. The frame is the part you see. Click it to go there.
-- **Ruler** on the map bar (or **Ctrl+Shift+R**) — click two hexes to measure their distance.
-- **Copy properties** on the map bar (or **Ctrl+Shift+P**) — click the source object, then the target object. The target gets the source's flags, light distance, light intensity and script. Art and other fields do not change. The source stays selected until you choose the target.
-- **Hide:** **Walls**, **Roofs**, **Objects**, **Critters** on the map bar — hide that layer on the canvas, for example to see inside buildings. A lit switch means the layer is hidden. **Objects** covers items, scenery and other objects. Hidden layers are only hidden in the editor; the map file keeps them.
+- **Ruler** in the **View** menu (or **Ctrl+Shift+R**) — click two hexes to measure their distance.
+- **Copy properties** in the **Edit** menu (or **Ctrl+Shift+P**) — click the source object, then the target object. The target gets the source's flags, light distance, light intensity and script. Art and other fields do not change. The source stays selected until you choose the target.
+- **Show** in the corner of the map: a tick means that part is seen. Take the tick from **Walls**, **Roofs**, **Objects** or **Critters** to hide that layer, for example to see inside buildings. **Objects** covers items, scenery and other objects. Hidden layers are only hidden in the editor; the map file keeps them.
+- **Elevation** buttons **0**, **1**, **2** over the map: the level that all tools and lists use.
 - Paint floor or roof: click or drag. A fast drag paints all squares between the last and the new mouse position, so the line has no gaps.
 - **Select** tool: click an object to select it. **Shift + click** adds or removes objects from the selection. Drag on empty ground for a lasso box: it selects the objects inside (Shift adds, Ctrl removes). Drag a selected object to move the whole selection. Blockers under walls, wide scenery and containers go with it, and one Undo puts it all back. **Ctrl+D** duplicates the selection, **Delete** deletes it, and **R** turns it. A click on empty ground clears the selection.
 - Delete key — delete the selected object when the mouse is over the map.
 - The green entrance marker and the object markers show only on their own elevation.
 - The hex under the mouse pointer is marked with the game's own hex cursor (the yellow hexagon from `art\intrface\msef000.frm`) when the game folder is loaded, and with a white outline otherwise. It is drawn on top of the map, so it follows the mouse without drawing the map again. A click acts on the marked hex.
-- The bottom-left text shows the last action. The top-left text shows a hint for the active tool.
+- The line at the bottom shows the last action, or a hint for the active tool, and the place of the mouse.
 
 **Line up desert sand** (Paint floor, Fill and Fill selection, when the brush is a sand tile `edg5000` to `edg5007`): each square gets the sand tile that belongs there. The game's desert is one picture of 10 x 10 squares; the editor learns it from the game maps and finds where it lies on your map.
 
@@ -146,9 +147,9 @@ Canvas controls:
 
 **Dialogue designer, reply size:** a warning tells when replies do not fit the game's dialogue window (nine lines, or eight short replies) and when a node has no reply for Intelligence 3 or less.
 
-**UI size** (slider and **-** and **+**, right end of the line under the top bar, and in **Options...**) sets the size of all text, buttons and panels, from 100% to 160% (120% at first). Drag the slider or click **-** / **+** to change it by 5%. The editor remembers it. A small window uses a smaller size so the bars fit. The map is drawn at the full resolution of the screen.
+**UI size** (**Bigger** and **Smaller** in the **View** menu, and a slider in **Options...**) sets the size of all text, buttons and panels, from 100% to 160% (120% at first). Drag the slider or click **-** / **+** to change it by 5%. The editor remembers it. A small window uses a smaller size so the bars fit. The map is drawn at the full resolution of the screen.
 
-Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place object**, **Delete**), **Build** (**Floor**, **Building**, **Wall**, **Door**, **Window**, **Basement**, **Upper floor**, **Cave**) and **Start and exits** (**Entrance**, **Exit grid**). These are what a first map needs. **More tools** opens the rest: **More ground** (**Roof**, **Fill**, **Fill selection**, **Erase**, **Road**, **Fill the ground...**), **Streets and ruins** (**Street**, **Ruin**) and **Helpers** (**Blocker**). The cave planner, encounter planner, tilesets, world map, items and scenery and Fix-Boy recipes are in the **Editors...** menu at the top. The editor remembers if **More tools** is open, and opens it when the active tool is in it. Closing it puts that tool away. The buttons have short names; the full name (for example **Draw building** for **Building**), what the tool does and its settings are right under its group.
+Tools (the column at the left), each with its key: **Select**, **Select area**, **Place object**, **Delete**; **Floor**, **Roof**, **Ground**, **Fill**, **Fill selection**, **Erase**, **Road**, **Spray**; **Building**, **Wall**, **Door**, **Window**, **Basement**, **Upper floor**; **Cave**, **Street**, **Ruin**; **Entrance**, **Exit grid**, **Blocker**. The settings of the chosen tool are in the **Tool** tab at the right.
 
 ## 5. Map tab
 
@@ -165,13 +166,12 @@ Tools (Build tab), in groups: **Basics** (**Select**, **Select area**, **Place o
 
 The saved-game flag of a loaded file is cleared when the map is saved.
 
-## 6. Build tab
+## 6. Tool tab
 
-- **Active elevation** — the elevation that all paint tools, object placement and object lists use.
-- The tools are in three groups, with the rest under **More tools** (see section 4). Under the group of the active tool, one panel shows the active tool: what it does and its settings.
+- The tab shows only the settings of the tool you chose at the left. **More settings** opens the rare ones, and **How it works** explains the building tools.
 - **Floor** and **Roof** brushes: **Tile art ID (0-4095)**, **Tile flags (0-15)**, **Keep existing flags**, quick buttons **ID - 1**, **ID + 1** and **No tile (1)**. Tile art ID 1 means no tile.
 - Click or drag on the canvas to paint the floor or roof.
-- **Fill the ground...** — lay a whole floor from a template: desert, grass, vault floor, the ground of a game map or your own. See section 18.
+- **Fill the ground** (the tool **Ground**) — lay a whole floor from a template: desert, grass, vault floor, the ground of a game map or your own. See section 18.
 - **Fill floor**, **Fill roof** — fill the whole active elevation with the brush. The editor asks first. Use **Undo** to take a fill back.
 - **Clear tiles** — reset floor and roof squares on the active elevation. It does nothing on an elevation that is not present.
 - **Clear objects** — delete all objects on the active elevation.
@@ -211,7 +211,7 @@ When you select an object on the canvas with **Select** (or a storage container 
 
 ### Items and scenery
 
-**Items and scenery...** in the **Editors...** menu opens a screen with all values of every item and every piece of scenery. **Edit...** and **Duplicate...** open it for the prototype you picked, and **Edit its prototype...** for the selected object. **Replace this prototype in this map...** changes every object on the open map that uses the selected prototype to another prototype you type. It asks first and can be undone. **Replace this prototype in all maps...** does it on every map of the game folder: **Preview all maps** lists them, **Replace all maps** asks and writes them, and undo does not take that back. Both must be of the same type, and scenery of the same kind. Place, direction, script and inventory stay; look, light and values come from the new prototype. When several prototypes fit the name, you pick one. Maps open with unsaved changes are left out, and the question names them.
+**Items and scenery...** in the **Create** menu opens a screen with all values of every item and every piece of scenery. **Edit...** and **Duplicate...** open it for the prototype you picked, and **Edit its prototype...** for the selected object. **Replace this prototype in this map...** changes every object on the open map that uses the selected prototype to another prototype you type. It asks first and can be undone. **Replace this prototype in all maps...** does it on every map of the game folder: **Preview all maps** lists them, **Replace all maps** asks and writes them, and undo does not take that back. Both must be of the same type, and scenery of the same kind. Place, direction, script and inventory stay; look, light and values come from the new prototype. When several prototypes fit the name, you pick one. Maps open with unsaved changes are left out, and the question names them.
 
 - The list on the left has **Items** and **Scenery**, a search and a filter by kind. "changed" marks files that are in your `data` folder. "same as no. 11" marks numbers that share one file.
 - The middle shows the values in groups. Values with a star (*) only count for new objects. **Raw values** holds the ones without a name.
@@ -431,7 +431,7 @@ Each Pip-Boy quest is a global variable that holds its stage. The Pip-Boy lists 
 
 ### World map editor (Play mode, Fallout 2)
 
-Click **Editors...** at the top and then **World Map** to edit the locations of the Fallout 2 world map (`data\city.txt`). Load the game folder first. Fallout 1 keeps its locations inside the game program, so it cannot be edited here.
+Click **Create** at the top, then **World Map** to edit the locations of the Fallout 2 world map (`data\city.txt`). Load the game folder first. Fallout 1 keeps its locations inside the game program, so it cannot be edited here.
 
 - The world map picture shows every location as a circle: green if it is **Known at the start of the game**, grey if it is hidden until a script or the player finds it, orange for the picked one.
 - Click a circle to pick it and drag it to move it. Double click a circle, or a name in the list on the right, to open the map of its first entrance. Right drag pans the map, the wheel zooms. The list on the right (with **Find**) picks a location and moves the map to it.
@@ -442,6 +442,21 @@ Click **Editors...** at the top and then **World Map** to edit the locations of 
 - **Save to game folder** writes `data\data\city.txt` as a loose file (an existing one is kept as `city.txt.bak`, `city.txt.bak.2` and so on (up to 5 copies)). **Reload** reads it again from the game data. Saved games keep world map state, so start a new game to see the changes.
 - A new map needs its own line in `data\maps.txt` before an entrance can use it.
 - **Undo world map** and **Redo world map** (or **Ctrl+Z** and **Ctrl+Y** when no text field has focus) take back and redo changes to the locations: moves, fields, entrances, new and removed locations. A change counts once it is finished (a drag ends or you leave a text field). The undo list is emptied when you reload.
+
+### Paint the world map
+
+**Paint the map** in the World Map screen changes the land itself (Fallout 2 and games built on it). The map is made of squares of 50 x 50 pixels, the same that the game uses. Every square looks at its neighbours and joins them without a seam. New land is laid out of large, unchanged pieces of the game's own plains, mountains and sea, and its coasts are measured from the game's coasts.
+
+- **Squares** — click or drag to put down **Sea**, **Plain**, **Mountains**, **Snowy mountains**, **River**, **Road**, **The old map** or **No river or road**. **Squares at once** makes a click wider. The same squares give the same land, in whatever order you put them down.
+- **Free brush** — paints without squares, over them. **Brush size** is in pixels.
+- **Copied land** — **Copy from this map** or **Copy from another game...**, then drag a box. **Turn**, **Mirror**, click the map. **Keep this piece** saves it as a `.land` file in `WorldPieces` in the editor's data folder, and **Open a piece file...** opens one from somebody else.
+- **New ground...** and **Change it...** — a ground of your own: water, flat land, high land, river or road; its picture (the plains or mountains of your map, **Cut it from this map**, **Cut it from another game...**, **From a picture file...**); its colours; **Ragged edge**, **Height, %** or **Line width**; **One can walk there** and **Encounters like**. It is a `.ground` file in `WorldGrounds`, which you can give to others; **Open...** beside **Change it...** opens one.
+- **Make a land** — a whole new land by chance from **Sea, %**, **Mountains, %** and **Rivers**.
+- **Use a picture...** and **Save as a picture...** — the whole map from or to a picture file.
+- **Put the map in the game...** writes the changed tiles (`art/intrface/wrldmp*.frm`), the masks of where nobody can walk (`data/*.msk`) and the ground of the squares in `data/worldmap.txt`: all files or none. Painted squares take over how often something happens and the encounter table from the nearest square with the same ground. Old files are kept as `.bak`. Where several tiles share one picture or mask, a painted tile gets its own (`wmtile*.frm`, added at the end of `intrface.lst`).
+- **Bring the old map back...** puts back the files from before the first time. Changes you made to encounters since then stay, except in painted squares.
+- The painting is kept in `WorldPaintings` in the editor's data folder, one for each game or mod. If another program changed the map of the game, a new painting starts, and the old one is put aside as `.old`.
+- Limits: the number of map tiles stays the same, and Fallout 1 keeps its map in another way.
 
 ### Random encounters
 
@@ -466,7 +481,7 @@ The file uses the `{id}{sound}{text}` format with CRLF line ends. The editor kee
 
 ## 11. Encounter planner
 
-**Encounter planner...** (**Editors...** menu) makes a new map for random encounters from whole pieces of the encounter maps of the open game. It is for Fallout 2 only.
+**Encounter planner...** (**Create** menu) makes a new map for random encounters from whole pieces of the encounter maps of the open game. It is for Fallout 2 only.
 
 - **Terrain** (Desert, Mountain, Ocean, City, as in `data\worldmap.txt`) and **Frame of** (the map that gives the exits, black covers, scroll blockers, cliff or shore; **Any** takes one of them).
 - **Plan seed**, **Lots**, **Small things**, **Forest, %** and **Rough ground, %**; for a city also **Streets** and **Ruins**. The picture is the real map and changes at once. The same settings and seed give the same plan. **New plan** takes another seed.
@@ -553,7 +568,7 @@ It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods
 
 ### Fix-Boy recipes
 
-**Fix-Boy recipes...** is in the **Editors...** menu when the game data has `config\pbs_craft.ini`, which comes with the EcCo mod. The screen lists the recipes by category.
+**Fix-Boy recipes...** is in the **Create** menu when the game data has `config\pbs_craft.ini`, which comes with the EcCo mod. The screen lists the recipes by category.
 
 - **Choose item...**, **How many it makes** — the `output` of the recipe. The picture sizes `pic_w` and `pic_h` are set from the item's inventory picture.
 - **Unlocked by variable** — the `gvar` line: the name of an sfall global (exactly 8 letters) or the number of a global variable. A dialogue sets the first kind with the result **Set a shared value (sfall)**.
@@ -583,7 +598,7 @@ Music with the name of an original one is not found, because the game keeps its 
 - **Autosave** keeps a copy of unsaved maps and other open work (dialogue, character, talking head, tileset, item uses, world map, quests, Fix-Boy recipes) in the editor's own folder every 3 minutes. After a crash the maps come back by themselves. Other work goes into a folder with the date, and a message says where; a dialogue, a character and a tileset can be loaded again on their own screens. A copy goes away when its work is saved.
 - **Session** — saved maps that were open are opened again at the next start, with their zoom, place and elevation. Unsaved maps come back first.
 - **Recent files** on the start screen list the last map files you opened. A map that is open already comes to the front.
-- **History** in the top bar lists the changes of the open map by name, the newest on top. Click a line to go back before it. Steps you took back are under **Undone**; click one to do it again.
+- **History** in the **Edit** menu lists the changes of the open map by name, the newest on top. Click a line to go back before it. Steps you took back are under **Undone**; click one to do it again.
 - **Snapshots** (in the History window) — keep a copy of the map under a name with **Save snapshot**. **Open** opens the copy in a new tab with the file name of the map, so **Save** puts it in place of the file. **Delete** asks first.
 
 ## 13c. Cache
@@ -600,7 +615,7 @@ With a Fallout 1 game folder, **World Map** lists the maps of the game by number
 
 ## 14. Menu commands
 
-There are no Unity menu commands. Everything is in the editor in Play mode: **Restore game files** and **User manual** are in the Check tab, and **Help (F1)** in the top bar.
+There are no Unity menu commands. Everything is in the editor in Play mode: **Restore game files** and **User manual** are in the Check tab, and **Help (F1)** in the **Help** menu.
 
 ## 15. Limits and notes
 
@@ -631,7 +646,7 @@ The GUI test runs in the normal Unity editor (not batch mode), with the Fallout 
 Unity.exe -projectPath "<project folder>" -executeMethod OFFalloutEditor.FalloutMapGuiTest.Run -logFile "%TEMP%\of_unity_gui.log"
 ```
 
-It enters Play mode, opens `ARTEMPLE.MAP` from the game in the Play mode editor, paints and undoes, draws a building with a door, clicks map bar switches with real mouse events, and leaves Play mode. Unity closes by itself at the end. The report and screenshots are in `%TEMP%\of_gui_test\`. Screenshots show only the Unity window, not other apps. The test does not save maps and does not start the game.
+It enters Play mode, opens `ARTEMPLE.MAP` from the game in the Play mode editor, paints and undoes, draws a building with a door, clicks the Show menu with real mouse events, and leaves Play mode. Unity closes by itself at the end. The report and screenshots are in `%TEMP%\of_gui_test\`. Screenshots show only the Unity window, not other apps. The test does not save maps and does not start the game.
 ## 17. User manual update rule
 
 Every new feature or changed editor behavior must update this manual in the same change:
@@ -654,7 +669,7 @@ You can use the map editor in Play mode, without the **Tools** menu:
 
 The Play mode editor starts by itself after the scene loads. It keeps running when you change scenes. To close it, stop Play mode (press **Play** again).
 
-The Play mode editor has a dark theme. Its side tabs are **Map**, **Build**, **Objects**, **Variables**, **Check** and **Story**, shown in two rows; the selected tab is amber. The line under the toolbar shows the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start) and a short game data summary; click the summary to see the full list of archives and mods. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key. Drag the edge between the side panel and the map to make the panel wider or narrower; the width is remembered. Fields in the side panel fit the panel width. A status line at the bottom shows the current tool, elevation, zoom and saved or unsaved state. **Quit** in the top bar and on the start screen, or **Ctrl+Q**, closes the program; it asks first when something is not saved.
+The Play mode editor has a dark theme. The tabs at the right are **Tool**, **Objects**, **Map**, **Variables**, **Story** and **Check**; the selected tab is amber. The **File** menu has the game for new maps and the **Sfall** and **Hi-Res Patch** switches (both on from the start). The top right corner names the open game and its mods; click it to see the full list of archives. The map canvas works with left click, right or middle drag, Alt + left drag, the mouse wheel, and the Delete key. Drag the edge between the side panel and the map to make the panel wider or narrower; the width is remembered. Fields in the side panel fit the panel width. A status line at the bottom shows the current tool, elevation, zoom and saved or unsaved state. **Quit** in the **File** menu and on the start screen, or **Ctrl+Q**, closes the program; it asks first when something is not saved.
 
 The Play mode editor uses its own file picker instead of the Unity file dialog:
 
@@ -666,7 +681,7 @@ The Play mode editor uses its own file picker instead of the Unity file dialog:
 
 ### Help and tooltips
 
-- Click **Help (F1)** in the top bar to open the in-tool manual. It opens on an **Index** of 10 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Share your work, Reference). The index stays on the left; click a page to read it.
+- Click **Help (F1)** in the **Help** menu to open the in-tool manual. It opens on an **Index** of 10 chapters (Getting started, Open and save maps, Paint the ground, Place things, Buildings ruins and caves, Make the map playable, Story tools, Share your work, Reference). The index stays on the left; click a page to read it.
 - **Search** finds pages by words. **< Previous** and **Next >** go through the pages in order. **< Back to map** closes the help.
 - Press **F1** anywhere in the Play mode editor to open the page about what you are doing (the active tool, the tab, the dialogue designer, the quest editor or the world map). Press F1 again to close it.
 - Hover a button, switch, tab, tool or field label to see a tooltip that says what it does.
@@ -729,7 +744,7 @@ Rules the editor follows:
 
 ### Tilesets
 
-**Tilesets...** in the **Editors...** menu opens a screen for your own choice of sprites. There are four kinds: **Building**, **Floor**, **Road** and **Cave**.
+**Tilesets...** in the **Create** menu opens a screen for your own choice of sprites. There are four kinds: **Building**, **Floor**, **Road** and **Cave**.
 
 - Click a slot, then a sprite in the list. The picture follows every change. **Not ready yet** lists what is missing.
 - **Copy this style** and **Copy this street** fill the slots from the game, to change from there.
@@ -740,7 +755,7 @@ Rules the editor follows:
 
 ### Characters
 
-**Characters...** (in the top bar, the **Objects** tab, the **Editors...** menu, and the sprite strip under **Critters**) opens a screen that adds your own critters to Fallout 2. **Your characters** on the left lists the ones you saved: click one to change it. **Make a new one** starts another.
+**Characters...** (in the **Create** menu, the **Objects** tab, and the sprite strip under **Critters**) opens a screen that adds your own critters to Fallout 2. **Your characters** on the left lists the ones you saved: click one to change it. **Make a new one** starts another.
 
 - **From sprite sheets...** starts with a PNG of the standing pose. The editor finds the rows, frames, background, size and foot point in the picture by itself; **Find rows and frames** looks again, and **Mark a part** takes only the piece of the picture you drag a box over. A background you picked yourself is kept. **From FRM files...** starts with a set of ready files (`<name>AA.FRM`, `AB` and so on, also `.FR0` to `.FR5`), which are copied unchanged, weapon moves included.
 - **Sheet settings:** which row is which direction (6, 3, 1, 4 or 8 rows, 6 or 8 columns, or each row by hand and **mirrored**), frames, cell size, margins, gaps, scale, background colour, frames a second and the foot point (drag the cross). **Fit cells to the picture** works out the cell size.
@@ -757,27 +772,29 @@ Rules the editor follows:
 
 #### From a 3D model
 
-**From a 3D model...** makes all moves of a new person from a `.glb` file: 103 moves with every weapon ticked, each from six sides. **From the example body** starts with a plain body that comes with the editor.
+**From a 3D model...** makes all moves of a new person from a `.glb`, `.fbx` or `.obj` file: 103 moves with every weapon ticked, each from six sides. **From the example body** starts with a plain body that comes with the editor.
 
 - **How it stands** — **Turn it**, **It lies down** and **It stands on its head** until the model looks at you in the left picture. A model with a known skeleton is put right by itself, and the editor says so when the model does not stand.
 - **Its joints** — the skeleton of the model is used when the editor knows its bones (Mixamo, Unreal, Blender and VRM names among others). Otherwise the joints are found from the outline. Drag a dot to correct it; **Move left and right together** moves its twin too. **Attach the body anew** leaves the skeleton of the model aside.
-- **How it looks** — **Height, pixels**, **Brightness, %**, **Contrast, %**, **Colour, %** and **Shadow on the ground**.
+- **Its build** — **As the model is**, **Strong**, **Heavy**, **Thin**, or **Change each part...** with sliders for the head, shoulders, chest, waist, belly, arms, legs and the whole width. The height stays, and the moves fit the new body.
+- **How it looks** — **Match the game's colours** measures the people of the game and sets the model to the same light and colours. By hand: **Height, pixels**, **Brightness, %**, **Contrast, %**, **Colour, %**, **Lighter, darker** and **Shadow on the ground**.
 - **How it moves** — **Like a man** or **Like a woman** (the moves of FOnline 3D, close to those of the game), or **Other**.
 - **Weapons it can use** — a whole set of moves for each ticked weapon. The game does not let a critter take out a weapon it has no pictures for.
+- Drag beside the dots to turn the body; **Back to the front** turns it back. **All six sides** shows the move from every side beside a person of the game.
 - **Make the moves** draws everything in the background; **Stop** leaves the character as it was. Moves you added as PNG or FRM stay.
 - **Change the 3D model...** on the character screen opens it again. The model and all settings are kept in the character file.
-- Limits: people and bodies like theirs only; `.glb` up to 64 MB and 400,000 triangles; no bloody deaths (the game falls back to a plain fall). The moves of the man and the woman are those of FOnline 3D, used with permission, taken from the critter kit of M.U.C.K. by HogLord, and so are the weapons (from FOnline 3D, Classic Fallout Weapons Remastered and HogLord); the others are those of Mesh2Motion (CC0).
+- Limits: people and bodies like theirs only; files up to 64 MB and 400,000 triangles; no bloody deaths (the game falls back to a plain fall). The moves of the man and the woman are those of FOnline 3D, used with permission, taken from the critter kit of M.U.C.K. by HogLord, and so are the weapons (from FOnline 3D, Classic Fallout Weapons Remastered and HogLord); the others are those of Mesh2Motion (CC0).
 
 #### Talking heads
 
-**Talking heads...** in the **Editors...** menu makes a new head for the dialogue window (Fallout 2 only): 16 files with 117 pictures, in the size, colours and timing of the game's own heads. **Make one...** beside **Choose head...** opens the same screen.
+**Talking heads...** in the **Create** menu makes a new head for the dialogue window (Fallout 2 only): 16 files with 117 pictures, in the size, colours and timing of the game's own heads. **Make one...** beside **Choose head...** opens the same screen.
 
-- **From a 3D model...** — a `.glb` with a head alone or a whole person, up to 64 MB. **From the example person** starts with a face that comes with the editor.
-- **The face** — the editor finds the eyes, the nose, the mouth and the chin. Drag a dot to correct it; **Both sides together** moves its twin too. **Show it where the face is** asks for three clicks instead: both eyes and the chin. **Turn it** and **Tip it over** help while you click. **Find the face again** forgets what you changed.
+- **From a 3D model...** — a `.glb`, `.fbx` or `.obj` with a head alone or a whole person, up to 64 MB. **From a ready person...** offers nine realistic people (Microsoft Rocketbox, MIT). **From the example person** starts with a face that comes with the editor.
+- **The face** — the editor finds the eyes, the nose, the mouth and the chin. When the model has eyeballs, it reads the corners and the lids of the eyes from it. Drag a dot to correct it; **Both sides together** moves its twin too. **Show it where the face is** asks for three clicks instead: both eyes and the chin. **Turn it** and **Tip it over** help while you click. **Find the face again** forgets what you changed.
 - **Use the model's own face moves** — for models that bring them (ARKit, VRM, Oculus, Reallusion, MetaHuman and MakeHuman names among others). Otherwise the editor lays a free face over the model and borrows its moves, cuts the lips open and puts teeth and a tongue behind them.
 - **Add shoulders when there are none**, with a **Shirt** in six colours.
 - **How it looks** — **Head size**, its place, **Brightness, %**, **Contrast, %**, **Colour, %**, **Lamp aside** and **Dark side, %**. **Look like the heads of the game** sets the values measured on the game's own heads.
-- **How it acts** — **Moods, %**, **Mouth, %** and **Head moves, %**.
+- **How it acts** — **Personality** (Plain, Commanding, Friendly, Nervous, Tired, Rough, Sly, Cold) sets the usual face, the three moods and what the head does while it waits. **Change this personality...** shows its numbers for **Usual**, **When good** and **When bad**: brows, eyes, smile, lips, nose, chin, turn and tilt, two gestures **While it waits**, and **Moves with the words**. **Save as my own** keeps yours in `Personalities` in the editor's data folder. **Moods, %**, **Mouth, %** and **Head moves, %** make it all stronger or weaker.
 - **What it says** — **Add a recording (.wav)...** takes one spoken line, and **Choose its line...** says which line of which dialogue it is. The editor turns each into the `.acm` sound and the `.lip` file of the game, without other programs. The lips follow the words, which works for English. For another language empty **Words that are said** after you chose the line: then they follow the sound alone.
 - **Preview** — the window of the dialogue with all moods, changes and mouths, beside a head of the game (**Compare**, **Next**), before any **Background** of the game.
 - **Add to the game...** writes the pictures to `art\heads`, one line at the end of `heads.lst`, the sounds to `sound\speech\<file name>`, and the names of the sounds into the dialogue. Backups are kept. **Update in the game...** keeps the number of the head.
@@ -786,7 +803,7 @@ Rules the editor follows:
 
 ### Fill the ground
 
-**Fill the ground...** in the **Build** tab (under **More tools**) lays the floor of the whole active elevation. After **New** the panel is open already; nothing is filled until you click **Fill**.
+**Ground** in the tool column (**Fill the ground**) lays the floor of the whole active elevation. After **New** the panel is open already; nothing is filled until you click **Fill**.
 
 - **Ground template**: what to lay.
   - **Desert with rough patches**: desert sand that follows the game's 10 x 10 picture, with patches of rough ground. Each patch is copied whole from an original map and moves only by steps of 10 squares, so all its edges and corners fit. **Ground seed** and **New seed** put the patches in other places; the same seed gives the same ground. **Rough patches, %** (0 to 35) sets how much. If the map has a desert already, the new sand goes on with it, also when that desert is moved.
@@ -801,21 +818,21 @@ Roofs, walls, objects and critters are never changed. All 10,000 squares get a f
 
 ### Select area
 
-**Select area** in the **Build** tab moves and copies a part of a map, for example a house. Every action is one **Undo** step, and Undo brings the selection back too.
+**Select area** in the **Tool** tab moves and copies a part of a map, for example a house. Every action is one **Undo** step, and Undo brings the selection back too.
 
 **Stamps** (same panel) save the selection as a stamp: a small `.map` file with its floor, roof, objects, the items in them and their scripts. Type a **Stamp name**, click **Save as stamp**, then click **Place** beside a stamp to put it down on any map, also after a new start. **Esc** or a right click stops a stamp that follows the mouse. The **×** beside a stamp removes it from the list. A stamp cannot go on a map of the other game format, or where the open game folder lacks its objects.
 
-**Stamp files...** (under **Stamps** and in the **Editors...** menu) shows the ready-made stamps of the editors M.U.C.K. and Gecko as pictures. Click **Choose stamps folder...** once and pick the folder of M.U.C.K., or its folder `stamps`. Choose a game and a kind on the left, click a picture, and click the map to put it down. A stamp holds the numbers of its pieces and no pictures, so the editor compares each set with the maps it was cut from: for sets of another game it asks where that game is, and brings the pieces your game lacks into it, with new numbers at the end of the lists. **Add its tiles** takes the floor and roof tiles too; **Use the closest tiles of my game** saves room, because a game can use only 4,096 tiles. Containers are empty, there are no people, and stairs have to be linked. The files are only read.
+**Stamp files...** (under **Stamps** and in the **Create** menu) shows the ready-made stamps of the editors M.U.C.K. and Gecko as pictures. Click **Choose stamps folder...** once and pick the folder of M.U.C.K., or its folder `stamps`. Choose a game and a kind on the left, click a picture, and click the map to put it down. A stamp holds the numbers of its pieces and no pictures, so the editor compares each set with the maps it was cut from: for sets of another game it asks where that game is, and brings the pieces your game lacks into it, with new numbers at the end of the lists. **Add its tiles** takes the floor and roof tiles too; **Use the closest tiles of my game** saves room, because a game can use only 4,096 tiles. Containers are empty, there are no people, and stairs have to be linked. The files are only read.
 
-**Pieces from other games...** (in the **Editors...** menu) copies walls, scenery, containers, and floor and roof tiles of another game into the open one. Click **Choose other game...**, click pictures, then **Add to my game...**. Pictures are compared by their content, so nothing is added twice. Scripts stay behind; critters, weapons and other items cannot come along.
+**Pieces from other games...** (in the **Create** menu) copies walls, scenery, containers, and floor and roof tiles of another game into the open one. Click **Choose other game...**, click pictures, then **Add to my game...**. Pictures are compared by their content, so nothing is added twice. Scripts stay behind; critters, weapons and other items cannot come along.
 
-**New scenery...** (in the **Editors...** menu) makes scenery from a PNG or JPG (**Open picture...**) or from the object chosen in the strip (**Copy chosen object**), with **Size, %**, **Mirror**, **Take away the background**, and the values **Blocks the way**, **Shots pass over it** and **Lies flat on the ground**. **Add to the game and place...** writes the picture and a prototype at the end of the lists.
+**New scenery...** (in the **Create** menu) makes scenery from a PNG or JPG (**Open picture...**) or from the object chosen in the strip (**Copy chosen object**), with **Size, %**, **Mirror**, **Take away the background**, and the values **Blocks the way**, **Shots pass over it** and **Lies flat on the ground**. **Add to the game and place...** writes the picture and a prototype at the end of the lists.
 
-**Spray** (key **I**, **Build** tab, **More tools**) scatters a mix of scenery under the brush. Eight mixes are ready, with the weights measured in the maps of the game; **My own mix** takes any scenery without doors, stairs and ladders.
+**Spray** (key **I**) scatters a mix of scenery under the brush. Eight mixes are ready, with the weights measured in the maps of the game; **My own mix** takes any scenery without doors, stairs and ladders.
 
 **Draw in front** and **Draw behind** (right click an object with **Select**) change the order of objects on one hex, which is their order in the map file. Objects that lie flat are always behind the others.
 
-**Main menu art...** (in the **Editors...** menu) puts your own picture behind the main menu of the game or mod. Click **Choose picture...** and pick a PNG or JPG; 1280 x 960 or more looks best. **Zoom %**, **Left to right** and **Top to bottom** choose the part that shows. **Normal** shows the menu of the game itself (640 x 480, with the metal plates painted in), **Hi-Res Patch** the larger picture of the patch. **Put it in the game...** writes `art\intrface\mainmenu.frm` and `hr_mainmenu.frm` into the folder of your game or mod and keeps an old picture there as `.bak`. **Take it out again...** brings the old menu back; it only touches pictures that the editor wrote. If a mod above your folder has its own menu, the editor tells you.
+**Main menu art...** (in the **Create** menu) puts your own picture behind the main menu of the game or mod. Click **Choose picture...** and pick a PNG or JPG; 1280 x 960 or more looks best. **Zoom %**, **Left to right** and **Top to bottom** choose the part that shows. **Normal** shows the menu of the game itself (640 x 480, with the metal plates painted in), **Hi-Res Patch** the larger picture of the patch. **Put it in the game...** writes `art\intrface\mainmenu.frm` and `hr_mainmenu.frm` into the folder of your game or mod and keeps an old picture there as `.bak`. **Take it out again...** brings the old menu back; it only touches pictures that the editor wrote. If a mod above your folder has its own menu, the editor tells you.
 
 - **Select**: drag a box. It covers whole floor squares. **Shift + drag** adds, **Ctrl + drag** takes away. Yellow marks the edge, blue what is in it. A click beside it, **Esc** or **Deselect** lets go.
 - **Objects**, **Floor**, **Roof** choose what goes along. Blockers always go with their objects, also when they lie just outside the box. A blocker that only an object outside needs stays there. Script areas, which the map does not show, go along with **Objects**.
@@ -831,7 +848,7 @@ Roofs, walls, objects and critters are never changed. All 10,000 squares get a f
 
 ### Map tools
 
-The **Build** tab has these tools besides painting and placing. Each drag is one **Undo** step.
+The tool column has these tools besides painting and placing. Each drag is one **Undo** step.
 
 - **Fill**: click a square. The area of the same tile around it (squares that touch side by side) gets the brush tile. Choose **Floor** or **Roof** under the tool list.
 - **Fill selection**: drag a rectangle of squares. It all gets the brush tile, on the floor or the roof.
@@ -842,9 +859,9 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 - **Exit grids**: drag along a row or a column of hexes to place exit grids. Set where they lead before you drag: click **Pick on the map...**, or type **Map** (-2 is the world map), **Hex**, **Elevation** and **Rotation**. Change one exit grid later in the **Objects** tab.
 - **Draw street**: drag along a row or a column of squares. The editor draws a street centred on your drag: road with a sidewalk of 2 squares on both sides, as in New Reno. The first time, click **Learn streets from the game maps**. Pick the kind of street in the list: 3, 5 or 7 squares wide, with or without a yellow line, new or worn by sand. Streets of any kind join where they cross or meet, also with streets of the game's maps: the curbs turn round the corner and the yellow line stops. For a bend, start the second street on the end of the first. An end in the desert gets a broken edge; on grass and other floors the edge is hard. A street covers the floor under it, also in a house; walls and objects stay. Your own roads from **Tilesets...** are laid tile by tile, without these edges, and join only with their own kind. A yellow outline shows the street while you drag.
 - **Print ruin**: places a piece of a ruined building copied from the city encounter maps (CITY1 to CITY8): its broken walls, blockers, weeds and junk, and the sidewalks and rubble floor around it. The floor gets broken edges where it meets desert or rough ground, and joins your streets. It covers the floor under it, also road; on grass and other floors it ends in a straight line. Pieces with a wall that the edge of their map cut off, and doubles, are not in the list. No wall or object is put on a hex that has a wall, and near the edge of the map the ruin moves inside. The first time, click **Learn ruins from the city maps**. Click a picture in the list, then click the map: the ruin is centred on that hex. A yellow outline under the mouse shows where its walls go. Turn on **Random piece after each click** to get a different ruin each time.
-- **Cave planner...** (**Editors...** menu): a full-screen top view of the map in grid cells of 5 x 5 floor squares (20 x 20 cells). The **Floor** brush fills whole cells (**Size** 1 to 4 cells, with a light preview square); right click erases. The **Entrance list** shows the 17 cave mouths found in the original caves (Broken Hills mine, Umbra cave, Vault 13 entrance, the cave encounters, Redding, Ghost Farm and more), each with a picture and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room; pick one, and a green preview follows the mouse on the grid; click to place it, and paint a tunnel from its opening. Right click on an entrance removes it. A cave needs floor and at least one entrance. Pick the **Cave style** (the original cave to copy; caves on every elevation of the game maps are read) and a **Seed**, then click **Generate cave** and confirm. The whole active elevation becomes rock and the painted floor opens. **Cave walls** has two ways. **Cliff line**: the editor learned from the original caves which wall piece follows which, and draws one closed line of pieces round the floor, with round corners, uneven sides and boulders. A style with too few cliffs of its own (V13ENT) uses the line of a cave with the same sprites. Entrances keep their exit grids, and their cliffs are drawn with the rest. Eleven of the 17 cave mouths lead out over desert sand: these keep the passage of the original too, so they need more room on the grid. Their sand runs from the way out to a straight edge made of the game's own edge tiles, and the cave floor starts behind it. The rock round such a passage stays rock: floor you painted there goes when you place the entrance. All exit grids lead to the world map until you change them. A ladder or stairs lead nowhere until you select them on the map and fill in **Leads to hex**, **Leads to level**, **Arrives facing** and **Destination map** in the Objects tab. **Cave modules**: every block of 10 x 10 squares gets the shape, the floor and the things of a **cave module**, a piece cut from an original cave that opens towards the painted blocks around it. One cliff line goes round the whole, as in the other way. With **Cliff line** every painted cell can be reached; with **Cave modules** the edge of a room follows its pieces. In both ways walkable hexes that lead into the rock are blocked, and the player starts near an entrance. Critters and items stay; walls, rocks, blockers and exit grids on the elevation are replaced; **Undo** takes it back. **Clear plan** erases the plan and its entrances, not the map. **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo brush strokes, placed or removed entrances and Clear plan. The panel warns about floor that cannot reach an entrance.
+- **Cave planner...** (**Create** menu): a full-screen top view of the map in grid cells of 5 x 5 floor squares (20 x 20 cells). The **Floor** brush fills whole cells (**Size** 1 to 4 cells, with a light preview square); right click erases. The **Entrance list** shows the 17 cave mouths found in the original caves (Broken Hills mine, Umbra cave, Vault 13 entrance, the cave encounters, Redding, Ghost Farm and more), each with a picture and the way the cave goes from it, and a **Ladder down**, a **Ladder up** and **Stairs**, which fit in any room; pick one, and a green preview follows the mouse on the grid; click to place it, and paint a tunnel from its opening. Right click on an entrance removes it. A cave needs floor and at least one entrance. Pick the **Cave style** (the original cave to copy; caves on every elevation of the game maps are read) and a **Seed**, then click **Generate cave** and confirm. The whole active elevation becomes rock and the painted floor opens. **Cave walls** has two ways. **Cliff line**: the editor learned from the original caves which wall piece follows which, and draws one closed line of pieces round the floor, with round corners, uneven sides and boulders. A style with too few cliffs of its own (V13ENT) uses the line of a cave with the same sprites. Entrances keep their exit grids, and their cliffs are drawn with the rest. Eleven of the 17 cave mouths lead out over desert sand: these keep the passage of the original too, so they need more room on the grid. Their sand runs from the way out to a straight edge made of the game's own edge tiles, and the cave floor starts behind it. The rock round such a passage stays rock: floor you painted there goes when you place the entrance. All exit grids lead to the world map until you change them. A ladder or stairs lead nowhere until you select them on the map and fill in **Leads to hex**, **Leads to level**, **Arrives facing** and **Destination map** in the Objects tab. **Cave modules**: every block of 10 x 10 squares gets the shape, the floor and the things of a **cave module**, a piece cut from an original cave that opens towards the painted blocks around it. One cliff line goes round the whole, as in the other way. With **Cliff line** every painted cell can be reached; with **Cave modules** the edge of a room follows its pieces. In both ways walkable hexes that lead into the rock are blocked, and the player starts near an entrance. Critters and items stay; walls, rocks, blockers and exit grids on the elevation are replaced; **Undo** takes it back. **Clear plan** erases the plan and its entrances, not the map. **Undo plan** and **Redo plan** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo brush strokes, placed or removed entrances and Clear plan. The panel warns about floor that cannot reach an entrance.
 - **Cave** (Draw cave): the free cave brush. Pick the cave style and the **Brush size** (at least 5 squares wide) and drag. The editor makes the same cliff line as the cave planner round all strokes that belong together, and changes only the squares within 4 of the floor. **Start a new cave** begins another one. It makes no entrance and does not move the player start.
-- **Cave modules...** (button in the cave planner): every module of the cave style with a picture, by kind (**All**, **Rooms**, **Tunnels**, **Dead ends**, **Junctions**, **Mine**, **Hidden**). **Edit module** (or a double click) opens it as a small map in the normal editor, with a yellow frame around its 10 x 10 squares; **Edit a copy** and **New module** make new ones. A line under the top bar says what the module is right now, or why it cannot be used: the floor must be one piece, reach the frame on at least one side, and have one opening at least 3 squares wide per side. **Save module** keeps it and **Back to modules** gives your own map back, with its undo steps. **Do not use** hides a module, **Restore original** or **Delete module** removes your version. Walls, scenery and floor are copied with a module; people, items and exit grids are not. Modules are kept per game folder in `CaveModules` in the editor's data folder; game files never change.
+- **Cave modules...** (button in the cave planner): every module of the cave style with a picture, by kind (**All**, **Rooms**, **Tunnels**, **Dead ends**, **Junctions**, **Mine**, **Hidden**). **Edit module** (or a double click) opens it as a small map in the normal editor, with a yellow frame around its 10 x 10 squares; **Edit a copy** and **New module** make new ones. A line at the top says what the module is right now, or why it cannot be used: the floor must be one piece, reach the frame on at least one side, and have one opening at least 3 squares wide per side. **Save module** keeps it and **Back to modules** gives your own map back, with its undo steps. **Do not use** hides a module, **Restore original** or **Delete module** removes your version. Walls, scenery and floor are copied with a module; people, items and exit grids are not. Modules are kept per game folder in `CaveModules` in the editor's data folder; game files never change.
 
 **Connect ladders, stairs and exits:** select one and click **Pick on the map...** in the **Objects** tab (also in the settings of the **Exit grids** tool). A full-screen view opens:
 
@@ -857,8 +874,8 @@ The **Build** tab has these tools besides painting and placing. Each drag is one
 
 **Follow a connection:** double click an exit grid, a ladder or stairs to go to its destination hex and elevation. Another map opens after a question about unsaved changes. A connection to the world map, or to nowhere, only says so in the status line.
 
-**Show:** switches on the map bar (also in the **Map** tab of the Play mode editor, as **Show walls**, **Show hex grid** and so on) show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, with their own **Hex grid opacity** slider in the **Map** tab), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
+The marks in the **Show** menu on the map (also in the **Map** tab of the Play mode editor, as **Show walls**, **Show hex grid** and so on) show things the game does not draw (the status line says how many there are on the elevation): **Hex grid** (the hexes critters walk on, with their own **Hex grid opacity** slider in the **Map** tab), **Scroll blockers** (red), **Wall blockers** (orange), **Exit grids** (green) and **Lights** (a yellow glow as wide as each light's radius).
 
-**Idle** (map bar, and **Show idle animation** in the **Map** tab): critters on the map play their standing animation. Each one starts again 2 to 5 seconds after its last start, and a critter you just placed moves at once. Walls, roofs, the grid and the yellow outline stay in front. Dead critters, critters fully hidden by a roof or a wall, and art with one picture stand still. Everything stands still while you move the map, zoom or draw, and under 30% zoom. The switch is on at first and the editor remembers it. It never changes the map, **Undo** or the saved file. The game moves one critter at a time, so there a critter waits longer. Scenery and the pictures in lists do not move.
+**Idle** (**Show** menu, and **Show idle animation** in the **Map** tab): critters on the map play their standing animation. Each one starts again 2 to 5 seconds after its last start, and a critter you just placed moves at once. Walls, roofs, the grid and the yellow outline stay in front. Dead critters, critters fully hidden by a roof or a wall, and art with one picture stand still. Everything stands still while you move the map, zoom or draw, and under 30% zoom. The switch is on at first and the editor remembers it. It never changes the map, **Undo** or the saved file. The game moves one critter at a time, so there a critter waits longer. Scenery and the pictures in lists do not move.
 
 The editor code is in `Assets/OFFalloutEditor/Runtime/` (assembly `OFFalloutEditor.Runtime`); it runs only in Play mode and does not use `UnityEditor`. The batch self test and the GUI test are in `Assets/OFFalloutEditor/Editor/` (assembly `OFFalloutEditor.Editor`), which references the runtime assembly.

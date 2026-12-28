@@ -9,7 +9,7 @@ namespace OFFalloutEditor
             {
                 new TutorialLesson("pieces", "More to build with", "Scatter plants, make scenery of your own, and bring pieces from other games.", "spray", Folder(), Empty(), Ground(),
                     new TutorialStep("Scatter some plants", "A brush that puts down plants, stones or trash by chance, so the ground looks natural.", "tool:Spray", "edit:Spray", StepRule.Up).Do(
-                        "Click *Show me*. It opens *More tools* in the *Build* tab and picks *Spray*.",
+                        "Click *Show me*. It picks the tool *Spray* in the column at the left.",
                         "Click the button with the name of the mix, for example *Desert plants*, to choose another one.",
                         "*Brush size (hexes)* makes the brush wider, and *Amount, %* puts down more or less.",
                         "Hold the left button and drag over the ground. Tick *Take away* to take it off again in the same way."),
@@ -25,7 +25,7 @@ namespace OFFalloutEditor
                         "Click *Add to the game and place...* and *OK*. This writes to your game folder. Only looking? Click Skip.",
                         "Click the map to put it down."),
                     new TutorialStep("Take pieces from another game", "Walls, scenery and tiles of a total conversion. You need its folder on this computer; without one, click Next.", "pieces").Do(
-                        "Click *Show me*. You also find it in the *Editors...* menu under *Pieces from other games...*.",
+                        "Click *Show me*. You also find it in the *Create* menu under *Pieces from other games...*.",
                         "Click *Choose other game...* and choose the folder of the other game. It is only read.",
                         "Choose a kind on the left, such as *Scenery*. Type a part of a name at *Find a piece* to look for one.",
                         "Click the pictures you want, then *Add to my game...* and *OK*.",

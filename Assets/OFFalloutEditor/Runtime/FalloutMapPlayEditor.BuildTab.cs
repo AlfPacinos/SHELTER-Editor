@@ -12,17 +12,13 @@ namespace OFFalloutEditor
         private void DrawBuildTab()
         {
             if (map == null) return;
-            Section("Build tools");
-            int newElev = Choice("activeelev", "Active elevation", activeElevation, MapConstants.ElevationNames);
-            if (newElev != activeElevation) { activeElevation = newElev; selectedObject = selectedObject != null && selectedObject.Elevation == activeElevation ? selectedObject : null; RefreshCanvas(); }
             if (!map.HasElevation(activeElevation))
                 Box("Elevation " + activeElevation + " is not present. Paint or place an object to add it, or enable it in the Map tab.");
 
-            GUILayout.Space(4);
-            DrawToolGroups();
+            if (GroundShown) DrawGroundPanel(); else DrawActiveTool();
         }
 
-        /// <summary>The active tool: what it does and its settings, right under the group it belongs to.</summary>
+        /// <summary>The active tool: what it does and its settings.</summary>
         private void DrawActiveTool()
         {
             GUILayout.Space(6);
@@ -35,26 +31,29 @@ namespace OFFalloutEditor
             {
                 GUILayout.Space(6);
                 Bold((tool == ToolMode.Floor ? "Floor" : "Roof") + " brush");
-                brushArtId = Mathf.Clamp(IntField("Tile art ID (0-4095)", brushArtId), 0, 4095);
-                brushFlags = Mathf.Clamp(IntField("Tile flags (0-15)", brushFlags), 0, 15);
-                keepTileFlags = GUILayout.Toggle(keepTileFlags, Tip("Keep existing flags"));
                 DrawSandSwitch();
                 string tileName = protos == null ? null : protos.TileName(brushArtId);
                 Mini("tiles.lst: " + (tileName ?? "unknown (load game folder for names)") + ". ID 1 means no tile.");
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button(Tip("ID - 1"))) brushArtId = Mathf.Max(0, brushArtId - 1);
-                if (GUILayout.Button(Tip("ID + 1"))) brushArtId = Mathf.Min(4095, brushArtId + 1);
                 if (GUILayout.Button(Tip("No tile (1)"))) brushArtId = MapConstants.NoTile;
-                GUILayout.EndHorizontal();
                 GUILayout.Space(4);
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(Tip("Fill floor"))) ShowConfirm("Fill floor?", "Set every floor square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(false));
                 if (GUILayout.Button(Tip("Fill roof"))) ShowConfirm("Fill roof?", "Set every roof square on elevation " + activeElevation + " to tile " + brushArtId + "? You can undo this with Undo.", () => FillLayer(true));
                 GUILayout.EndHorizontal();
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button(Tip("Clear tiles")) && map.HasElevation(activeElevation)) ShowConfirm("Clear tiles?", "Reset all floor and roof squares on elevation " + activeElevation + " to empty?", ClearTilesNow);
-                if (GUILayout.Button(Tip("Clear objects"))) ShowConfirm("Clear objects?", "Delete all " + map.Objects[activeElevation].Count + " object(s) on elevation " + activeElevation + "?", ClearObjectsNow);
-                GUILayout.EndHorizontal();
+                if (MoreSettings())
+                {
+                    brushArtId = Mathf.Clamp(IntField("Tile art ID (0-4095)", brushArtId), 0, 4095);
+                    brushFlags = Mathf.Clamp(IntField("Tile flags (0-15)", brushFlags), 0, 15);
+                    keepTileFlags = GUILayout.Toggle(keepTileFlags, Tip("Keep existing flags"));
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button(Tip("ID - 1"))) brushArtId = Mathf.Max(0, brushArtId - 1);
+                    if (GUILayout.Button(Tip("ID + 1"))) brushArtId = Mathf.Min(4095, brushArtId + 1);
+                    GUILayout.EndHorizontal();
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button(Tip("Clear tiles")) && map.HasElevation(activeElevation)) ShowConfirm("Clear tiles?", "Reset all floor and roof squares on elevation " + activeElevation + " to empty?", ClearTilesNow);
+                    if (GUILayout.Button(Tip("Clear objects"))) ShowConfirm("Clear objects?", "Delete all " + map.Objects[activeElevation].Count + " object(s) on elevation " + activeElevation + "?", ClearObjectsNow);
+                    GUILayout.EndHorizontal();
+                }
             }
             else if (tool == ToolMode.Object)
             {
@@ -69,7 +68,7 @@ namespace OFFalloutEditor
                 Bold("Buildings");
                 if (tool == ToolMode.Building) mergeBuildings = GUILayout.Toggle(mergeBuildings, Tip(" Merge overlapping buildings"));
                 Box(selectedStyle == null ? "Pick a house style in the strip under the map (Buildings). Each style is a real house from the game's maps." : selectedStyle.IsTent ? "Style: " + selectedStyle.Label + ". Click the map to put it up whole. Tents have one size and no doors or windows to add." : "Style: " + selectedStyle.Label + " (" + selectedStyle.Doors.Count + " doors, " + selectedStyle.Windows.Count + " windows to copy)");
-                Wrap("Draw building: drag a rectangle; the house is stretched to fit, with its corners, floor and roof. Draw wall: drag one wall at a time; when the walls close a box it becomes a whole house. Inside a house, Draw wall parts two rooms and Draw building makes a room; a house drawn against another one shares its wall. Add door and Add window: click a straight part of a wall. Undo removes the last step.");
+                if (MoreSettings("How it works")) Wrap("Draw building: drag a rectangle; the house is stretched to fit, with its corners, floor and roof. Draw wall: drag one wall at a time; when the walls close a box it becomes a whole house. Inside a house, Draw wall parts two rooms and Draw building makes a room; a house drawn against another one shares its wall. Add door and Add window: click a straight part of a wall. Undo removes the last step.");
             }
             else if (tool == ToolMode.Area) DrawGroupPanel();
             else if (tool == ToolMode.Entrance)
@@ -80,6 +79,23 @@ namespace OFFalloutEditor
             GUILayout.EndVertical();
 
             if (UsesTileBrush) DrawTilePalette();
+        }
+
+        private const string PrefMoreSettings = "OFFalloutEditor.Play.MoreSettings";
+        private int moreSettings = -1;
+
+        /// <summary>What a tool needs only now and then waits behind this line. The editor remembers if it is open.</summary>
+        private bool MoreSettings(string title = "More settings")
+        {
+            if (moreSettings < 0) moreSettings = PlayerPrefs.GetInt(PrefMoreSettings, 0);
+            GUILayout.Space(6);
+            if (GUILayout.Button(Tip((moreSettings > 0 ? "\u25BC " : "\u25B6 ") + title, title), foldStyle))
+            {
+                moreSettings = moreSettings > 0 ? 0 : 1;
+                PlayerPrefs.SetInt(PrefMoreSettings, moreSettings);
+                GUIUtility.ExitGUI();
+            }
+            return moreSettings > 0;
         }
 
         private bool UsesTileBrush { get { return tool == ToolMode.Floor || tool == ToolMode.Roof || tool == ToolMode.Fill || tool == ToolMode.FillRect; } }

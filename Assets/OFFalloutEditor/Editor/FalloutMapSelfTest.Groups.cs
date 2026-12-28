@@ -154,36 +154,38 @@ namespace OFFalloutEditor
 
         private static void TestToolGroups(ProtoDatabase db, GameArt art)
         {
-            const string pref = "OFFalloutEditor.Play.MoreTools";
-            int kept = PlayerPrefs.GetInt(pref, 0);
             Type tools = typeof(FalloutMapPlayEditor).GetNestedType("ToolMode", BindingFlags.NonPublic);
-            List<string> Names(string field)
+            const BindingFlags own = BindingFlags.NonPublic | BindingFlags.Static;
+            var column = ((Array)typeof(FalloutMapPlayEditor).GetField("ToolGroups", own).GetValue(null)).Cast<Array>().SelectMany(g => g.Cast<object>()).ToList();
+            Check(column.Select(t => t.ToString()).OrderBy(s => s).SequenceEqual(Enum.GetNames(tools).OrderBy(s => s)), "Tool column: every tool stands in it once (" + column.Count + ")");
+            var bare = column.Select(t => t.ToString()).Append("Ground").Where(n => ToolIcons.Of(n) == null).ToList();
+            Check(bare.Count == 0, "Tool column: every tool has a picture " + string.Join(", ", bare));
+            using (var hand = new EditorHand(FalloutMap.CreateNew("TOOLS.MAP", FalloutGame.Fallout2), db, art))
             {
-                var list = new List<string>();
-                foreach (object g in (Array)typeof(FalloutMapPlayEditor).GetField(field, BindingFlags.NonPublic | BindingFlags.Static).GetValue(null))
-                    foreach (object t in (Array)g.GetType().GetField("Item2").GetValue(g)) list.Add(t.ToString());
-                return list;
-            }
-            List<string> front = Names("ToolGroups"), more = Names("MoreToolGroups");
-            Check(front.Concat(more).OrderBy(s => s).SequenceEqual(Enum.GetNames(tools).OrderBy(s => s)) && front.Contains("Area") && front.Contains("Entrance") && front.Contains("ExitGrid"), "Build tab: every tool stands in one group, " + front.Count + " in front and " + more.Count + " under More tools");
-            try
-            {
-                using (var hand = new EditorHand(FalloutMap.CreateNew("TOOLS.MAP", FalloutGame.Fallout2), db, art))
+                List<string> Lines(string menu)
                 {
-                    void Tool(string name) { hand.Set("tool", Enum.Parse(tools, name)); }
-                    bool Open() { return (bool)hand.Call("get_MoreToolsOpen"); }
-                    hand.Call("SetMoreTools", false);
-                    bool shut = !Open();
-                    Tool("Roof");
-                    bool itself = Open();
-                    hand.Call("SetMoreTools", false);
-                    bool put = !Open() && hand.Get<object>("tool").ToString() == "Select";
-                    hand.Call("SetMoreTools", true);
-                    hand.Set("moreTools", -1);
-                    Check(shut && itself && put && Open(), "More tools opens by itself for a tool in it, closing it puts that tool away, and the choice is remembered");
+                    var list = new List<string>();
+                    foreach (object l in (System.Collections.IEnumerable)hand.Call("LinesOf", menu))
+                    {
+                        var label = (GUIContent)l.GetType().GetField("Label").GetValue(l);
+                        bool works = l.GetType().GetField("Do").GetValue(l) != null;
+                        if (works) list.Add(label.tooltip.Length > 0 ? label.text : label.text + " (no tip)");
+                    }
+                    return list;
                 }
+                var all = ((string[])typeof(FalloutMapPlayEditor).GetField("MenuNames", own).GetValue(null)).Append("Show").ToDictionary(m => m, Lines);
+                var bad = all.SelectMany(m => m.Value.Where(l => l.EndsWith("(no tip)")).Concat(m.Value.GroupBy(l => l).Where(g => g.Count() > 1)
+                    .Select(g => g.Key + " twice"))).ToList();
+                Check(bad.Count == 0 && all["Create"].Count >= 12 && all["Show"].Count == 10, "Menus: every line has a tip and stands there once " + string.Join(", ", bad));
+                var canvas = hand.Get<MapCanvasView>("canvas");
+                bool was = canvas.ShowRoofs;
+                foreach (object l in (System.Collections.IEnumerable)hand.Call("LinesOf", "Show"))
+                    if (((GUIContent)l.GetType().GetField("Label").GetValue(l)).text == "Roofs") ((Action)l.GetType().GetField("Do").GetValue(l))();
+                bool flipped = canvas.ShowRoofs != was;
+                canvas.ShowRoofs = was;
+                hand.Call("GoToElevation", 1);
+                Check(flipped && hand.Get<int>("activeElevation") == 1, "Menus: Roofs in the Show menu hides and shows them, and the elevation buttons change the level");
             }
-            finally { PlayerPrefs.SetInt(pref, kept); }
         }
     }
 }

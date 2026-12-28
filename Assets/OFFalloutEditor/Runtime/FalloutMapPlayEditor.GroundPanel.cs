@@ -13,9 +13,6 @@ namespace OFFalloutEditor
 
         private void DrawGroundPanel()
         {
-            GUI.enabled = moduleEdit == null;
-            if (GUILayout.Button(Tip(groundOpen ? "Close Fill the ground" : "Fill the ground...", "Fill the ground..."))) { groundOpen = !groundOpen; GUIUtility.ExitGUI(); }
-            GUI.enabled = true;
             if (!groundOpen || moduleEdit != null) return;
             GUILayout.BeginVertical(panelStyle);
             GUILayout.Label("Fill the ground", accentStyle);

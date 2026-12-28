@@ -33,7 +33,7 @@ namespace OFFalloutEditor
             ["Hi-Res Patch"] = "Turn on if your game uses the Hi-Res Patch. Saving then also writes the map's .edg edges file.",
             // Tabs
             ["Tab:Map"] = "Map name, game, start point, map script, elevations and view switches.",
-            ["Tab:Build"] = "All drawing tools, the active elevation and the floor and roof brush.",
+            ["Tab:Tool"] = "The settings of the tool you chose at the left.",
             ["Tab:Objects"] = "Find and place objects, edit the selected object and what it carries.",
             ["Tab:Variables"] = "The map's global and local variables and script lists.",
             ["Tab:Check"] = "Problems in the map. Errors must be fixed before saving.",
@@ -327,6 +327,7 @@ namespace OFFalloutEditor
             foreach (KeyValuePair<string, string> tip in UiTipsIdle.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsCharacters.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsModels.Text) Text[tip.Key] = tip.Value;
+            foreach (KeyValuePair<string, string> tip in UiTipsWorldPaint.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsHeads.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsEncounterMap.Text) Text[tip.Key] = tip.Value;
             foreach (KeyValuePair<string, string> tip in UiTipsTabs.Text) Text[tip.Key] = tip.Value;

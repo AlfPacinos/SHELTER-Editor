@@ -25,6 +25,8 @@ namespace OFFalloutEditor
         public Vector2[] Uvs;
         public Vector4[] Tints;
         public int[] Triangles, TriangleMaterial;
+        /// <summary>The triangles that belong inside the mouth; see HeadInside. Those after its end do not.</summary>
+        public bool[] Inside = new bool[0];
         public List<ModelMaterial> Materials = new List<ModelMaterial>();
         public byte[] Part;
         /// <summary>1 above the line between the lips, 2 below it: the lips touch, but do not hang together. Null: no lips.</summary>

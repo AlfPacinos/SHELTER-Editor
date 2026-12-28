@@ -64,27 +64,6 @@ namespace OFFalloutEditor
             canvasDirty = true;
         }
 
-        /// <summary>A "Show" switch: lit when the markers are shown. Hex grid changes need the map drawn again.</summary>
-        private bool ShowToggle(bool show, string label, bool redraw)
-        {
-            bool now = GUILayout.Toggle(show, Tip(label, "Show:" + label), tabStyle, GUILayout.Width(Mathf.Max(56f, label.Length * 6.2f + 12f)));
-            RememberBarRect(label);
-            if (now != show)
-            {
-                if (redraw) canvasDirty = true;
-                statusMessage = now ? MarkerReport(label) : label + " hidden.";
-            }
-            return now;
-        }
-
-        /// <summary>A "Hide" switch: lit when the layer is hidden. Returns the new "show" value.</summary>
-        /// <summary>Screen rects of the map bar switches, for the GUI test.</summary>
-        private readonly Dictionary<string, Rect> barRects = new Dictionary<string, Rect>();
-        private void RememberBarRect(string label)
-        {
-            if (Event.current.type == EventType.Repaint) barRects[label] = GUIUtility.GUIToScreenRect(GUILayoutUtility.GetLastRect());
-        }
-
         /// <summary>What a Show switch now marks, so an empty map still answers the click.</summary>
         private string MarkerReport(string label)
         {
@@ -102,17 +81,5 @@ namespace OFFalloutEditor
             return count == 0 ? "No " + label.ToLowerInvariant() + " on elevation " + activeElevation + "." : label + " shown: " + count + " on elevation " + activeElevation + ".";
         }
 
-        private bool HideToggle(bool show, string label)
-        {
-            bool hidden = GUILayout.Toggle(!show, Tip(label, "Hide:" + label), tabStyle, GUILayout.Width(64));
-            RememberBarRect(label);
-            if (hidden == show)
-            {
-                canvasDirty = true;
-                statusMessage = label + (hidden ? " hidden on the map (the map file keeps them)." : " shown again.")
-                    + (hidden && label == "Walls" && canvas.ShowRoofs ? " Hide Roofs too to see inside buildings." : "");
-            }
-            return !hidden;
-        }
     }
 }

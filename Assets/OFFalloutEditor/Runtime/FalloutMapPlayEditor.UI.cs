@@ -33,6 +33,7 @@ namespace OFFalloutEditor
             EnsureStyles();
             DrawBackground();
             HandleHelpKey();
+            if (paintStroke && (helpOpen || modalTitle != null || pickerMode != PickerMode.None)) EndPaintStroke();
             if (helpOpen && modalTitle == null && pickerMode == PickerMode.None) { DrawHelp(); return; }
             if (modalTitle != null) { DrawMessageModal(); return; }
             if (pickerMode != PickerMode.None) { DrawPickerModal(); return; }
@@ -41,7 +42,6 @@ namespace OFFalloutEditor
             if (tutorialOpen) { DrawTutorialMenu(); return; }
             if (projectsOpen) { DrawProjects(); return; }
             if (modsOpen) { DrawMods(); return; }
-            if (editorsOpen) { DrawEditors(); return; }
             if (modExportOpen) { DrawModExport(); return; }
             if (modCheckOpen) { DrawModCheck(); return; }
             if (findOpen) { DrawFindText(); return; }
@@ -67,6 +67,7 @@ namespace OFFalloutEditor
             if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }
             if (cavePlannerOpen && map != null) { DrawCavePlanner(); return; }
             if (linkPickOpen && map != null) { DrawLinkPick(); return; }
+            HandleMenus();
             HandleContentsKey();
             SyncSelection();
             HandleObjectMenu(); // First: any key closes it, also Undo.
@@ -75,70 +76,12 @@ namespace OFFalloutEditor
             HandleToolKeys();
             HandleStripKeys();
             HandleTestKey();
-            // Fixed screen areas: the top bar, the side panel and the map. What a tab holds never moves the map.
-            float topHeight = TopBarHeight + (showGameDetails ? 64f : 0f);
-            float statusHeight = 22f;
-            float workHeight = UiHeight - topHeight - statusHeight;
-            float sideWidth = Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f));
-            DrawSideSplitter(new Rect(sideWidth - 2f, topHeight, 6f, workHeight));
-            GUILayout.BeginArea(new Rect(0, 0, UiWidth, topHeight));
-            DrawToolbar();
-            DrawProfileBar();
-            KeepTip(); GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(0, topHeight, sideWidth, workHeight));
-            if (showGameMapPicker) DrawGameMapPicker();
-            if (dayOpen && (dayMap != map || uses == null)) dayOpen = dayPicking = false;
-            if (dayOpen) DrawDay(); else DrawSideTabs();
-            KeepTip(); GUILayout.EndArea();
-            canvasCorner = new Vector2(sideWidth + 4f, topHeight);
-            GUILayout.BeginArea(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
-            DrawCanvasArea();
-            KeepTip(); GUILayout.EndArea();
-            DrawContents(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
-            DrawTabList(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
-            DrawHistoryWindow(new Rect(sideWidth + 4f, topHeight, UiWidth - sideWidth - 4f, workHeight));
-            GUILayout.BeginArea(new Rect(0, UiHeight - statusHeight, UiWidth, statusHeight));
-            GUILayout.BeginHorizontal(panelStyle);
-            string toolName = (tool >= 0 && (int)tool < ToolNames.Length) ? ToolNames[(int)tool] : tool.ToString();
-            string status = map == null ? "No map loaded" : string.Format("Tool: {0}   Elevation: {1}   Zoom: {2:0}%   {3}", toolName, activeElevation, canvas.Zoom * 100f, dirty ? "unsaved" : "saved");
-            GUILayout.Label(status, miniStyle);
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-            KeepTip(); GUILayout.EndArea();
+            DrawMainAreas();
             DrawObjectMenu();
+            DrawOpenMenu();
         }
 
         private const float TopBarHeight = 66f;
-
-        private void DrawToolbar()
-        {
-            if (moduleEdit != null) { DrawModuleBar(); return; }
-            GUILayout.BeginHorizontal(panelStyle);
-            if (GUILayout.Button(Tip("New"), GUILayout.Width(55))) ConfirmDiscardThen(() => { CreateMap(newMapGame); OfferGround(); });
-            if (GUILayout.Button(Tip("Open Map..."), GUILayout.Width(99)))
-                OpenMapDialog();
-            if (GUILayout.Button(Tip("Open from Game..."), GUILayout.Width(134))) OpenGameMaps();
-            Divider();
-            if (GUILayout.Button(Tip("Save"), GUILayout.Width(57))) SaveCurrent();
-            if (GUILayout.Button(Tip("Save As..."), GUILayout.Width(88))) SaveAs();
-            Divider();
-            GUI.enabled = history.CanUndo || pendingCommit;
-            if (GUILayout.Button(Tip("Undo"), GUILayout.Width(55))) UndoEdit(false);
-            GUI.enabled = history.CanRedo;
-            if (GUILayout.Button(Tip("Redo"), GUILayout.Width(55))) UndoEdit(true);
-            GUI.enabled = true;
-            if (GUILayout.Button(Tip("History"), historyOpen ? accentStyleButton : GUI.skin.button, GUILayout.Width(64))) historyOpen = !historyOpen;
-            Divider();
-            if (GUILayout.Button(Tip("Test in Game"), GUILayout.Width(106))) RunMapInGame();
-            if (GUILayout.Button(Tip("Help (F1)"), accentStyleButton, GUILayout.Width(86))) OpenHelp(null);
-            if (GUILayout.Button(Tip("Options..."), GUILayout.Width(74))) OpenOptions();
-            if (GUILayout.Button(Tip("Editors..."), GUILayout.Width(74))) { OpenEditors(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Characters..."), accentStyleButton, GUILayout.Width(100))) { OpenCharacters(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Main menu"), GUILayout.Width(84))) OpenIntro();
-            if (GUILayout.Button(Tip("Quit"), GUILayout.Width(50))) AskClose();
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-        }
 
         private void OpenMapDialog()
         {
@@ -172,52 +115,6 @@ namespace OFFalloutEditor
             gameMapSearch = "";
             pendingShowGameMapPicker = !showGameMapPicker;
             hasPendingShowGameMapPicker = true;
-        }
-
-        private void DrawProfileBar()
-        {
-            if (moduleEdit != null) return;
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("New maps for", miniStyle, GUILayout.Width(88));
-            int newMapGameIndex = newMapGame == FalloutGame.Fallout2 ? 1 : 0;
-            int chosen = EnumChoice<FalloutGame>("newmapgame", "", newMapGameIndex);
-            if (chosen != newMapGameIndex)
-            {
-                newMapGame = chosen == 0 ? FalloutGame.Fallout1 : FalloutGame.Fallout2;
-                PlayerPrefs.SetInt(PrefGame, (int)newMapGame);
-                if (map != null && !dirty && currentPath == null && map.AllTopLevelObjects().Count() == 0 && map.GlobalVars.Count == 0 && map.LocalVars.Count == 0)
-                    ChangeMapVersion(newMapGame);
-            }
-            GUILayout.Space(6);
-            bool sfall = (compat & CompatibilityOptions.Sfall) != 0;
-            bool hires = (compat & CompatibilityOptions.HiResPatch) != 0;
-            bool newSfall = GUILayout.Toggle(sfall, Tip("Sfall"), GUILayout.Width(59));
-            bool newHires = GUILayout.Toggle(hires, Tip("Hi-Res Patch"), GUILayout.Width(106));
-            if (newSfall != sfall || newHires != hires)
-            {
-                compat = (newSfall ? CompatibilityOptions.Sfall : CompatibilityOptions.None) | (newHires ? CompatibilityOptions.HiResPatch : CompatibilityOptions.None);
-                PlayerPrefs.SetInt(PrefCompat, (int)compat);
-                MapEdgeFile.EnsureBlocks(edges, map);
-            }
-            Divider();
-            // One short line; the full list of archives and mods opens on click.
-            string summary = gameDataLoadFailed ? "Game data failed to load" : protos == null ? "No game data loaded"
-                : "Game data: " + protos.LoadedFileCount + " prototypes" + (gameFs != null && gameFs.ModNames.Count > 0 ? ", " + gameFs.ModNames.Count + " mods" : "") + (OpenMod == null ? "" : ", saving into mod " + OpenMod);
-            if (GUILayout.Button(Tip(summary + (showGameDetails ? "  (hide)" : "  (details)"), "Game data line"), gameDataLoadFailed ? accentStyle : miniStyle)) showGameDetails = !showGameDetails;
-            GUILayout.FlexibleSpace();
-            // In the second row: with big text the first one is full of buttons.
-            string mapName = map == null ? "No map" : map.Name;
-            OneLine(mapName, boldStyle);
-            OneLine(dirty ? "unsaved" : (string.IsNullOrEmpty(currentPath) ? "not on disk" : "saved"), dirty ? accentStyle : miniStyle);
-            Divider();
-            DrawUiSize();
-            GUILayout.EndHorizontal();
-            if (showGameDetails)
-            {
-                GUILayout.BeginVertical(panelStyle);
-                GUILayout.Label(gameStatus, wrapStyle);
-                GUILayout.EndVertical();
-            }
         }
 
         private void DrawGameMapPicker()
@@ -262,47 +159,6 @@ namespace OFFalloutEditor
                 if (open != null) { OpenFromGame(open); GUIUtility.ExitGUI(); }
             }
             GUILayout.EndVertical();
-        }
-
-        private const float MinSideWidth = 240f;
-        private const string PrefSideWidth = "OFFalloutEditor.Play.SideWidth";
-        private float sidePanelWidth = 330f;
-        private bool draggingSide;
-
-        /// <summary>The edge between the side panel and the map: drag it to make the panel wider or narrower.</summary>
-        private void DrawSideSplitter(Rect handle)
-        {
-            Event e = Event.current;
-            bool hot = draggingSide || handle.Contains(e.mousePosition);
-            if (e.type == EventType.Repaint) DrawRect(new Rect(handle.x + 2f, handle.y, 2f, handle.height), hot ? ThemeAccent : ThemeEdge);
-            if (e.type == EventType.MouseDown && e.button == 0 && handle.Contains(e.mousePosition)) { draggingSide = true; e.Use(); }
-            else if (draggingSide && e.type == EventType.MouseDrag) { sidePanelWidth = Mathf.Clamp(e.mousePosition.x, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)); e.Use(); }
-            else if (draggingSide && (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp)) { draggingSide = false; PlayerPrefs.SetFloat(PrefSideWidth, sidePanelWidth); e.Use(); }
-        }
-
-        private void DrawSideTabs()
-        {
-            // All seven tabs, in two rows, in the same order as the SideTab list.
-            string[] tabs = { "Map", "Build", "Objects", "Variables", "Check", "Story" };
-            int chosen = GUILayout.SelectionGrid((int)tab, UiTips.Tips(tabs, "Tab:"), 4, tabStyle);
-            if (chosen != (int)tab) { tab = (SideTab)chosen; GUIUtility.keyboardControl = 0; GUIUtility.ExitGUI(); }
-            GUILayout.Space(4);
-            // The content is as wide as the panel, so nothing is cut off at the right; drag the panel edge for more room.
-            float inner = Mathf.Max(120f, Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) - 34f);
-            fieldLabelWidth = Mathf.Clamp(inner * 0.45f, 100f, 175f);
-            sideScroll = GUILayout.BeginScrollView(sideScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
-            GUILayout.BeginVertical(GUILayout.Width(inner));
-            switch (tab)
-            {
-                case SideTab.Map: DrawMapTab(); break;
-                case SideTab.Build: DrawBuildTab(); break;
-                case SideTab.Objects: DrawObjectsTab(); break;
-                case SideTab.Variables: DrawVariablesTab(); break;
-                case SideTab.Check: DrawCheckTab(); break;
-                case SideTab.Story: DrawDialogueTab(); break;
-            }
-            GUILayout.EndVertical();
-            GUILayout.EndScrollView();
         }
 
         // ---------- Map tab ----------

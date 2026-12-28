@@ -27,6 +27,8 @@ namespace OFFalloutEditor
         public string Name = "";
         public Vector4 Colour = Vector4.One;
         public ModelPicture Picture;
+        /// <summary>Small bumps of the surface, as a normal map with green up; null without one.</summary>
+        public ModelPicture Relief;
         /// <summary>Pixels with less alpha than this are not drawn.</summary>
         public float CutOff;
         /// <summary>Shines by itself: fire is as bright in the shade as in the sun.</summary>

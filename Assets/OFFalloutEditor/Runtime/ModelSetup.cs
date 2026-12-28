@@ -22,20 +22,22 @@ namespace OFFalloutEditor
         public List<float> Joints = new List<float>();
         public int Height = 61, Brightness = 120, Contrast = 110, Colour = 100;
         public bool Shadow = true;
+        public ModelForm Form = new ModelForm();
         public string Weapons = ModelWeapon.Letters;
         /// <summary>The moves made from this model. The user may replace each by a picture of his own.</summary>
         public List<string> Made = new List<string>();
 
         public ModelLook Look()
         {
-            return new ModelLook { Height = Height, Brightness = Brightness / 100f, Contrast = Contrast / 100f, Colour = Colour / 100f, Shadow = Shadow };
+            return new ModelLook { Height = Height, Brightness = Brightness / 100f * (1 + Form.Skin / 100f), Contrast = Contrast / 100f,
+                Colour = Colour / 100f, Shadow = Shadow };
         }
 
         /// <summary>Changes when the body has to be attached again.</summary>
         public string BodyKey() { return Model + "|" + Turns + Lying + Over + OwnBones + Upright + "|" + string.Join(",", Joints); }
         /// <summary>How the names of these moves begin.</summary>
         public string Style { get { return Moves == 0 ? "m-" : Moves == 1 ? "f-" : ""; } }
-        public string LookKey() { return Moves + "|" + Height + "|" + Brightness + "|" + Contrast + "|" + Colour + "|" + Shadow; }
+        public string LookKey() { return Moves + "|" + Height + "|" + Brightness + "|" + Contrast + "|" + Colour + "|" + Shadow + "|" + Form.Skin; }
 
         public void Keep(ModelBody b)
         {
@@ -49,6 +51,9 @@ namespace OFFalloutEditor
             b.Attach(OwnBones);
             return b;
         }
+
+        /// <summary>The body as it goes into the game, with the build the user gave it.</summary>
+        public ModelBody Shaped(ModelFile file) { return Form.Shape(Body(file)); }
 
         /// <summary>The same without attaching, which is the slow part.</summary>
         public ModelBody Bare(ModelFile file)

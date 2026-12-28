@@ -115,6 +115,8 @@ namespace OFFalloutEditor
                 case "dayhexes": return dayOpen && uses != null && uses.Day != null && uses.Day.Parts.Count > 0 ? uses.Day.Parts.Max(p => p.Hexes.Count) : 0;
                 case "uses": return OneIf(usesOpen);
                 case "world": return OneIf(worldMapOpen);
+                case "paintworld": return OneIf(worldMapOpen && worldPaintOpen);
+                case "landsteps": return worldPainting == null ? 0 : worldPainting.Paint.Made;
                 case "projects": return OneIf(projectsOpen);
                 case "worldopened": return worldOpened;
                 case "place": return OneIf(worldMapOpen && selLocation >= 0);
@@ -155,8 +157,9 @@ namespace OFFalloutEditor
         /// <summary>Back to the map, as the Back button of each screen does it. Work in the screens stays.</summary>
         private void CloseScreens()
         {
-            introOpen = tutorialOpen = helpOpen = modsOpen = projectsOpen = editorsOpen = modCheckOpen = designerOpen = questEditorOpen = worldMapOpen = fixboyOpen = false;
+            introOpen = tutorialOpen = helpOpen = modsOpen = projectsOpen = modCheckOpen = designerOpen = questEditorOpen = worldMapOpen = fixboyOpen = false;
             usesOpen = encounterOpen = cavePlannerOpen = caveModulesOpen = dayOpen = dayPicking = false;
+            if (worldPaintOpen) CloseWorldPaint();
             CloseAreas();
             editGroup = null;
             if (modExportOpen) LeaveModExport();
@@ -178,7 +181,7 @@ namespace OFFalloutEditor
                 case "folder": OpenOptions(); break;
                 case "opengame": showGameMapPicker = false; OpenGameMaps(); break;
                 case "new": CreateMap(FalloutGame.Fallout2); OfferGround(); break;
-                case "ground": OfferGround(); tool = ToolMode.Select; statusMessage = "Click Fill in the panel on the left."; break;
+                case "ground": OfferGround(); tool = ToolMode.Select; statusMessage = "Click Fill in the panel at the right."; break;
                 case "people": LessonList(ObjectType.Critter, ""); LessonPictures(StripCategory.Critters, ""); break;
                 case "items": LessonList(ObjectType.Item, ""); break;
                 case "ladder": LessonList(ObjectType.Scenery, "ladder"); LessonPictures(StripCategory.Scenery, "ladder"); break;
@@ -207,6 +210,7 @@ namespace OFFalloutEditor
                 case "quests": OpenQuestEditor(); break;
                 case "world": encountersOpen = false; OpenWorldMapEditor(); break;
                 case "encounters": OpenWorldMapEditor(); if (worldMapOpen) { if (encounters == null) LoadEncounters(); encountersOpen = encounters != null; } break;
+                case "paintworld": if (worldMapOpen && worldPaintOpen) break; OpenWorldMapEditor(); if (worldMapOpen) OpenWorldPaint(); break;
                 case "tilesets": OpenTilesets(); break;
                 case "characters": OpenCharacters(); break;
                 case "heads": OpenHeadScreen(); break;

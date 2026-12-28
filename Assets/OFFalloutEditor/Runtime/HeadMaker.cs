@@ -35,7 +35,7 @@ namespace OFFalloutEditor
             match = c => colours.Of((uint)(c.X * 255) << 16 | (uint)(c.Y * 255) << 8 | (uint)(c.Z * 255));
             foreach (string f in HeadActs.Files.OrderBy(f => f == first ? 0 : f == "nf1" ? 1 : f[1] == 'f' && f[0] == first[0] ? 2 : 3))
             {
-                poses[f] = HeadActs.Poses(f, head, p.Mood / 100f, p.Mouth / 100f, p.Moves / 100f);
+                poses[f] = HeadActs.Poses(f, head, p.Mood / 100f, p.Mouth / 100f, p.Moves / 100f, p.Manner);
                 made[f] = new byte[poses[f].Length][];
                 for (int i = 0; i < poses[f].Length; i++) queue.Add((f, i));
             }

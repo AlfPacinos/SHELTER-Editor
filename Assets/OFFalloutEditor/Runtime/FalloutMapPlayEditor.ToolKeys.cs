@@ -70,7 +70,7 @@ namespace OFFalloutEditor
             if (wanted == ToolMode.Select) toolBeforeSelect = tool; // A right click goes back to it.
             if (copyPropsOnce) SetCopyProperties(false);
             tool = wanted;
-            statusMessage = ToolNames[(int)wanted] + ". Its settings are in the Build tab.";
+            statusMessage = ToolNames[(int)wanted] + ". Its settings are at the right.";
             canvasDirty = true;
         }
 

@@ -175,7 +175,14 @@ namespace OFFalloutEditor
                     ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "11_quest_editor.png"));
                     Log("SHOT 11_quest_editor.png");
                     var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
-                    if (play != null) Set(play, "questEditorOpen", false);
+                    if (play != null) { Set(play, "questEditorOpen", false); Set(play, "menuWanted", "Show"); }
+                    Next(271, 4);
+                    break;
+                }
+                case 271:
+                {
+                    var play = UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>();
+                    if (play != null) wallsRow = ((Rect)Call(play, "MenuPlace", "Walls")).center;
                     ClickBarSwitch(play, "Walls");
                     Next(28, 4);
                     break;
@@ -186,15 +193,21 @@ namespace OFFalloutEditor
                     if (play != null)
                     {
                         // The first press measures where clicks land; undo what it hit and click the switch again.
-                        var rects = (Dictionary<string, Rect>)Get(play, "barRects");
                         Vector2 seen = (Vector2)Get(play, "lastMouseDown");
-                        clickCorrection = rects["Walls"].center - seen;
+                        clickCorrection = wallsRow - seen;
                         Log("INFO click correction " + clickCorrection);
                         var canvasNow = (MapCanvasView)Get(play, "canvas");
                         canvasNow.ShowWalls = true;
-                        ClickBarSwitch(play, "Walls");
-                        Next(281, 4);
+                        // A press beside the menu has closed it.
+                        Set(play, "menuWanted", "Show");
+                        Next(280, 4);
                     }
+                    break;
+                }
+                case 280:
+                {
+                    ClickBarSwitch(UnityEngine.Object.FindAnyObjectByType<FalloutMapPlayEditor>(), "Walls");
+                    Next(281, 4);
                     break;
                 }
                 case 281:

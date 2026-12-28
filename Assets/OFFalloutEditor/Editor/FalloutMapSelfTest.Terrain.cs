@@ -19,6 +19,7 @@ namespace OFFalloutEditor
                 var artemple = FalloutMapIO.ReadBytes(vfs.ReadMapForEdit("ARTEMPLE.MAP"), db.SubtypeOf);
                 Check(lookup.Count > 50 && lookup.FileFor(artemple.MapIndex) == "ARTEMPLE.MAP", "Exit grid map numbers find their map files (" + lookup.Count + " maps; " + artemple.MapIndex + " -> " + lookup.FileFor(artemple.MapIndex) + ")");
                 TestWorldLocations(vfs, art);
+                TestWorldPaint(vfs, art);
                 TileBlend blend = TileBlend.Learn(vfs, db);
                 TestGameRules(vfs, db, blend);
                 TestGround(vfs, db, art);

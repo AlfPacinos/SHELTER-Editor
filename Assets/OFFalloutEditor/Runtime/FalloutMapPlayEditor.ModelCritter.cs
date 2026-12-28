@@ -14,67 +14,63 @@ namespace OFFalloutEditor
         private ModelFile modelFile;
         /// <summary>The model that is in memory, and the settings the shown body was made with.</summary>
         private string modelFileId = "", modelBodyKey = "";
-        private ModelBody modelBody;
+        /// <summary>The body as it was attached, and with the build the user gave it.</summary>
+        private ModelBody modelRaw, modelBody;
+        private string modelRawKey = "";
         private ModelMaker modelMaker;
         private Vector2 modelScroll;
         private int modelsMade;
 
         private void NewCharacterFromModel()
         {
-            ConfirmLose(chrDirty, "character has", () =>
+            ConfirmLose(chrDirty, "character has", () => PickModelFile("Choose a 3D model of a person", (glb, file, name) => TakeModel(glb, file, name, true)));
+        }
+
+        private void NewCharacterFromPerson()
+        {
+            ConfirmLose(chrDirty, "character has", () => ChooseReadyPerson(i => ReadyModel(i, (glb, file, name) =>
             {
-                pickerExt = ".GLB";
-                StartPicker(PickerMode.OpenFile, "Choose a 3D model of a person (.glb)", DefaultMapDir(), "", path =>
-                {
-                    PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(path) ?? "");
-                    ReadModel(() => File.ReadAllBytes(path), Path.GetFileNameWithoutExtension(path), true);
-                });
-            });
+                TakeModel(glb, file, name, true);
+                if (ReadyPeople.IsWoman(i)) TakeModelMoves(1);
+            })));
         }
 
         private void NewCharacterFromExample()
         {
-            ConfirmLose(chrDirty, "character has", () => ReadModel(() => Resources.Load<TextAsset>("ExampleBody").bytes, "Example", true));
-        }
-
-        private void ChangeModel()
-        {
-            pickerExt = ".GLB";
-            StartPicker(PickerMode.OpenFile, "Choose another 3D model (.glb)", DefaultMapDir(), "", path => ReadModel(() => File.ReadAllBytes(path),
-                Path.GetFileNameWithoutExtension(path), false));
-        }
-
-        private void ReadModel(Func<byte[]> read, string name, bool fresh)
-        {
-            try
+            ConfirmLose(chrDirty, "character has", () =>
             {
-                byte[] glb = read();
-                ModelFile file = ModelMaker.Read(glb);
-                CharacterProject p = fresh ? new CharacterProject { Name = name, ArtName = CharacterProject.ArtNameFor(0, name) } : chr;
-                ModelSetup m = p.Model;
-                m.Model = p.Keep(glb);
-                m.Source = name;
-                m.Turns = 0;
-                m.StandUp(file);
-                m.OwnBones = true;
-                m.Joints.Clear();
-                if (fresh) StartCharacter(p);
-                modelFile = file;
-                modelFileId = m.Model;
-                OpenModel();
-                if (file.Warnings.Count > 0) ShowMessage("The model opened, but", string.Join("\n", file.Warnings));
-            }
-            catch (Exception ex) { ShowMessage("Could not open the model", ex.Message); }
+                byte[] glb = Resources.Load<TextAsset>("ExampleBody").bytes;
+                TakeModel(glb, ModelMaker.Read(glb), "Example", true);
+            });
+        }
+
+        private void ChangeModel() { PickModelFile("Choose another 3D model", (glb, file, name) => TakeModel(glb, file, name, false)); }
+
+        private void TakeModel(byte[] glb, ModelFile file, string name, bool fresh)
+        {
+            CharacterProject p = fresh ? new CharacterProject { Name = name, ArtName = CharacterProject.ArtNameFor(0, ReadyPeople.FileOf(name, n => n)) } : chr;
+            ModelSetup m = p.Model;
+            m.Model = p.Keep(glb);
+            m.Source = name;
+            m.Turns = 0;
+            m.StandUp(file);
+            m.OwnBones = true;
+            m.Joints.Clear();
+            if (fresh) StartCharacter(p);
+            modelFile = file;
+            modelFileId = m.Model;
+            OpenModel();
         }
 
         private void OpenModel()
         {
             GUIUtility.keyboardControl = 0;
             CommitCharacterStep();
-            modelBodyKey = "";
-            modelBody = null;
+            modelBodyKey = modelRawKey = "";
+            modelBody = modelRaw = null;
             modelOpen = true;
             chrCode = "aa";
+            modelTurn = 0f;
             ForgetModelPictures();
         }
 
@@ -83,7 +79,7 @@ namespace OFFalloutEditor
         {
             if (modelMaker != null) { modelMaker.Stop(); modelMaker = null; }
             modelOpen = false;
-            modelBody = null;
+            modelBody = modelRaw = null;
             modelFile = null;
             modelFileId = "";
             ForgetModelPictures();
@@ -100,16 +96,18 @@ namespace OFFalloutEditor
                 try { modelFile = ModelMaker.Read(chr.Bytes(m.Model)); }
                 catch (Exception ex) { CloseModel(); ShowMessage("Could not open the model", ex.Message); return; }
                 modelFileId = m.Model;
-                modelBodyKey = "";
+                modelRawKey = "";
             }
             // While a joint is dragged only its dot moves; attaching a body takes a moment.
-            if (modelBodyKey != m.BodyKey() && (GUIUtility.hotControl == 0 || modelBody == null))
+            if (modelRawKey != m.BodyKey() && (GUIUtility.hotControl == 0 || modelBody == null))
             {
-                modelBodyKey = m.BodyKey();
-                try { modelBody = m.Body(modelFile); }
+                modelRawKey = m.BodyKey();
+                try { modelRaw = m.Body(modelFile); }
                 catch (Exception ex) { CloseModel(); ShowMessage("Could not use the model", ex.Message); return; }
-                modelFrontFor = "";
+                modelBodyKey = "";
             }
+            string shaped = modelRawKey + "|" + m.Form.Key();
+            if (modelBodyKey != shaped) { modelBodyKey = shaped; modelBody = m.Form.Shape(modelRaw); }
             if (modelMaker != null && modelMaker.Done) FinishModel();
             FeedModelPreview();
         }
@@ -118,7 +116,7 @@ namespace OFFalloutEditor
         {
             if (modelBody == null || modelMaker != null) return;
             if (!modelBody.Stands) { ShowMessage("The model does not stand", ModelLies()); return; }
-            modelMaker = new ModelMaker(chr.Model.Body(modelFile), chr.Model, canvas.Art.PaletteArgb, chr.Model.Codes());
+            modelMaker = new ModelMaker(chr.Model.Shaped(modelFile), chr.Model, canvas.Art.PaletteArgb, chr.Model.Codes());
         }
 
         private void FinishModel()
@@ -222,18 +220,23 @@ namespace OFFalloutEditor
             GUI.enabled = modelMaker == null;
             if (modelBody.OwnSkeleton) m.OwnBones = !GUILayout.Toggle(!m.OwnBones, Tip("Attach the body anew"));
 
-            Section("3. How it looks");
+            Section("3. Its build");
+            DrawModelBuild(m);
+
+            Section("4. How it looks");
+            if (GUILayout.Button(Tip("Match the game's colours"))) MatchModelColours(m);
             m.Height = IntSlider("Height, pixels", m.Height, 30, 90);
             m.Brightness = IntSlider("Brightness, %", m.Brightness, 50, 250);
             m.Contrast = IntSlider("Contrast, %", m.Contrast, 50, 200);
             m.Colour = IntSlider("Colour, %", m.Colour, 0, 200);
+            m.Form.Skin = IntSlider("Lighter, darker", m.Form.Skin, -40, 40);
             m.Shadow = GUILayout.Toggle(m.Shadow, Tip("Shadow on the ground"));
 
-            Section("4. How it moves");
+            Section("5. How it moves");
             int moves = GUILayout.SelectionGrid(m.Moves, UiTips.Tips(ModelMoveNames, "Model moves:"), 3);
             if (moves != m.Moves) TakeModelMoves(moves);
 
-            Section("5. Weapons it can use");
+            Section("6. Weapons it can use");
             for (int i = 0; i < ModelWeapon.Letters.Length; i++)
             {
                 char w = ModelWeapon.Letters[i];

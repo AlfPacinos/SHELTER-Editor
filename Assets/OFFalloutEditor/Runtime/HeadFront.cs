@@ -11,10 +11,12 @@ namespace OFFalloutEditor
         private static readonly int Columns = (int)(2 * Wide / Cell), Rows = (int)((High - Low) / Cell);
         private readonly float[] front = new float[Columns * Rows];
 
-        public HeadFront(HeadMesh m)
+        /// <summary>"count" triangles from the first one; those after are left out.</summary>
+        public HeadFront(HeadMesh m, int count = int.MaxValue)
         {
             for (int i = 0; i < front.Length; i++) front[i] = float.NaN;
-            for (int i = 0; i < m.Triangles.Length; i += 3) Draw(m.Points[m.Triangles[i]], m.Points[m.Triangles[i + 1]], m.Points[m.Triangles[i + 2]]);
+            for (int i = 0; i < m.Triangles.Length && i / 3 < count; i += 3) Draw(m.Points[m.Triangles[i]], m.Points[m.Triangles[i + 1]],
+                m.Points[m.Triangles[i + 2]]);
         }
 
         private static Vector3 In(Vector3 p) { return new Vector3((p.X + Wide) / Cell, (p.Y - Low) / Cell, p.Z); }
@@ -37,6 +39,15 @@ namespace OFFalloutEditor
                     int i = y * Columns + x;
                     if (!(front[i] >= z)) front[i] = z;
                 }
+        }
+
+        /// <summary>How far a place lies behind what is seen from the front there.</summary>
+        public float Depth(Vector3 p)
+        {
+            Vector3 q = In(p);
+            if (q.X < 0 || q.Y < 0 || q.X >= Columns || q.Y >= Rows) return 0;
+            float z = front[(int)q.Y * Columns + (int)q.X];
+            return float.IsNaN(z) ? 0 : z - p.Z;
         }
 
         /// <summary>How far a place has to go back to be behind the skin.</summary>

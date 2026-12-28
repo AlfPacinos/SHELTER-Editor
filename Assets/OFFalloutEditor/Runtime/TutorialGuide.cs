@@ -30,7 +30,8 @@ namespace OFFalloutEditor
             string s = (label ?? "").Trim();
             if (s.StartsWith("▶") || s.StartsWith("▼")) s = s.Substring(1);
             else if (s.StartsWith("v  ") || s.StartsWith(">  ") || s.StartsWith("> ")) s = s.Substring(2);
-            return s.Trim().ToLowerInvariant();
+            // The heads of the menus have the mark behind the name.
+            return s.Replace(" \u25BE", "").Trim().ToLowerInvariant();
         }
     }
 

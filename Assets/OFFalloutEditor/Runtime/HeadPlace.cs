@@ -56,6 +56,7 @@ namespace OFFalloutEditor
         private readonly Vector3[] face, faceNormals;
         private readonly HeadSurface whole;
         private readonly Vector3[] spots;
+        private readonly float eyeAside;
         private Vector3 low, high;
         /// <summary>How far the face lies from the model on average, in sizes of a face: under 0.05 is a good fit.</summary>
         public float Off { get; private set; } = 1;
@@ -69,6 +70,7 @@ namespace OFFalloutEditor
             sample = Enumerable.Range(0, Samples).Select(i => of[(int)((long)i * of.Length / Samples)]).ToArray();
             face = sample.Select(i => m.Points[i]).ToArray();
             faceNormals = sample.Select(i => m.Normals[i]).ToArray();
+            eyeAside = m.LeftEye.X;
             low = new Vector3(float.MaxValue);
             high = -low;
             foreach (int i in triangles)
@@ -84,13 +86,35 @@ namespace OFFalloutEditor
         /// <summary>Of a body with a skeleton: where its head begins, and how many quarter turns bring its front to +Z.</summary>
         public Vector3? Joint;
         public int Front = -1;
+        /// <summary>The middles of the eyes, when the skeleton has bones for them: the best hint of all.</summary>
+        public Vector3? LeftEye, RightEye;
+
+        /// <summary>Takes the bones of the eyes, unless they cannot be right: some models have parts named "eye" that stand at their feet.</summary>
+        public void HintEyes(Vector3 left, Vector3 right)
+        {
+            float tall = high.Y - low.Y, apart = (left - right).Length();
+            Vector3 middle = (left + right) / 2;
+            if (apart < tall * 0.01f || apart > tall * 0.6f || middle.Y < low.Y + tall * 0.4f || middle.Y > high.Y) return;
+            // With a skeleton the eyes stand over the joint of the head, or they are the eyes of a toy on the belt.
+            if (Joint.HasValue && (middle.Y < Joint.Value.Y || apart > high.Y - Joint.Value.Y)) return;
+            LeftEye = left;
+            RightEye = right;
+        }
+
+        private Vector3 Between { get { return (LeftEye.Value + RightEye.Value) / 2; } }
 
         public HeadPlace Find()
         {
             var all = new System.Collections.Concurrent.ConcurrentBag<Try>();
             float tall = Math.Max(1e-6f, high.Y - low.Y);
+            var sizes = new[] { 7.4f, 6f, 4.6f, 3.4f, 2.5f, 1.9f, 1.5f, 1.2f, 0.95f };
+            if (LeftEye.HasValue)
+            {
+                float wide = (LeftEye.Value - RightEye.Value).Length() / (2 * eyeAside);
+                sizes = new[] { 0.85f, 1f, 1.15f }.Select(k => tall / (wide * k * 1.88f)).ToArray();
+            }
             // From a head alone, whose chin is near the lower edge, to a whole body of eight heads.
-            Parallel.ForEach(new[] { 7.4f, 6f, 4.6f, 3.4f, 2.5f, 1.9f, 1.5f, 1.2f, 0.95f }, heads =>
+            Parallel.ForEach(sizes, heads =>
             {
                 float size = tall / (heads * 1.88f);
                 var surface = Surface(size);
@@ -113,6 +137,8 @@ namespace OFFalloutEditor
             Parallel.ForEach(last, t => { for (int i = 0; i < 25; i++) Closer(t, i < 8 ? 0.4f : 0.2f); });
             Try best = last.OrderBy(t => t.Off + Strange(t.At)).First();
             Off = best.Off;
+            if (LeftEye.HasValue && best.At.In(Between).Length() > 0.25f) return Start((LeftEye.Value - RightEye.Value).Length() / (2 * eyeAside),
+                1, Math.Max(0, Front));
             if (Off < 0.09f) return best.At;
             if (Joint.HasValue && Front >= 0) return FromSkeleton();
             // On a face that is hardly there, only the place counts; how far it nods would be a guess.
@@ -166,6 +192,7 @@ namespace OFFalloutEditor
                 Vector3 j = at.In(Joint.Value);
                 far = Math.Max(0, Math.Abs(j.X) - 0.2f) + Math.Max(0, j.Y + 0.2f) + Math.Max(0, -1.5f - j.Y);
             }
+            if (LeftEye.HasValue) far = at.In(Between).Length() * 3;
             int n = 0;
             foreach (Vector3 s in spots)
             {
@@ -192,7 +219,7 @@ namespace OFFalloutEditor
         private HeadPlace Start(float size, float top, int turn)
         {
             Quaternion q = Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn * MathF.PI / 2), back = Quaternion.Conjugate(q);
-            float eyes = high.Y - top * size;
+            float eyes = LeftEye.HasValue ? Between.Y : high.Y - top * size;
             Vector3 lo = new Vector3(float.MaxValue), hi = -lo;
             foreach (Vector3 p in points)
             {

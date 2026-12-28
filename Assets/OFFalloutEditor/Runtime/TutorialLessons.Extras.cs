@@ -13,12 +13,12 @@ namespace OFFalloutEditor
                         "In the pictures below the map, click any object. Then click a free place on the map to put it there."),
                     new TutorialStep("See the history", "Undo takes back one step. The list goes back many steps at once.", "map", "history", StepRule.On).Do(
                         "Click *Show me* to see the map.",
-                        "In the top bar, beside Undo and Redo, click *History*."),
+                        "Click *Edit* at the top, then *History*."),
                     new TutorialStep("Go back in it", "Every line is one change. The newest is on top.", "map", "undone", StepRule.Up).Do(
                         "In the list, click the top line. It starts with Back 1. Not on the map? Click *Show me* first.",
-                        "Open *History* again to see the step under Undone. Click it there and it comes back."),
+                        "Click *Edit*, then *History* again to see the step under Undone. Click it there and it comes back."),
                     new TutorialStep("Keep a snapshot", "A copy of the map under a name. Unlike undo steps, you can open it weeks later.", "map", "snapshots", StepRule.Up).Do(
-                        "Click *Show me* to see the map. In the top bar, click *History*.",
+                        "Click *Show me* to see the map. Click *Edit* at the top, then *History*.",
                         "At the top of the list, click *Snapshots*. Type a name.",
                         "Click *Save snapshot*. Later, *Open* beside its name opens the copy in a new tab."),
                     new TutorialStep("Check a character's moves", "The editor compares your own critter with how the game makes its critters.", "characters", "movecheck", StepRule.On).Do(
@@ -45,7 +45,7 @@ namespace OFFalloutEditor
                         "No such button? Then nothing was lost. Click *Next*.")),
                 new TutorialLesson("care", "Settings and all maps at once", "Set the editor up, see what is new, and change something on every map in one go.", "options", Folder(),
                     new TutorialStep("Set up the editor", "Size of the text, the start screen, the game folder, and a list of all keys.", "options").Do(
-                        "Click *Show me*. The same screen opens with *Options...* in the top bar.",
+                        "Click *Show me*. The same screen is in the *File* menu: *Options...*.",
                         "Under UI size, drag the slider or click *-* and *+* to make the text bigger or smaller. Under Keybindings you see every key.",
                         "Click *< Back*. Then click *Next*."),
                     new TutorialStep("See what is new", "Every published version with what it brought. It is loaded from the internet.", "startscreen").Do(
@@ -54,8 +54,8 @@ namespace OFFalloutEditor
                         "Click *< Back*. Then click *Next*."),
                     new TutorialStep("Replace a thing on this map", "All objects of one kind become another kind, such as one chair for another.", "select").Do(
                         "Click *Show me*, then click a wall, an item or a piece of scenery on the map.",
-                        "In the panel on the left, click *Replace this prototype in this map...*. Type a name or number at *Replace with (PID or name)*.",
-                        "Click *Replace now*, then *OK*. *Undo* in the top bar takes it back."),
+                        "In the panel on the right, click *Replace this prototype in this map...*. Type a name or number at *Replace with (PID or name)*.",
+                        "Click *Replace now*, then *OK*. *Undo* at the top takes it back."),
                     new TutorialStep("Replace it on every map", "The same for all maps of the game folder. Look first: the preview writes nothing.", "select").Do(
                         "Click *Show me* and click an object on the map.",
                         "Click *Replace this prototype in all maps...* and type the new name or number.",
@@ -70,7 +70,7 @@ namespace OFFalloutEditor
                         "Click *< Back* at the top. Then click *Next*."),
                     new TutorialStep("Go to the main menu", "The start screen again. Your maps stay open.", "map").Do(
                         "Click *Show me* to see the map.",
-                        "In the top bar, click *Main menu*.",
+                        "Click *File* at the top, then *Main menu*.",
                         "Click *Go to the editor* to come back.")),
                 new TutorialLesson("totalconversion", "Total conversion project", "Use more than one source folder for assets.", "totalconversion", Folder(),
                     new TutorialStep("Open the projects screen", "A project is a folder of its own for a big mod. Its quests and dialogues are its own.", "projects", "projects", StepRule.On).Do(

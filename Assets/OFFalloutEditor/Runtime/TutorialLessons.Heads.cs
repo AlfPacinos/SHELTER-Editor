@@ -9,9 +9,9 @@ namespace OFFalloutEditor
             {
                 new TutorialLesson("talkinghead", "Make a talking head", "A face of your own for the dialogue window, with moods, moving lips and a voice.", "newheads", Folder(),
                     new TutorialStep("Open a face", "You begin with a person that comes with the editor, so you need no file. Fallout 2 only: with Fallout 1, click Skip.", "heads", "headopen", StepRule.On).Do(
-                        "Click *Show me*. You also find this screen under *Editors...* in the top bar: *Talking heads...*.",
+                        "Click *Show me*. You also find this screen in the *Create* menu at the top: *Talking heads...*.",
                         "Click *From the example person*. It takes a few seconds.",
-                        "For a model of your own, click *From a 3D model...* and choose a .glb file: a head alone, or a whole person."),
+                        "For a model of your own, click *From a 3D model...* and choose a .glb, .fbx or .obj file. *From a ready person...* has nine realistic people."),
                     new TutorialStep("See it as the game shows it", "At the top right is the picture of the dialogue window, beside a head of the game.", "").Do(
                         "Click *Speaking*. The nine mouths are those the game uses.",
                         "Click *Good*, then *Bad*. The face changes as it does in the game.",
@@ -23,8 +23,13 @@ namespace OFFalloutEditor
                         "Are all dots wrong? Click *Show it where the face is*, then click both eyes and the chin."),
                     new TutorialStep("Set how it looks", "It should be as large and as dark as the heads of the game.", "").Do(
                         "Drag the slider at *Head size*, then the one at *Brightness, %*. The picture changes a moment later.",
-                        "*Moods, %* and *Mouth, %* say how strongly the face moves.",
-                        "Click *Look like the heads of the game* to go back to what fits best."),
+                                                "Click *Look like the heads of the game* to go back to what fits best."),
+                    new TutorialStep("Give it a personality", "A leader looks at the player in another way than a frightened farmer.", "").Do(
+                        "Scroll down to *Personality*. Click *Commanding*, then *Nervous*. The face, the moods and the waiting change.",
+                        "Click *Change this personality...*. Choose *Usual*, *When good* or *When bad* and drag the sliders. The head shows it at once.",
+                        "At *While it waits* you choose two things it does now and then.",
+                        "To keep yours for other heads, type a name at *Name of my own* and click *Save as my own*.",
+                        "*Moods, %* and *Mouth, %* say how strongly the face moves."),
                     new TutorialStep("Give it a voice", "Without a voice the head only looks at the player, as many heads of mods do. No recording at hand? Then just read this.", "").Do(
                         "Click *Add a recording (.wav)...* and choose one spoken line. Any phone or sound program can make one.",
                         "Click *Choose its line...*, then a dialogue, then the line that is said. The words come along.",

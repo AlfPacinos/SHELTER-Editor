@@ -23,6 +23,8 @@ namespace OFFalloutEditor
         /// <summary>Forgets the world map of the last game folder.</summary>
         private void ResetWorldMap()
         {
+            if (worldPainting != null && worldPainting.Unkept) KeepPainting();
+            DropPainting();
             ResetEncounters();
             worldLocations = null;
             worldMapNames = null;
@@ -48,12 +50,16 @@ namespace OFFalloutEditor
             }
             if (worldMapTexture == null) worldMapTexture = BuildWorldMapTexture(gameFs, canvas.Art);
             worldMapOpen = true;
+            worldPaintOpen = false;
         }
 
         /// <summary>Joins the world map tiles (art\intrface\wrldmp00.frm and on) into one picture.</summary>
         public static Texture2D BuildWorldMapTexture(GameFileSystem fs, GameArt art)
         {
             if (art == null) return null;
+            // The tiles that the map of the game really uses. Mods can have more of them, and in another order.
+            WorldTiles all = WorldTiles.Load(fs, out _);
+            if (all != null) return PictureOf(all.Map, all.Width, all.Height, art.PaletteArgb);
             int across = 4;
             byte[] wm = fs.ReadFile("data/worldmap.txt");
             if (wm != null)
@@ -64,7 +70,8 @@ namespace OFFalloutEditor
             var frames = Enumerable.Range(0, 40).Select(i => art.GetFrame("art/intrface/wrldmp" + i.ToString("00") + ".frm", 0, 0)).TakeWhile(f => f != null).ToList();
             if (frames.Count == 0) return null;
             int tw = frames[0].Width, th = frames[0].Height, down = (frames.Count + across - 1) / across;
-            var tex = new Texture2D(tw * across, th * down, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var tex = new Texture2D(tw * across, th * down, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave,
+                filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[tex.width * tex.height];
             uint[] pal = art.PaletteArgb;
             for (int i = 0; i < frames.Count; i++)
@@ -83,8 +90,22 @@ namespace OFFalloutEditor
             return tex;
         }
 
+        private static Texture2D PictureOf(byte[] map, int w, int h, uint[] palette)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp };
+            Color32[] all = palette.Select(ColourOf).ToArray();
+            var px = new Color32[map.Length];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++) px[(h - 1 - y) * w + x] = all[map[y * w + x]];
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        }
+
         private void DrawWorldMapEditor()
         {
+            if (worldPaintOpen) { DrawWorldPaint(); return; }
             HandleWorldUndoKeys();
             TrackWorldChanges();
             TrackEncounters(false);
@@ -97,11 +118,16 @@ namespace OFFalloutEditor
             GUI.enabled = !encountersOpen;
             if (GUILayout.Button(Tip("New location"))) NewLocation();
             GUI.enabled = true;
+            GUI.enabled = areaMeet == null;
+            if (GUILayout.Button(Tip("Paint the map"))) { OpenWorldPaint(); GUIUtility.ExitGUI(); }
+            GUI.enabled = true;
             Divider();
             DrawWorldUndoButtons();
             Divider();
             if (GUILayout.Button(Tip("Save to game folder"))) SaveWorldLocations();
-            if (GUILayout.Button(Tip("Reload"))) ConfirmLose(worldDirty || encounterDirty, "world map has", () => { if (encounters != null) LoadEncounters(); worldLocations = WorldLocations.Load(gameFs); selLocation = -1; worldDirty = false; });
+            if (GUILayout.Button(Tip("Reload"))) ConfirmLose(worldDirty
+                || encounterDirty, "world map has", () => { if (encounters != null) LoadEncounters(); worldLocations = WorldLocations.Load(gameFs); selLocation =
+                -1; worldDirty = false; });
             GUILayout.FlexibleSpace();
             GUILayout.Label(worldLocations.Locations.Count + " locations", accentStyle);
             if (worldDirty || encounterDirty) GUILayout.Label("unsaved", miniStyle);
@@ -116,8 +142,10 @@ namespace OFFalloutEditor
             KeepTip(); GUILayout.EndArea();
         }
 
-        private Vector2 WorldToScreen(Rect view, float x, float y) { return new Vector2(view.x + worldPan.x + x * worldZoom, view.y + worldPan.y + y * worldZoom); }
-        private Vector2 ScreenToWorld(Rect view, Vector2 p) { return new Vector2((p.x - view.x - worldPan.x) / worldZoom, (p.y - view.y - worldPan.y) / worldZoom); }
+        private Vector2 WorldToScreen(Rect view, float x, float y) { return new Vector2(view.x + worldPan.x + x * worldZoom,
+            view.y + worldPan.y + y * worldZoom); }
+        private Vector2 ScreenToWorld(Rect view, Vector2 p) { return new Vector2((p.x - view.x - worldPan.x) / worldZoom,
+            (p.y - view.y - worldPan.y) / worldZoom); }
 
         private void DrawWorldView(Rect view)
         {
@@ -177,7 +205,6 @@ namespace OFFalloutEditor
                 e.Use();
                 if (hit >= 0 && e.clickCount == 2) { OpenLocationMap(hit); return; }
             }
-            else if (e.type == EventType.MouseDown && inside && (e.button == 1 || e.button == 2)) { worldPanning = true; e.Use(); }
             else if (e.type == EventType.MouseDrag && worldDragging && selLocation >= 0)
             {
                 Vector2 w = ScreenToWorld(view, e.mousePosition) + worldDragOffset;
@@ -186,8 +213,16 @@ namespace OFFalloutEditor
                 if (nx != l.X || ny != l.Y) { l.X = nx; l.Y = ny; worldDirty = true; }
                 e.Use();
             }
+            else if (e.type == EventType.MouseUp && worldDragging) worldDragging = false;
+            else PanWorld(view, e, inside);
+        }
+
+        /// <summary>The right button moves the map, the wheel makes it larger and smaller.</summary>
+        private void PanWorld(Rect view, Event e, bool inside)
+        {
+            if (e.type == EventType.MouseDown && inside && (e.button == 1 || e.button == 2)) { worldPanning = true; e.Use(); }
             else if (e.type == EventType.MouseDrag && worldPanning) { worldPan += e.delta; e.Use(); }
-            else if (e.type == EventType.MouseUp) { worldDragging = false; worldPanning = false; }
+            else if (e.type == EventType.MouseUp) worldPanning = false;
             else if (e.type == EventType.ScrollWheel && inside)
             {
                 Vector2 before = ScreenToWorld(view, e.mousePosition);

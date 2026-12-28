@@ -32,7 +32,6 @@ namespace OFFalloutEditor
             LoadFoldedSections();
             LoadModFolded();
             checklistFolded = PlayerPrefs.GetInt(PrefChecklistFolded, 0) != 0;
-            mapBarCollapsed = PlayerPrefs.GetInt(PrefMapBarCollapsed, 0) != 0;
             LoadIdleChoice();
             if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
             {
@@ -109,6 +108,7 @@ namespace OFFalloutEditor
         private void OnApplicationQuit()
         {
             KeepUnsavedMap(RecoveryDir);
+            if (worldPainting != null && worldPainting.Unkept) KeepPainting();
             SaveSession();
             CloseAutosave();
         }

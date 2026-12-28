@@ -31,6 +31,11 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(new Rect(0, top, listW, h), panelStyle);
             DrawHeadList();
             KeepTip(); GUILayout.EndArea();
+            if (readyTake != null)
+            {
+                DrawReadyPeople(new Rect(listW + 6f, top, UiWidth - listW - 6f, h));
+                return;
+            }
             GUILayout.BeginArea(new Rect(listW + 6f, top, thd == null ? UiWidth - listW - 6f : midW, h), panelStyle);
             fieldLabelWidth = 104f;
             if (thd == null) DrawHeadWelcome();
@@ -49,7 +54,9 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back")))
             {
-                if (thdChoosing != null) thdChoosing = null; else ConfirmLose(thdDirty, "talking head has", CloseHeadScreen);
+                if (readyTake != null) CloseReadyPeople();
+                else if (thdChoosing != null) thdChoosing = null;
+                else ConfirmLose(thdDirty, "talking head has", CloseHeadScreen);
                 GUIUtility.ExitGUI();
             }
             Divider();
@@ -94,6 +101,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Load a file...", "Load head"))) { LoadHeadFile(); GUIUtility.ExitGUI(); }
             Section("Make a new one");
             if (GUILayout.Button(Tip("From a 3D model...", "Head from model"))) { NewHeadFromModel(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("From a ready person...", "Head from person"))) { NewHeadFromPerson(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("From the example person"))) { NewHeadFromExample(); GUIUtility.ExitGUI(); }
         }
 
@@ -102,8 +110,9 @@ namespace OFFalloutEditor
             GUILayout.Label("Talking heads", accentStyle);
             Wrap("The large face in the dialogue window. Give the editor a 3D model with a head, and it makes the three moods, the blinking and the moving lips.");
             GUILayout.Space(6);
-            Wrap("From a 3D model: a .glb file with a head or a whole person. The editor finds the face by itself. No Blender and no animations are needed.");
-            Wrap("From the example person: try everything without a file of your own.");
+            Wrap("From a 3D model: a .glb, .fbx or .obj file with a head or a whole person. The editor finds the face by itself. No Blender and no animations are needed.");
+            Wrap("From a ready person: nine people come with the editor. Click one, and it speaks a moment later.");
+            Wrap("From the example person: a plain face to try things with.");
             Wrap("Later you can add recordings (.wav), and the lips follow the words.");
         }
 
@@ -136,9 +145,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Look like the heads of the game"))) TakeUsualLook(p);
 
             Section("4. How it acts");
-            p.Mood = IntSlider("Moods, %", p.Mood, 0, 130);
-            p.Mouth = IntSlider("Mouth, %", p.Mouth, 20, 150);
-            p.Moves = IntSlider("Head moves, %", p.Moves, 0, 200);
+            DrawHeadActing(p);
 
             Section("5. What it says");
             DrawHeadSpeeches();

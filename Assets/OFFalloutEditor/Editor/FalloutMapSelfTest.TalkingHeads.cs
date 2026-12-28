@@ -18,6 +18,8 @@ namespace OFFalloutEditor
             HeadBuild b = HeadBuild.Example(HeadBuild.Face, p.ShirtColour, "test");
             Dictionary<string, byte[]> frms = TestHeadPictures(p, b, art);
             TestHeadModel();
+            TestPersonalities(p, b, art);
+            TestReadyEyes();
             float[] voice = TestHeadVoice(vfs, p);
             TestHeadProject(p);
             if (voice != null) TestHeadImport(vfs, p, frms, voice);

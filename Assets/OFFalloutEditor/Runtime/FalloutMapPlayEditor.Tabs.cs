@@ -167,13 +167,7 @@ namespace OFFalloutEditor
                 DrawRect(new Rect(x - 1f, drag.y, 2f, drag.height), ThemeAccent);
             }
             GUILayout.FlexibleSpace();
-            GUI.enabled = TabsUsable && closedTabs.Count > 0;
-            if (GUILayout.Button(Tip("Reopen", "Map tab reopen"), GUI.skin.button, GUILayout.Height(22))) { ReopenClosedTab(); GUIUtility.ExitGUI(); }
-            GUI.enabled = mapTabs.Any(t => t.Dirty || t.PendingCommit) && moduleEdit == null;
-            if (GUILayout.Button(Tip("Save all", "Map tabs save all"), GUI.skin.button, GUILayout.Height(22))) { RequestSaveAll(); GUIUtility.ExitGUI(); }
-            GUI.enabled = TabsUsable;
-            if (GUILayout.Button(Tip("Close all", "Map tabs close all"), GUI.skin.button, GUILayout.Height(22))) { RequestCloseAll(); GUIUtility.ExitGUI(); }
-            GUI.enabled = true;
+            DrawElevationButtons();
             GUILayout.EndHorizontal();
             if (e.type == EventType.Repaint) tabBarRect = GUILayoutUtility.GetLastRect();
             if (switchTo >= 0) { SwitchToTab(switchTo); GUIUtility.ExitGUI(); }

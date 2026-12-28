@@ -55,6 +55,8 @@ namespace OFFalloutEditor
         public bool OwnShapes = true, Shoulders = true;
         public int Shirt;
         public int Size = 70, Across, Down, Brightness = 100, Contrast = 100, Colour = 100, Lamp = 42, Soft = 12;
+        /// <summary>Its personality, a copy of its own.</summary>
+        public HeadManner Manner = HeadManner.All[0].Copy();
         public int Mood = 100, Mouth = 100, Moves = 100;
         public List<HeadSpeech> Speeches = new List<HeadSpeech>();
         public List<HeadStand> Stands = new List<HeadStand>();
@@ -77,7 +79,7 @@ namespace OFFalloutEditor
         /// <summary>Changes when the face has to be made anew.</summary>
         public string FaceKey() { return Model + "|" + string.Join(",", Place) + "|" + string.Join(",", Dots) + "|" + OwnShapes + Shoulders + Shirt; }
         /// <summary>Changes when the pictures have to be drawn anew.</summary>
-        public string LookKey() { return string.Join("|", Size, Across, Down, Brightness, Contrast, Colour, Lamp, Soft, Mood, Mouth, Moves); }
+        public string LookKey() { return string.Join("|", Size, Across, Down, Brightness, Contrast, Colour, Lamp, Soft, Mood, Mouth, Moves, Manner.Key()); }
 
         public HeadLook Look()
         {
@@ -188,6 +190,7 @@ namespace OFFalloutEditor
             Lamp = Mathf.Clamp(Lamp, -80, 80);
             Soft = Mathf.Clamp(Soft, 0, 100);
             Mood = Mathf.Clamp(Mood, 0, 130);
+            Manner = (Manner ?? new HeadManner()).Fix();
             Mouth = Mathf.Clamp(Mouth, 20, 150);
             Moves = Mathf.Clamp(Moves, 0, 200);
             Speeches = (Speeches ?? new List<HeadSpeech>()).Where(s => s != null && Data.ContainsKey(s.Sound ?? "")).ToList();

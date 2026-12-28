@@ -8,7 +8,6 @@ namespace OFFalloutEditor
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
             ["Map tab"] = "The open maps. Click a tab to switch. Drag a tab to move it. A * means unsaved changes. Middle or right mouse button closes a tab, after a warning.",
-            ["Map bar"] = "Fold the map bar away for more room on a small screen, and show it again.",
             ["Map tab close"] = "Close this map. The editor always asks first, also when the map is saved.",
             ["Map tab left"] = "Show the tabs to the left.",
             ["Map tab right"] = "Show the tabs to the right.",

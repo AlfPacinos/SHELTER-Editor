@@ -53,7 +53,7 @@ namespace OFFalloutEditor
                 b.Off = guess.Off;
             }
             b.Still = HeadRig.Still(file, b.Place);
-            b.Head = HeadRig.Make(t, file, b.Place, dots, own, out HeadRig rig, shoulders);
+            b.Head = HeadRig.Make(t, file, b.Place, EyeOpening.With(dots, EyeOpening.Dots(file, b.Place)), own, out HeadRig rig, shoulders);
             b.Dots = rig.Dots;
             b.OwnShapes = rig.OwnShapes;
             b.HasShapes = new FaceNames(file.Morphs.Select(s => s.Name).ToArray()).Has("jawOpen");
@@ -61,8 +61,30 @@ namespace OFFalloutEditor
             return b;
         }
 
+        /// <summary>The bone of an eye, by its name: "LeftEye", "Bip01 REye", "eye.L".</summary>
+        private static int Eye(ModelFile file, string side)
+        {
+            var name = new System.Text.RegularExpressions.Regex("(^|[ _:.-])" + side + "[ _.-]?eye(ball)?$|(^|[ _:.-])eye(ball)?[ _.-]?" + side + "$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return System.Array.FindIndex(file.NodeNames ?? new string[0], n => name.IsMatch(n ?? ""));
+        }
+
         /// <summary>A skeleton says where the head is and where the front.</summary>
         private static void Hint(ModelFile file, HeadGuess guess)
+        {
+            HintBody(file, guess);
+            HintEyes(file, guess);
+        }
+
+        private static void HintEyes(ModelFile file, HeadGuess guess)
+        {
+            int left = Eye(file, "l(eft)?"), right = Eye(file, "r(ight)?");
+            if (left >= 0 && right >= 0) guess.HintEyes(file.NodePlaces[left], file.NodePlaces[right]);
+            if (!guess.LeftEye.HasValue && EyeBalls.Find(file.Points, file.Triangles, out EyeBalls.Ball one,
+                out EyeBalls.Ball other)) guess.HintEyes(one.At, other.At);
+        }
+
+        private static void HintBody(ModelFile file, HeadGuess guess)
         {
             if (file.PointNodes == null) return;
             var j = new V3[ModelBones.Places];

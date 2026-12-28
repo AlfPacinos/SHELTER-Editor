@@ -6,7 +6,7 @@ namespace OFFalloutEditor
 {
     /// <summary>What a talking head does, picture by picture, in the 15 files the game looks for. Measured on the heads of the game:
     /// three moods, each with a blink, two fidgets and nine mouths, and the changes from one mood to the next.</summary>
-    public static class HeadActs
+    public static partial class HeadActs
     {
         /// <summary>The ends of the file names, in the order of the moods: neutral, good, bad.</summary>
         public static readonly string[] Files =
@@ -15,13 +15,6 @@ namespace OFFalloutEditor
         public const string Moods = "ngb";
         /// <summary>Pictures a second, as the game shows them.</summary>
         public const int Fps = 10;
-
-        private static readonly string[] Faces =
-        {
-            "",
-            "mouthSmile:0.75 mouthDimple:0.3 cheekSquint:0.5 browInnerUp:0.25 browOuterUp:0.35 eyeSquint:0.15 aside:2 down:-1.5",
-            "mouthFrown:0.8 browDown:1 noseSneer:0.55 eyeSquint:0.4 mouthPress:0.35 aside:-4 down:3",
-        };
 
         // Shapes with both a left and a right half are written once. After | stands what a model with sounds of its own uses instead.
         private static readonly string[] Mouths =
@@ -38,73 +31,52 @@ namespace OFFalloutEditor
         };
 
         /// <summary>How strong moods and mouths are, in parts of the usual.</summary>
-        public static HeadPose[] Poses(string file, HeadMesh head, float mood = 1, float mouth = 1, float turn = 1)
+        public static HeadPose[] Poses(string file, HeadMesh head, float mood = 1, float mouth = 1, float turn = 1, HeadManner who = null)
         {
+            who = who ?? HeadManner.All[0];
             int m = Moods.IndexOf(file[0]);
             string what = file.Substring(1);
-            if (what == "p") return Enumerable.Range(0, 9).Select(i => Speaking(head, m, i, mood, mouth, turn)).ToArray();
-            if (what == "f1") return new[] { Face(head, m, mood, turn), Blink(Face(head, m, mood, turn), 1) };
-            if (what == "f2") return Glance(head, m, mood, turn);
-            if (what == "f3") return Nod(head, m, mood, turn);
-            return Change(head, m, Moods.IndexOf(file[1]), mood, turn);
+            if (what == "p") return Enumerable.Range(0, 9).Select(i => Speaking(head, who, m, i, mood, mouth, turn)).ToArray();
+            if (what == "f1") return new[] { Face(head, who, m, mood, turn), Blink(Face(head, who, m, mood, turn), 1) };
+            if (what == "f2") return Wait(head, who, who.Wait(m, 0), m, mood, turn);
+            if (what == "f3") return Wait(head, who, who.Wait(m, 1), m, mood, turn);
+            return Change(head, who, m, Moods.IndexOf(file[1]), mood, turn);
         }
 
-        private static HeadPose Face(HeadMesh head, int mood, float much, float turn)
+        private static HeadPose Face(HeadMesh head, HeadManner who, int mood, float much, float turn)
         {
             var p = new HeadPose();
-            Add(p, head, Faces[mood], much, turn);
+            Add(p, head, who.Face(mood), much, turn);
+            foreach (string k in p.Shapes.Keys.ToArray()) p.Shapes[k] = Math.Max(0, p.Shapes[k]);
             return p;
         }
 
-        private static HeadPose Speaking(HeadMesh head, int mood, int mouth, float much, float wide, float turn)
+        private static HeadPose Speaking(HeadMesh head, HeadManner who, int mood, int mouth, float much, float wide, float turn)
         {
-            HeadPose p = Face(head, mood, much, turn);
+            HeadPose p = Face(head, who, mood, much, turn);
             // A smile or a scowl gives way to the word that is said.
             if (mouth > 0) foreach (string k in p.Shapes.Keys.Where(k => k.StartsWith("mouth")).ToArray()) p.Shapes[k] *= 0.5f;
             string[] ways = Mouths[mouth].Split('|');
             bool own = ways.Length > 1 && Parts(ways[1]).All(k => head.Shapes.ContainsKey(k.Key));
             Add(p, head, own ? ways[1] : ways[0], wide, turn);
+            // Loud sounds take the brows and the head along.
+            float loud = mouth == 1 || mouth == 7 ? 1 : mouth == 3 || mouth == 5 ? 0.5f : 0;
+            Add(p, head, "browInnerUp:0.25 browOuterUp:0.2", loud * who.Talk / 100f * much, 0);
+            p.Down += 1.4f * loud * who.Talk / 100f * turn;
             return p;
         }
 
-        /// <summary>The eyes lead, the head follows a little, and there is a blink while it looks away.</summary>
-        private static HeadPose[] Glance(HeadMesh head, int mood, float much, float turn)
-        {
-            float[] eyes = { 0, 0.45f, 0.85f, 1, 1, 0.8f, 0.45f, 0.15f }, neck = { 0, 0.25f, 0.6f, 0.9f, 1, 0.85f, 0.5f, 0.2f };
-            return Enumerable.Range(0, 8).Select(i =>
-            {
-                HeadPose p = Face(head, mood, much, turn);
-                Look(p, head, 16 * eyes[i] * Math.Min(1, turn), 0);
-                p.Aside += 7 * neck[i] * turn;
-                return i == 4 ? Blink(p, 1) : i == 5 ? Blink(p, 0.4f) : p;
-            }).ToArray();
-        }
-
-        private static HeadPose[] Nod(HeadMesh head, int mood, float much, float turn)
-        {
-            float[] way = { 0, 0.3f, 0.75f, 1, 0.8f, 0.45f, 0.2f, 0.05f };
-            return Enumerable.Range(0, 8).Select(i =>
-            {
-                HeadPose p = Face(head, mood, much, turn);
-                Add(p, head, "browInnerUp:0.5 browOuterUp:0.6", way[i] * much, 0);
-                p.Down += 5 * way[i] * turn;
-                p.Tilt += 1.5f * way[i] * turn;
-                // The eyes stay on the player.
-                Look(p, head, 0, -4 * way[i] * Math.Min(1, turn));
-                return i == 3 ? Blink(p, 1) : p;
-            }).ToArray();
-        }
-
         /// <summary>The first picture is the face it leaves, the last the one it reaches.</summary>
-        private static HeadPose[] Change(HeadMesh head, int from, int to, float much, float turn)
+        private static HeadPose[] Change(HeadMesh head, HeadManner who, int from, int to, float much, float turn)
         {
-            HeadPose a = Face(head, from, much, turn), b = Face(head, to, much, turn);
+            HeadPose a = Face(head, who, from, much, turn), b = Face(head, who, to, much, turn);
             return Enumerable.Range(0, 9).Select(i =>
             {
                 float t = i / 8f;
                 t = t * t * (3 - 2 * t);
                 var p = new HeadPose { Aside = a.Aside + (b.Aside - a.Aside) * t, Down = a.Down + (b.Down - a.Down) * t,
-                    Tilt = a.Tilt + (b.Tilt - a.Tilt) * t };
+                    Tilt = a.Tilt + (b.Tilt - a.Tilt) * t, EyesAside = a.EyesAside + (b.EyesAside - a.EyesAside) * t,
+                    EyesDown = a.EyesDown + (b.EyesDown - a.EyesDown) * t };
                 foreach (string k in a.Shapes.Keys.Union(b.Shapes.Keys))
                 {
                     a.Shapes.TryGetValue(k, out float x);
@@ -148,6 +120,9 @@ namespace OFFalloutEditor
             {
                 if (k.Key == "aside") { p.Aside += k.Value * turn; continue; }
                 if (k.Key == "down") { p.Down += k.Value * turn; continue; }
+                if (k.Key == "tilt") { p.Tilt += k.Value * turn; continue; }
+                if (k.Key == "eyesaside") { Look(p, head, k.Value * Math.Min(1, turn), 0); continue; }
+                if (k.Key == "eyesdown") { Look(p, head, 0, k.Value * Math.Min(1, turn)); continue; }
                 foreach (string name in head.Shapes.ContainsKey(k.Key) ? new[] { k.Key } : new[] { k.Key + "Left", k.Key + "Right" })
                 {
                     if (!head.Shapes.ContainsKey(name)) continue;

@@ -10,13 +10,15 @@ namespace OFFalloutEditor
         private const int ModelViewW = 420, ModelSideW = 240, ModelViewH = 440, ModelViewFoot = 420, ModelViewTall = 400;
         private Texture2D modelFront, modelSide;
         private ModelRender modelViewer;
-        private string modelFrontFor = "";
+        private string modelFrontFor = "", modelSideFor = "";
         private bool modelTwins = true;
         private int modelDot = -1;
+        /// <summary>How far the user turned the left picture, in degrees, and for which turn it was painted.</summary>
+        private float modelTurn;
 
         private void DrawModelViews(Rect area)
         {
-            if (Event.current.type == EventType.Repaint && modelFrontFor != modelBodyKey) PaintModelViews();
+            if (Event.current.type == EventType.Repaint && modelFrontFor != modelBodyKey + modelTurn) PaintModelViews();
             float w = Mathf.Round((area.width - 6f) * (ModelViewW + 16f) / (ModelViewW + ModelSideW + 32f));
             DrawModelView(new Rect(area.x, area.y, w, area.height), "From the front", modelFront, true);
             DrawModelView(new Rect(area.x + w + 6f, area.y, area.width - w - 6f, area.height), "From the side", modelSide, false);
@@ -24,7 +26,9 @@ namespace OFFalloutEditor
 
         private void PaintModelViews()
         {
-            modelFrontFor = modelBodyKey;
+            string bodyBefore = modelSideFor;
+            modelFrontFor = modelBodyKey + modelTurn;
+            modelSideFor = modelBodyKey;
             var look = new ModelLook { Height = ModelViewTall, Down = 0, Shadow = false, Brightness = 1.35f };
             if (modelViewer == null) modelViewer = new ModelRender(look, ModelViewW, ModelViewH, ModelViewW / 2, ModelViewFoot);
             ModelFile f = modelFile;
@@ -33,8 +37,8 @@ namespace OFFalloutEditor
                 Points = modelBody.Points, Normals = modelBody.Normals, Uvs = f.Uvs, Tints = f.Tints, Triangles = f.Triangles,
                 TriangleMaterial = f.TriangleMaterial, Materials = f.Materials
             };
-            modelFront = ModelTexture(modelFront, modelViewer.View(-90, shape));
-            modelSide = ModelTexture(modelSide, modelViewer.View(0, shape));
+            modelFront = ModelTexture(modelFront, modelViewer.View(-90 + modelTurn, shape));
+            if (modelSide == null || bodyBefore != modelBodyKey) modelSide = ModelTexture(modelSide, modelViewer.View(0, shape));
         }
 
         private static Texture2D ModelTexture(Texture2D t, uint[] px)
@@ -63,14 +67,18 @@ namespace OFFalloutEditor
             if (picture != null && Event.current.type == EventType.Repaint)
                 GUI.DrawTextureWithTexCoords(r, picture, new Rect(0.5f - wide * 0.5f / ModelViewW, 0f, (float)wide / ModelViewW, 1f));
             if (front) MarkArea(GuideTarget.Boxes, r);
-            Vector2 At(V3 p) { return new Vector2(r.x + (wide / 2 + 0.5f + (front ? p.X
-                : p.Z) * ModelViewTall) * k, r.y + (ModelViewFoot + 0.5f - p.Y * ModelViewTall) * k); }
+            // Which way of the body goes to the right in this picture.
+            float turn = (front ? -90f + modelTurn : 0f) * Mathf.Deg2Rad;
+            var right = new V3(-Mathf.Sin(turn), 0, Mathf.Cos(turn));
+            if (front && modelTurn != 0f && GUI.Button(new Rect(area.xMax - 118f, area.y + 5f, 108f, 22f), Tip("Back to the front"))) modelTurn = 0f;
+            Vector2 At(V3 p) { return new Vector2(r.x + (wide / 2 + 0.5f + V3.Dot(p, right) * ModelViewTall) * k,
+                r.y + (ModelViewFoot + 0.5f - p.Y * ModelViewTall) * k); }
             if (modelBody.Stands)
             {
-                DragModelDot(r, k, wide, At);
+                DragModelDot(r, k, wide, right, At);
                 if (Event.current.type == EventType.Repaint) DrawModelBones(r, front, At);
             }
-            string name = !modelBody.Stands ? "The joints show when it stands." : modelDot < 0 ? front ? "Hold a dot with the left button and drag it." : "Drag the dots here too." : ModelBones.Name(modelDot) + ModelSideName(modelDot);
+            string name = !modelBody.Stands ? "The joints show when it stands." : modelDot < 0 ? front ? "Drag a dot to move it. Drag beside the dots to turn the body." : "Drag the dots here too." : ModelBones.Name(modelDot) + ModelSideName(modelDot);
             GUI.Label(new Rect(area.x + 10f, r.yMax + 4f, area.width - 20f, 22f), name, miniStyle);
         }
 
@@ -80,7 +88,7 @@ namespace OFFalloutEditor
             return twin == dot ? "" : twin > dot ? ", its left" : ", its right";
         }
 
-        private void DragModelDot(Rect r, float k, int wide, System.Func<V3, Vector2> at)
+        private void DragModelDot(Rect r, float k, int wide, V3 right, System.Func<V3, Vector2> at)
         {
             Event e = Event.current;
             bool front = wide == ModelViewW;
@@ -89,16 +97,22 @@ namespace OFFalloutEditor
             int Near()
             {
                 // From the side the left and right joints lie on each other: the one in front counts.
-                int best = ModelBones.Dots.OrderBy(d => Mathf.Round((at(j[d]) - e.mousePosition).magnitude / 4f)).ThenBy(d => front ? 0f : j[d].X).First();
+                int best = ModelBones.Dots.OrderBy(d => Mathf.Round((at(j[d]) - e.mousePosition).magnitude / 4f)).ThenBy(d => j[d].X * right.Z -
+                    j[d].Z * right.X).First();
                 return r.Contains(e.mousePosition) && (at(j[best]) - e.mousePosition).magnitude < 14f ? best : -1;
             }
             if (e.type == EventType.MouseMove || e.type == EventType.Repaint && GUIUtility.hotControl == 0 && r.Contains(e.mousePosition)) modelDot = Near();
             if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled)
             {
                 modelDot = Near();
-                if (modelDot < 0) return;
+                if (modelDot < 0 && !(front && r.Contains(e.mousePosition))) return;
                 GUIUtility.hotControl = id;
                 GUIUtility.keyboardControl = 0;
+                e.Use();
+            }
+            else if (e.type == EventType.MouseDrag && GUIUtility.hotControl == id && modelDot < 0)
+            {
+                modelTurn = Mathf.Repeat(Mathf.Round(modelTurn + e.delta.x) + 180f, 360f) - 180f;
                 e.Use();
             }
             else if (e.type == EventType.MouseDrag && GUIUtility.hotControl == id)
@@ -107,9 +121,11 @@ namespace OFFalloutEditor
                 V3 p = j[modelDot];
                 float across = Mathf.Clamp(((m.x - r.x) / k - wide / 2 - 0.5f) / ModelViewTall, -0.52f, 0.52f);
                 p.Y = Mathf.Clamp((ModelViewFoot + 0.5f - (m.y - r.y) / k) / ModelViewTall, 0f, 1.02f);
-                if (front) p.X = across; else p.Z = across;
-                modelBody.Move(modelDot, p, modelTwins && ModelBones.Twin(modelDot) != modelDot);
-                chr.Model.Keep(modelBody);
+                p += right * (across - V3.Dot(p, right));
+                ModelForm form = chr.Model.Form;
+                modelRaw.Move(modelDot, form.Bare(p, modelDot, modelRaw.Joints), modelTwins && ModelBones.Twin(modelDot) != modelDot);
+                modelBody.Joints = form.Places(modelRaw.Joints);
+                chr.Model.Keep(modelRaw);
                 e.Use();
             }
             else if (e.rawType == EventType.MouseUp && GUIUtility.hotControl == id) { GUIUtility.hotControl = 0; e.Use(); }

@@ -34,11 +34,13 @@ namespace OFFalloutEditor
         private bool StripShowsStyles { get { return stripCategory == StripCategory.Buildings; } }
         private int StripCount { get { return StripShowsStyles ? StripStyles.Count : StripShowsRecent ? stripRecent.Count : StripShowsTiles ? stripTiles.Count : stripProtos.Count; } }
 
+        private bool StripTwoLines { get { return UiWidth < StripCategoryNames.Length * 73f + 610f + StripFromWidth; } }
+        private float StripAreaHeight { get { return StripHeight + (StripTwoLines ? 26f : 0f); } }
+
         private void DrawSpriteStrip()
         {
             // Narrow screens put the tools on a second header line, so nothing runs off the right edge.
-            float headerWidth = StripCategoryNames.Length * 73f + 610f + StripFromWidth;
-            bool twoLines = UiWidth - Mathf.Clamp(sidePanelWidth, MinSideWidth, Mathf.Max(MinSideWidth, UiWidth * 0.6f)) < headerWidth;
+            bool twoLines = StripTwoLines;
             GUILayout.BeginVertical(panelStyle, GUILayout.Height(StripHeight + (twoLines ? 26f : 0f)));
             GUILayout.BeginHorizontal(GUILayout.Height(26));
             int cat = GUILayout.SelectionGrid((int)stripCategory, UiTips.Tips(StripCategoryNames, "Strip:"), StripCategoryNames.Length, tabStyle, GUILayout.Width(StripCategoryNames.Length * 73f));

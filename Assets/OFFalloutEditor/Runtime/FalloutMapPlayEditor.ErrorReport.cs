@@ -47,7 +47,6 @@ namespace OFFalloutEditor
             if (tutorialOpen) return "Tutorial";
             if (projectsOpen) return "Total conversion projects";
             if (modsOpen) return "Mods";
-            if (editorsOpen) return "Editors";
             if (modExportOpen) return "Export as a mod";
             if (modCheckOpen) return "Check my mod";
             if (findOpen) return "Find text";

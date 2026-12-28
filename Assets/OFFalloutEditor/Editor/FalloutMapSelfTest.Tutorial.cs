@@ -66,7 +66,7 @@ namespace OFFalloutEditor
             string code = string.Join("\n", Directory.GetFiles(Path.Combine(Application.dataPath, "OFFalloutEditor", "Runtime"), "*.cs")
                 .Where(f => !Path.GetFileName(f).Contains("Tutorial") && !Path.GetFileName(f).StartsWith("UiTips", StringComparison.Ordinal)).Select(File.ReadAllText));
             var names = new HashSet<string>(System.Text.RegularExpressions.Regex.Matches(code, "\"([^\"\\\\\r\n]+)\"").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value.Trim(' ', '>')));
-            names.UnionWith(new[] { "Show me", "More tools", "<", ">" });
+            names.UnionWith(new[] { "Show me", "<", ">" });
             var wrong = new List<string>();
             foreach (TutorialLesson l in TutorialLessons.All)
                 foreach (TutorialStep s in l.Steps)

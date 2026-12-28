@@ -9,7 +9,7 @@ namespace OFFalloutEditor
             {
                 new TutorialLesson("sheets", "A person from pictures", "One picture is enough to begin. The editor finds the figures in it and makes the missing moves.", "characters", Folder(),
                     new TutorialStep("Choose a picture", "You need a PNG with a person on it: a sprite sheet, or one single picture. Fallout 2 only: with Fallout 1, click Skip.", "characters").Do(
-                        "Click *Show me*. You also find this screen in the top bar: *Characters...*.",
+                        "Click *Show me*. You also find this screen in the *Create* menu at the top: *Characters...*.",
                         "On the left click *From sprite sheets...*, go to your PNG and open it.",
                         "It should show the person standing. No picture at hand? Then just read this lesson."),
                     new TutorialStep("Look at the boxes", "Each box is one frame. The editor finds the rows, the frames, the background and the size by itself.", "").Do(
@@ -32,9 +32,9 @@ namespace OFFalloutEditor
                         "Click *Add to the game...* if you want to keep it. This writes to your game folder. Only looking? Click *< Back*.")),
                 new TutorialLesson("models3d", "A person from a 3D model", "Give the editor a 3D model, and it makes all moves of a critter.", "characters", Folder(),
                     new TutorialStep("Open a model", "You start with the example body, so you need no file of your own. Fallout 2 only: with Fallout 1, click Skip.", "characters", "modelopen", StepRule.On).Do(
-                        "Click *Show me*. You also find this screen in the top bar: *Characters...*.",
+                        "Click *Show me*. You also find this screen in the *Create* menu at the top: *Characters...*.",
                         "On the left click *From the example body*.",
-                        "For a model of your own, click *From a 3D model...* and choose a .glb file. It must be a person."),
+                        "For a model of your own, click *From a 3D model...* and choose a .glb, .fbx or .obj file. It must be a person. *From a ready person...* has nine of them."),
                     new TutorialStep("Look at the joints", "The moves bend the body at the dots. A dot in a wrong place gives a crooked arm or leg.", "").Do(
                         "Look at the picture *From the front*. The model has to look at you. If it does not, click *Turn it*.",
                         "Does a model of yours lie, or stand on its head? Tick or untick *It lies down* and *It stands on its head*.",
@@ -43,9 +43,11 @@ namespace OFFalloutEditor
                         "Drag dots in *From the side* as well. Then click *Undo* at the top, or *Find the joints again*, to take your change back."),
                     new TutorialStep("Try some moves", "On the right you see the model as the game shows it, below a person of the game.", "").Do(
                         "Click *Walk*, then *Punch*.",
-                        "Click *< Turn* to see it from another side.",
+                        "Click *< Turn* to see it from another side, or tick *All six sides*.",
                         "Click *Weapon* to choose the next one, then click *Next move* to go through its moves."),
                     new TutorialStep("Set how it looks", "It should be as tall and as bright as the people of the game.", "").Do(
+                        "Under Its build, click *Strong*, *Heavy* or *Thin*. *Change each part...* has a slider for each part, and *As the model is* goes back.",
+                        "Click *Match the game's colours*. The editor sets light and colours as in the game.",
                         "Drag the slider at *Height, pixels*, then the one at *Brightness, %*. The small figure on the right changes with them.",
                         "*Contrast, %*, *Colour, %* and *Shadow on the ground* work the same way.",
                         "Under How it moves, click *Like a man* or *Like a woman*.",

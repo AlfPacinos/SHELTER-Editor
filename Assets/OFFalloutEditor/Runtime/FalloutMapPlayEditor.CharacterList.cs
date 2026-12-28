@@ -35,6 +35,7 @@ namespace OFFalloutEditor
         private void DrawCharacterStarts()
         {
             if (GUILayout.Button(Tip("From a 3D model..."))) { NewCharacterFromModel(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("From a ready person..."))) { NewCharacterFromPerson(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("From the example body"))) { NewCharacterFromExample(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("From sprite sheets..."))) { NewCharacterFromSheets(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("From FRM files..."))) { NewCharacterFromFrm(); GUIUtility.ExitGUI(); }
@@ -47,7 +48,8 @@ namespace OFFalloutEditor
             Wrap(Characters.Items.Count > 0 ? "Click one of your characters on the left to go on with it, or make a new one."
                 : "Make your own critter for the game. How do you want to begin?");
             GUILayout.Space(6);
-            Wrap("From a 3D model: the editor makes all moves from a model of a person (.glb). The example body needs no file at all.");
+            Wrap("From a 3D model: the editor makes all moves from a model of a person (.glb, .fbx or .obj).");
+            Wrap("From a ready person: nine people come with the editor. The example body is a plain one.");
             Wrap("From sprite sheets: a PNG with the standing pose. Even a single picture is enough; the editor makes the other moves the game needs.");
             Wrap("From FRM files: a folder with ready pictures of a critter.");
         }

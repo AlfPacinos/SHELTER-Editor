@@ -193,6 +193,11 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(new Rect(0, top, listW, h), panelStyle);
             DrawCharacterList();
             KeepTip(); GUILayout.EndArea();
+            if (readyTake != null)
+            {
+                DrawReadyPeople(new Rect(listW + 6f, top, UiWidth - listW - 6f, h));
+                return;
+            }
             GUILayout.BeginArea(new Rect(listW + 6f, top, chr == null ? UiWidth - listW - 6f : midW, h), panelStyle);
             fieldLabelWidth = 112f;
             if (chr == null) DrawCharacterWelcome();
@@ -211,7 +216,8 @@ namespace OFFalloutEditor
         {
             GUILayout.BeginArea(new Rect(0, 0, UiWidth, TopBarHeight - 26f), panelStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Tip("< Back"))) { if (chrChoosing.Length > 0) chrChoosing = ""; else ConfirmLose(chrDirty, "character has", CloseCharacters); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("< Back"))) { if (readyTake != null) CloseReadyPeople(); else if (chrChoosing.Length > 0) chrChoosing = ""; else
+                ConfirmLose(chrDirty, "character has", CloseCharacters); GUIUtility.ExitGUI(); }
             Divider();
             GUI.enabled = chr != null;
             if (GUILayout.Button(Tip("Save character"))) { SaveCharacter(); GUIUtility.ExitGUI(); }
@@ -234,6 +240,7 @@ namespace OFFalloutEditor
         private void CloseCharacters()
         {
             if (modelOpen) CloseModel();
+            CloseReadyPeople();
             CloseCharacterCheck();
             charactersOpen = false;
             if (chrDirty) { chr = chrSaved = null; chrDirty = chrTouched = false; }

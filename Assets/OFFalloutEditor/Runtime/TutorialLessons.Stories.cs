@@ -74,7 +74,7 @@ namespace OFFalloutEditor
                     Folder(), Practice(),
                     new TutorialStep("Give somebody a day", "A person can do different things by the hour. These need Fallout 2. With Fallout 1, click Skip.", "select", "day", StepRule.On).Do(
                         "Click *Show me*, then click a person on the map.",
-                        "In the *Objects* tab on the left, scroll down and click *Its day...*. The plan opens on the left."),
+                        "In the *Objects* tab on the right, scroll down and click *Its day...*. The plan opens there, too."),
                     new TutorialStep("Walk a round", "The person walks from hex to hex, again and again.", "", "dayhexes", StepRule.AtLeast, 3).Do(
                         "On the left, click *Add a part of the day*.",
                         "In the frame below, click *Stands at a hex* and choose *Walks a round*.",
@@ -91,7 +91,7 @@ namespace OFFalloutEditor
                         "Afterwards click *Save* at the top, so that the map keeps the script."),
                     new TutorialStep("Use an item on something", "For example a rope on a well, or a tool on a machine.", "select", "uses", StepRule.On).Do(
                         "Click *Show me*, then click a piece of scenery on the map, such as a well, a machine or a rock.",
-                        "In the *Objects* tab on the left, scroll down and click *Use an item on it...*.",
+                        "In the *Objects* tab on the right, scroll down and click *Use an item on it...*.",
                         "If you are asked about unsaved changes, *OK* throws away the day that you did not put in the game."),
                     new TutorialStep("Say what happens", "One use is one thing the player can do with it.", "").Do(
                         "If there is no use yet, click *Add a use*.",
@@ -107,7 +107,7 @@ namespace OFFalloutEditor
                 new TutorialLesson("world", "The world map", "Places to travel to, and whom the player meets on the way.", "worldmap",
                     Folder(),
                     new TutorialStep("Open the world map", "The circles are the places of the game. This lesson needs Fallout 2: with Fallout 1, click Lessons and choose another one.", "world", "world", StepRule.On).Do(
-                        "Click *Show me*, or click *Editors...* at the top and then *World Map*.",
+                        "Click *Show me*. You also find it in the *Create* menu at the top: *World Map*.",
                         "Drag with the right button to move the view. The mouse wheel zooms."),
                     new TutorialStep("Pick a place", "A place is a circle with one or more maps behind it.", "world", "place", StepRule.On).Do(
                         "Click *Show me* if needed.",
@@ -168,14 +168,14 @@ namespace OFFalloutEditor
                         "Click a picture under *Sprites of the game*, then click the place of a wall, a door or the floor where it goes.",
                         "Click *Save tileset* at the top, then *Draw with it* to draw a house on the map."),
                     new TutorialStep("Bring in a new person", "You need pictures of the person: PNG or FRM. Fallout 2 only: with Fallout 1, click Skip.", "characters").Do(
-                        "If another screen is open, click *< Back* at its top left. Then click *Show me*, or *Characters...* in the top bar.",
+                        "If another screen is open, click *< Back* at its top left. Then click *Show me*. You also find it in the *Create* menu: *Characters...*.",
                         "On the left click *From sprite sheets...* for a PNG, or *From FRM files...*. Choose your file.",
                         "The editor finds the pictures in your sheet and puts boxes round them. One standing pose is enough: it makes the other moves the game needs.",
                         "Are the boxes wrong, or does the sheet hold several moves? Click *Mark a part* and drag a box over the standing pose.",
                         "Type a name at *Character name*. Under Fights and behaves like, click *Choose...* and take a person of the game.",
                         "Click *Save character* at the top, then *Add to the game...*. Next time you find it under *Your characters* on the left."),
                     new TutorialStep("Your own main menu", "The first thing a player sees of your mod. You need a PNG or JPG picture; without one, just look.", "menuart").Do(
-                        "Click *Show me*. You also find it in the *Editors...* menu under *Main menu art...*.",
+                        "Click *Show me*. You also find it in the *Create* menu under *Main menu art...*.",
                         "Click *Choose picture...*, go to your picture and click it, then click *Open*.",
                         "Drag *Zoom %*, *Left to right* and *Top to bottom* until nothing important lies under the buttons.",
                         "Click *Hi-Res Patch* on the left to see the large picture too.",
@@ -188,7 +188,7 @@ namespace OFFalloutEditor
                         "On the left, at *Mod name*, type a name with small letters, for example my_town.",
                         "Click *Start the mod*. If a message comes up, read it and click *OK*."),
                     new TutorialStep("Save your map into it", "The editor suggests the maps folder of the mod.", "saveas", "inmod", StepRule.On).Do(
-                        "Is no map of yours open? Click *< Back*, then *Open Map...* at the top, and choose it. Or click Skip.",
+                        "Is no map of yours open? Click *< Back*, then *File*, then *Open Map...*, and choose it. Or click Skip.",
                         "Click *Show me*. Leave the folder as it is.",
                         "Type a name at *File name* and click *Save* at the bottom right.",
                         "A box lists what will be written. Click *OK*."),

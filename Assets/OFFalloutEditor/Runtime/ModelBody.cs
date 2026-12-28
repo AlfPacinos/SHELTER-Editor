@@ -53,6 +53,21 @@ namespace OFFalloutEditor
             ModelBones.Complete(Joints, 1);
         }
 
+        private ModelBody(ModelBody b)
+        {
+            File = b.File;
+            Points = (Vector3[])b.Points.Clone();
+            Normals = b.Normals;
+            Joints = (Vector3[])b.Joints.Clone();
+            Bones = b.Bones;
+            Weights = b.Weights;
+            OwnSkeleton = b.OwnSkeleton;
+            Stands = b.Stands;
+            carrier = b.carrier;
+        }
+
+        public ModelBody Copy() { return new ModelBody(this); }
+
         /// <summary>The hips are above the feet, and the head is not below the hips. A bent back is fine.</summary>
         private static bool OnFeet(Vector3[] j)
         {
@@ -100,6 +115,30 @@ namespace OFFalloutEditor
             int other = ModelBones.Twin(joint);
             if (twin && other != joint) Joints[other] = new Vector3(-to.X, to.Y, to.Z);
             ModelBones.Complete(Joints, 1);
+        }
+
+        /// <summary>After the points moved: each normal turns as far as the surface around its point did.</summary>
+        public void NewNormals(ModelBody before)
+        {
+            Vector3[] was = Faces(before.Points), now = Faces(Points), old = before.Normals;
+            Normals = new Vector3[old.Length];
+            for (int i = 0; i < old.Length; i++)
+            {
+                Vector3 n = old[i] + (now[i] - was[i]);
+                Normals[i] = n.LengthSquared() < 1e-8f ? old[i] : Vector3.Normalize(n);
+            }
+        }
+
+        private Vector3[] Faces(Vector3[] p)
+        {
+            var sum = new Vector3[p.Length];
+            int[] t = File.Triangles;
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                Vector3 n = Vector3.Cross(p[t[i + 1]] - p[t[i]], p[t[i + 2]] - p[t[i]]);
+                for (int k = 0; k < 3; k++) sum[t[i + k]] += n;
+            }
+            return sum.Select(n => n.LengthSquared() < 1e-20f ? Vector3.Zero : Vector3.Normalize(n)).ToArray();
         }
 
         /// <summary>Attaches the points to the bones. A model's own weights are better than any found by distance.</summary>

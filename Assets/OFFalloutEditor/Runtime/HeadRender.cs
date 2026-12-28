@@ -15,6 +15,8 @@ namespace OFFalloutEditor
         public float Soft = 0.12f;
         /// <summary>The whole model turned, in degrees to its own left.</summary>
         public float Turn;
+        /// <summary>How deep the small bumps of the skin are, for a model with a normal map.</summary>
+        public float Relief = 1;
     }
 
     /// <summary>
@@ -26,13 +28,18 @@ namespace OFFalloutEditor
     {
         public const int Width = 388, Height = 200;
         private const int Fine = 3, Map = 700;
+        /// <summary>Skin hides the inside of the mouth also when it lies this much behind it. The back of the head is further away.</summary>
+        private const float Hides = 0.05f;
         private const float Away = 11f, Reach = 3.2f;
         private static readonly int[] Pattern = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
         private readonly int wide, tall, W, H;
         private HeadLook look;
         private Func<Vector3, byte> match;
-        private readonly float[] depth, dark = new float[Map * Map];
+        private readonly float[] depth, skin, dark = new float[Map * Map];
         private readonly Vector3[] colour;
+        /// <summary>1 where the inside of the mouth was drawn.</summary>
+        private readonly byte[] mouth;
+        private readonly HeadMend mend;
         private Vector3 lamp, lampRight, lampUp;
 
         public HeadRender(int wide = Width, int tall = Height)
@@ -42,6 +49,9 @@ namespace OFFalloutEditor
             W = wide * Fine;
             H = tall * Fine;
             depth = new float[W * H];
+            skin = new float[W * H];
+            mouth = new byte[W * H];
+            mend = new HeadMend(W, W * H);
             colour = new Vector3[W * H];
         }
 
@@ -135,6 +145,8 @@ namespace OFFalloutEditor
         private void Paint(HeadMesh m, Vector3[] points, Vector3[] normals)
         {
             Array.Clear(depth, 0, depth.Length);
+            Array.Clear(skin, 0, skin.Length);
+            Array.Clear(mouth, 0, mouth.Length);
             for (int i = 0; i < dark.Length; i++) dark[i] = -1e9f;
             Matrix4x4 turn = Matrix4x4.CreateRotationY(look.Turn * MathF.PI / 180);
             var p = new Vector3[points.Length];
@@ -150,10 +162,15 @@ namespace OFFalloutEditor
                 under[i] = new Vector3((Vector3.Dot(p[i], lampRight) / Reach + 1) * Map / 2, (Vector3.Dot(p[i], lampUp) / Reach + 1) * Map / 2,
                     Vector3.Dot(p[i], lamp));
             }
+            bool Inside(int i) { return i / 3 < m.Inside.Length && m.Inside[i / 3]; }
             for (int i = 0; i < m.Triangles.Length; i += 3)
-                Shade(m, m.Materials[m.TriangleMaterial[i / 3]], m.Triangles[i], m.Triangles[i + 1], m.Triangles[i + 2], under);
-            for (int i = 0; i < m.Triangles.Length; i += 3)
-                Fill(m, m.Materials[m.TriangleMaterial[i / 3]], m.Triangles[i], m.Triangles[i + 1], m.Triangles[i + 2], at, n, under);
+                if (!Inside(i)) Shade(m, m.Materials[m.TriangleMaterial[i / 3]], m.Triangles[i], m.Triangles[i + 1], m.Triangles[i + 2], under);
+            // The face first: the inside of the mouth is only drawn where no skin is.
+            foreach (bool inside in new[] { false, true })
+                for (int i = 0; i < m.Triangles.Length; i += 3)
+                    if (Inside(i) == inside) Fill(m, m.Materials[m.TriangleMaterial[i / 3]], m.Triangles[i], m.Triangles[i + 1], m.Triangles[i + 2],
+                        at, n, under, p, inside);
+            mend.Run(mouth, colour, depth);
         }
 
         private static bool Box(Vector3 a, Vector3 b, Vector3 c, int w, int h, out int x0, out int y0, out int x1, out int y1, out float area)
@@ -200,10 +217,12 @@ namespace OFFalloutEditor
             return lit / 16f;
         }
 
-        private void Fill(HeadMesh m, ModelMaterial k, int ia, int ib, int ic, Vector3[] at, Vector3[] n, Vector3[] under)
+        private void Fill(HeadMesh m, ModelMaterial k, int ia, int ib, int ic, Vector3[] at, Vector3[] n, Vector3[] under,
+            Vector3[] p, bool inside)
         {
             Vector3 a = at[ia], b = at[ib], c = at[ic];
             if (!Box(a, b, c, W, H, out int x0, out int y0, out int x1, out int y1, out float area)) return;
+            bool bumps = Ways(m, k, ia, ib, ic, p, out Vector3 across, out Vector3 up);
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                 {
@@ -213,14 +232,37 @@ namespace OFFalloutEditor
                     if (u < 0 || v < 0 || w < 0) continue;
                     float z = a.Z * u + b.Z * v + c.Z * w;
                     int spot = y * W + x;
-                    if (z <= depth[spot]) continue;
+                    if (z <= depth[spot] || inside && skin[spot] > z - Hides) continue;
                     Vector4 t = Tint(m, k, ia, ib, ic, u, v, w);
                     if (t.W < k.CutOff) continue;
                     depth[spot] = z;
+                    Vector3 way = Vector3.Normalize(n[ia] * u + n[ib] * v + n[ic] * w);
+                    if (!inside) skin[spot] = z;
+                    mouth[spot] = (byte)(inside ? 1 : 0);
+                    if (bumps)
+                    {
+                        Vector4 s = k.Relief.At(m.Uvs[ia] * u + m.Uvs[ib] * v + m.Uvs[ic] * w) * 2 - Vector4.One;
+                        way = Vector3.Normalize(way * Math.Max(0.2f, s.Z) + (across * s.X + up * s.Y) * look.Relief);
+                    }
                     colour[spot] = k.Glow ? new Vector3(t.X, t.Y, t.Z)
-                        : Light(new Vector3(t.X, t.Y, t.Z), Vector3.Normalize(n[ia] * u + n[ib] * v + n[ic] * w),
-                            under[ia] * u + under[ib] * v + under[ic] * w);
+                        : Light(new Vector3(t.X, t.Y, t.Z), way, under[ia] * u + under[ib] * v + under[ic] * w);
                 }
+        }
+
+        /// <summary>Where right and up of the picture point to on this triangle.</summary>
+        private bool Ways(HeadMesh m, ModelMaterial k, int a, int b, int c, Vector3[] p, out Vector3 across, out Vector3 up)
+        {
+            across = up = Vector3.Zero;
+            if (k.Relief == null || look.Relief <= 0) return false;
+            Vector3 e = p[b] - p[a], f = p[c] - p[a];
+            Vector2 s = m.Uvs[b] - m.Uvs[a], t = m.Uvs[c] - m.Uvs[a];
+            float area = s.X * t.Y - t.X * s.Y;
+            across = (e * t.Y - f * s.Y) * MathF.Sign(area);
+            up = (e * t.X - f * s.X) * MathF.Sign(area);
+            if (across.LengthSquared() < 1e-20f || up.LengthSquared() < 1e-20f) return false;
+            across = Vector3.Normalize(across);
+            up = Vector3.Normalize(up);
+            return true;
         }
 
         private Vector3 Light(Vector3 c, Vector3 n, Vector3 s)
