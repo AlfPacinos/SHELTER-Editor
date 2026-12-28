@@ -53,7 +53,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Rotate (R): " + placeRotation, "Rotate (R)"), GUILayout.Width(110))) RotatePlacement();
             autoWallBlockers = GUILayout.Toggle(autoWallBlockers, Tip("Wall blockers"), GUILayout.Width(110));
             if (GUILayout.Button(Tip(stripRows == 1 ? "2 rows" : "1 row"), GUILayout.Width(66))) { stripRows = stripRows == 1 ? 2 : 1; PlayerPrefs.SetInt(PrefStripRows, stripRows); stripPage = 0; }
-            if (stripCategory == StripCategory.Critters && GUILayout.Button(Tip("New character..."), GUILayout.Width(118))) { OpenCharacters(); GUIUtility.ExitGUI(); }
+            if (stripCategory == StripCategory.Critters && GUILayout.Button(Tip("Characters..."), GUILayout.Width(100))) { OpenCharacters(); GUIUtility.ExitGUI(); }
             GUILayout.FlexibleSpace();
             GUILayout.Label(stripHoverLabel, miniStyle, GUILayout.Height(21));
             GUILayout.EndHorizontal();

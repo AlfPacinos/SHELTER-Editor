@@ -53,6 +53,7 @@ namespace OFFalloutEditor
             GUI.enabled = head >= 0;
             if (GUILayout.Button(Tip("No head"))) head = -1;
             GUI.enabled = true;
+            if (GUILayout.Button(Tip("Make one...", "Talking heads..."))) { OpenHeadScreen(); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
             if (pickBackground && head >= 0 && heads.Backgrounds.Count > 0)
             {

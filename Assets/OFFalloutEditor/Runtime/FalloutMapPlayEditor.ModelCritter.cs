@@ -55,7 +55,7 @@ namespace OFFalloutEditor
                 m.Model = p.Keep(glb);
                 m.Source = name;
                 m.Turns = 0;
-                m.Lying = m.Over = false;
+                m.StandUp(file);
                 m.OwnBones = true;
                 m.Joints.Clear();
                 if (fresh) StartCharacter(p);
@@ -117,6 +117,7 @@ namespace OFFalloutEditor
         private void MakeModelMoves()
         {
             if (modelBody == null || modelMaker != null) return;
+            if (!modelBody.Stands) { ShowMessage("The model does not stand", ModelLies()); return; }
             modelMaker = new ModelMaker(chr.Model.Body(modelFile), chr.Model, canvas.Art.PaletteArgb, chr.Model.Codes());
         }
 
@@ -134,7 +135,7 @@ namespace OFFalloutEditor
             if (chr.Like == 0) ChooseModelLike();
             CloseModel();
             chrBuildAt = 0f;
-            statusMessage = n + " moves made from the model. Now say who it is, then click Add to the game...";
+            chrSaid = n + " moves made from the model. Now say who it is, then click Add to the game...";
         }
 
         /// <summary>Forgets files that neither a character nor a step of Undo uses any more.</summary>
@@ -201,13 +202,19 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("Turn it", "Turn model"))) { m.Turns = (m.Turns + 1) % 4; m.Joints.Clear(); }
             bool lying = GUILayout.Toggle(m.Lying, Tip("It lies down", "Model lies"));
-            if (lying != m.Lying) { m.Lying = lying; m.Joints.Clear(); }
+            if (lying != m.Lying) { m.Lying = lying; m.Upright = false; m.Joints.Clear(); }
             GUILayout.EndHorizontal();
             bool over = GUILayout.Toggle(m.Over, Tip("It stands on its head", "Model over"));
-            if (over != m.Over) { m.Over = over; m.Joints.Clear(); }
+            if (over != m.Over) { m.Over = over; m.Upright = false; m.Joints.Clear(); }
+
+            if (!modelBody.Stands)
+            {
+                GUILayout.Label(ModelLies(), accentStyle, GUILayout.ExpandWidth(true));
+                if (GUILayout.Button(Tip("It does stand"))) m.Upright = true;
+            }
 
             Section("2. Its joints");
-            Wrap(modelBody.OwnSkeleton && m.Joints.Count == 0 ? "The model has a skeleton, and the editor knows its bones. There is nothing to do here."
+            if (modelBody.Stands) Wrap(modelBody.OwnSkeleton && m.Joints.Count == 0 ? "The model has a skeleton, and the editor knows its bones. There is nothing to do here."
                 : "Each dot has to sit in the middle of its joint. Drag the ones that are wrong, in both pictures.");
             modelTwins = GUILayout.Toggle(modelTwins, Tip("Move left and right together"));
             GUI.enabled = modelMaker == null && m.Joints.Count > 0;
@@ -235,6 +242,14 @@ namespace OFFalloutEditor
             }
             Mini(m.Codes().Count + " moves. The game shows a plain fall for the bloody deaths, which are not made here.");
             GUILayout.EndScrollView();
+        }
+
+        /// <summary>What to click when the model does not stand.</summary>
+        private string ModelLies()
+        {
+            ModelSetup m = chr.Model;
+            string untick = m.Lying ? "It lies down" : m.Over ? "It stands on its head" : "";
+            return "The model does not stand on its feet now. " + (untick.Length > 0 ? "Untick " + untick + "." : "Tick It lies down or It stands on its head.");
         }
 
         private static readonly string[] ModelMoveNames = { "Like a man", "Like a woman", "Other" };

@@ -1,7 +1,11 @@
-The moves in CritterMoves.bytes, and the body in ExampleBody.bytes
+The moves in CritterMoves.bytes, the weapons in CritterArms.bytes, and the body in ExampleBody.bytes
 
 Moves of a man and of a woman: from FOnline 3D, used with permission. They reached this editor through the critter kit of
 M.U.C.K. by HogLord (https://github.com/HogLord69/MUCK). They were turned into turns of bones for SHELTER.
+
+Weapons: the knife, the flamer and the minigun are from FOnline 3D. The club, the sledgehammer, the spear, the pistol and the
+submachine gun are from Classic Fallout Weapons Remastered. The rifle is by HogLord. All of them came with the critter kit of
+M.U.C.K. and are used with permission; they were made smaller and coloured for SHELTER. The rocket launcher was built for SHELTER.
 
 Other moves, and the example body: Mesh2Motion (https://mesh2motion.org).
 All 3d models, blend files, rigs, animations: CC0 1.0 Universal.

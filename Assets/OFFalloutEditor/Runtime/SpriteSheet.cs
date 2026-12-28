@@ -10,9 +10,14 @@ namespace OFFalloutEditor
     {
         public const int MaxCell = 250, MaxFrames = 30, MaxFile = 3 * 1024 * 1024;
         public static readonly string[] DirectionNames = { "Up-right", "Right", "Down-right", "Down-left", "Left", "Up-left" };
-        public static readonly string[] LayoutNames = { "6 rows, clockwise from up-right", "3 rows, the rest mirrored", "1 row for all directions", "4 rows: down, left, right, up", "8 rows, clockwise from down" };
-        private static readonly int[][] LayoutRows = { new[] { 0, 1, 2, 3, 4, 5 }, new[] { 0, 1, 2, 2, 1, 0 }, new[] { 0, 0, 0, 0, 0, 0 }, new[] { 3, 2, 0, 0, 1, 3 }, new[] { 5, 6, 7, 1, 2, 3 } };
-        private static readonly int[] LayoutCount = { 6, 3, 1, 4, 8 };
+        public static readonly string[] LayoutNames = { "6 rows, clockwise from up-right", "3 rows, the rest mirrored", "1 row for all directions", "4 rows: down, left, right, up", "8 rows, clockwise from down",
+            "6 columns, clockwise from up-right", "8 columns, clockwise from down" };
+        private static readonly int[][] LayoutRows = { new[] { 0, 1, 2, 3, 4, 5 }, new[] { 0, 1, 2, 2, 1, 0 }, new[] { 0, 0, 0, 0, 0, 0 },
+            new[] { 3, 2, 0, 0, 1, 3 }, new[] { 5, 6, 7, 1, 2, 3 },
+            new[] { 0, 1, 2, 3, 4, 5 }, new[] { 5, 6, 7, 1, 2, 3 } };
+        private static readonly int[] LayoutCount = { 6, 3, 1, 4, 8, 6, 8 };
+        /// <summary>From this one on the directions stand side by side.</summary>
+        private const int FirstAcross = 5;
 
         private readonly GameColours colours;
         /// <summary>Cells already turned into the game's colours. Foot, speed and step length do not change them.</summary>
@@ -26,25 +31,51 @@ namespace OFFalloutEditor
         {
             s.RowOf = (int[])LayoutRows[layout].Clone();
             s.Mirror = Enumerable.Range(0, 6).Select(d => layout == 1 && d >= 3).ToArray();
+            s.Across = layout >= FirstAcross;
+        }
+
+        /// <summary>The layout a picture with so many rows and columns of figures most likely has. "stand": one row of six is a
+        /// figure from six sides, not a move.</summary>
+        public static int LayoutFor(int rows, int columns, bool stand)
+        {
+            if (rows == 1 && stand && (columns == 6 || columns == 8)) return columns == 6 ? 5 : 6;
+            int layout = Array.IndexOf(LayoutCount, rows);
+            if (layout >= 0) return layout;
+            return columns == 6 && rows > 1 ? 5 : columns == 8 && rows > 1 ? 6 : 2;
         }
 
         /// <summary>Which of the layouts the rows follow, -1 when set by hand.</summary>
         public static int LayoutOf(CharacterSheet s)
         {
-            return Array.FindIndex(LayoutRows, r => r.SequenceEqual(s.RowOf) && Enumerable.Range(0, 6).All(d => s.Mirror[d] == (r == LayoutRows[1] && d >= 3)));
+            return Enumerable.Range(0, LayoutRows.Length).Where(l => s.Across == l >= FirstAcross && LayoutRows[l].SequenceEqual(s.RowOf)
+                && Enumerable.Range(0, 6).All(d => s.Mirror[d] == (l == 1 && d >= 3))).DefaultIfEmpty(-1).First();
         }
 
         /// <summary>Makes the cells fill the picture, for the frames and rows now set.</summary>
         public static void FitCells(CharacterSheet s, int width, int height)
         {
             int layout = LayoutOf(s), rows = layout >= 0 ? LayoutCount[layout] : s.RowOf.Max() + 1, columns = Math.Max(1, s.FirstColumn + s.Frames);
+            if (s.Across) { int turn = rows; rows = columns; columns = turn; }
+            if (s.PartW > 0)
+            {
+                s.MarginX = s.PartX;
+                s.MarginY = s.PartY;
+                s.CellW = Math.Max(1, (s.PartW + s.GapX) / columns - s.GapX);
+                s.CellH = Math.Max(1, (s.PartH + s.GapY) / rows - s.GapY);
+                return;
+            }
             s.CellW = Math.Max(1, (width - s.MarginX * 2 + s.GapX) / columns - s.GapX);
             s.CellH = Math.Max(1, (height - s.MarginY * 2 + s.GapY) / rows - s.GapY);
         }
 
         public static int ScaledW(CharacterSheet s) { return Math.Max(1, (int)Math.Round(s.CellW * s.Scale / 100.0)); }
         public static int ScaledH(CharacterSheet s) { return Math.Max(1, (int)Math.Round(s.CellH * s.Scale / 100.0)); }
-        public static RectInt CellRect(CharacterSheet s, int row, int frame) { return new RectInt(s.MarginX + (s.FirstColumn + frame) * (s.CellW + s.GapX), s.MarginY + row * (s.CellH + s.GapY), s.CellW, s.CellH); }
+        public static RectInt CellRect(CharacterSheet s, int row, int frame)
+        {
+            int column = s.FirstColumn + frame;
+            if (s.Across) { int turn = row; row = column; column = turn; }
+            return new RectInt(s.MarginX + column * (s.CellW + s.GapX), s.MarginY + row * (s.CellH + s.GapY), s.CellW, s.CellH);
+        }
 
         /// <summary>What is wrong with the settings, in words; empty when the sheet can be cut.</summary>
         public static string Problem(CharacterSheet s, SheetPicture p)
@@ -88,7 +119,7 @@ namespace OFFalloutEditor
                 List<byte[]> frames = Enumerable.Range(0, s.Frames).Select(i => Cell(s, p, s.RowOf[d], i, w, h, mirror)).ToList();
                 a.AtCellEdge += frames.Sum(c => AtEdge(c, w, h));
                 a.Dirs[d] = Trim(frames, w, h, mirror ? w - 1 - footX : footX, footY);
-                if (a.Dirs[d] == null) { problem = "nothing to see for " + DirectionNames[d].ToLowerInvariant() + " (row " + (s.RowOf[d] + 1) + ")."; return null; }
+                if (a.Dirs[d] == null) { problem = "nothing to see for " + DirectionNames[d].ToLowerInvariant() + (s.Across ? " (column " : " (row ") + (s.RowOf[d] + 1) + ")."; return null; }
                 if (walk) SetMoves(a.Dirs[d], SheetTravel.Moves(d, s.Step, s.Frames));
             }
             return a;

@@ -80,7 +80,13 @@ namespace OFFalloutEditor
             string ssl = SslPath(g, gameRoot), msg = MsgPath(g, gameRoot, data);
             WriteOwn(ssl, Encoding.GetEncoding(28591).GetBytes(WriteSsl(g)));
             string report = "Wrote " + ssl;
-            void WriteText() { WriteOwn(msg, WriteMsg(g).WriteBytes()); report += "\nWrote " + msg; }
+            void WriteText()
+            {
+                DialogueDocument text = DialogueVoices.Keep(WriteMsg(g), msg, out List<string> lost);
+                WriteOwn(msg, text.WriteBytes());
+                report += "\nWrote " + msg;
+                if (lost.Count > 0) report += "\nThe words of these recordings changed, so nobody says them now: " + string.Join(", ", lost);
+            }
             // A loose scripts.lst lets us check its "# local_vars=" count; otherwise the warning just says what it must be.
             string lst = Path.Combine(intDir, "scripts.lst");
             foreach (string w in g.Warnings(scriptsLst ?? (File.Exists(lst) ? File.ReadAllText(lst) : null))) report += "\nWarning: " + w;

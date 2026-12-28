@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>New character screen, bottom right: the move as the game plays it, beside a critter of the game for size.</summary>
+    /// <summary>Characters screen, bottom right: the move as the game plays it, beside a critter of the game for size.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         /// <summary>One figure on the stage: its move, the frame it shows and how far it came.</summary>
@@ -55,7 +55,16 @@ namespace OFFalloutEditor
             if (chr == null) { chrSet = null; chrProblems.Clear(); chrStanding = CharacterImport.Standing.New; return; }
             if (chrSet != null && (chrBuildAt < 0f || Time.realtimeSinceStartup < chrBuildAt)) return;
             chrBuildAt = -1f;
-            chrSet = new CharacterSet(chr, Cutter, PictureOf, BorrowMove);
+            // Whatever is wrong with a picture, the screen has to stay, or the user could not repair it.
+            try { chrSet = new CharacterSet(chr, Cutter, PictureOf, BorrowMove); }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                chrSet = new CharacterSet(new CharacterProject(), Cutter, PictureOf, BorrowMove);
+                chrProblems = new List<string> { "The moves could not be made from these pictures. Change the settings of the sheet, or take it away." };
+                RestartPreview();
+                return;
+            }
             chrStanding = CharacterImport.Find(gameFs, chr);
             chrProblems = CharacterImport.Problems(gameFs, protos, chr, chrSet);
             RestartPreview();

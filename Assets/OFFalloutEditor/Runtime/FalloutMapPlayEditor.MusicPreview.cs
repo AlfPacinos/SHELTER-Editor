@@ -45,6 +45,13 @@ namespace OFFalloutEditor
             }
             catch (Exception ex) { musicPreviewStatus = "Decode failed: " + ex.Message; return; }
             if (musicPreviewClip == null) return;
+            PlayPreview(musicPreviewClip);
+            musicPreviewMap = map != null ? map.Name : "";
+            musicPreviewStatus = "Playing " + name;
+        }
+
+        private void PlayPreview(AudioClip clip)
+        {
             if (musicPreviewSource == null)
             {
                 var go = new GameObject("AcmPreview") { hideFlags = HideFlags.HideAndDontSave };
@@ -53,10 +60,8 @@ namespace OFFalloutEditor
                 // Without a listener in the scene Unity plays everything silently.
                 if (FindAnyObjectByType<AudioListener>() == null) go.AddComponent<AudioListener>();
             }
-            musicPreviewSource.clip = musicPreviewClip;
+            musicPreviewSource.clip = clip;
             musicPreviewSource.Play();
-            musicPreviewMap = map != null ? map.Name : "";
-            musicPreviewStatus = "Playing " + name;
         }
 
         private void StopMusicPreview()

@@ -65,9 +65,12 @@ namespace OFFalloutEditor
             if (front) MarkArea(GuideTarget.Boxes, r);
             Vector2 At(V3 p) { return new Vector2(r.x + (wide / 2 + 0.5f + (front ? p.X
                 : p.Z) * ModelViewTall) * k, r.y + (ModelViewFoot + 0.5f - p.Y * ModelViewTall) * k); }
-            DragModelDot(r, k, wide, At);
-            if (Event.current.type == EventType.Repaint) DrawModelBones(front, At);
-            string name = modelDot < 0 ? front ? "Hold a dot with the left button and drag it." : "Drag the dots here too." : ModelBones.Name(modelDot) + ModelSideName(modelDot);
+            if (modelBody.Stands)
+            {
+                DragModelDot(r, k, wide, At);
+                if (Event.current.type == EventType.Repaint) DrawModelBones(r, front, At);
+            }
+            string name = !modelBody.Stands ? "The joints show when it stands." : modelDot < 0 ? front ? "Hold a dot with the left button and drag it." : "Drag the dots here too." : ModelBones.Name(modelDot) + ModelSideName(modelDot);
             GUI.Label(new Rect(area.x + 10f, r.yMax + 4f, area.width - 20f, 22f), name, miniStyle);
         }
 
@@ -112,19 +115,23 @@ namespace OFFalloutEditor
             else if (e.rawType == EventType.MouseUp && GUIUtility.hotControl == id) { GUIUtility.hotControl = 0; e.Use(); }
         }
 
-        private void DrawModelBones(bool front, System.Func<V3, Vector2> at)
+        private void DrawModelBones(Rect r, bool front, System.Func<V3, Vector2> at)
         {
             V3[] j = modelBody.Joints;
             for (int b = 0; b < ModelBones.Count; b++)
             {
                 Vector2 from = at(j[b]), to = at(j[ModelBones.End[b]]);
                 int steps = Mathf.Max(1, (int)((to - from).magnitude / 2f));
-                for (int i = 0; i <= steps; i++) { Vector2 p = Vector2.Lerp(from, to, i / (float)steps); DrawRect(new Rect(p.x - 1f, p.y - 1f, 2f,
-                    2f), new Color(1f, 1f, 1f, 0.45f)); }
+                for (int i = 0; i <= steps; i++) 
+                {
+                    Vector2 p = Vector2.Lerp(from, to, i / (float)steps);
+                    if (r.Contains(p)) DrawRect(new Rect(p.x - 1f, p.y - 1f, 2f, 2f), new Color(1f, 1f, 1f, 0.45f));
+                }
             }
             foreach (int d in ModelBones.Dots)
             {
                 Vector2 p = at(j[d]);
+                if (!r.Contains(p)) continue;
                 bool on = d == modelDot || modelTwins && modelDot >= 0 && d == ModelBones.Twin(modelDot);
                 float s = on ? 7f : 5f;
                 DrawRect(new Rect(p.x - s - 1f, p.y - s - 1f, s * 2f + 2f, s * 2f + 2f), Color.black);

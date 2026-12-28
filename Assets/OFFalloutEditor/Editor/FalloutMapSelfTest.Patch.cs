@@ -107,12 +107,31 @@ namespace OFFalloutEditor
                     clash.Nodes.First(n => n.Procedure == node.Procedure).Replies.RemoveAt(1);
                     DialogueRebase.Apply(g, game, clash, notes);
                     Check(notes.Count == 1 && notes[0].Contains("changed in the new version too"), "Patch: a node that both changed is reported");
+                    TestPatchVoice(fs, text, newWords);
                     DialoguePatch.TakeOut(fs, "ACKLINT");
                     Check(!File.Exists(mine) && !File.Exists(text) && fs.ReadFile("scripts/acklint.int").SequenceEqual(newer) && DialoguePatch.Load(fs, "ACKLINT") == null, "Patch: taking the changes out gives the mod's own files back");
                     TestPatchAround(script, words, line, temp, sslc);
                 }
             }
             finally { try { Directory.Delete(temp, true); } catch (IOException) { } }
+        }
+
+        /// <summary>A talking head puts a sound into the changed text. Taking the changes out keeps it. After that all is as before.</summary>
+        private static void TestPatchVoice(GameFileSystem fs, string text, byte[] old)
+        {
+            string file = DialogueDocument.Folder + "/acklint.msg", patch = DialoguePatch.PathOf(fs, "ACKLINT"), script = GameList.PathOf(fs, "scripts/acklint.int");
+            byte[] before = File.ReadAllBytes(text), kept = File.ReadAllBytes(patch), code = File.ReadAllBytes(script);
+            DialogueDocument doc = DialogueDocument.Read("ACKLINT.MSG", before);
+            doc.Entries[0].Sound = "hello";
+            byte[] after = doc.WriteBytes();
+            File.WriteAllBytes(text, after);
+            DialoguePatch.Voiced(fs, file, before, after);
+            DialoguePatch.TakeOut(fs, "ACKLINT");
+            DialogueDocument now = DialogueDocument.Read("ACKLINT.MSG", File.ReadAllBytes(text)), was = DialogueDocument.Read("ACKLINT.MSG", old);
+            Check(now.Entries[0].Sound == "hello" && now.Entries.Select(e => e.Text).SequenceEqual(was.Entries.Select(e => e.Text)), "Patch: a voice added later stays when the changes are taken out");
+            File.WriteAllBytes(text, before);
+            File.WriteAllBytes(script, code);
+            File.WriteAllBytes(patch, kept);
         }
 
         private static string says2(ScriptProcedure p, Func<ScriptCode, string, string> says, ScriptCode c) { return p.HasBody ? says(c, p.Name) : ""; }

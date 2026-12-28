@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>New character screen, top right: the sprite sheet of a move with its cells, one cell close up for the foot point, and the settings.</summary>
+    /// <summary>Characters screen, top right: the sprite sheet of a move with its cells, one cell close up for the foot point, and the settings.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private readonly Dictionary<string, Texture2D> chrSheetTextures = new Dictionary<string, Texture2D>();
@@ -16,7 +16,7 @@ namespace OFFalloutEditor
         private void ShowMove(string code)
         {
             chrCode = code;
-            chrPickColour = false;
+            chrPickColour = chrMarkPart = false;
             RestartPreview();
         }
 
@@ -49,7 +49,7 @@ namespace OFFalloutEditor
             GUILayout.BeginVertical(GUILayout.Width(width - settings - 10f));
             Rect sheet = GUILayoutUtility.GetRect(width - settings - 10f, h - close - 28f);
             DrawSheetCells(sheet, s, tex);
-            Mini(chrPickColour ? "Click the background in the picture above." : "Drag the cross to the ground between the feet:");
+            Mini(chrMarkPart ? "Drag a box over the pictures of this move." : chrPickColour ? "Click the background in the picture above." : "Drag the cross to the ground between the feet:");
             Rect foot = GUILayoutUtility.GetRect(width - settings - 10f, close);
             DrawFootCell(foot, s, tex);
             GUILayout.EndVertical();
@@ -65,6 +65,7 @@ namespace OFFalloutEditor
         {
             if (chrSet == null) return;
             CharacterSet.Move m = chrSet.Moves[chrCode];
+            if (chrSaid.Length > 0) GUILayout.Label(chrSaid, accentStyle);
             if (m.Problem.Length > 0) GUILayout.Label(m.Problem, accentStyle);
             Wrap(m.Source == MoveSource.Yours && chr.Model.Made.Contains(chrCode) ? "Made from your 3D model. Click Change the 3D model... to make it anew, or add a sheet to use your own pictures."
                 : m.Source == MoveSource.Yours ? "This move comes from your FRM files. They go into the game as they are."
@@ -100,21 +101,25 @@ namespace OFFalloutEditor
                     }
                     RectInt at = SpriteSheet.CellRect(s, row, 0);
                     int[] who = Enumerable.Range(0, 6).Where(d => s.RowOf[d] == row).ToArray();
-                    if (at.y * scale < r.height) GUI.Label(new Rect(r.x + 3f, r.y + at.y * scale, 260f, 18f), who.Length == 6 ? "all" : string.Join(", ", who.Select(d => SpriteSheet.DirectionNames[d].ToLowerInvariant())), overlaySmallStyle);
+                    // Side by side the names would lie on each other: only the chosen one has room.
+                    if (s.Across && row != s.RowOf[chrDirection]) continue;
+                    if (at.y * scale < r.height) GUI.Label(new Rect(r.x + 3f + (s.Across ? at.x * scale : 0f), r.y + at.y * scale, 260f, 18f), who.Length == 6 ? "all" : string.Join(", ", who.Select(d => SpriteSheet.DirectionNames[d].ToLowerInvariant())), overlaySmallStyle);
                 }
             }
+            if (chrMarkPart) { MarkSheetPart(s, r, scale, tex); return; }
             if (e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return;
             int px = Mathf.Clamp((int)((e.mousePosition.x - r.x) / scale), 0, tex.width - 1), py = Mathf.Clamp((int)((e.mousePosition.y - r.y) / scale), 0, tex.height - 1);
             if (chrPickColour)
             {
                 s.Key = (int)(PictureOf(s.Picture).Pixels[py * tex.width + px] & 0xFFFFFF);
-                s.UseKey = true;
+                s.UseKey = s.OwnKey = true;
                 chrPickColour = false;
             }
             else
             {
                 // A click on a row shows its direction.
-                int row = (py - s.MarginY) / Mathf.Max(1, s.CellH + s.GapY), d = Array.IndexOf(s.RowOf, row);
+                int row = s.Across ? (px - s.MarginX) / Mathf.Max(1, s.CellW + s.GapX)
+                    : (py - s.MarginY) / Mathf.Max(1, s.CellH + s.GapY), d = Array.IndexOf(s.RowOf, row);
                 if (d >= 0) chrDirection = d;
             }
             GUIUtility.keyboardControl = 0;
@@ -159,6 +164,7 @@ namespace OFFalloutEditor
         private void DrawSheetSettings(CharacterSheet s, Texture2D tex)
         {
             fieldLabelWidth = 128f;
+            DrawSheetFinder(s);
             int layout = SpriteSheet.LayoutOf(s);
             string[] names = SpriteSheet.LayoutNames.Concat(new[] { "Rows set by hand" }).ToArray();
             int picked = Pick("chrlayout", layout < 0 ? names.Length - 1 : layout, names, 0);
@@ -192,10 +198,11 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             Rect patch = GUILayoutUtility.GetRect(40f, 20f, GUILayout.ExpandWidth(false));
             if (Event.current.type == EventType.Repaint) DrawRect(patch, new Color((s.Key >> 16 & 255) / 255f, (s.Key >> 8 & 255) / 255f, (s.Key & 255) / 255f));
-            chrPickColour = GUILayout.Toggle(chrPickColour, Tip("Pick it in the picture"), GUI.skin.button);
+            bool pick = GUILayout.Toggle(chrPickColour, Tip("Pick it in the picture"), GUI.skin.button);
+            if (pick != chrPickColour) { chrPickColour = pick; chrMarkPart = false; chrMarkFrom = chrMarkTo = Vector2.zero; }
             GUILayout.EndHorizontal();
             s.Tolerance = IntSlider("How near", s.Tolerance, 0, 80);
-            Section("Rows by hand");
+            Section("Rows or columns by hand");
             for (int d = 0; d < 6; d++)
             {
                 GUILayout.BeginHorizontal();

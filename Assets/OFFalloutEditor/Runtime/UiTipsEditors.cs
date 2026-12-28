@@ -145,7 +145,7 @@ namespace OFFalloutEditor
             // Start screen
             ["Editors..."] = "Open the editors: world map, encounters, caves, items and scenery, characters, tilesets and Fix-Boy recipes.",
             ["Start screen"] = "Open the start screen again: continue, new map, open, game folder.",
-            ["Quit to main menu"] = "Go back to the start screen (main menu). Open work stays in the editor.",
+            ["Main menu"] = "Go back to the start screen (main menu). Open work stays in the editor.",
             ["Recover unsaved work"] = "Open a recovery snapshot kept after a crash.",
             ["Open this snapshot"] = "Open this recovery snapshot as the current map.",
             ["Continue"] = "Open the map file you worked on last.",

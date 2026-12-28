@@ -167,12 +167,13 @@ namespace OFFalloutEditor
                         "Under *Start from a style of the game* choose a style and click *Copy this style*.",
                         "Click a picture under *Sprites of the game*, then click the place of a wall, a door or the floor where it goes.",
                         "Click *Save tileset* at the top, then *Draw with it* to draw a house on the map."),
-                    new TutorialStep("Bring in a new person", "You need pictures of the person: PNG sheets or FRM files.", "characters").Do(
-                        "If another screen is open, click *< Back* at its top left. Then click *Show me*.",
+                    new TutorialStep("Bring in a new person", "You need pictures of the person: PNG or FRM. Fallout 2 only: with Fallout 1, click Skip.", "characters").Do(
+                        "If another screen is open, click *< Back* at its top left. Then click *Show me*, or *Characters...* in the top bar.",
                         "On the left click *From sprite sheets...* for a PNG, or *From FRM files...*. Choose your file.",
-                        "One picture sheet with the standing pose is enough. The rest is borrowed from a person of the game.",
-                        "Under *Sounds*, choose whose voice it has. Its picture for aimed shots is drawn by itself.",
-                        "Click *Save character* at the top, then *Add to the game...*."),
+                        "The editor finds the pictures in your sheet and puts boxes round them. One standing pose is enough: it makes the other moves the game needs.",
+                        "Are the boxes wrong, or does the sheet hold several moves? Click *Mark a part* and drag a box over the standing pose.",
+                        "Type a name at *Character name*. Under Fights and behaves like, click *Choose...* and take a person of the game.",
+                        "Click *Save character* at the top, then *Add to the game...*. Next time you find it under *Your characters* on the left."),
                     new TutorialStep("Your own main menu", "The first thing a player sees of your mod. You need a PNG or JPG picture; without one, just look.", "menuart").Do(
                         "Click *Show me*. You also find it in the *Editors...* menu under *Main menu art...*.",
                         "Click *Choose picture...*, go to your picture and click it, then click *Open*.",

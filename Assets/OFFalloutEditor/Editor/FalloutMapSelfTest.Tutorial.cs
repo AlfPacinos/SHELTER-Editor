@@ -151,7 +151,7 @@ namespace OFFalloutEditor
                 var opens = new Dictionary<string, string> { ["planner"] = "planner", ["designer"] = "designer", ["world"] = "world", ["encounters"] = "encounters", ["modcheck"] = "modcheck", ["options"] = "options" };
                 foreach (string show in TutorialLessons.All.SelectMany(l => l.Steps).Select(s => s.Show).Distinct())
                 {
-                    if (show == "" || show == "folder" || show == "opengame" || show == "new" || show == "save" || show == "saveas" || show == "test" || show == "mods" || show == "tilesets" || show == "characters") continue;
+                    if (show == "" || show == "folder" || show == "opengame" || show == "new" || show == "save" || show == "saveas" || show == "test" || show == "mods" || show == "tilesets" || show == "characters" || show == "heads") continue;
                     try { hand.Call("ShowLessonStep", show); } catch (Exception e) { wrong.Add(show + ": " + (e.InnerException ?? e).Message); continue; }
                     if (show.StartsWith("tool:") && hand.Get<object>("tool").ToString() != show.Substring(5)) wrong.Add(show + " picks another tool");
                     if (opens.TryGetValue(show, out string open) && Number(open) == 0) wrong.Add(show + " does not open");

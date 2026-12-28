@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>New character screen: writing the character into the game, and picking it for the map.</summary>
+    /// <summary>Characters screen: writing the character into the game, and picking it for the map.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private void AskAddCharacter()

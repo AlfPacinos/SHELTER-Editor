@@ -101,6 +101,9 @@ namespace OFFalloutEditor
             byte[] whole = DialogueExport.CompileWhole(g, Folder(fs), compilerPath, out string log);
             if (whole == null) throw new InvalidDataException("The compiler reported a problem, so the dialogue in the game did not change:\n" + log);
             byte[] script = DialogueExport.Patch(b.Script, whole, g, game), words = DialogueExport.PatchWords(b.Words, g, game);
+            string textFile = GameList.PathOf(fs, WordsOf(g.ScriptName));
+            DialogueDocument voiced = DialogueVoices.Keep(DialogueDocument.Read(g.ScriptName, words), textFile, out List<string> lost);
+            if (voiced.Entries.Any(e => !string.IsNullOrEmpty(e.Sound))) words = voiced.WriteBytes();
             string list = DialogueSetup.List;
             bool locals = DialogueSetup.LocalsOf(line) < g.LocalVarCount();
             fs.NeedVisible(locals ? new[] { ScriptOf(g.ScriptName), WordsOf(g.ScriptName), list } : new[] { ScriptOf(g.ScriptName), WordsOf(g.ScriptName) });
@@ -115,7 +118,8 @@ namespace OFFalloutEditor
             DialogueExport.WritePatched(GameList.PathOf(fs, WordsOf(g.ScriptName)), words);
             DialogueExport.WritePatched(GameList.PathOf(fs, ScriptOf(g.ScriptName)), script);
             return "Changed in " + g.ScriptName + ": " + string.Join(", ", changes) + ".\nEverything else in the script is as it was.\n\nWrote " + GameList.PathOf(fs, ScriptOf(g.ScriptName)) + "\nWrote " + GameList.PathOf(fs, WordsOf(g.ScriptName))
-                + (locals ? "\nGave its line in scripts.lst room for " + g.LocalVarCount() + " local variables." : "") + "\n\nYour changes are also kept in " + PathOf(fs, g.ScriptName) + ". If the mod gets a new version, open the dialogue with From game... and export again.";
+                + (locals ? "\nGave its line in scripts.lst room for " + g.LocalVarCount() + " local variables." : "") + (lost.Count > 0 ? "\nThe words of these recordings changed, so nobody says them now: " + string.Join(", ", lost) : "")
+                + "\n\nYour changes are also kept in " + PathOf(fs, g.ScriptName) + ". If the mod gets a new version, open the dialogue with From game... and export again.";
         }
 
         /// <summary>The files of the write folder that Export would replace and that hold somebody else's work.</summary>
@@ -132,8 +136,24 @@ namespace OFFalloutEditor
             DialoguePatch p = Load(fs, name);
             if (p == null) return;
             Restore(GameList.PathOf(fs, ScriptOf(name)), p.WroteScript, p.OldScript, p.HadScript);
-            Restore(GameList.PathOf(fs, WordsOf(name)), p.WroteWords, p.OldWords, p.HadWords);
+            string words = GameList.PathOf(fs, WordsOf(name));
+            DialogueDocument old = DialogueDocument.Read(name, Convert.FromBase64String(p.OldWords));
+            byte[] silent = old.WriteBytes(), voiced = DialogueVoices.Keep(old, words, out _).WriteBytes();
+            // Voices of a talking head that came later stay with the old words.
+            bool stay = File.Exists(words) && !silent.SequenceEqual(voiced);
+            Restore(words, p.WroteWords, stay ? Convert.ToBase64String(voiced) : p.OldWords, p.HadWords || stay);
             SetAside(fs, name);
+        }
+
+        /// <summary>A talking head put the names of its sounds into the text the patch wrote. It is still the text of the patch.</summary>
+        public static void Voiced(GameFileSystem fs, string file, byte[] before, byte[] after)
+        {
+            string path = PathOf(fs, Path.GetFileNameWithoutExtension(file));
+            if (!File.Exists(path)) return;
+            DialoguePatch p = JsonUtility.FromJson<DialoguePatch>(File.ReadAllText(path, Encoding.UTF8));
+            if (p == null || p.WroteWords != MarkOf(before)) return;
+            p.WroteWords = MarkOf(after);
+            SafeFile.Write(path, new UTF8Encoding(false).GetBytes(JsonUtility.ToJson(p)), false);
         }
 
         /// <summary>The whole script is the user's now, or their changes are out: the patch is not used any more.</summary>

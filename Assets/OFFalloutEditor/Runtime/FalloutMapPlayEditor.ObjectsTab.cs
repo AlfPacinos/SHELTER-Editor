@@ -83,6 +83,7 @@ namespace OFFalloutEditor
             }
             }
             GUILayout.Space(6);
+            if (GUILayout.Button(Tip("Characters..."))) { OpenCharacters(); GUIUtility.ExitGUI(); }
             protoSearch = TextField("Search", protoSearch);
             protoTypeFilter = Choice("protofilter", "Type", protoTypeFilter, ProtoFilterNames);
             string search = protoSearch;
@@ -111,7 +112,6 @@ namespace OFFalloutEditor
                 if (GUILayout.Button(Tip("Use Place object tool"))) tool = ToolMode.Object;
                 DrawProtoButtons(selectedProto);
             }
-            if (GUILayout.Button(Tip("New character..."))) { OpenCharacters(); GUIUtility.ExitGUI(); }
         }
 
         private void DrawObjectList()

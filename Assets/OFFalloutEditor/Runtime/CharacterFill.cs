@@ -109,7 +109,8 @@ namespace OFFalloutEditor
                         }
                     return cell;
                 }).ToList();
-                return SpriteSheet.Trim(frames, size, size, mid, mid);
+                // Of a figure of a few pixels nothing may be left after turning it: then it just stays as it is.
+                return SpriteSheet.Trim(frames, size, size, mid, mid) ?? CritterPlace.Pick(stand.Dirs[d], new int[turn.Length]);
             });
         }
     }

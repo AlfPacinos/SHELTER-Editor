@@ -55,6 +55,49 @@ namespace OFFalloutEditor
             try { new ModelBody(ModelFile.Read(Glb(box, ",\"mode\":5"), null), 0, false).Attach(true); } catch (Exception ex) { error = ex.GetType().Name; }
             Check(error == "", "3D models: a plain box opens too " + error);
 
+            ModelFile person = ModelMaker.Read(UnityEngine.Resources.Load<UnityEngine.TextAsset>("ExampleBody").bytes);
+            ModelBody lies = new ModelBody(person, 0, true), stands = new ModelBody(person, 0, false);
+            float far = lies.Points.Max(p => Math.Max(Math.Abs(p.X), Math.Max(Math.Abs(p.Y), Math.Abs(p.Z))));
+            Check(stands.Stands && !lies.Stands && far < 1.3f, "3D models: a person who is laid down stays as large, and the editor knows that it lies (" + far + ")");
+            string wrong = "";
+            for (int way = 0; way < 8; way++)
+            {
+                ModelFile other = ModelMaker.Read(UnityEngine.Resources.Load<UnityEngine.TextAsset>("ExampleBody").bytes);
+                System.Numerics.Matrix4x4 t = System.Numerics.Matrix4x4.CreateRotationY((way & 3) * MathF.PI / 2)
+                    * System.Numerics.Matrix4x4.CreateRotationX((way & 4) != 0 ? MathF.PI / 2 : 0);
+                other.Points = other.Points.Select(p => V3.Transform(p, t)).ToArray();
+                other.NodePlaces = other.NodePlaces.Select(p => V3.Transform(p, t)).ToArray();
+                var set = new ModelSetup();
+                set.StandUp(other);
+                ModelBody put = set.Bare(other);
+                if (!put.Stands || (put.Joints[ModelBones.ArmL] - stands.Joints[ModelBones.ArmL]).Length() > 0.02f) wrong += " " + way;
+            }
+            Check(wrong == "", "3D models: a model with a skeleton is put on its feet and turned to the front" + wrong);
+
+            // Without its skeleton: lying with the head to either side, it has to end up with the feet down.
+            wrong = "";
+            foreach (float way in new[] { -1f, 1f })
+            {
+                ModelFile bare = ModelMaker.Read(UnityEngine.Resources.Load<UnityEngine.TextAsset>("ExampleBody").bytes);
+                bare.PointNodes = null;
+                bare.Points = bare.Points.Select(p => V3.Transform(p, System.Numerics.Matrix4x4.CreateRotationX(way * MathF.PI / 2))).ToArray();
+                var set = new ModelSetup();
+                set.StandUp(bare);
+                ModelBody put = set.Bare(bare);
+                if (!put.Stands || put.HeadDown()) wrong += " " + way;
+            }
+            Check(wrong == "" && !stands.HeadDown(), "3D models: a model without a skeleton that lies is put on its feet" + wrong);
+            var wings = from x in new[] { -1f, 1f } from y in new[] { 0f, 1f } from z in new[] { -0.2f, 0.2f } select new V3(x, y, z);
+            var slab = from x in new[] { -1f, 1f } from y in new[] { 0f, 1f } from z in new[] { -0.95f, 0.95f } select new V3(x, y, z);
+            ModelFile flat = ModelFile.Read(Glb(slab, ",\"mode\":5"), null);
+            var kept = new ModelSetup();
+            kept.StandUp(flat);
+            bool asked = !kept.Bare(flat).Stands && !kept.Lying;
+            kept.Upright = true;
+            Check(new ModelBody(ModelFile.Read(Glb(wings, ",\"mode\":5"), null), 0, false).Stands && asked && kept.Bare(flat).Stands
+                && kept.Bare(flat).Points.Max(p => p.Y) > 0.99f,
+                "3D models: wide wings do not count as lying, and the user has the last word");
+
             var head = new[] { new V3(0, 0, 0), new V3(0.4f, 0, 0), new V3(0.1f, 2, 0) };
             ModelBody up = new ModelBody(ModelFile.Read(Glb(head, ""), null), 0, false), down = new ModelBody(ModelFile.Read(Glb(head, ""), null), 0,
                 false, true);

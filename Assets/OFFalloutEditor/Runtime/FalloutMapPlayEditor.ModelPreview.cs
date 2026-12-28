@@ -33,7 +33,7 @@ namespace OFFalloutEditor
                 modelTask = null;
             }
             string key = ModelPreviewKey();
-            if (modelTask != null || modelMaker != null || key == modelShownKey) return;
+            if (modelTask != null || modelMaker != null || key == modelShownKey || !modelBody.Stands) return;
             modelTaskKey = key;
             ModelBody body = modelBody;
             ModelLook look = chr.Model.Look();
@@ -84,7 +84,7 @@ namespace OFFalloutEditor
             CritterMove move = CritterCodes.Find(chrCode);
             Mini((CritterCodes.IsWeapon(chrCode) ? WeaponName(chrCode[0]) + ": " : "")
                 + move.Name + ", " + SpriteSheet.DirectionNames[chrDirection].ToLowerInvariant()
-                + (modelShownKey == ModelPreviewKey() ? "" : ", working..."));
+                + (modelShownKey == ModelPreviewKey() || !modelBody.Stands ? "" : ", working..."));
             Rect stage = GUILayoutUtility.GetRect(area.width - 20f, 60f, GUILayout.ExpandHeight(true));
             if (Event.current.type == EventType.Repaint)
             {
@@ -121,7 +121,7 @@ namespace OFFalloutEditor
             }
             DrawFigure(modelOther, midX, high, false, 0);
             // A finished figure holds one direction. It stays until the next one is there.
-            DrawFigure(modelFigure, midX, low, false, 0);
+            if (modelBody.Stands) DrawFigure(modelFigure, midX, low, false, 0);
             GUI.EndGroup();
             GUI.Label(new Rect(stage.x + 6f, stage.y + 2f, stage.width - 12f, 20f), "Above: a person of the game. Below: your model.", miniStyle);
         }

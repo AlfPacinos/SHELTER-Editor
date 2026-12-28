@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.8.0.1**
+**Version 0.8.0.3**
 
 ## About
 
@@ -12,13 +12,15 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.8.0.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.8.0.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.8.0.1
+## What's new in 0.8.0.3
 
 ### New features
 
 - **Characters from a 3D model**: give the editor a 3D model of a person (`.glb`), and it makes the whole critter for you: 103 moves from all six sides, with walking, running, fighting, falling, getting up and a set for each of ten kinds of weapons. No Blender and no animations are needed. A model without a skeleton works too: the editor finds the joints, and you drag the dots that are wrong. It moves like the men or women of the game, with the moves of **FOnline 3D** (used with permission, from the critter kit of M.U.C.K. by HogLord). You see each move beside a person of the game before you make it.
+- **Talking heads from a 3D model**: give the editor a 3D model of a head or a whole person (`.glb`), and it makes a talking head for the dialogue window: three moods and the changes between them, blinking, looking aside, and the nine mouths of the game. The editor finds the face by itself, and you drag the dots that are wrong or show it the eyes and the chin with three clicks. A model without face moves borrows them, together with teeth and a tongue, and one that ends at the neck gets shoulders. You see it in the window of the game beside one of the game's own heads. No Blender is needed.
+- **Voices with moving lips**: add a recording (`.wav`) to a line of a dialogue. The editor writes the sound and the lip file of the game, and the lips follow the words.
 - **Pieces from other games**: take walls, scenery, containers and floor tiles of another Fallout game or total conversion into your own. Click **Pieces from other games...** in the **Editors...** menu, choose the folder of the other game and click the pictures you want. The editor copies each picture with its values, gives it new numbers at the end of your lists, and marks what your game has already. The other game is only read.
 - **Stamps of every game**: the ready-made stamps of M.U.C.K. that were cut from another game, such as Sonora, Nevada or Olympus, now work in yours. Choose where that game is, click a stamp, and the editor brings along the pieces your game lacks. When there is little room for new tiles, it can use the closest ones you have.
 - **Spray brush**: hold the mouse and drag to scatter desert plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance, as thick as you like. You can also make a mix of your own from any scenery, keep it off floors under a roof, and take it away with the same brush.
@@ -30,9 +32,19 @@ Windows: get **SHELTER-0.8.0.1-windows.zip** from the [releases page](https://gi
 
 ### Improvements
 
+- **Characters button**: your own characters now have a button in the top bar, **Characters...**. The screen begins with the ones you made before, so you can go on with them, and offers the ways to make a new one below.
+- **Sprite sheets are read by the editor**: choose a PNG, and it finds the rows, the frames, the background colour, the size and the foot point by itself. One single picture is enough, for example a screenshot. Sheets with the directions side by side work too, and with **Mark a part** you drag a box over one move in a picture that holds many.
+- **Models that lie down**: a 3D model that lies or stands on its head is put on its feet by the editor, and you can correct it with one click.
+- **Voices stay in a dialogue**: when you export a dialogue again, the lines you did not change keep their recorded voice.
+- **Tutorial**: the new lesson **Make a talking head** goes from the model to somebody who talks.
+- **Tutorial**: the new lesson **A person from pictures** shows how to make a character from a sprite sheet or a single picture.
 - **Tutorial**: the lesson **A person from a 3D model** goes through it click by click.
 - **Tutorial**: a new lesson, **More to build with**, shows the spray brush, the order on a hex, new scenery, and pieces and stamps of other games. The lesson about the world map has a step for labels.
 - **Stamp files**: the sets of other games are no longer locked. Click one, and the editor asks for its folder.
+
+### Fixes
+
+- **From sprite sheets...** with a picture of one figure cut it into strips, and then the screen stayed empty. The picture is taken whole now, and no picture can empty the screen any more.
 
 Everything the editor does is in the full list under **Features** below.
 
@@ -132,8 +144,8 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **New pictures**: add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
 - **New scenery**: make scenery from your own PNG or JPG, or a mirrored, larger or smaller copy of an object of the game. You see it beside a person before it goes into the game, and choose if it blocks the way, lets shots pass or lies flat. (8.0)
 - **Pieces from other games**: copy walls, scenery, containers and floor tiles of another Fallout game or total conversion into yours, with their pictures, names and values. They get new numbers at the end of your lists, and pictures you have already are not added twice. (8.0)
-- **Characters from a 3D model**: choose a `.glb` model of a person, and the editor draws all its moves in the style of the game, from six sides and with ten kinds of weapons, moving like a man or a woman (moves by FOnline 3D). It uses the skeleton of the model or finds the joints itself. Set the height, brightness, contrast and colour beside a person of the game, and try every move before you make them. An example body comes along. (8.0)
-- **New character**: add your own critter from sprite sheets or FRM files. One sheet with the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
+- **Characters from a 3D model**: choose a `.glb` model of a person, and the editor draws all its moves in the style of the game, from six sides and with ten kinds of weapons, moving like a man or a woman (moves by FOnline 3D). The weapons look like those of the game. It uses the skeleton of the model or finds the joints itself. Set the height, brightness, contrast and colour beside a person of the game, and try every move before you make them. An example body comes along. (8.0)
+- **Characters**: add your own critters from sprite sheets or FRM files, and change them later. The editor finds the rows and frames of a sheet by itself. One picture of the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
 - **Sounds and aimed shots of a new character**: it can take over the sounds of any critter of the game, and gets a green picture of its own for the window of aimed shots. (8.0)
 - **Check moves...**: every move of your character from all six sides, frame by frame, with a list of what to fix: missing moves, uneven frames, colours that flicker, figures cut off by their cell, moves that do not start like the standing pose, get-ups and bleeding that do not fit the fall. (7.0)
 
@@ -193,6 +205,8 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **NPCs that stop talking to you**: after a reply, an attack, a theft or anything else you choose, an NPC never talks to the player again and only shows a line over its head. (6.0)
 - **Empathy colours**: replies are blue when they please the NPC, green when they change nothing and red when they make it angry, like the Empathy perk in the game. (6.0)
 - **Talking heads**: give any critter that talks one of the game's animated heads, chosen from pictures, with a background. (6.0)
+- **New talking heads from a 3D model**: choose a `.glb` model of a head or a whole person, and the editor draws all 117 pictures of a talking head in the colours, size and light of the game: neutral, good and bad mood, the changes between them, blinking, looking aside, and nine mouths. It finds the eyes, the nose and the mouth by itself; you correct them by dragging dots, or show the face with three clicks. It uses the face moves of the model, or gives it some, with teeth, a tongue, eyelids and shoulders in a shirt. A preview shows it in the dialogue window beside a head of the game. (8.0)
+- **Voices for dialogues**: add your own recordings (`.wav`) to the lines of a dialogue. The editor cuts the silence, sets the loudness, writes the `.acm` sound and the `.lip` file, and puts the name of the sound into the dialogue. The lips follow the words of the line in English, or the sound alone for any other language. (8.0)
 - **Your own script lines**: run your own code when a reply is chosen or a line is spoken, typed in or loaded from a file. (6.0)
 - **Test / Simulate**: talk through the conversation inside the editor, with a test character whose skills, stats, items and perks you set. It tells you why a reply is hidden, and you can start at any box.
 - **Open the game's own dialogues**: load the dialogue of any character in the game, change it and write it back. What the editor cannot show stays as the game has it. (6.0)

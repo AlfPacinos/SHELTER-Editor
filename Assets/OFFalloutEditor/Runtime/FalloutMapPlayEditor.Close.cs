@@ -19,6 +19,7 @@ namespace OFFalloutEditor
             if (worldDirty) list.Add("the world map");
             if (encounterDirty) list.Add("the random encounters");
             if (chrDirty) list.Add("the character");
+            if (thdDirty) list.Add("the talking head");
             if (tilesetDirty) list.Add("the tileset");
             if (ProtoDirty) list.Add("the item or scenery");
             if (fixDirty) list.Add("the Fix-Boy recipes");

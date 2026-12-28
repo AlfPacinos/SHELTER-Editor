@@ -83,6 +83,7 @@ namespace OFFalloutEditor
             if (worldMapOpen) return encountersOpen ? "encounters" : "worldmap";
             if (tilesetsOpen) return "tilesets";
             if (protoEditorOpen) return "protos";
+            if (headScreenOpen) return "newheads";
             if (charactersOpen) return modelOpen ? "models3d" : "characters";
             if (moduleEdit != null || (cavePlannerOpen && caveModulesOpen)) return "cavemodules";
             if (cavePlannerOpen) return "caveplanner";
@@ -151,7 +152,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("< Back to map"))) helpOpen = false;
             if (GUILayout.Button(Tip("Index"))) { helpPage = null; helpSearch = ""; }
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen
-                && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
+                && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !headScreenOpen && !linkPickOpen;
             if (modExportOpen || modCheckOpen || modsOpen || projectsOpen || editorsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
                 || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();

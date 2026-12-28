@@ -33,7 +33,8 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Encounter planner..."))) { editorsOpen = false; OpenEncounterPlanner(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Cave planner..."))) { editorsOpen = false; OpenCavePlanner(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Items and scenery..."))) { editorsOpen = false; OpenProtoEditor(null); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("New character..."))) { editorsOpen = false; OpenCharacters(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Characters..."))) { editorsOpen = false; OpenCharacters(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Talking heads..."))) { editorsOpen = false; OpenHeadScreen(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Tilesets..."))) { editorsOpen = false; OpenTilesets(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Stamp files..."))) { editorsOpen = false; OpenStampFiles(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Pieces from other games..."))) { editorsOpen = false; OpenPieces(); GUIUtility.ExitGUI(); }

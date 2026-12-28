@@ -127,6 +127,8 @@ namespace OFFalloutEditor
                 case "snapshots": return snapshotsSaved;
                 case "movecheck": return OneIf(chrCheckOpen);
                 case "models": return modelsMade;
+                case "headopen": return OneIf(headScreenOpen && thd != null);
+                case "heads": return headsMade;
                 case "modelopen": return OneIf(modelOpen);
                 case "replaceseen": return replacesSeen;
                 case "cache": return OneIf(cacheOpen);
@@ -165,8 +167,8 @@ namespace OFFalloutEditor
 
         private void ShowLessonStep(string what)
         {
-            // These three ask about unsaved work when they close, so the user closes them.
-            if (tilesetsOpen || protoEditorOpen || charactersOpen) { ShowMessage("Close this screen first", "Click < Back at the top, then Show me again."); return; }
+            // These ask about unsaved work when they close, so the user closes them.
+            if (tilesetsOpen || protoEditorOpen || charactersOpen || headScreenOpen) { ShowMessage("Close this screen first", "Click < Back at the top, then Show me again."); return; }
             CloseScreens();
             canvasDirty = true;
             if (what.StartsWith("tool:")) { LessonTool((ToolMode)Enum.Parse(typeof(ToolMode), what.Substring(5))); return; }
@@ -207,6 +209,7 @@ namespace OFFalloutEditor
                 case "encounters": OpenWorldMapEditor(); if (worldMapOpen) { if (encounters == null) LoadEncounters(); encountersOpen = encounters != null; } break;
                 case "tilesets": OpenTilesets(); break;
                 case "characters": OpenCharacters(); break;
+                case "heads": OpenHeadScreen(); break;
                 case "stampfiles": OpenStampFiles(); break;
                 case "pieces": OpenPieces(); break;
                 case "newscenery": OpenSceneryMaker(); break;

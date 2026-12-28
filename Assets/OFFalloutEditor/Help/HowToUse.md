@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.8.0.1**.
+This is version **0.8.0.3**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -70,7 +70,7 @@ The editor remembers the folder. On the first start it also tries the usual plac
 - When you open a map that sits inside another game install (a mod folder, for example), the editor switches to that install by itself.
 
 ## The screen at a glance {screen}
-- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, Test in Game, **Help (F1)**, **Options...**, **Quit to main menu** and **Quit**. The row below shows the map name and "unsaved" on the right.
+- **Top bar**: New, Open Map..., Open from Game..., Save, Save As..., Undo, Redo, **History**, Test in Game, **Help (F1)**, **Options...**, **Editors...**, **Characters...**, **Main menu** and **Quit**. The row below shows the map name and "unsaved" on the right.
 - **Line under it**: the game for new maps, the **Sfall** and **Hi-Res Patch** switches (both on from the start), and a summary of the loaded game data (click it for the full list). On the right, **UI size** (slider and **-** / **+**) makes all text and buttons smaller or bigger, from 100% to 160%. A small window uses less, so everything still fits.
 - **Side panel** (left): the tabs **Map**, **Build**, **Objects**, **Variables**, **Check** and **Story**. Drag the edge of the panel to make it wider. A section title with a **▼** can be clicked to fold that part; click it again (**▶**) to open it.
 - **Map** (middle): the map itself, with the map bar on top (zoom, Hide and Show) and the **Maps** tabs under it, one for each open map.
@@ -140,7 +140,7 @@ These keys work in the editor:
 ## What's new {whatsnew}
 Every published version of the editor with what it brought. It is loaded from GitHub when you open it, so it needs the internet.
 
-Click **What's new...** on the start screen. From the editor, click **Quit to main menu** or press **F1** and click **Start screen**. **Reload** asks again.
+Click **What's new...** on the start screen. From the editor, click **Main menu** or press **F1** and click **Start screen**. **Reload** asks again.
 
 # Open and save maps
 
@@ -570,13 +570,15 @@ A tileset is your own choice of sprites for a drawing tool. Click **Editors...**
 
 **New pictures:** **New pictures...** adds PNG or FRM pictures that the game does not have. Give each a name and pick a sprite it works like, then click **Add them to the game...**. It writes into your game folder and keeps the old lists as `.bak`, `.bak.2` and so on (up to 5 copies). Players of your map need these files too.
 
-## New characters {characters}
-Adds your own critter to the game, with your own pictures. In the **Objects** tab, or in the sprite strip under **Critters**, click **New character...**. Then choose how to start:
+## Characters {characters}
+Fallout 2 only. Adds your own critters to the game, with your own pictures, and changes the ones you made before. Click **Characters...** in the top bar. You also find it in the **Objects** tab, in the **Editors...** menu, and in the sprite strip under **Critters**.
+
+On the left, **Your characters** lists all you saved: click one to go on with it. Under **Make a new one** choose how to start:
 - **From a 3D model...**: the editor makes every move by itself. See **Characters from a 3D model**.
-- **From sprite sheets...**: a PNG with the standing pose. This is the only move you must have.
+- **From sprite sheets...**: a PNG with the standing pose. This is the only move you must have, and one single picture is enough.
 - **From FRM files...**: a folder with ready files. Choose the one that ends with **AA.FRM**; the others beside it come along, with weapons too.
 
-**1. Cut the sheet.** Choose which row shows which direction. Set the number of **Frames** and click **Fit cells to the picture**. Then drag the red cross to the ground between the feet: that point stands on the middle of the hex. People of the game are about 65 pixels high; change the **Scale** if yours is not.
+**1. Cut the sheet.** The editor looks at your picture and finds the rows, the frames, the background, the size and the foot point by itself. The boxes show what it found. If the picture holds several moves, click **Mark a part** and drag a box over the ones of this move. Is something wrong? Choose which row or column shows which direction, set the number of **Frames** and click **Fit cells to the picture**. **Find rows and frames** looks again. Then drag the red cross to the ground between the feet: that point stands on the middle of the hex. People of the game are about 65 pixels high; change the **Scale** if yours is not.
 
 **2. Add more moves.** Click **PNG...** beside a move. The list says what each move is:
 - **yours**: your pictures.
@@ -598,12 +600,12 @@ Adds your own critter to the game, with your own pictures. In the **Objects** ta
 - **Save a copy...** makes a `.character` file with the pictures, for other people.
 
 ## Characters from a 3D model {models3d}
-Give the editor a 3D model of a person, and it draws all moves of a Fallout critter from it: standing, walking, running, fighting, falling, getting up, and a whole set for each weapon. You need no Blender and no animations.
+Fallout 2 only. Give the editor a 3D model of a person, and it draws all moves of a Fallout critter from it: standing, walking, running, fighting, falling, getting up, and a whole set for each weapon. You need no Blender and no animations.
 
 It works for people and for anything with a head, two arms and two legs. Animals and other creatures cannot be made this way yet.
 
-1. In the **Objects** tab click **New character...**. On the left click **From a 3D model...** and choose a **.glb** file. No model yet? Click **From the example body**.
-2. **How it stands.** In the left picture the model has to look at you, with its feet down. Click **Turn it**, or tick **It lies down**, until it does. Upside down? Tick **It stands on its head**.
+1. Click **Characters...** in the top bar. On the left click **From a 3D model...** and choose a **.glb** file. No model yet? Click **From the example body**.
+2. **How it stands.** In the left picture the model has to look at you, with its feet down. The editor puts most models right by itself. If it did not, click **Turn it**, or tick **It lies down**, until it does. Upside down? Tick **It stands on its head**. If the editor says that a model does not stand though it does, click **It does stand**.
 3. **Its joints.** When the model has a skeleton the editor knows, there is nothing to do. If not, the editor looks for the joints. Drag each dot that is wrong to the middle of its joint, in both pictures. **Find the joints again** forgets what you dragged.
 4. **How it looks.** Compare it with the person of the game at the right. Change **Height, pixels**, **Brightness, %**, **Contrast, %** and **Colour, %**.
 5. **How it moves.** Choose **Like a man**, **Like a woman** or **Other**.
@@ -616,9 +618,9 @@ It works for people and for anything with a head, two arms and two legs. Animals
 - The best models stand with their arms held away from the body.
 - Arms or legs bend in a wrong way? Tick **Attach the body anew**, then look at the joints.
 - Click **Change the 3D model...** later to change something and make the moves again. Moves you added yourself as PNG stay.
-- The weapons are drawn by the editor. They look the same for all characters.
+- The weapons look like those of the game. They are the same for all characters.
 - The bloody deaths are not made. The game shows a plain fall instead.
-- The moves of the man and the woman come from FOnline 3D, used with permission, through M.U.C.K. by HogLord. The others come from Mesh2Motion (CC0).
+- The moves of the man and the woman come from FOnline 3D, used with permission, through M.U.C.K. by HogLord. The weapons come from FOnline 3D, Classic Fallout Weapons Remastered and HogLord. The others come from Mesh2Motion (CC0).
 
 ## Wall blockers {blockers}
 Every wall blocks its own hex, so a row of walls side by side needs no blockers. Pale orange hexes show this while you use the blocker tool or **Show: Wall blockers**. Wide walls also cover other hexes: the editor adds blockers there, and in a gap of one hex to the next wall.
@@ -895,12 +897,36 @@ An NPC can refuse to talk to the player for good, and float a line instead.
 
 The script needs one local variable for this. The settings show its number, and a warning says what the script's line in `scripts.lst` needs.
 
+## Make a talking head {newheads}
+Fallout 2 only. A talking head is the large moving face in the dialogue window. The editor makes one from a 3D model: it draws the three moods, the changes between them, blinking and looking aside, and nine mouths for speaking. With a recording of a voice the lips follow the words. You need no Blender and no animations.
+
+1. Click **Editors...** in the top bar, then **Talking heads...**. Click **From a 3D model...** and choose a **.glb** file: a head alone, or a whole person. No model yet? Click **From the example person**.
+2. **The face.** At the lower right you see the model with dots on the eyes, the nose, the mouth and the chin. Drag each dot that is wrong. If the editor did not find the face, click **Show it where the face is**, then click both eyes and the chin. The mouse wheel comes nearer.
+3. **How it looks.** Compare it with the head of the game at the top right (**Compare**, **Next**). Change **Head size**, **Brightness, %** and the others. **Look like the heads of the game** sets them back.
+4. **How it acts.** **Moods, %**, **Mouth, %** and **Head moves, %** say how strongly it moves. Click **Good**, **Bad**, **Speaking** and **Waiting** to see it.
+5. **What it says.** This part is only for heads with a voice. Click **Add a recording (.wav)...** and choose one spoken line. Click **Choose its line...**, then the dialogue and the line. Click **Play**.
+6. Type a **Head name** and a **Head file name** of up to 5 letters. Click **Save talking head** to keep it, and **Add to the game...** to use it.
+7. Give it to somebody: see **Give an NPC a talking head**.
+
+**Good to know:**
+- The model may have moves for its face, as many heads for games and videos do. Then the editor uses them. Turn off **Use the model's own face moves** if they look wrong.
+- A model that ends at the neck gets shoulders in a shirt.
+- Glasses, beards and hair that cover the mouth or the eyes can look odd when the face moves. Lower **Mouth, %** then.
+- One recording is one line of the dialogue. The editor cuts the silence at both ends and sets the loudness.
+- **Words that are said** help the lips. They work for English. For another language, empty the box after you chose the line: then the lips follow the sound alone.
+- Put the dialogue in the game first, then choose its lines. When you change a dialogue later, the lines whose words you did not change keep their voice.
+- Change the head later and click **Update in the game...**. It keeps its number, so every dialogue that uses it stays right.
+- It cannot be taken out of the game here. The old list is kept as `heads.lst.bak`.
+- Players of your mod need its files too: `art\heads`, `sound\speech` and the dialogue.
+- Look at the license of a model before you share your mod, and ask whoever lent you the voice.
+- The example person, the moves of the face and the inside of the mouth are made from MakeHuman (CC0).
+
 ## Give an NPC a talking head {heads}
 **An NPC on the map:** select the critter, open the **Objects** tab and find **Talking head**. Click **Choose head...**, click a picture, pick a **Background**, then **Save head to the script**. The head belongs to the script, so every NPC that uses it gets the same head. It works for NPCs that open the dialogue window, not for those that only float text.
 
 **A dialogue you make:** in the dialogue designer, click empty space and use **Talking head** in the settings. The head is written when you export.
 
-Heads move, but stay silent: they have no recorded speech.
+A head moves, but it is silent, unless the lines of its dialogue have a recorded voice. See **Make a talking head**.
 
 ## Test a dialogue {simulate}
 In the designer, **Test / Simulate** plays the dialogue like the game.

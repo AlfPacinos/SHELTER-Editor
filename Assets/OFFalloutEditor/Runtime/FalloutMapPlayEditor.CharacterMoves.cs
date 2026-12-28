@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>New character screen, middle part: who it is, whom it copies, and the list of its moves.</summary>
+    /// <summary>Characters screen, middle part: who it is, whom it copies, and the list of its moves.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private static readonly string[] CharacterSorts = { "Man", "Woman", "Creature" };
@@ -137,14 +137,18 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
         }
 
-        private void PickCharacterSheet(string code)
+        /// <summary>"first" runs once a file is chosen, before its picture is taken in.</summary>
+        private void PickCharacterSheet(string code, Action<string> first = null)
         {
             pickerExt = ".PNG";
             StartPicker(PickerMode.OpenFile, "Add a sprite sheet (PNG): " + CritterCodes.Find(code).Name, DefaultMapDir(), "", path =>
             {
                 try
                 {
-                    CharacterSource.AddSheet(chr, code, File.ReadAllBytes(path), Path.GetFileName(path), Cutter);
+                    byte[] png = File.ReadAllBytes(path);
+                    SheetPicture.Decode(png);
+                    first?.Invoke(path);
+                    SayWhatWasFound(CharacterSource.AddSheet(chr, code, png, Path.GetFileName(path), Cutter));
                     PlayerPrefs.SetString(PrefLastDir, Path.GetDirectoryName(path) ?? "");
                     ShowMove(code);
                 }

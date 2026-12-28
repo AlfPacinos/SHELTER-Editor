@@ -14,9 +14,11 @@ namespace OFFalloutEditor
             TestCritterRules(vfs);
             TestCharacterSheets(vfs, art);
             TestCharacterCells(art);
+            TestSheetFinder(vfs, art);
             TestCharacterFill(vfs, art);
             TestCharacterImport(vfs, db, art);
             TestModels(vfs, art);
+            TestTalkingHeads(vfs, art);
         }
 
         /// <summary>What the editor believes about moves, measured on every critter of the game.</summary>

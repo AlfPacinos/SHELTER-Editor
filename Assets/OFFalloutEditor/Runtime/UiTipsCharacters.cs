@@ -2,13 +2,13 @@ using System.Collections.Generic;
 
 namespace OFFalloutEditor
 {
-    /// <summary>Tooltips of the New character screen; UiTips adds them to its list.</summary>
+    /// <summary>Tooltips of the Characters screen; UiTips adds them to its list.</summary>
     internal static class UiTipsCharacters
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["New character..."] = "Add your own critter to the game, from a 3D model, sprite sheets or FRM files.",
-            ["From sprite sheets..."] = "Start with a PNG that shows the standing pose. Add more moves later.",
+            ["Characters..."] = "Your own critters: go on with one you made before, or make a new one from a 3D model, sprite sheets or FRM files. Fallout 2 only.",
+            ["From sprite sheets..."] = "Start with a PNG that shows the standing pose; one single picture is enough. Add more moves later.",
             ["From FRM files..."] = "Start with a set of ready FRM files in one folder. Choose the one that ends with AA.FRM.",
             ["Load character"] = "Copy a .character file into your list.",
             ["Copy character"] = "Save this character with its pictures as a file you can give to others.",
@@ -23,7 +23,7 @@ namespace OFFalloutEditor
             ["What you see"] = "The text when the player looks at it.",
             ["Character:Man"] = "Gets the male fighting sounds of the game.",
             ["Character:Woman"] = "Gets the female fighting sounds of the game.",
-            ["Character:Creature"] = "Makes no sound when it fights.",
+            ["Character:Creature"] = "Gets the sounds of the critter it copies. Choose others, or none, under Sounds.",
             ["File name"] = "The game wants exactly 6 small letters or digits. The first two decide the sounds, the other four are yours.",
             ["From its name"] = "Make the last four letters from the name.",
             ["Choose like"] = "Choose the critter to copy: strength, skills, team and way to fight.",
@@ -45,12 +45,15 @@ namespace OFFalloutEditor
             ["Add a sheet (PNG)..."] = "Choose a sprite sheet for this move.",
             ["Same picture"] = "For one big picture with several moves: use it again, then set other rows.",
             ["Pick:chrsounds"] = "Whose sounds it makes when it fights, gets hurt and falls. They are copied under its own name.",
-            ["Pick:chrlayout"] = "Which row of the picture shows which direction. Choosing one also fits the cells.",
+            ["Pick:chrlayout"] = "Which row (or column) of the picture shows which direction. Choosing one also fits the cells.",
             ["Frames"] = "How many pictures the move has in a row.",
+            ["Find rows and frames"] = "Let the editor look at the picture: rows, frames, background, size and foot point.",
+            ["Mark a part"] = "For a picture with several moves: click this, then drag a box over the ones of this move.",
+            ["Use the whole picture"] = "Forget the marked part.",
             ["Fit cells to the picture"] = "Work out the cell size from the picture, the frames and the rows.",
             ["Cell width"] = "Width of one picture in the sheet, in pixels.",
             ["Cell height"] = "Height of one picture in the sheet, in pixels.",
-            ["First column"] = "The column where this move starts.",
+            ["First column"] = "The column where this move starts. When the directions stand side by side, it is the row.",
             ["Margin at the side"] = "Empty pixels left of the first cell.",
             ["Margin on top"] = "Empty pixels above the first row.",
             ["Gap between columns"] = "Empty pixels between two cells.",
@@ -65,8 +68,8 @@ namespace OFFalloutEditor
             ["Take this colour away"] = "For pictures without see-through parts: this colour becomes empty.",
             ["Pick it in the picture"] = "Then click the background in the sheet.",
             ["How near"] = "How different a colour may be and still go away.",
-            ["Row up"] = "One row higher in the picture.",
-            ["Row down"] = "One row lower in the picture.",
+            ["Row up"] = "One row higher, or one column to the left when the directions stand side by side.",
+            ["Row down"] = "One row lower, or one column to the right when the directions stand side by side.",
             ["mirrored"] = "Turn the row round: a figure that walks right walks left.",
             ["Play"] = "Play or stop the move.",
             ["Walk on hexes"] = "Walk and run: move over the hexes as in the game, so you see if the feet slide.",

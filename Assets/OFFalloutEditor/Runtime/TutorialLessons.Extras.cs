@@ -25,7 +25,8 @@ namespace OFFalloutEditor
                         "Click *Show me*. In the list on the left, click a character. You made one in the lesson about your own items and looks.",
                         "At the top, click *Check moves...*. No character yet? Skip this step."),
                     new TutorialStep("Read the findings", "! is wrong, ? is worth a look, - is not there. The game does not need many of these moves.", "characters").Do(
-                        "Is it closed? Click *Show me*. The character screen opens again. On the left, click a move. The six pictures show it from all sides.",
+                        "Is the check closed? On the character screen click *Check moves...* at the top. From the map, click *Show me* first.",
+                        "On the left, click a move. The six pictures show it from all sides.",
                         "Click *Frame +* and *Frame -* to step through it. What to fix stands below the pictures.",
                         "Click *< Back to character*, then *< Back*. Then click *Next*."),
                     new TutorialStep("Replace a word in all texts", "Rename a person or a place in every dialogue at once. Look first: the preview writes nothing.", "findtext", "replaceseen", StepRule.Up).Do(
@@ -69,7 +70,7 @@ namespace OFFalloutEditor
                         "Click *< Back* at the top. Then click *Next*."),
                     new TutorialStep("Go to the main menu", "The start screen again. Your maps stay open.", "map").Do(
                         "Click *Show me* to see the map.",
-                        "In the top bar, click *Quit to main menu*.",
+                        "In the top bar, click *Main menu*.",
                         "Click *Go to the editor* to come back.")),
                 new TutorialLesson("totalconversion", "Total conversion project", "Use more than one source folder for assets.", "totalconversion", Folder(),
                     new TutorialStep("Open the projects screen", "A project is a folder of its own for a big mod. Its quests and dialogues are its own.", "projects", "projects", StepRule.On).Do(

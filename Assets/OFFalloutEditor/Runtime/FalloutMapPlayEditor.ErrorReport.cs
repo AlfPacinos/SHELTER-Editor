@@ -32,7 +32,8 @@ namespace OFFalloutEditor
         private string ScreenName()
         {
             if (chrCheckOpen) return "Critter check";
-            if (charactersOpen) return modelOpen ? "3D model" : "New character";
+            if (headScreenOpen) return "Talking heads";
+            if (charactersOpen) return modelOpen ? "3D model" : "Characters";
             if (optionsOpen) return "Options";
             if (whatsNewOpen) return "What's new";
             if (cacheOpen) return "Cache";

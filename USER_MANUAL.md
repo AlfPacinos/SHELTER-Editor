@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.8.0.1**.
+This is the manual of version **0.8.0.3**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -345,7 +345,7 @@ A dialogue is what an NPC says, the replies the player can pick, what each reply
 
 Click empty space to edit the **Dialogue** settings: the script name (up to 8 letters), the NPC name, **In the game** (whether the game knows this script; see **A new dialogue** below), and the line the NPC floats when it will not talk. **When the NPC talks** lists the start rules: the first rule whose conditions all pass picks the opening node.
 
-**Talking head** in the same settings gives the NPC one of the game's talking heads: **Choose head...** shows them with pictures, **Background** picks what is behind the head, **No head** takes it away. Heads without pictures in your game folder are not listed. The head is silent: it moves, but has no recorded speech.
+**Talking head** in the same settings gives the NPC one of the game's talking heads: **Choose head...** shows them with pictures, **Background** picks what is behind the head, **No head** takes it away. Heads without pictures in your game folder are not listed. The head moves, but it is silent, unless its lines have a recorded voice: see **Talking heads**. **Make one...** opens the screen for a head of your own.
 
 **Follower** in the same settings lets the NPC join the player. **Make this NPC a follower** adds the reply "Come with me." and five nodes: it joins, the party is full, its dialogue while it follows, its dialogue while it waits, and goodbye. All of it can be changed. **While it follows you** and **While it waits for you** pick the node that opens the dialogue then; **[The usual dialogue]** opens it as always. The results are **Becomes your follower** and **Follower keeps a distance** (3, 6 or 9 hexes), **Follower waits here** and **Follower leaves you**. The condition **Room for a follower** passes when the party has a free place: one for each two points of Charisma, one more with Magnetic Personality, five at most. The game also takes only one follower of each kind of critter; another one of the same kind does not join. The script uses two local variables. While a game NPC follows, what its own script does all the time (walking about, going home, attacking) rests; it goes on after the NPC leaves. The older result **NPC joins, but does not follow** is what the game's own scripts use: those move the companion themselves.
 
@@ -580,7 +580,7 @@ Music with the name of an original one is not found, because the game keeps its 
 
 ## 13b. Autosave, restore and undo history
 
-- **Autosave** keeps a copy of unsaved maps and other open work (dialogue, character, tileset, item uses, world map, quests, Fix-Boy recipes) in the editor's own folder every 3 minutes. After a crash the maps come back by themselves. Other work goes into a folder with the date, and a message says where; a dialogue, a character and a tileset can be loaded again on their own screens. A copy goes away when its work is saved.
+- **Autosave** keeps a copy of unsaved maps and other open work (dialogue, character, talking head, tileset, item uses, world map, quests, Fix-Boy recipes) in the editor's own folder every 3 minutes. After a crash the maps come back by themselves. Other work goes into a folder with the date, and a message says where; a dialogue, a character and a tileset can be loaded again on their own screens. A copy goes away when its work is saved.
 - **Session** — saved maps that were open are opened again at the next start, with their zoom, place and elevation. Unsaved maps come back first.
 - **Recent files** on the start screen list the last map files you opened. A map that is open already comes to the front.
 - **History** in the top bar lists the changes of the open map by name, the newest on top. Click a line to go back before it. Steps you took back are under **Undone**; click one to do it again.
@@ -738,12 +738,12 @@ Rules the editor follows:
 - **Save a copy...** and **Load a file...** share tilesets as `.tileset` files.
 - **New pictures...** adds PNG or FRM walls and tiles to the game folder: the art goes to `data\art`, the prototypes to `data\proto`, and the new names go at the end of the game's lists. The old lists are kept as `.bak`, `.bak.2` and so on (up to 5 copies). It asks before it writes. Players of your map need the same files. Doors must be FRM.
 
-### New characters
+### Characters
 
-**New character...** (in the **Objects** tab, and in the sprite strip under **Critters**) opens a screen that adds your own critter to Fallout 2.
+**Characters...** (in the top bar, the **Objects** tab, the **Editors...** menu, and the sprite strip under **Critters**) opens a screen that adds your own critters to Fallout 2. **Your characters** on the left lists the ones you saved: click one to change it. **Make a new one** starts another.
 
-- **From sprite sheets...** starts with a PNG of the standing pose; **From FRM files...** starts with a set of ready files (`<name>AA.FRM`, `AB` and so on, also `.FR0` to `.FR5`), which are copied unchanged, weapon moves included.
-- **Sheet settings:** which row is which direction (6, 3, 1, 4 or 8 rows, or each row by hand and **mirrored**), frames, cell size, margins, gaps, scale, background colour, frames a second and the foot point (drag the cross). **Fit cells to the picture** works out the cell size.
+- **From sprite sheets...** starts with a PNG of the standing pose. The editor finds the rows, frames, background, size and foot point in the picture by itself; **Find rows and frames** looks again, and **Mark a part** takes only the piece of the picture you drag a box over. A background you picked yourself is kept. **From FRM files...** starts with a set of ready files (`<name>AA.FRM`, `AB` and so on, also `.FR0` to `.FR5`), which are copied unchanged, weapon moves included.
+- **Sheet settings:** which row is which direction (6, 3, 1, 4 or 8 rows, 6 or 8 columns, or each row by hand and **mirrored**), frames, cell size, margins, gaps, scale, background colour, frames a second and the foot point (drag the cross). **Fit cells to the picture** works out the cell size.
 - **Moves:** each one is **yours**, **made** (the editor makes what the game needs from the standing pose), **borrowed** (from a critter you choose) or **MISSING**. The game needs: stand, walk, dodge, get hit, punch, fall back, get up from the back, their dead bodies, and using and picking up things. A run, a kick, a fall forward, bloody deaths and weapon moves are up to you.
 - **Preview:** plays the move beside a critter of the game. **Walk on hexes** moves it as the game does; change **Step length** until the feet stop sliding.
 - **Who it is:** name, description, the critter it **fights and behaves like** (its prototype is copied, without its script unless you tick **Keep its script too**), and the file name: exactly 6 letters or digits. **Man** (`nm`) and **Woman** (`nf`) use the shared fighting sounds of the game; **Creature** (`ma`) gets copies of the sounds of the critter it copies. **Sounds** chooses another critter, or none; the copies go to `data\sound\sfx` and into `sndlist.lst`. The picture for aimed shots (`na`) is drawn from the standing pose, unless you give one of 170 x 225 pixels. Its line in `critters.lst` names itself for the ten moves the game takes from another critter, and those you did not give are copied.
@@ -759,14 +759,30 @@ Rules the editor follows:
 
 **From a 3D model...** makes all moves of a new person from a `.glb` file: 103 moves with every weapon ticked, each from six sides. **From the example body** starts with a plain body that comes with the editor.
 
-- **How it stands** — **Turn it**, **It lies down** and **It stands on its head** until the model looks at you in the left picture.
+- **How it stands** — **Turn it**, **It lies down** and **It stands on its head** until the model looks at you in the left picture. A model with a known skeleton is put right by itself, and the editor says so when the model does not stand.
 - **Its joints** — the skeleton of the model is used when the editor knows its bones (Mixamo, Unreal, Blender and VRM names among others). Otherwise the joints are found from the outline. Drag a dot to correct it; **Move left and right together** moves its twin too. **Attach the body anew** leaves the skeleton of the model aside.
 - **How it looks** — **Height, pixels**, **Brightness, %**, **Contrast, %**, **Colour, %** and **Shadow on the ground**.
 - **How it moves** — **Like a man** or **Like a woman** (the moves of FOnline 3D, close to those of the game), or **Other**.
 - **Weapons it can use** — a whole set of moves for each ticked weapon. The game does not let a critter take out a weapon it has no pictures for.
 - **Make the moves** draws everything in the background; **Stop** leaves the character as it was. Moves you added as PNG or FRM stay.
 - **Change the 3D model...** on the character screen opens it again. The model and all settings are kept in the character file.
-- Limits: people and bodies like theirs only; `.glb` up to 64 MB and 400,000 triangles; no bloody deaths (the game falls back to a plain fall). The moves of the man and the woman are those of FOnline 3D, used with permission, taken from the critter kit of M.U.C.K. by HogLord; the others are those of Mesh2Motion (CC0).
+- Limits: people and bodies like theirs only; `.glb` up to 64 MB and 400,000 triangles; no bloody deaths (the game falls back to a plain fall). The moves of the man and the woman are those of FOnline 3D, used with permission, taken from the critter kit of M.U.C.K. by HogLord, and so are the weapons (from FOnline 3D, Classic Fallout Weapons Remastered and HogLord); the others are those of Mesh2Motion (CC0).
+
+#### Talking heads
+
+**Talking heads...** in the **Editors...** menu makes a new head for the dialogue window (Fallout 2 only): 16 files with 117 pictures, in the size, colours and timing of the game's own heads. **Make one...** beside **Choose head...** opens the same screen.
+
+- **From a 3D model...** — a `.glb` with a head alone or a whole person, up to 64 MB. **From the example person** starts with a face that comes with the editor.
+- **The face** — the editor finds the eyes, the nose, the mouth and the chin. Drag a dot to correct it; **Both sides together** moves its twin too. **Show it where the face is** asks for three clicks instead: both eyes and the chin. **Turn it** and **Tip it over** help while you click. **Find the face again** forgets what you changed.
+- **Use the model's own face moves** — for models that bring them (ARKit, VRM, Oculus, Reallusion, MetaHuman and MakeHuman names among others). Otherwise the editor lays a free face over the model and borrows its moves, cuts the lips open and puts teeth and a tongue behind them.
+- **Add shoulders when there are none**, with a **Shirt** in six colours.
+- **How it looks** — **Head size**, its place, **Brightness, %**, **Contrast, %**, **Colour, %**, **Lamp aside** and **Dark side, %**. **Look like the heads of the game** sets the values measured on the game's own heads.
+- **How it acts** — **Moods, %**, **Mouth, %** and **Head moves, %**.
+- **What it says** — **Add a recording (.wav)...** takes one spoken line, and **Choose its line...** says which line of which dialogue it is. The editor turns each into the `.acm` sound and the `.lip` file of the game, without other programs. The lips follow the words, which works for English. For another language empty **Words that are said** after you chose the line: then they follow the sound alone.
+- **Preview** — the window of the dialogue with all moods, changes and mouths, beside a head of the game (**Compare**, **Next**), before any **Background** of the game.
+- **Add to the game...** writes the pictures to `art\heads`, one line at the end of `heads.lst`, the sounds to `sound\speech\<file name>`, and the names of the sounds into the dialogue. Backups are kept. **Update in the game...** keeps the number of the head.
+- **Save talking head** keeps it, with its model and recordings, in `TalkingHeads` in the editor's data folder. **Save a copy...** makes a `.talkinghead` file for other people.
+- Limits: faces with two eyes, a nose and a mouth. Very simple faces work best with **Show it where the face is**. The example person and the moves of the face come from MakeHuman (CC0); the names of face moves follow VOCK (MIT).
 
 ### Fill the ground
 

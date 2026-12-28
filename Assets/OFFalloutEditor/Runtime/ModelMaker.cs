@@ -26,7 +26,11 @@ namespace OFFalloutEditor
         /// <summary>The moves the editor brings along. The first call has to come from Unity's own thread.</summary>
         public static ModelMoves Moves
         {
-            get { return moves ?? (moves = ModelMoves.Read(Resources.Load<TextAsset>("CritterMoves").bytes)); }
+            get
+            {
+                if (ModelWeapon.Arms == null) ModelWeapon.Arms = ModelArms.Read(Resources.Load<TextAsset>("CritterArms").bytes);
+                return moves ?? (moves = ModelMoves.Read(Resources.Load<TextAsset>("CritterMoves").bytes));
+            }
         }
 
         public static ModelFile Read(byte[] glb) { return ModelFile.Read(glb, Decode); }

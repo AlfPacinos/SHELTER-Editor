@@ -188,20 +188,7 @@ namespace OFFalloutEditor
         private float[] Numbers(int index)
         {
             if (numbers.TryGetValue(index, out float[] known)) return known;
-            ModelJson a = json["accessors"][index], view = json["bufferViews"][a["bufferView"].Int(-1)];
-            if (a["sparse"].Exists) throw new InvalidDataException("This model stores its points in a rare way. Open it in another 3D program and export it again.");
-            int parts = Parts(a["type"].Text()), kind = a["componentType"].Int(), count = a["count"].Int();
-            int size = kind == 5126 || kind == 5125 ? 4 : kind == 5123 || kind == 5122 ? 2 : 1;
-            int step = view["byteStride"].Int(size * parts);
-            byte[] data = View(a["bufferView"].Int(-1));
-            long start = a["byteOffset"].Int();
-            if (data == null || count < 0 || step < 1 || start < 0 || count > 0 && start + (long)step * (count - 1) + size * parts > data.Length)
-                throw new InvalidDataException("The model file is damaged.");
-            bool scaled = a["normalized"].Bool();
-            var f = new float[count * parts];
-            for (int i = 0; i < count; i++)
-                for (int c = 0; c < parts; c++) f[i * parts + c] = One(data, (int)(start + (long)i * step + c * size), kind, scaled);
-            return numbers[index] = f;
+            return numbers[index] = Load(json["accessors"][index], View);
         }
 
         private static float One(byte[] data, int at, int kind, bool scaled)

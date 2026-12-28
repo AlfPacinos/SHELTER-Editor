@@ -53,6 +53,7 @@ namespace OFFalloutEditor
             if (optionsOpen) { DrawOptions(); return; }
             if (whatsNewOpen) { DrawWhatsNew(); return; }
             if (f1WorldOpen) { DrawF1World(); return; }
+            if (headScreenOpen) { DrawHeadScreen(); return; }
             if (designerOpen) { DrawDesigner(); return; }
             if (questEditorOpen) { DrawQuestEditor(); return; }
             if (worldMapOpen) { DrawWorldMapEditor(); return; }
@@ -132,7 +133,8 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Help (F1)"), accentStyleButton, GUILayout.Width(86))) OpenHelp(null);
             if (GUILayout.Button(Tip("Options..."), GUILayout.Width(74))) OpenOptions();
             if (GUILayout.Button(Tip("Editors..."), GUILayout.Width(74))) { OpenEditors(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Quit to main menu"), GUILayout.Width(126))) OpenIntro();
+            if (GUILayout.Button(Tip("Characters..."), accentStyleButton, GUILayout.Width(100))) { OpenCharacters(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Main menu"), GUILayout.Width(84))) OpenIntro();
             if (GUILayout.Button(Tip("Quit"), GUILayout.Width(50))) AskClose();
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();

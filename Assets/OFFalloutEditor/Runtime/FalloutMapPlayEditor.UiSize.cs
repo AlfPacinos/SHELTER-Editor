@@ -19,7 +19,7 @@ namespace OFFalloutEditor
         /// <summary>The scale for a window: a small window gets a smaller one, so the bars still fit.</summary>
         public static float FitUiScale(int size, float width, float height)
         {
-            return Mathf.Max(1f, Mathf.Min(size / 100f, Mathf.Min(width / 1190f, height / 640f)));
+            return Mathf.Max(1f, Mathf.Min(size / 100f, Mathf.Min(width / 1250f, height / 640f)));
         }
 
         /// <summary>Runs first in every GUI event. The scale changes only at Layout, so one frame never mixes two sizes.</summary>

@@ -11,11 +11,24 @@ namespace OFFalloutEditor
     {
         private const string Damaged = "The packed data of this model is damaged.";
 
+        private static ModelJson Packed(ModelJson view)
+        {
+            ModelJson packed = view["extensions"]["EXT_meshopt_compression"];
+            return packed.Exists ? packed : view["extensions"]["KHR_meshopt_compression"];
+        }
+
+        /// <summary>How many bytes View has to read or make, as the file says it.</summary>
+        public static long Size(ModelJson view)
+        {
+            ModelJson packed = Packed(view);
+            long size = packed.Exists ? (long)packed["count"].Int() * packed["byteStride"].Int() : view["byteLength"].Int();
+            return size < 0 || size > ModelFile.MaxBytes ? 0 : size;
+        }
+
         /// <summary>The bytes of one part of the file, unpacked when it is packed. Null when it lies outside the file.</summary>
         public static byte[] View(ModelJson view, byte[] body)
         {
-            ModelJson packed = view["extensions"]["EXT_meshopt_compression"];
-            if (!packed.Exists) packed = view["extensions"]["KHR_meshopt_compression"];
+            ModelJson packed = Packed(view);
             ModelJson from = packed.Exists ? packed : view;
             int start = from["byteOffset"].Int(), size = from["byteLength"].Int();
             if (!view.Exists || from["buffer"].Int() != 0 || start < 0 || size < 0 || (long)start + size > body.Length) return null;
@@ -34,7 +47,7 @@ namespace OFFalloutEditor
                     default: throw new InvalidDataException(Damaged);
                 }
             }
-            catch (IndexOutOfRangeException) { throw new InvalidDataException(Damaged); }
+            catch (Exception e) when (e is IndexOutOfRangeException || e is ArgumentException) { throw new InvalidDataException(Damaged); }
         }
 
         private static byte[] Points(byte[] d, int count, int step)

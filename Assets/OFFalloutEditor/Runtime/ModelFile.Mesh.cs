@@ -78,6 +78,7 @@ namespace OFFalloutEditor
         {
             ModelJson nodes = json["nodes"];
             bool anySkin = nodes.Items.Any(n => n["skin"].Exists && n["mesh"].Exists);
+            PlanShapes();
             for (int i = 0; i < nodes.Count; i++)
                 foreach (ModelJson part in json["meshes"][nodes[i]["mesh"].Int(-1)]["primitives"].Items)
                     if (part["mode"].Int(4) >= 4 && part["mode"].Int(4) <= 6 && part["attributes"]["POSITION"].Exists) ReadPart(i, nodes[i]["skin"].Int(-1), part);
@@ -88,6 +89,7 @@ namespace OFFalloutEditor
             Tints = tints.ToArray();
             Triangles = triangles.ToArray();
             TriangleMaterial = triangleMaterial.ToArray();
+            JoinShapes();
             if (!anySkin) return;
             PointNodes = pointNodes.ToArray();
             PointWeights = pointWeights.ToArray();
@@ -135,8 +137,9 @@ namespace OFFalloutEditor
                 tints.Add(tint == null ? Vector4.One : new Vector4(Bright(tint[i * tintParts]), Bright(tint[i * tintParts + 1]),
                     Bright(tint[i * tintParts + 2]), 1));
             }
+            ReadShapes(node, part, first, count, move, nodeOf == null ? null : joint);
             ReadTriangles(part, first, count);
-            if (normal == null) MakeNormals(first);
+            if (normal == null) MakeNormals(first); else TurnMirrored(first);
         }
 
         /// <summary>One matrix for each joint of the skin, or the place of the node for a part without one.</summary>
@@ -165,7 +168,8 @@ namespace OFFalloutEditor
                 int odd = mode == 5 ? i & 1 : 0;
                 int a = (int)order[mode == 6 ? 0 : i], b = (int)order[i + 1 + odd], c = (int)order[i + 2 - odd];
                 if (mode != 4 && (a == b || b == c || a == c)) continue;
-                if (a >= count || b >= count || c >= count) throw new InvalidDataException("The model file is damaged.");
+                if (Math.Max(a, Math.Max(b, c)) >= count || first + Math.Min(a, Math.Min(b, c)) < 0)
+                    throw new InvalidDataException("The model file is damaged.");
                 triangles.Add(first + a);
                 triangles.Add(first + b);
                 triangles.Add(first + c);
@@ -173,6 +177,21 @@ namespace OFFalloutEditor
             }
             if (triangleMaterial.Count > MaxTriangles)
                 throw new InvalidDataException("This model has more than " + MaxTriangles.ToString("N0") + " triangles. Make it simpler in a 3D program first; 20,000 are plenty for a critter.");
+        }
+
+        /// <summary>In a mirrored part the corners go round the wrong way: every side would look inwards. Its normals tell.</summary>
+        private void TurnMirrored(int first)
+        {
+            int start = triangles.Count;
+            while (start >= 3 && triangles[start - 3] >= first) start -= 3;
+            float outwards = 0;
+            for (int i = start; i < triangles.Count; i += 3)
+            {
+                int a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+                outwards += Vector3.Dot(Vector3.Cross(points[b] - points[a], points[c] - points[a]), normals[a] + normals[b] + normals[c]);
+            }
+            if (outwards >= 0) return;
+            for (int i = start; i < triangles.Count; i += 3) (triangles[i + 1], triangles[i + 2]) = (triangles[i + 2], triangles[i + 1]);
         }
 
         private void MakeNormals(int first)

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace OFFalloutEditor
 {
-    /// <summary>New character screen: the user's own sprite sheets or FRM files as a new critter. This part keeps the list, saving and undo.</summary>
+    /// <summary>Characters screen: the user's own sprite sheets or FRM files as a new critter. This part keeps the list, saving and undo.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private bool charactersOpen;
@@ -39,6 +39,8 @@ namespace OFFalloutEditor
             chrDirty = chrTouched = false;
             chrChoosing = "";
             chrCode = "aa";
+            chrSaid = "";
+            chrPickColour = chrMarkPart = false;
             chrScroll = Vector2.zero;
             DropCharacterPictures();
         }
@@ -86,7 +88,11 @@ namespace OFFalloutEditor
 
         private void NewCharacterFromSheets()
         {
-            ConfirmLose(chrDirty, "character has", () => { StartCharacter(new CharacterProject { ArtName = CharacterProject.ArtNameFor(0, "") }); PickCharacterSheet("aa"); });
+            ConfirmLose(chrDirty, "character has", () => PickCharacterSheet("aa", path =>
+            {
+                string name = Path.GetFileNameWithoutExtension(path);
+                StartCharacter(new CharacterProject { Name = name, ArtName = CharacterProject.ArtNameFor(0, name) });
+            }));
         }
 
         private void NewCharacterFromFrm()
@@ -183,13 +189,13 @@ namespace OFFalloutEditor
             if (modelOpen) { DrawModelScreen(); return; }
             if (e.type == EventType.Layout) BuildCharacter();
             DrawCharacterBar();
-            float top = TopBarHeight - 24f, h = UiHeight - top, listW = 170f, midW = Mathf.Clamp(UiWidth * 0.34f, 400f, 560f), rightX = listW + midW + 12f, rightW = UiWidth - rightX;
+            float top = TopBarHeight - 24f, h = UiHeight - top, listW = 190f, midW = Mathf.Clamp(UiWidth * 0.34f, 400f, 560f), rightX = listW + midW + 12f, rightW = UiWidth - rightX;
             GUILayout.BeginArea(new Rect(0, top, listW, h), panelStyle);
             DrawCharacterList();
             KeepTip(); GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(listW + 6f, top, chr == null ? UiWidth - listW - 6f : midW, h), panelStyle);
             fieldLabelWidth = 112f;
-            if (chr == null) Wrap("Make a new critter for the game. Start on the left: with a 3D model of a person, with a set of FRM files, or with sprite sheets (PNG). One sheet with the standing pose is enough to begin; the editor makes the other moves until you add them.");
+            if (chr == null) DrawCharacterWelcome();
             else if (chrChoosing.Length > 0) DrawCritterChooser(midW - 40f);
             else DrawCharacterPanel();
             KeepTip(); GUILayout.EndArea();
@@ -219,6 +225,7 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("Redo", "Redo character"))) { UndoCharacter(true); GUIUtility.ExitGUI(); }
             GUI.enabled = true;
             GUILayout.FlexibleSpace();
+            if (chr != null) OneLine(chr.Name, boldStyle);
             if (chr != null) OneLine((there ? "in the game, " : "") + (chrDirty ? "unsaved" : "saved"), chrDirty ? accentStyle : miniStyle);
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
@@ -231,33 +238,6 @@ namespace OFFalloutEditor
             charactersOpen = false;
             if (chrDirty) { chr = chrSaved = null; chrDirty = chrTouched = false; }
             DropCharacterPictures();
-        }
-
-        private void DrawCharacterList()
-        {
-            Mini("NEW");
-            if (GUILayout.Button(Tip("From sprite sheets..."))) { NewCharacterFromSheets(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("From FRM files..."))) { NewCharacterFromFrm(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("From a 3D model..."))) { NewCharacterFromModel(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("From the example body"))) { NewCharacterFromExample(); GUIUtility.ExitGUI(); }
-            GUILayout.Space(4);
-            if (GUILayout.Button(Tip("Load a file...", "Load character"))) { LoadCharacterFile(); GUIUtility.ExitGUI(); }
-            GUI.enabled = chr != null;
-            if (GUILayout.Button(Tip("Save a copy...", "Copy character"))) { ExportCharacter(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Duplicate", "Duplicate character"))) { DuplicateCharacter(); GUIUtility.ExitGUI(); }
-            if (GUILayout.Button(Tip("Delete", "Delete character"))) { DeleteCharacter(); GUIUtility.ExitGUI(); }
-            GUI.enabled = true;
-            Section("Your characters");
-            chrListScroll = GUILayout.BeginScrollView(chrListScroll);
-            if (chr != null && chrSaved == null) GUILayout.Label("> " + chr.Name + " (new)", accentStyle);
-            foreach (CharacterProject c in Characters.Items)
-                if (GUILayout.Button(Tip(c.Name, "Character row"), c == chrSaved ? accentStyleButton : GUI.skin.button) && c != chrSaved)
-                {
-                    ConfirmLose(chrDirty, "character has", () => EditCharacter(c));
-                    GUIUtility.ExitGUI();
-                }
-            if (Characters.Items.Count == 0) Mini("None saved yet.");
-            GUILayout.EndScrollView(); MarkLast(GuideTarget.List, 0);
         }
     }
 }

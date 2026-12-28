@@ -145,6 +145,7 @@ namespace OFFalloutEditor
             protoPickKey = null;
             talksFor = -1;
             critterHeadScript = -1;
+            if (gameFs != null) dialogueNames = gameFs.ListDialogueNames();
             if (protos != null && gameFs != null) protos.LoadScriptList(gameFs);
         }
 

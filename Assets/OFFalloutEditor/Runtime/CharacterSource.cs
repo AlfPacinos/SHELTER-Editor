@@ -37,39 +37,65 @@ namespace OFFalloutEditor
         {
             SheetPicture pic = SheetPicture.Decode(png);
             CharacterSheet like = p.Sheet(code) ?? p.Sheet("aa") ?? p.Sheets.LastOrDefault(), s;
-            bool fits = like != null && pic.Width >= like.MarginX * 2 + like.CellW && pic.Height == HeightOf(p, like);
+            // The same picture again, or one of the same height with other frames.
+            bool same = like != null && p.Bytes(like.Picture) != null && p.Bytes(like.Picture).SequenceEqual(png);
+            bool fits = like != null && like.PartW == 0 && (same || !like.Across || LooksAcross(like, code, pic))
+                && (like.Across ? pic.Width == SideOf(p, like, 16) && pic.Height >= like.MarginY + like.CellH
+                : pic.Width >= like.MarginX + like.CellW && pic.Height == SideOf(p, like, 20));
             if (fits)
             {
                 s = like.Copy();
                 s.FirstColumn = 0;
-                s.Frames = Math.Max(1, Math.Min(SpriteSheet.MaxFrames, (pic.Width - s.MarginX * 2 + s.GapX) / (s.CellW + s.GapX)));
+                int most = s.Across ? (pic.Height - s.MarginY + s.GapY) / Math.Max(1, s.CellH + s.GapY)
+                    : (pic.Width - s.MarginX + s.GapX) / Math.Max(1, s.CellW + s.GapX);
+                s.Frames = Math.Max(1, Math.Min(SpriteSheet.MaxFrames, most));
                 s.Action = 0;
                 s.Fps = 10;
             }
             else
             {
-                s = new CharacterSheet { UseKey = !pic.HasHoles, Key = (int)(pic.Pixels[0] & 0xFFFFFF) };
-                // Six rows of cells that are about as wide as they are high; the user sets the rest.
-                s.Frames = Math.Max(1, Math.Min(SpriteSheet.MaxFrames, (int)Math.Round(pic.Width * 6.0 / pic.Height)));
-                SpriteSheet.FitCells(s, pic.Width, pic.Height);
-                if (SpriteSheet.ScaledH(s) > SpriteSheet.MaxCell || SpriteSheet.ScaledW(s) > SpriteSheet.MaxCell) s.Scale = Math.Max(5, 80 * 100 / Math.Max(s.CellW, s.CellH));
+                s = new CharacterSheet { Code = code, Tolerance = SheetFinder.ToleranceFor(pic) };
+                LookAt(s, pic);
             }
             s.Code = code;
             s.Source = source;
             s.Picture = p.Keep(png);
-            if (CritterCodes.IsRun(code)) { s.Step = 128; s.Fps = 20; s.Step = Math.Min(s.Step, s.Frames * 32); }
-            else if (CritterCodes.IsWalk(code)) s.Step = Math.Min(40, s.Frames * 32);
+            if (CritterCodes.IsRun(code)) s.Fps = 20;
+            SetTime(s);
             if (!fits) cutter.GuessFoot(s, pic);
             p.Sheets.RemoveAll(o => o.Code == code);
             p.Sheets.Add(s);
             return s;
         }
 
-        private static int HeightOf(CharacterProject p, CharacterSheet s)
+        /// <summary>A picture as wide as a row of six sides may still be a walk with its sides below each other.</summary>
+        private static bool LooksAcross(CharacterSheet like, string code, SheetPicture pic)
         {
-            // Width and height stand in the first bytes of a PNG.
+            var s = new CharacterSheet { Code = code, Tolerance = like.Tolerance };
+            LookAt(s, pic);
+            return s.Across && Math.Abs(s.CellW - like.CellW) < 3;
+        }
+
+        /// <summary>The usual length of a step and an action frame that exists, once the number of frames is known.</summary>
+        public static void SetTime(CharacterSheet s)
+        {
+            s.Action = Math.Max(0, Math.Min(s.Action, s.Frames - 1));
+            if (CritterCodes.IsWalk(s.Code)) s.Step = Math.Min(CritterCodes.IsRun(s.Code) ? 128 : 40, s.Frames * 32);
+        }
+
+        /// <summary>Finds rows, frames, background and size in the picture, or in the part of it that belongs to the move.</summary>
+        public static void LookAt(CharacterSheet s, SheetPicture pic)
+        {
+            new SheetFinder(pic, new UnityEngine.RectInt(s.PartX, s.PartY, s.PartW, s.PartH), s.Tolerance, s.OwnKey ? s.Key : -1).Apply(s);
+            int side = Math.Max(s.CellW, s.CellH);
+            if (side * s.Scale / 100 > SpriteSheet.MaxCell) s.Scale = Math.Max(5, SpriteSheet.MaxCell * 100 / side);
+        }
+
+        /// <summary>Width (at 16) or height (at 20) from the first bytes of a PNG.</summary>
+        private static int SideOf(CharacterProject p, CharacterSheet s, int at)
+        {
             byte[] b = p.Bytes(s.Picture);
-            return b == null || b.Length < 24 ? -1 : b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23];
+            return b == null || b.Length < 24 ? -1 : b[at] << 24 | b[at + 1] << 16 | b[at + 2] << 8 | b[at + 3];
         }
 
         /// <summary>Takes the pictures of the user away from a move.</summary>

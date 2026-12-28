@@ -44,9 +44,9 @@ namespace OFFalloutEditor
             else if (held && !gun) at = ModelHold.Fist(Pose, s);
             else if (at != null) at = at.Value * Matrix4x4.CreateTranslation(lifted);
             var shapes = new List<ModelShape> { body };
-            if (at != null) shapes.Add(ModelWeapon.Placed(ModelWeapon.Make(r.Weapon), at.Value));
+            if (at != null) shapes.Add(ModelWeapon.Placed(ModelWeapon.Arms.Get(r.Weapon), at.Value));
             if (at != null && Fires(r, frame)) shapes.Add(ModelWeapon.Placed(ModelWeapon.Flash(r.Weapon, code == "kl" ? frame
-                : -1), Matrix4x4.CreateTranslation(ModelWeapon.Muzzle(r.Weapon)) * at.Value));
+                : -1), Matrix4x4.CreateTranslation(ModelWeapon.Arms.Muzzle(r.Weapon)) * at.Value));
             if (code == "bo" || code == "bp" || code == "ro" || code == "rp") shapes.Add(Pool(part));
             return shapes.ToArray();
         }
@@ -66,7 +66,10 @@ namespace OFFalloutEditor
 
         private const int Rise = 4;
 
-        private bool Styled(ModelRecipe r) { return style.Length > 0 && moves.Has(style + (LiesAfter(r.Code) ?? r.Code)); }
+        private bool Styled(ModelRecipe r) { return style.Length > 0 && moves.Has(style + ClipOf(r.Code)); }
+
+        /// <summary>A single shot of a submachine gun is held like that of a pistol: level, as the critters of the game do.</summary>
+        private static string ClipOf(string code) { return LiesAfter(code) ?? (code == "ij" ? "hj" : code); }
 
         /// <summary>The fall that ends as this body lies, or null.</summary>
         private static string LiesAfter(string code)
@@ -78,7 +81,7 @@ namespace OFFalloutEditor
         {
             if (Styled(r))
             {
-                string clip = style + (LiesAfter(r.Code) ?? r.Code);
+                string clip = style + ClipOf(r.Code);
                 return moves.At(clip, moves.Length(clip) * (LiesAfter(r.Code) != null || r.Frames < 2 ? 1 : frame / (r.Frames - 1f)));
             }
             if (r.How == ModelRecipe.Way.Draw || r.How == ModelRecipe.Way.PutAway) return Drawing(r, Drawn(r, frame));

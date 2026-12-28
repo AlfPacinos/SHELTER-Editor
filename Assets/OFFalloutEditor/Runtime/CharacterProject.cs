@@ -16,6 +16,12 @@ namespace OFFalloutEditor
         /// <summary>For each of the six directions: its row in the picture, and whether it is turned round.</summary>
         public int[] RowOf = { 0, 1, 2, 3, 4, 5 };
         public bool[] Mirror = new bool[6];
+        /// <summary>The directions stand side by side and the frames below each other. RowOf then names the column.</summary>
+        public bool Across;
+        /// <summary>The piece of the picture that belongs to this move; no width means all of it.</summary>
+        public int PartX, PartY, PartW, PartH;
+        /// <summary>The user picked the background, so the editor does not guess it again.</summary>
+        public bool OwnKey;
         public int FootX = 32, FootY = 76, Fps = 10, Action, Scale = 100;
         /// <summary>Walk and run: pixels covered while the frames play once, facing right.</summary>
         public int Step = 40;
