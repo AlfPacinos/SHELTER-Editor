@@ -1,0 +1,2 @@
+# Plain files, not Git LFS, so that GitHub shows them in the README.
+*.jpg !filter !diff !merge -text

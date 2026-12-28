@@ -150,6 +150,7 @@ namespace OFFalloutEditor
                     ShowMessage("No game data", "The sources of this project give no objects and no pictures.\n\nOpen Projects... and choose folders that hold master.dat, with their ticks on." + missingNote);
                 }
                 else if (showResult) ShowMessage("Project loaded", protos.LoadedFileCount + " prototypes were loaded from " + sources.Count + " source(s)." + (gameFs.MissingSources.Count == 0 ? "" : "\n\nMissing sources:\n" + string.Join("\n", gameFs.MissingSources.ToArray())) + "\n\nWrites go into:\n" + gameFolder);
+                OfferSourceOrder(folder);
             }
             catch (Exception ex)
             {

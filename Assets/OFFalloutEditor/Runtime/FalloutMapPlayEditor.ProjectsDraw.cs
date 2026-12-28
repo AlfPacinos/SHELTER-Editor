@@ -98,12 +98,6 @@ namespace OFFalloutEditor
             GUILayout.EndVertical();
         }
 
-        private void OpenProject(string folder)
-        {
-            if (!ProjectFile.IsProjectFolder(folder)) { ShowMessage("Not a project", "This folder is not a project folder: it has no " + ProjectFile.FileName + " file."); return; }
-            LeaveGameData(() => { TryLoadProjectFolder(folder, true); projectsOpen = gameDataLoadFailed; });
-        }
-
         private void DrawCurrentProjectSection()
         {
             if (string.IsNullOrEmpty(editProjectFolder)) return;

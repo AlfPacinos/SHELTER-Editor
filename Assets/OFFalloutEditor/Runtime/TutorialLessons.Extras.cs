@@ -81,7 +81,7 @@ namespace OFFalloutEditor
                         "Click *Choose where...*, go to the folder that shall hold the project and click *Use this folder*."),
                     new TutorialStep("Choose the source folders", "Art, maps and scripts are read from these games. They are never changed.", "projects").Do(
                         "Click *Show me* if needed, then *Add current game folder*, or *Add source folder...* for another game or a mod.",
-                        "With two or more, click *Up* and *Down*, or drag a row. When two have the same file, the upper one wins.",
+                        "With two or more, click *Up* and *Down*, or drag a row. When two have the same file, the upper one wins, so a mod stands above its game.",
                         "The ticks under a folder say what it gives. Take away the tick at sounds, for example, and its music is not used."),
                     new TutorialStep("Make the project", "If you only practise, read this and click Next.", "projects").Do(
                         "Click *Show me* if needed, then *Create project*. The editor makes the folder and opens it.",
@@ -98,7 +98,7 @@ namespace OFFalloutEditor
                         "Nothing is installed. What you save goes into the folder of the mod, and the game stays as it is."),
                     new TutorialStep("Go back to your game", "Your project stays on the disk and waits for you.", "options").Do(
                         "Click *Show me*, then *Change folder...*, go to your game and click *Use this folder*.",
-                        "To open the project again, click *Open project...* on the start screen and *Open* beside its name.")),
+                        "To open the project again, click *Open project...* on the start screen and *Open* beside its name. Choose a mod there, and the editor offers to make a project of it.")),
             };
         }
     }

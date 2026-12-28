@@ -1,27 +1,36 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.8.5.2** - The Creator Update
+**Version 0.8.5.3** - The Creator Update
 
 ## About
 
-**S.H.E.L.T.E.R.** stands for **S**cripted **H**ex **E**ditor for **L**aying out **T**errain, **E**ncounters and **R**ooms. It is a map, cave, dialogue, quest and world map editor for the classic **Fallout 1** and **Fallout 2**, built as a Unity 6 plugin. It reads the game's own data, shows maps with the real game art, and saves `.MAP` files that the original engine (and sfall / Fallout 2 CE) loads.
+**S.H.E.L.T.E.R.** stands for **S**cripted **H**ex **E**ditor for **L**aying out **T**errain, **E**ncounters and **R**ooms. It is everything you need to make your own **Fallout 1** and **Fallout 2** adventures, in one program: build towns and caves, fill them with people, write what they say, plan their quests, and paint the world they live in.
 
-Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to see what it does. Press **F1** at any time to open the **How to use** help window, with an index of every task and the page about the tool you are using.
+![The main screen: tools at the left, the map in the middle, settings at the right, and pictures of everything below](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/main-screen.jpg)
+
+*The main screen: tools at the left, the map in the middle, settings at the right, and pictures of everything below*
+
+You work with the real art of the game, see your map the way the player will see it, and start it in the game with one click. Your maps are saved in the game's own format, for the original game, sfall and Fallout 2 CE.
+
+New to modding? A **tutorial** lights up where to click, every button has a **tooltip**, and **F1** opens the help page about the tool you are using.
 
 > Fan-made tool. It does not include any game files: you need your own copy of Fallout 1 or Fallout 2. Fully compatible with most mods: it loads them the way the game does and saves standard `.MAP` files. Fallout is a trademark of Bethesda Softworks; this project is not affiliated with or endorsed by Bethesda or Interplay.
 
 ## Download
 
-Windows: get **SHELTER-0.8.5.2-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.8.5.3-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.8.5.2: The Creator Update
+## What's new in 0.8.5.3: The Creator Update
 
 ### Improvements
 
 - **All dialogues and quests at once**: a project begins without dialogues and quests, and until now you took them over one file at a time. Now one click on **Import all dialogues and quests** copies all of a source, such as the 1,699 dialogues of Mutants Rising. What your project has already is never replaced.
 
+- **A mod in Open project...**: when you choose a game or a mod there, such as Mutants Rising, the editor now offers to start a new project with it, or to open it without one. Before, it only said that the folder is not a project.
+
 ### Fixes
 
+- **Maps of a mod in a project**: when the plain game stood above the mod in the list of sources, its prototype lists hid those of the mod, so the objects of the mod were missing and its maps stopped with "Prototype PID ... was not found" (67 of the 267 maps of Mutants Rising). The editor now puts a mod above its game in `project.sources`, and offers to repair projects that have them the other way round.
 - **Start a new project...** and **Open project...** on the start screen opened the same long screen. Now the first shows only the form for a new project, and the second shows your projects, with the settings of the open one below.
 
 Everything the editor does is in the full list under **Features** below.
@@ -94,6 +103,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Spray brush**: drag over the ground to scatter plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance. Set the size and the amount, mix your own from any scenery, and take it away with the same brush. (8.5)
 
 ### Buildings
+
+![Three houses drawn with the Building tool, with their roofs hidden](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/buildings.jpg)
+
+*Three houses drawn with the Building tool, with their roofs hidden*
+
 - **Draw building**: drag a box and get a complete house at that size, with walls, corners, floor, roof and the blockers that stop the player. There are 16 styles, among them brick, plaster, metal, shack, adobe, warehouse, vault, Navarro, military base, Enclave, rusty ship and stone temple.
 - **Tents**: put up the hide tents of Arroyo or the rag tents of the Vault 15 town and the camps, each with its door on the side you choose. (5.2)
 - **Draw wall**: draw single walls in the same styles. They join at the corners. Inside a house, a wall parts it into two rooms.
@@ -102,10 +116,24 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Add basement and Add upper floor**: click a room of a house and it gets another floor of the same size, on another level of the map, with stairs or a ladder that lead both ways. Basements lie in dark rock and upper floors in the black, as in the game. A house can have both, or two floors above each other, and several houses share a level. (7.5.6)
 
 ### Streets and ruins
+
+![Ruins printed on the desert, with the pieces to choose from at the right](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/ruins.jpg)
+
+*Ruins printed on the desert, with the pieces to choose from at the right*
+
 - **Draw street**: drag a line and get a city street with curbs, 3, 5 or 7 squares wide, with or without a yellow line, new or half covered by sand. Streets join where they meet, also with the streets of the game's own maps, and the curbs turn round the corner.
 - **Print ruin**: click the map to put down a piece of a bombed-out building, like the ones in the game's random encounters in ruined cities. Each piece is copied whole from those maps: broken walls, rubble, weeds, and the sidewalk and floor around it. Pick one from a list of pictures, see it under the mouse before you click, or get a random one each time. Put several along a street to make a ruined town.
 
 ### Caves
+
+![The cave planner: paint the plan and choose an entrance](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/cave-planner.jpg)
+
+*The cave planner: paint the plan and choose an entrance*
+
+![The cave it makes, with cliffs and boulders](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/cave.jpg)
+
+*The cave it makes, with cliffs and boulders*
+
 - **Cave planner**: paint the plan of your cave on a grid seen from above, add its entrances, choose a style and click **Generate cave**. The editor turns the elevation into rock with your cave cut into it: cliffs all round, boulders, floor, blockers, the player start and exit grids. Every part you painted can be reached, and nobody can walk into the rock.
 - **Cave brush**: drag on the map to paint a cave floor of any shape. Rock, cliffs, boulders and blockers form round it in the style you choose, strokes that touch become one cave, and the rest of your map stays. (6.6)
 - **Cave styles**: the look of the game's own caves, such as the cave encounters, the Vault 13 entrance, the Broken Hills mine, the Umbra cave, the Abbey and the temple under Arroyo.
@@ -113,11 +141,25 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Cave modules**: see every tunnel, bend, junction, dead end and room that caves can be built from. Edit them with all the editor's tools, copy or hide them, or make your own.
 
 ### Random encounter maps
+
+![The encounter planner, with land on the map and slavers on it](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/encounter-planner.jpg)
+
+*The encounter planner, with land on the map and slavers on it*
+
 - **Encounter planner**: make a new map for random encounters without drawing it. Choose the land (desert, mountain, coast or city) and how many lots, how much forest and rough ground it has. The editor puts it together from whole pieces of the game's own encounter maps: the border with its exits, sand with grass, forest, a tent with everything round it, a farm house, a corral, a garden, or old streets with ruins. The picture is the real map: drag lots to another place, add others from a list with pictures, paint or clear forest, and move the player's start. **Make this map** opens it in the editor, where every tool works on it. (6.7)
 - **Enemies of an encounter**: a group that the game puts near the player, each time a little different, and people or animals that you place yourself, with the weapons and the behaviour of the game's own groups. Say how many come, what they do, how likely it is, from which level of the player, and what the player reads. Pick the squares of the world map where it can happen by dragging over them: the other encounters there stay. It works with every map, also one you drew yourself. (6.7)
 - **Your map as a random encounter**: put any map in the game's list of random encounters for a land, also one you drew yourself. The editor sets it up like the game's own encounter maps: music, sounds, and good places where the player can appear. Take it out again with one click. (6.7)
 
 ### Your own art
+
+![A character made from a 3D model, beside a person of the game](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/character-from-3d-model.jpg)
+
+*A character made from a 3D model, beside a person of the game*
+
+![A talking head with a commanding personality, beside a head of the game](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/talking-head.jpg)
+
+*A talking head with a commanding personality, beside a head of the game*
+
 - **Tilesets**: make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
 - **New pictures**: add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
 - **New scenery**: make scenery from your own PNG or JPG, or a mirrored, larger or smaller copy of an object of the game. You see it beside a person before it goes into the game, and choose if it blocks the way, lets shots pass or lies flat. (8.5)
@@ -128,6 +170,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Check moves...**: every move of your character from all six sides, frame by frame, with a list of what to fix: missing moves, uneven frames, colours that flicker, figures cut off by their cell, moves that do not start like the standing pose, get-ups and bleeding that do not fit the fall. (7.0)
 
 ### Objects, items and people
+
+![The item editor: names, pictures, rules and values of everything in the game](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/item-editor.jpg)
+
+*The item editor: names, pictures, rules and values of everything in the game*
+
 - **Place objects**: search all walls, scenery, items and critters of the game by name, with their real pictures. A see-through picture shows where the object will stand, and **R** turns it.
 - **Edit any object**: click it and change its place, direction, picture, light, script and all the data of its type.
 - **Pick from the map**: press **Q** over an object or a tile to place or paint another one like it, turned the same way. (7.5)
@@ -165,6 +212,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Test from here**: point at a hex and press **T** to start the game right there. Give the player what the test needs: items, skills, SPECIAL, experience, and quests at the stage you want to try. Your own map does not change. (6.6)
 
 ### Dialogue designer
+
+![The dialogue designer, with a skill check that can fail](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/dialogue-designer.jpg)
+
+*The dialogue designer, with a skill check that can fail*
+
 - **Conversations as a picture**: what the NPC says and what the player can answer are boxes joined by arrows. Drag the boxes, change the order of the replies, zoom out to see all of it.
 - **Templates**: start with a greeting, a shop, a quest giver or a follower, ready to change. (7.5)
 - **Arrange, find and replace**: put the boxes in tidy columns, find a box by its words, and change a word in all lines and replies at once. (7.5)
@@ -192,6 +244,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Export and Add to the game...**: writes the script and the text the game needs. With sfall's script compiler it also makes the finished script. For a new conversation, one click adds it to the game's list and gives it to the NPC you selected.
 
 ### Quest editor
+
+![A quest with its stages, as the Pip-Boy will show it](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/quest-editor.jpg)
+
+*A quest with its stages, as the Pip-Boy will show it*
+
 - **Pip-Boy quests**: add and edit the quests in the player's Pip-Boy: the place, the text, and the stages that show the quest and mark it as done. New quests get their own variable in the game's files.
 - **Stages as a picture**: every stage is a box in a row. Give the stages names, and see which boxes of the open dialogue check or set them. **Find stages** names those that the game's scripts use. (7.5)
 - **Quest plan**: write down goals, rewards, a failed stage, notes for each stage and the quests that come first. The plan is kept with your quests and does not change the game by itself. (7.5)
@@ -201,6 +258,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Find who uses it**: see which scripts of the game start a quest, move it on and finish it, and get a warning when a stage can never be reached. (6.6)
 
 ### World map editor
+
+![The world map painter, with a new lake, a river and snowy mountains](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/world-map-painter.jpg)
+
+*The world map painter, with a new lake, a river and snowy mountains*
+
 - **Maps of Fallout 1**: the first game keeps the places of its world map inside the program, so they cannot be changed. The editor lists all its maps by number, and opens the one you click. (7.0)
 - **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones.
 - **Open the map of a place**: double click it on the world map. (7.5)
@@ -218,6 +280,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
 
 ### Help and safety
+
+![The tutorial lights up where to click](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/tutorial.jpg)
+
+*The tutorial lights up where to click*
+
 - **Help (F1)**: a manual inside the program, with an index of 10 chapters, over 60 how-to pages and a search. **F1** opens the page about the tool you are using.
 - **Tooltips**: hold the mouse over any button, tool, tab, switch or field to read what it does.
 - **Undo and redo**: take back your last 200 steps on the map. Each open map tab keeps its own steps. For every unsaved map tab the last 50 steps are kept with its recovery copy and come back after a restart. The cave planner, the world map editor and the dialogue designer have their own undo.
