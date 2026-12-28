@@ -72,7 +72,7 @@ namespace OFFalloutEditor
         {
             Type mode = hand.Get<object>("tool").GetType();
             var seen = new HashSet<string>();
-            foreach (KeyCode key in "SAPXFBWDNVYCEGOLKZHJUM".Select(c => (KeyCode)Enum.Parse(typeof(KeyCode), c.ToString())))
+            foreach (KeyCode key in "SAPXFBWDNVYCEGOLKZHJUMI".Select(c => (KeyCode)Enum.Parse(typeof(KeyCode), c.ToString())))
             {
                 hand.Call("MapKey", key, new Vector2(-1f, -1f));
                 seen.Add(hand.Get<object>("tool").ToString());

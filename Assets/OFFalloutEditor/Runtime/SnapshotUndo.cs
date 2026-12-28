@@ -42,6 +42,8 @@ namespace OFFalloutEditor
             return forward;
         }
 
+        public bool Any(Func<T, bool> which) { return undo.Exists(x => which(x)) || redo.Exists(x => which(x)); }
+
         public void Clear() { undo.Clear(); redo.Clear(); }
     }
 }

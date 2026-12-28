@@ -41,10 +41,23 @@ namespace OFFalloutEditor
 
         private void ReadMenuArt(string path)
         {
+            PictureShape p = ReadPicture(path);
+            if (p == null) return;
+            menuPixels = p.Pixels;
+            menuW = p.Width; menuH = p.Height;
+            menuSource = Path.GetFileName(path);
+            menuZoom = 100;
+            menuAcross = menuDown = 50;
+            menuShownFor = "";
+        }
+
+        /// <summary>A PNG or JPG file. Null after a message when it is something else.</summary>
+        private PictureShape ReadPicture(string path)
+        {
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             try
             {
-                if (!tex.LoadImage(File.ReadAllBytes(path))) { ShowMessage("Could not read the picture", "It is not a PNG or JPG picture."); return; }
+                if (!tex.LoadImage(File.ReadAllBytes(path))) { ShowMessage("Could not read the picture", "It is not a PNG or JPG picture."); return null; }
                 Color32[] px = tex.GetPixels32();
                 int w = tex.width, h = tex.height;
                 var rows = new uint[px.Length];
@@ -54,12 +67,7 @@ namespace OFFalloutEditor
                         Color32 c = px[(h - 1 - y) * w + x];
                         rows[y * w + x] = (uint)c.a << 24 | (uint)c.r << 16 | (uint)c.g << 8 | c.b;
                     }
-                menuPixels = rows;
-                menuW = w; menuH = h;
-                menuSource = Path.GetFileName(path);
-                menuZoom = 100;
-                menuAcross = menuDown = 50;
-                menuShownFor = "";
+                return new PictureShape(rows, w, h);
             }
             finally { DestroyImmediate(tex); }
         }

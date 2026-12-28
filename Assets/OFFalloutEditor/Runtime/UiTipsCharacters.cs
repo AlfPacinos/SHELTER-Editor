@@ -7,7 +7,7 @@ namespace OFFalloutEditor
     {
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
-            ["New character..."] = "Add your own critter to the game, from sprite sheets or FRM files.",
+            ["New character..."] = "Add your own critter to the game, from a 3D model, sprite sheets or FRM files.",
             ["From sprite sheets..."] = "Start with a PNG that shows the standing pose. Add more moves later.",
             ["From FRM files..."] = "Start with a set of ready FRM files in one folder. Choose the one that ends with AA.FRM.",
             ["Load character"] = "Copy a .character file into your list.",
@@ -44,6 +44,7 @@ namespace OFFalloutEditor
             ["Find critter"] = "Type part of its name or file name.",
             ["Add a sheet (PNG)..."] = "Choose a sprite sheet for this move.",
             ["Same picture"] = "For one big picture with several moves: use it again, then set other rows.",
+            ["Pick:chrsounds"] = "Whose sounds it makes when it fights, gets hurt and falls. They are copied under its own name.",
             ["Pick:chrlayout"] = "Which row of the picture shows which direction. Choosing one also fits the cells.",
             ["Frames"] = "How many pictures the move has in a row.",
             ["Fit cells to the picture"] = "Work out the cell size from the picture, the frames and the rows.",

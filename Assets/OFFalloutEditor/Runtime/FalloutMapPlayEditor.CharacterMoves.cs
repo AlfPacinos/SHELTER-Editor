@@ -37,6 +37,7 @@ namespace OFFalloutEditor
                 if (chrProblems.Count > 6) Mini("and " + (chrProblems.Count - 6) + " more.");
                 GUILayout.EndVertical();
             }
+            if (chr.Model.Model.Length > 0 && GUILayout.Button(Tip("Change the 3D model..."))) { OpenModel(); GUIUtility.ExitGUI(); }
             Section("Who it is");
             chr.Name = TextField("Character name", chr.Name);
             chr.Description = TextField("What you see", chr.Description);
@@ -55,7 +56,7 @@ namespace OFFalloutEditor
             else if (GUILayout.Button(Tip("From its name"), GUILayout.Width(110f))) chr.ArtName = CharacterProject.ArtNameFor(chr.Sort, chr.Name);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
-            Mini(chr.Sort == 2 ? "Creatures make no sound when they fight." : "It gets the game's " + (chr.Sort == 0 ? "male" : "female") + " fighting sounds.");
+            DrawCharacterSounds();
 
             Section("Fights and behaves like");
             DrawChosenCritter();

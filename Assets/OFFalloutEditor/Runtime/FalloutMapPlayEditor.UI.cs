@@ -47,6 +47,8 @@ namespace OFFalloutEditor
             if (findOpen) { DrawFindText(); return; }
             if (cacheOpen) { DrawCache(); return; }
             if (stampFilesOpen) { DrawStampFiles(); return; }
+            if (piecesOpen) { DrawPieces(); return; }
+            if (sceneryOpen) { DrawSceneryMaker(); return; }
             if (menuArtOpen) { DrawMenuArt(); return; }
             if (optionsOpen) { DrawOptions(); return; }
             if (whatsNewOpen) { DrawWhatsNew(); return; }

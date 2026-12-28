@@ -36,6 +36,8 @@ namespace OFFalloutEditor
             if (GUILayout.Button(Tip("New character..."))) { editorsOpen = false; OpenCharacters(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Tilesets..."))) { editorsOpen = false; OpenTilesets(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Stamp files..."))) { editorsOpen = false; OpenStampFiles(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("Pieces from other games..."))) { editorsOpen = false; OpenPieces(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("New scenery..."))) { editorsOpen = false; OpenSceneryMaker(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("Main menu art..."))) { editorsOpen = false; OpenMenuArt(); GUIUtility.ExitGUI(); }
             if (FixboyInstalled && GUILayout.Button(Tip("Fix-Boy recipes..."))) { editorsOpen = false; OpenFixboy(); GUIUtility.ExitGUI(); }
             GUILayout.EndVertical();

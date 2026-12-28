@@ -50,11 +50,15 @@ namespace OFFalloutEditor
         public string ArtName = "";
         public int Like;
         public bool KeepScript;
+        /// <summary>The art name of the critter whose sounds it makes; "auto" takes those of the critter it copies.</summary>
+        public string SoundsOf = CritterSounds.Like;
         /// <summary>The critter that lends its pictures for the moves in Borrowed.</summary>
         public string BorrowFrom = "";
         public List<string> Borrowed = new List<string>();
         public List<CharacterSheet> Sheets = new List<CharacterSheet>();
         public List<CharacterFile> Files = new List<CharacterFile>();
+        /// <summary>The 3D model its moves are made from, if there is one.</summary>
+        public ModelSetup Model = new ModelSetup();
 
         // Filled when it was written into a game.
         public string GameFolder = "", ProtoFile = "";
@@ -108,7 +112,7 @@ namespace OFFalloutEditor
 
         public string ToJson()
         {
-            var used = new HashSet<string>(Sheets.Select(s => s.Picture).Concat(Files.Select(f => f.Picture)));
+            var used = new HashSet<string>(Sheets.Select(s => s.Picture).Concat(Files.Select(f => f.Picture))) { Model.Model };
             Pictures = used.Where(id => Data.ContainsKey(id)).OrderBy(id => id, StringComparer.Ordinal).Select(id => new CharacterPicture { Id = id, Data = Convert.ToBase64String(Data[id]) }).ToList();
             string json = JsonUtility.ToJson(this);
             Pictures.Clear();
@@ -136,6 +140,7 @@ namespace OFFalloutEditor
             Name = (Name ?? "").Trim();
             if (Name.Length == 0) Name = "Unnamed";
             Sort = Mathf.Clamp(Sort, 0, 2);
+            Model = Model ?? new ModelSetup();
             Sheets.RemoveAll(s => s == null || CritterCodes.Find(s.Code) == null);
             Files.RemoveAll(f => f == null || f.Name == null || !IsMoveFile(f.Name));
             foreach (CharacterSheet s in Sheets)

@@ -52,7 +52,7 @@ namespace OFFalloutEditor
                 stopped = false;
                 using (new FileStream(protoList, FileMode.Open, FileAccess.Read, FileShare.Read)) { try { CharacterImport.Write(game, mini, c, set); } catch (Exception) { stopped = true; } }
                 List<string> files = CharacterImport.Write(game, mini, c, set);
-                Check(stopped && Read("art/critters/critters.lst") == "hmjmps,0,1\r\nnmbob0,0,0\r\n" && Read("proto/critters/critters.lst") == "00000001.pro\r\n00000002.pro\r\n" && File.Exists(artList + ".bak"), "New character: the next try goes on, and each list has one new line at its end");
+                Check(stopped && Read("art/critters/critters.lst") == "hmjmps,0,1\r\nnmbob0,1,0\r\n" && Read("proto/critters/critters.lst") == "00000001.pro\r\n00000002.pro\r\n" && File.Exists(artList + ".bak"), "New character: the next try goes on, and each list has one new line at its end");
                 string msg = Read("text/english/game/pro_crit.msg");
                 Check(msg.StartsWith("# names\r\n{100}{}{Man}\r\n{101}{}{A man.}\r\n{200}{}{Old (Bob)}") && msg.Contains("{201}{}{He looks tired.}") && !msg.Contains("Left over"), "New character: its name takes the place of a left-over text; the others stay");
                 byte[] now = File.ReadAllBytes(Path.Combine(data, "proto", "critters", "00000002.pro"));
@@ -61,7 +61,9 @@ namespace OFFalloutEditor
                 ProtoDatabase after = ProtoDatabase.Load(game);
                 var artNow = new GameArt(game);
                 ProtoInfo bob = after.ByPid[0x01000002];
-                Check(bob.Name == "Old (Bob)" && bob.Fid == 0x01000001 && artNow.ResolveObjectArt(bob.Fid) == "art/critters/nmbob0aa.frm" && files.Count == 11 + 4 && CharacterImport.Find(game, c) == CharacterImport.Standing.Here, "New character: the editor finds it by number, name and picture (" + files.Count + " files)");
+                Check(bob.Name == "Old (Bob)" && bob.Fid == 0x01000001 && artNow.ResolveObjectArt(bob.Fid) == "art/critters/nmbob0aa.frm" && files.Count > 11 + 4 + 9
+                    && CritterCodes.AliasCodes.All(k => game.FileExists("art/critters/nmbob0" + k + ".frm") || game.FileExists("art/critters/nmbob0" + k + ".fr0"))
+                    && CharacterImport.Find(game, c) == CharacterImport.Standing.Here, "New character: the editor finds it by number, name and picture (" + files.Count + " files)");
                 ShowCharacter(after, artNow, bob);
 
                 // Changed later: a run is added, a name corrected, and the prototype was edited in between.
@@ -72,17 +74,18 @@ namespace OFFalloutEditor
                 now[0x30] ^= 1;
                 GameList.Write(game, "proto/critters/00000002.pro", now, false, true);
                 CharacterImport.Write(game, after, c, SetOf(c, cutter));
-                Check(Read("art/critters/critters.lst") == "hmjmps,0,1\r\nnmbob0,0,1\r\n" && Read("proto/critters/critters.lst").Length == 28 && game.ReadFile("proto/critters/00000002.pro").SequenceEqual(now) && ProtoDatabase.Load(game).ByPid[0x01000002].Name == "Young Bob" && File.Exists(Path.Combine(data, "art", "critters", "nmbob0at.frm")), "Update in the game: new pictures and name, the run is noted in its line, its numbers and changed prototype stay");
+                Check(Read("art/critters/critters.lst") == "hmjmps,0,1\r\nnmbob0,1,1\r\n" && Read("proto/critters/critters.lst").Length == 28 && game.ReadFile("proto/critters/00000002.pro").SequenceEqual(now)
+                    && ProtoDatabase.Load(game).ByPid[0x01000002].Name == "Young Bob" && File.Exists(Path.Combine(data, "art", "critters", "nmbob0at.frm")), "Update in the game: new pictures and name, the run is noted in its line, its numbers and changed prototype stay");
                 c.Sheets.RemoveAll(s => s.Code == "at");
                 CharacterImport.Write(game, after, c, SetOf(c, cutter));
                 Check(!File.Exists(Path.Combine(data, "art", "critters", "nmbob0at.frm")) && Directory.GetFiles(Path.Combine(data, "art", "critters"), "hmjmps*").Length > 60, "Update in the game: a move that was taken away goes from the game too, and nothing else");
                 File.WriteAllText(artList, "hmjmps,0,1\r\n");
                 bool gone = CharacterImport.Find(game, c) == CharacterImport.Standing.LinesGone;
                 CharacterImport.Write(game, after, c, SetOf(c, cutter));
-                bool again = Read("art/critters/critters.lst") == "hmjmps,0,1\r\nnmbob0,0,0\r\n";
+                bool again = Read("art/critters/critters.lst") == "hmjmps,0,1\r\nnmbob0,1,0\r\n";
                 File.WriteAllText(artList, "hmjmps,0,1\r\nother0,0,0\r\n");
                 Check(gone && again && CharacterImport.Find(game, c) == CharacterImport.Standing.ListsChanged && CharacterImport.Problems(game, after, c, SetOf(c, cutter)).Count == 1, "Update in the game: a lost line comes back at its number; a line that belongs to something else now is refused");
-                File.WriteAllText(artList, "hmjmps,0,1\r\nnmbob0,0,0\r\n");
+                File.WriteAllText(artList, "hmjmps,0,1\r\nnmbob0,1,0\r\n");
                 TestCharacterPlaces(c, cutter, root);
                 TestReloadKeepsEdits(after, game, root);
                 TestFrmSet(game, after, cutter, data);

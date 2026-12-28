@@ -14,7 +14,7 @@ namespace OFFalloutEditor
             (KeyCode.N, ToolMode.Window), (KeyCode.C, ToolMode.Cave), (KeyCode.E, ToolMode.Entrance), (KeyCode.G, ToolMode.ExitGrid),
             (KeyCode.O, ToolMode.Roof), (KeyCode.L, ToolMode.Fill), (KeyCode.K, ToolMode.FillRect), (KeyCode.Z, ToolMode.Erase),
             (KeyCode.H, ToolMode.Road), (KeyCode.J, ToolMode.Street), (KeyCode.U, ToolMode.Ruin), (KeyCode.M, ToolMode.Blocker),
-            (KeyCode.V, ToolMode.Basement), (KeyCode.Y, ToolMode.Upstairs)
+            (KeyCode.V, ToolMode.Basement), (KeyCode.Y, ToolMode.Upstairs), (KeyCode.I, ToolMode.Spray)
         };
 
         /// <summary>Where the map area begins on the screen: keys come with a mouse place of the whole window.</summary>

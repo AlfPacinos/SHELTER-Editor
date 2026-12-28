@@ -29,9 +29,14 @@ namespace OFFalloutEditor
         {
             this.project = project;
             this.borrow = borrow;
-            foreach (var g in project.Files.GroupBy(f => f.Name.Substring(0, 2)))
+            foreach (CharacterFile f in project.Files.Where(f => project.Model.Made.Contains(f.Name.Substring(0, 2))))
+            {
+                FrmAnimation made = FrmAnimation.Read(project.Bytes(f.Picture));
+                Moves[f.Name.Substring(0, 2)] = new Move { Placed = made, Problem = made == null ? "its picture is damaged. Make the moves again." : "" };
+            }
+            foreach (var g in project.Files.Where(f => !Moves.ContainsKey(f.Name.Substring(0, 2))).ToList().GroupBy(f => f.Name.Substring(0, 2)))
                 Moves[g.Key] = new Move { Ready = g.GroupBy(f => f.Name).ToDictionary(f => f.Key, f => project.Bytes(f.First().Picture)) };
-            foreach (var m in Moves.ToList())
+            foreach (var m in Moves.Where(m => m.Value.Ready != null).ToList())
             {
                 m.Value.Placed = CritterPlace.Placed(m.Key, ReadReady);
                 if (m.Value.Placed == null) m.Value.Problem = "the FRM file is damaged.";
@@ -90,7 +95,8 @@ namespace OFFalloutEditor
             foreach (var m in Moves.Where(m => m.Value.Problem.Length > 0)) list.Add(CritterCodes.Find(m.Key).Name + ": " + m.Value.Problem);
             if (Find("aa") == null && Moves["aa"].Problem.Length == 0) list.Add("Stand is missing. Everything else can be made from it.");
             // Ready sets come from other people and may lack a weapon move the game's critters lack too.
-            list.AddRange(WeaponGaps().Where(g => project.Sheets.Any(s => CritterCodes.IsWeapon(s.Code) && g.StartsWith(CritterCodes.Find(s.Code).Group))).Select(g => g + " still missing. A weapon needs all of its moves."));
+            list.AddRange(WeaponGaps().Where(g => project.Sheets.Select(s => s.Code).Concat(project.Model.Made)
+                .Any(c => CritterCodes.IsWeapon(c) && g.StartsWith(CritterCodes.Find(c).Group))).Select(g => g + " still missing. A weapon needs all of its moves."));
             return list;
         }
 

@@ -52,6 +52,7 @@ namespace OFFalloutEditor
                     statusMessage = "Copy properties: click the object that gets them.";
                 }));
             }
+            if (many == 1) AddOrderLines(o);
             objectMenu.Add(("Duplicate", DuplicateSelectedObject));
             objectMenu.Add(("Turn", () => { RotateSelected(); canvasDirty = true; }));
             objectMenu.Add(("Delete", DeleteSelectedObjects));

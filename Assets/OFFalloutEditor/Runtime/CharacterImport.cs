@@ -125,6 +125,8 @@ namespace OFFalloutEditor
             var written = new List<string>();
 
             Dictionary<string, byte[]> files = set.Files();
+            int lender = AliasLine(fs, like.Fid & 0xFFF);
+            CharacterAlias.Complete(fs, files, First(art[lender]), set);
             foreach (var f in files) { string to = "art/critters/" + p.ArtName + f.Key; Put(fs, to, f.Value, isNew); written.Add(to); }
             DropOld(fs, p, files.Keys);
             p.Written = files.Keys.ToList();
@@ -147,13 +149,22 @@ namespace OFFalloutEditor
             }
             GameList.SetTexts(fs, Texts, new Dictionary<int, string> { { text, Plain(p.Name) }, { text + 1, Plain(p.Description) } });
 
-            string artLine = p.ArtName + "," + AliasLine(fs, like.Fid & 0xFFF) + "," + (files.ContainsKey("at.frm") || files.ContainsKey("at.fr0") ? 1 : 0);
+            // The game always takes ten pictures, that for aimed shots among them, from the critter named here: it is its own.
+            string artLine = p.ArtName + "," + p.ArtLine + "," + (files.ContainsKey("at.frm") || files.ContainsKey("at.fr0") ? 1 : 0);
             if (p.ArtLine >= art.Length) GameList.Append(fs, ArtList, new[] { artLine });
             else if (art[p.ArtLine].Trim() != artLine) ReplaceLine(fs, ArtList, p.ArtLine, artLine);
             if (line > protos.Length) GameList.Append(fs, ProtoList, new[] { p.ProtoFile });
             p.Pid = CritterType | line;
             written.AddRange(new[] { proto, Texts, ArtList, ProtoList });
+            written.AddRange(CritterSounds.Give(fs, p.ArtName, SoundsFor(p, First(art[like.Fid & 0xFFF]))));
             return written;
+        }
+
+        /// <summary>People have the voices of the game, so only a creature takes the sounds of the critter it copies by itself.</summary>
+        public static string SoundsFor(CharacterProject p, string likeArt)
+        {
+            string from = p.SoundsOf ?? CritterSounds.Like;
+            return from != CritterSounds.Like ? from : p.Sort == 2 ? likeArt : CritterSounds.None;
         }
 
         /// <summary>Writes a picture, unless the same one is there already.</summary>

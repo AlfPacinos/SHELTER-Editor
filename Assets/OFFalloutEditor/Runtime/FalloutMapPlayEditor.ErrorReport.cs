@@ -32,11 +32,13 @@ namespace OFFalloutEditor
         private string ScreenName()
         {
             if (chrCheckOpen) return "Critter check";
-            if (charactersOpen) return "New character";
+            if (charactersOpen) return modelOpen ? "3D model" : "New character";
             if (optionsOpen) return "Options";
             if (whatsNewOpen) return "What's new";
             if (cacheOpen) return "Cache";
             if (stampFilesOpen) return "Stamp files";
+            if (piecesOpen) return "Pieces from other games";
+            if (sceneryOpen) return "New scenery";
             if (menuArtOpen) return "Main menu art";
             if (f1WorldOpen) return "Fallout 1 world map";
             if (helpOpen) return "Help";

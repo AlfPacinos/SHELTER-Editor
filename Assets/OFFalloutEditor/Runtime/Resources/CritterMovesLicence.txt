@@ -1,0 +1,9 @@
+The moves in CritterMoves.bytes, and the body in ExampleBody.bytes
+
+Moves of a man and of a woman: from FOnline 3D, used with permission. They reached this editor through the critter kit of
+M.U.C.K. by HogLord (https://github.com/HogLord69/MUCK). They were turned into turns of bones for SHELTER.
+
+Other moves, and the example body: Mesh2Motion (https://mesh2motion.org).
+All 3d models, blend files, rigs, animations: CC0 1.0 Universal.
+By marking the work with a CC0 public domain dedication, the creator is giving up their copyright and allowing reusers to
+distribute, remix, adapt, and build upon the material in any medium or format, even for commercial purposes.

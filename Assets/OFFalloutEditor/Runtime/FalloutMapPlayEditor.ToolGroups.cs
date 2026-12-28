@@ -22,7 +22,7 @@ namespace OFFalloutEditor
 
         private static readonly (string, ToolMode[])[] MoreToolGroups =
         {
-            (GroundGroup, new[] { ToolMode.Roof, ToolMode.Fill, ToolMode.FillRect, ToolMode.Erase, ToolMode.Road }),
+            (GroundGroup, new[] { ToolMode.Roof, ToolMode.Fill, ToolMode.FillRect, ToolMode.Erase, ToolMode.Road, ToolMode.Spray }),
             (TownGroup, new[] { ToolMode.Street, ToolMode.Ruin }),
             (HelpersGroup, new[] { ToolMode.Blocker })
         };
@@ -56,6 +56,7 @@ namespace OFFalloutEditor
                 case ToolMode.Upstairs: return "Upper floor";
                 case ToolMode.Cave: return "Cave";
                 case ToolMode.Road: return "Road";
+                case ToolMode.Spray: return "Spray";
                 case ToolMode.Blocker: return "Blocker";
                 case ToolMode.ExitGrid: return "Exit grid";
                 case ToolMode.Street: return "Street";

@@ -19,6 +19,11 @@ namespace OFFalloutEditor
                 TestContents(db, new GameArt(fs));
                 TestGameEdges(db, new GameArt(fs));
                 TestStampFiles(fs, db, new GameArt(fs));
+                TestPieces(fs, db, new GameArt(fs));
+                TestTownLabel(fs, new GameArt(fs));
+                TestSpray(db, new GameArt(fs));
+                TestNewScenery(fs, db, new GameArt(fs));
+                TestCritterExtras(fs, db, new GameArt(fs));
                 TestOrigins();
                 TestMenuArt(fs, db, new GameArt(fs));
                 TestStripOrigin(fs, db, new GameArt(fs));

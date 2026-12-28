@@ -117,6 +117,8 @@ namespace OFFalloutEditor
             ["Known at the start of the game"] = "Shown on the world map from the start (off: a script or the player finds it).",
             ["Town map art"] = "Number of the town map picture (-1: no town map).",
             ["Town map label art"] = "Number of the town map's name picture.",
+            ["Text on the label"] = "The name on the blue plate in the town list, at the right of the world map. Letters from A to Z, numbers and spaces.",
+            ["Make label"] = "Draw this name plate and add it to the game. The location uses it when you click Save to game folder.",
             ["Open map"] = "Open this entrance's map in the editor. In the world map view, double click a location to open its first entrance map.",
             ["Add entrance"] = "Add another way into this place (up to 10).",
             ["Remove this location"] = "Remove this place (only places you added).",

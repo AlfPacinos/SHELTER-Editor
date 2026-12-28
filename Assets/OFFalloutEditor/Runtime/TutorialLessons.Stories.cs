@@ -127,6 +127,10 @@ namespace OFFalloutEditor
                         "On the right, type a name at *Name*. If the panel is empty, click *Show me* and then your circle.",
                         "Under *Entrances*, click the button with the name of a map and choose another map.",
                         "Drag the circle to where the place should be."),
+                    new TutorialStep("Give it a label", "The strip with the name beside the world map. This writes a picture to your game folder, so skip it if you only practise.", "world", "labels", StepRule.Up).Do(
+                        "Click *Show me* if needed, then click your circle.",
+                        "On the right, type a name at *Text on the label*. The new label shows under New.",
+                        "Click *Make label*, then *OK* if the editor asks. Save the world map to use it in the game."),
                     new TutorialStep("Switch on Encounters", "Encounters are the people and animals one meets while travelling.", "world", "encounters", StepRule.On).Do(
                         "Click *Show me* if needed.",
                         "Tick or click *Encounters* at the top. The map shows its squares."),
@@ -167,6 +171,7 @@ namespace OFFalloutEditor
                         "If another screen is open, click *< Back* at its top left. Then click *Show me*.",
                         "On the left click *From sprite sheets...* for a PNG, or *From FRM files...*. Choose your file.",
                         "One picture sheet with the standing pose is enough. The rest is borrowed from a person of the game.",
+                        "Under *Sounds*, choose whose voice it has. Its picture for aimed shots is drawn by itself.",
                         "Click *Save character* at the top, then *Add to the game...*."),
                     new TutorialStep("Your own main menu", "The first thing a player sees of your mod. You need a PNG or JPG picture; without one, just look.", "menuart").Do(
                         "Click *Show me*. You also find it in the *Editors...* menu under *Main menu art...*.",

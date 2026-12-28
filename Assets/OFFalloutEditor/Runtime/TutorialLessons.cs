@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// </summary>
     public static partial class TutorialLessons
     {
-        public static readonly TutorialLesson[] All = Maps().Concat(Talks()).Concat(Stories()).Concat(Handy()).Concat(Extras()).ToArray();
+        public static readonly TutorialLesson[] All = Maps().Concat(Pieces()).Concat(Models()).Concat(Talks()).Concat(Stories()).Concat(Handy()).Concat(Extras()).ToArray();
 
         private static TutorialStep Folder()
         {
@@ -145,7 +145,7 @@ namespace OFFalloutEditor
                     new TutorialStep("Ready-made stamps of other editors", "M.U.C.K. and Gecko come with hundreds of houses and ruins. No such program? Read this and click Next.", "stampfiles").Do(
                         "Click *Show me*. You also find it at *Stamp files...* under *Stamps* and in the *Editors...* menu.",
                         "The first time, click *Choose stamps folder...*, go to the folder of M.U.C.K. and click *Use this folder*.",
-                        "On the left is a button for each game. Grey ones were made for another game than the one you have open.",
+                        "On the left is a button for each game. The lesson More to build with shows how to use those of other games.",
                         "Click a picture to take the stamp on the mouse.",
                         "Click free ground on the map to put it down. One Undo takes it away."),
                     new TutorialStep("Two maps at once", "Every open map has a tab, and nothing is lost when you change.", "opengame", "tabbed", StepRule.Up).Do(

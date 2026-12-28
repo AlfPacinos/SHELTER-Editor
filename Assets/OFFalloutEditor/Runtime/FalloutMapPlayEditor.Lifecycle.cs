@@ -233,6 +233,8 @@ namespace OFFalloutEditor
             if (miniMap != null) DestroyImmediate(miniMap);
             StopMusicPreview();
             if (musicPreviewSource != null) DestroyImmediate(musicPreviewSource.gameObject);
+            CloseOtherGame();
+            DropSceneryPicture();
             canvas.Dispose();
             linkCanvas.Dispose();
             thumbs.Clear();
@@ -240,6 +242,8 @@ namespace OFFalloutEditor
             ClearMapPreview();
             ResetWorldMap();
             ForgetHeadPictures();
+            if (modelMaker != null) modelMaker.Stop();
+            ForgetModelPictures();
             DropCharacterPictures();
             DropGhost();
             if (canvas.Art != null) { canvas.Art.Dispose(); canvas.Art = null; }

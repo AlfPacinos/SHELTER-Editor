@@ -23,7 +23,7 @@ namespace OFFalloutEditor
         private int exitMap = -2, exitTile = -1, exitElevation, exitRotation;
 
         private bool IsSquareTool { get { return tool == ToolMode.Fill || tool == ToolMode.Erase || tool == ToolMode.Road || tool == ToolMode.FillRect || tool == ToolMode.Street || tool == ToolMode.Cave; } }
-        private bool IsHexTool { get { return tool == ToolMode.Blocker || tool == ToolMode.ExitGrid; } }
+        private bool IsHexTool { get { return tool == ToolMode.Blocker || tool == ToolMode.ExitGrid || tool == ToolMode.Spray; } }
 
         private void EnsureTileBlend()
         {
@@ -57,7 +57,7 @@ namespace OFFalloutEditor
                 if (!canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _)) return true;
                 toolStartHex = toolEndHex = tile;
                 if (tool == ToolMode.Blocker) BlockerStroke(-1, tile);
-
+                if (tool == ToolMode.Spray) SprayStroke(-1, tile);
             }
             mapToolDragging = true;
             return true;
@@ -75,8 +75,8 @@ namespace OFFalloutEditor
             else if (IsHexTool && canvas.ScreenToHex(canvasRect, mouse, out int tile, out _, out _))
             {
                 if (tool == ToolMode.Blocker) BlockerStroke(toolEndHex, tile);
+                if (tool == ToolMode.Spray) SprayStroke(toolEndHex, tile);
                 toolEndHex = tile;
-
             }
         }
 
@@ -214,6 +214,7 @@ namespace OFFalloutEditor
             }
             DrawTerrainSettings();
             if (tool == ToolMode.Blocker) DrawBlockerSettings();
+            if (tool == ToolMode.Spray) DrawSpraySettings();
             if (tool == ToolMode.ExitGrid)
             {
                 Mini("Drag along a row or column of hexes. Each exit grid leads to:");
@@ -235,6 +236,7 @@ namespace OFFalloutEditor
                 case ToolMode.Road: return "Drag to paint, in any direction. The edges blend into the ground around it.";
                 case ToolMode.Blocker: return blockerRemove ? "Click or drag over orange hexes to remove their blockers." : "Click or drag over hexes to add invisible blockers.";
                 case ToolMode.ExitGrid: return "Drag a line of hexes to place exit grids.";
+                case ToolMode.Spray: return "Hold the mouse and drag to scatter plants, stones or trash by chance.";
                 case ToolMode.Street: return "Drag along a row or column of squares to draw a street with curbs. It joins the streets it meets.";
                 case ToolMode.Ruin: return "Click the map to place the picked ruin from the city maps.";
                 case ToolMode.Cave: return "Paint the walkable cave floor; rock, cliffs and boulders form around it as in the game.";

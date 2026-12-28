@@ -57,6 +57,8 @@ namespace OFFalloutEditor
             ["Menu:Contents"] = "Open a window with what is inside, or what the person carries.",
             ["Menu:Place another"] = "Take one like it on the mouse, turned the same way. Key: Q.",
             ["Menu:Copy its properties"] = "Give its flags, light and script to the object you click next.",
+            ["Menu:Draw in front"] = "Draw it over the other things on its hex, for example a poster over a wall.",
+            ["Menu:Draw behind"] = "Draw the other things on its hex over it.",
             ["Menu:Duplicate"] = "Put a copy beside it. Key: Ctrl+D.",
             ["Menu:Turn"] = "Turn it one step. Key: R.",
             ["Menu:Delete"] = "Take it off the map, with its blockers. Key: Delete.",

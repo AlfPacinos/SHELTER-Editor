@@ -84,6 +84,25 @@ namespace OFFalloutEditor
             return map;
         }
 
+        /// <summary>The first variant with the numbers of another game. Pieces that could not come along are left out.</summary>
+        public StampFile Converted(PieceImport.Plan plan, ProtoDatabase to)
+        {
+            Variant v = variants[0];
+            var made = new Variant { label = v.label, anchorHex = v.anchorHex };
+            foreach (Thing t in v.objects)
+            {
+                if (!plan.Pids.TryGetValue(unchecked((int)t.proPid), out int pid) || !to.TryGet(pid, out ProtoInfo p)) continue;
+                made.objects.Add(new Thing { dxHex = t.dxHex, dyHex = t.dyHex, direction = t.direction, flags = t.flags,
+                    proPid = unchecked((uint)pid), frmPid = unchecked((uint)p.Fid) });
+            }
+            made.floor = v.floor.Select(Other).ToList();
+            made.roof = v.roof.Select(Other).ToList();
+            return new StampFile { name = name, credit = credit, variants = new List<Variant> { made } };
+
+            Tile Other(Tile t) { return new Tile { dxTile = t.dxTile, dyTile = t.dyTile, tileId = plan.Tiles.TryGetValue(t.tileId, out int id)
+                ? id : t.tileId }; }
+        }
+
         /// <summary>A picture of what is on the map, framed closely.</summary>
         public static Texture2D Picture(FalloutMap map, GameArt art, int width, int height)
         {

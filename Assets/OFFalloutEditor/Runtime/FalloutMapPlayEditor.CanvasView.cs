@@ -225,6 +225,7 @@ namespace OFFalloutEditor
             DrawBuildPreview(canvasRect);
             DrawLevelPreview(canvasRect);
             DrawMapToolPreview(canvasRect);
+            DrawSprayRing(canvasRect);
             DrawModuleFrame(canvasRect);
             DrawRuinGhost(canvasRect);
             DrawBlockerMarks(canvasRect);

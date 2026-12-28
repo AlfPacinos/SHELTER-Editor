@@ -126,9 +126,15 @@ namespace OFFalloutEditor
                 case "history": return OneIf(historyOpen);
                 case "snapshots": return snapshotsSaved;
                 case "movecheck": return OneIf(chrCheckOpen);
+                case "models": return modelsMade;
+                case "modelopen": return OneIf(modelOpen);
                 case "replaceseen": return replacesSeen;
                 case "cache": return OneIf(cacheOpen);
                 case "stampfiles": return OneIf(stampFilesOpen);
+                case "pieces": return OneIf(piecesOpen);
+                case "newscenery": return OneIf(sceneryOpen);
+                case "sceneries": return sceneriesMade;
+                case "labels": return labelsMade;
                 case "menuart": return OneIf(menuArtOpen);
                 case "options": return OneIf(optionsOpen);
                 case "openmod": return OneIf(OpenMod != null);
@@ -154,7 +160,7 @@ namespace OFFalloutEditor
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
             findOpen = contentsOpen = false;
-            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = optionsOpen = whatsNewOpen = stampFilesOpen = menuArtOpen = false;
+            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = optionsOpen = whatsNewOpen = stampFilesOpen = menuArtOpen = piecesOpen = sceneryOpen = false;
         }
 
         private void ShowLessonStep(string what)
@@ -202,6 +208,8 @@ namespace OFFalloutEditor
                 case "tilesets": OpenTilesets(); break;
                 case "characters": OpenCharacters(); break;
                 case "stampfiles": OpenStampFiles(); break;
+                case "pieces": OpenPieces(); break;
+                case "newscenery": OpenSceneryMaker(); break;
                 case "menuart": OpenMenuArt(); break;
                 case "startscreen": OpenIntro(); break;
                 case "options": OpenOptions(); break;

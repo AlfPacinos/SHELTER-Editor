@@ -98,7 +98,7 @@ namespace OFFalloutEditor
         {
             if (p.Kind == PaletteKind.Object)
             {
-                if (!protos.TryGet(p.Id, out ProtoInfo info)) return;
+                if (!protos.TryGet(p.Id, out ProtoInfo info) || AddToSpray(info)) return;
                 selectedProto = info;
                 tool = ToolMode.Object;
                 statusMessage = "Placing " + info.Name + ". Click a hex. Press R to rotate.";

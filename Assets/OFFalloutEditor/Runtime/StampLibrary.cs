@@ -23,6 +23,14 @@ namespace OFFalloutEditor
             public bool Mostly;
             public readonly List<Item> Items = new List<Item>();
             public List<string> Shelves { get { return Items.Select(i => i.Shelf).Distinct().ToList(); } }
+            /// <summary>If it was cut from this game. The answer for the open game stays as it is.</summary>
+            public Fit In(GameFileSystem fs, ProtoDatabase db)
+            {
+                bool was = Mostly;
+                Fit fit = FitOf(this, fs, db, new Dictionary<string, FalloutMap>());
+                Mostly = was;
+                return fit;
+            }
         }
 
         private static readonly string[] Kinds = { "Buildings", "Graveyards", "Junkyards", "Ruins" };

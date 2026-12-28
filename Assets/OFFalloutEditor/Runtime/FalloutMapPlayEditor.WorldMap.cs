@@ -26,6 +26,8 @@ namespace OFFalloutEditor
             ResetEncounters();
             worldLocations = null;
             worldMapNames = null;
+            DropLabelPictures();
+            labelFor = null;
             selLocation = -1;
             worldDirty = false;
             worldMapOpen = false;

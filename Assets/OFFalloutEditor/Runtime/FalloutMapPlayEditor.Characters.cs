@@ -173,10 +173,14 @@ namespace OFFalloutEditor
             Event e = Event.current;
             if (e.type == EventType.KeyDown && (e.control || e.command) && GUIUtility.keyboardControl == 0 && chr != null)
             {
-                if (e.keyCode == KeyCode.Z) { UndoCharacter(e.shift); e.Use(); }
-                else if (e.keyCode == KeyCode.Y) { UndoCharacter(true); e.Use(); }
+                bool undo = e.keyCode == KeyCode.Z, redo = e.keyCode == KeyCode.Y;
+                // The moves that are being made belong to the settings of now.
+                if ((undo || redo) && modelMaker == null) UndoCharacter(redo || e.shift);
+                if (undo || redo) e.Use();
             }
             WatchCharacter();
+            if (modelOpen && e.type == EventType.Layout) BuildModel();
+            if (modelOpen) { DrawModelScreen(); return; }
             if (e.type == EventType.Layout) BuildCharacter();
             DrawCharacterBar();
             float top = TopBarHeight - 24f, h = UiHeight - top, listW = 170f, midW = Mathf.Clamp(UiWidth * 0.34f, 400f, 560f), rightX = listW + midW + 12f, rightW = UiWidth - rightX;
@@ -185,7 +189,7 @@ namespace OFFalloutEditor
             KeepTip(); GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(listW + 6f, top, chr == null ? UiWidth - listW - 6f : midW, h), panelStyle);
             fieldLabelWidth = 112f;
-            if (chr == null) Wrap("Make a new critter for the game from your own pictures. Start on the left: with a set of FRM files, or with sprite sheets (PNG). One sheet with the standing pose is enough to begin; the editor makes the other moves until you add them.");
+            if (chr == null) Wrap("Make a new critter for the game. Start on the left: with a 3D model of a person, with a set of FRM files, or with sprite sheets (PNG). One sheet with the standing pose is enough to begin; the editor makes the other moves until you add them.");
             else if (chrChoosing.Length > 0) DrawCritterChooser(midW - 40f);
             else DrawCharacterPanel();
             KeepTip(); GUILayout.EndArea();
@@ -222,6 +226,7 @@ namespace OFFalloutEditor
 
         private void CloseCharacters()
         {
+            if (modelOpen) CloseModel();
             CloseCharacterCheck();
             charactersOpen = false;
             if (chrDirty) { chr = chrSaved = null; chrDirty = chrTouched = false; }
@@ -233,6 +238,8 @@ namespace OFFalloutEditor
             Mini("NEW");
             if (GUILayout.Button(Tip("From sprite sheets..."))) { NewCharacterFromSheets(); GUIUtility.ExitGUI(); }
             if (GUILayout.Button(Tip("From FRM files..."))) { NewCharacterFromFrm(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("From a 3D model..."))) { NewCharacterFromModel(); GUIUtility.ExitGUI(); }
+            if (GUILayout.Button(Tip("From the example body"))) { NewCharacterFromExample(); GUIUtility.ExitGUI(); }
             GUILayout.Space(4);
             if (GUILayout.Button(Tip("Load a file...", "Load character"))) { LoadCharacterFile(); GUIUtility.ExitGUI(); }
             GUI.enabled = chr != null;

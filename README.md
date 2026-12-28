@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.7.5.6**
+**Version 0.8.0.1**
 
 ## About
 
@@ -12,36 +12,33 @@ Every button, tool, tab and switch has a **tooltip**: hold the mouse over it to 
 
 ## Download
 
-Windows: get **SHELTER-0.7.5.6-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.8.0.1-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.7.5.6
+## What's new in 0.8.0.1
 
 ### New features
 
-- **Basements and upper floors**: pick **Basement** or **Upper floor** and click a room of a house. The editor builds a room of the same size below or above it, on another level of the map, and puts in stairs or a ladder that lead both ways. The new floor looks like those of the game: basements have brick walls and lie in dark rock, upper floors lie in the black. It works with all 16 house styles, with your own tilesets and with the houses of the game.
-- **Mods that are started from their own folder**: a mod such as Mutants Rising has no `master.dat` of its own and uses the one of the game. You can now open its folder, with **Choose the folder...**, and use it as a source of a project.
-- **Every other mod without a `master.dat`**: a mod such as Nevada Mod Extended, or a download with only a `.dat`, a `mods` folder or loose files, opens too. The editor asks which game it is for and marks the one that fits the files of the mod best. The mod is then read over that game. Nothing is installed, the game stays as it is, and the editor remembers your answer.
-- **Loose files of a mod as a source**: a folder with only the art, maps or scripts of a mod can be a source of a project too. It goes above its game in the list.
-- **Ready-made stamps of M.U.C.K. and Gecko**: click **Stamp files...** in the **Editors...** menu and choose the folder of M.U.C.K. You see its 1,588 buildings, ruins, junkyards and graveyards as pictures, by game and kind, with a search. Click one, and it hangs on the mouse until you put it on your map. The editor compares each set with the open game, and lets you use only those that fit it.
-- **Main menu art for your mod**: click **Main menu art...** in the **Editors...** menu and choose a PNG or JPG. You see it as the main menu of the game, with the buttons on it, and move and zoom it until it fits. The editor gives it the colours of the game, paints the metal plates behind the buttons, and writes it for the game itself and for the Hi-Res Patch. One click brings the old menu back.
+- **Characters from a 3D model**: give the editor a 3D model of a person (`.glb`), and it makes the whole critter for you: 103 moves from all six sides, with walking, running, fighting, falling, getting up and a set for each of ten kinds of weapons. No Blender and no animations are needed. A model without a skeleton works too: the editor finds the joints, and you drag the dots that are wrong. It moves like the men or women of the game, with the moves of **FOnline 3D** (used with permission, from the critter kit of M.U.C.K. by HogLord). You see each move beside a person of the game before you make it.
+- **Pieces from other games**: take walls, scenery, containers and floor tiles of another Fallout game or total conversion into your own. Click **Pieces from other games...** in the **Editors...** menu, choose the folder of the other game and click the pictures you want. The editor copies each picture with its values, gives it new numbers at the end of your lists, and marks what your game has already. The other game is only read.
+- **Stamps of every game**: the ready-made stamps of M.U.C.K. that were cut from another game, such as Sonora, Nevada or Olympus, now work in yours. Choose where that game is, click a stamp, and the editor brings along the pieces your game lacks. When there is little room for new tiles, it can use the closest ones you have.
+- **Spray brush**: hold the mouse and drag to scatter desert plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance, as thick as you like. You can also make a mix of your own from any scenery, keep it off floors under a roof, and take it away with the same brush.
+- **New scenery**: make a piece of scenery from your own PNG or JPG, or from an object of the game that you mirror or make larger or smaller. You see it beside a person, choose where it stands and if it blocks the way, and place it on the map.
+- **Town labels**: type a name for a place on the world map and click **Make label**. The editor draws the strip for the list of towns in the style of the game.
+- **In front or behind**: when several objects stand on one hex, right click one and choose **Draw in front** or **Draw behind**.
+- **Sounds for new characters**: a creature takes over the sounds of the critter it copies, or of any other one you choose, for its attacks, wounds and falls. People can get other sounds too.
+- **Picture for aimed shots**: a new character gets its own green picture in the window for aimed shots, drawn from its standing pose.
 
 ### Improvements
 
-- **Finding the game folder**: choose a folder inside a game, such as `mods` or `data`, and the editor finds the game it belongs to. Choose a folder above it, and the editor looks two levels down. When it finds more than one game, it tells you which ones.
-- **Source list**: it says for each folder if it is a game, a mod or loose files. The same folder cannot be added twice.
-- **Tutorial**: new steps show how to give a house a basement and an upper floor, how to open a mod without its game, how to use ready-made stamps, and how to change the main menu of your mod.
-- **Where a picture comes from**: the strip under the map can be split by game and mod. Click **From: all** and choose the game itself or one mod, each with its number of pictures. A small name on a picture says which mod added it, so you see at once if your map will need that mod.
-
-### Fixes
-
-- Choosing the folder of a mod without its own `master.dat` opened the plain game in the folder above it, without the mod.
-- A map opened from the game lost its own screen edges when the `.edg` file was inside a `.dat`. Saving it then wrote edges for the whole map, and the view could scroll into the black. The editor now reads those edges and keeps them.
+- **Tutorial**: the lesson **A person from a 3D model** goes through it click by click.
+- **Tutorial**: a new lesson, **More to build with**, shows the spray brush, the order on a hex, new scenery, and pieces and stamps of other games. The lesson about the world map has a step for labels.
+- **Stamp files**: the sets of other games are no longer locked. Click one, and the editor asks for its folder.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, and 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6, and 8.0 is version 0.8. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### What it does
 
@@ -104,6 +101,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Seamless desert**: the game's sand is one big picture cut into tiles. The editor puts every tile in its right place, so the desert shows no seams. (5.1)
 - **Road brush**: paint asphalt, sidewalk, dark earth or rough ground in any direction. The edges blend into the ground around them with the game's own edge tiles.
 - **Fill the ground**: lay the floor of a whole map in one go, from a template such as desert with rough patches, grass, a farm field or a vault floor. Click **New seed** until you like the result. You can also copy the ground of any map in the game, or save your own as a template. (6.0)
+- **Spray brush**: drag over the ground to scatter plants, stones, rocks, weeds, dirt, trash, bones or toxic goo by chance. Set the size and the amount, mix your own from any scenery, and take it away with the same brush. (8.0)
 
 ### Buildings
 - **Draw building**: drag a box and get a complete house at that size, with walls, corners, floor, roof and the blockers that stop the player. There are 16 styles, among them brick, plaster, metal, shack, adobe, warehouse, vault, Navarro, military base, Enclave, rusty ship and stone temple.
@@ -132,7 +130,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### Your own art
 - **Tilesets**: make your own building styles, floor and roof patterns, roads and caves from any pictures in the game, and see the result while you choose. A tileset is a file you can share. (6.0)
 - **New pictures**: add walls and tiles of your own, from PNG or FRM files, to the game and use them in tilesets. (6.0)
+- **New scenery**: make scenery from your own PNG or JPG, or a mirrored, larger or smaller copy of an object of the game. You see it beside a person before it goes into the game, and choose if it blocks the way, lets shots pass or lies flat. (8.0)
+- **Pieces from other games**: copy walls, scenery, containers and floor tiles of another Fallout game or total conversion into yours, with their pictures, names and values. They get new numbers at the end of your lists, and pictures you have already are not added twice. (8.0)
+- **Characters from a 3D model**: choose a `.glb` model of a person, and the editor draws all its moves in the style of the game, from six sides and with ten kinds of weapons, moving like a man or a woman (moves by FOnline 3D). It uses the skeleton of the model or finds the joints itself. Set the height, brightness, contrast and colour beside a person of the game, and try every move before you make them. An example body comes along. (8.0)
 - **New character**: add your own critter from sprite sheets or FRM files. One sheet with the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
+- **Sounds and aimed shots of a new character**: it can take over the sounds of any critter of the game, and gets a green picture of its own for the window of aimed shots. (8.0)
 - **Check moves...**: every move of your character from all six sides, frame by frame, with a list of what to fix: missing moves, uneven frames, colours that flicker, figures cut off by their cell, moves that do not start like the standing pose, get-ups and bleeding that do not fit the fall. (7.0)
 
 ### Objects, items and people
@@ -142,11 +144,13 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **See where a picture comes from**: split the strip of sprites under the map by the game itself and by each of your mods, and read on each picture which mod added it. A map made only with pieces of the game works without mods. (7.5.6)
 - **Recent and favourites**: the last 24 things you placed or painted, and those you marked with a star, in a tab of their own below the map. Each game folder has its own. (7.5)
 - **Menu of an object**: right click an object to edit it, open its contents, place another, copy its properties, duplicate, turn or delete it. (7.5)
+- **In front or behind**: choose which object covers the others when several stand on one hex. (8.0)
 - **Several objects at once**: Shift + click objects or draw a box around them, then move, turn, duplicate or delete them together. (7.5)
 - **Copy properties**: give one object the flags, light and script of another with two clicks. (7.5)
 - **Select area**: drag a box over a house or any other part of a map. Then move, copy, paste, duplicate or delete it, also to another elevation or another map. People, scenery and items in it can be turned. (6.2)
 - **Stamps**: save the selection as a stamp, with its floor, roof, objects, items and scripts, and put it down on any map, also after a new start. Each stamp is a small `.map` file; remove one from the list with its ×. (6.7)
 - **Stamp files of M.U.C.K. and Gecko**: browse the ready-made buildings, ruins, junkyards and graveyards of these two editors as pictures, and put them on your map with their floor, roof and furniture. They are sorted by game and kind, and the editor shows which sets fit the open game. (7.5.6)
+- **Stamps of other games**: put a stamp that was cut from another game, such as Sonora or Olympus, on your map. The editor brings along the pieces and tiles your game lacks. (8.0)
 - **Main menu art**: put your own PNG or JPG behind the main menu of Fallout 1, Fallout 2 or your mod. Zoom and move it in a preview with the buttons, choose a normal or a wide picture for the Hi-Res Patch, and take it out again whenever you like. (7.5.6)
 - **Contents window**: double-click a container or a critter on the map, and a window shows what it holds: a picture of each item, how many, the weight and the value. You can add, change and remove items there, and open a bag or box that lies inside. (6.7)
 - **Containers and inventories**: open any container or critter and add items by name, change how many there are, take them out or sort them. The editor shows the weight, the value and the space that is left. **Collect loose items** gathers what lies on the map into a container.
@@ -208,6 +212,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Maps of Fallout 1**: the first game keeps the places of its world map inside the program, so they cannot be changed. The editor lists all its maps by number, and opens the one you click. (7.0)
 - **Places on the world map**: see all Fallout 2 locations on the real world map, drag them to a new place, change their name, size and entrances, decide which ones the player knows from the start, and add new ones.
 - **Open the map of a place**: double click it on the world map. (7.5)
+- **Town labels**: type a name and the editor draws the label for the list of towns, in the style of the game. (8.0)
 - **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files
@@ -229,7 +234,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 ### The program
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: go on with a recent map, each with a small picture, make or open a map, start or open a project, choose the game folder, or take the tutorial. You can turn it off. (5.2)
-- **Tutorial**: learn the editor in 19 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
+- **Tutorial**: learn the editor in 20 short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)
 - **Light in the tutorial**: every step lights up the next thing to click, type in or drag on, with a sign beside it, and tells you when to scroll. (7.5)
 - **UI size**: slider and -/+ buttons make all text, buttons and panels from 100% to 160% bigger. The map itself stays sharp. (5.1)
 - **Flexible layout**: drag the edge of the side panel to make it wider or narrower, and show one or two rows of sprites under the map.

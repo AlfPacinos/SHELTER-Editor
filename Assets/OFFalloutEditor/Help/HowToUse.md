@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.7.5.6**.
+This is version **0.8.0.1**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -35,7 +35,7 @@ The editor opens with a start screen. It shows the version and the usual first s
 Turn off **Show this screen at start** to go straight to the editor. To see it again, press **F1** and click **Start screen**.
 
 ## Tutorial {tutorial}
-Learn the editor in 19 short lessons. You work with the real editor, so what you make is yours to keep.
+Learn the editor in 20 short lessons. You work with the real editor, so what you make is yours to keep.
 1. Click **Tutorial** on the start screen, or press **F1** and click **Tutorial**.
 2. Click **Start** beside a lesson. The next one for you is lit up.
 3. A strip at the bottom says what the step is for and lists every click in order. The names of buttons, tabs and fields are in colour. **Show me** opens the tool or screen for it; you do the step yourself.
@@ -291,7 +291,7 @@ The strip under the map shows the game's real sprites.
 Walls, wide scenery and containers get invisible blockers on the hexes they cover (see **Wall blockers**). Orange hexes under the mouse show where.
 
 ## Select and change an object {select}
-- **Right click** (without dragging) switches to **Select**. With **Select**, a right click on an object opens its menu: **Edit**, **Contents**, **Place another**, **Copy its properties**, **Duplicate**, **Turn** and **Delete**. A right click on empty ground goes back to your tool.
+- **Right click** (without dragging) switches to **Select**. With **Select**, a right click on an object opens its menu: **Edit**, **Contents**, **Place another**, **Copy its properties**, **Draw in front** and **Draw behind** (when another object stands on the same hex), **Duplicate**, **Turn** and **Delete**. A right click on empty ground goes back to your tool.
 - **Arrow keys** move what is selected one hex, with its blockers. With a wall in it, it moves one square (two hexes), so that walls stay on their floor. **R** turns it.
 - Click an object to select it. The **Objects** tab shows it: hex, direction, frame, light, script, the data of its type, and what it carries.
 - The **Objects on this elevation** section lists the objects on the active elevation. Use **Find object**, **Object type** and **All elevations** to filter it. The selected object stays at the top. Click a row to select the object and move the map to it.
@@ -304,7 +304,7 @@ Walls, wide scenery and containers get invisible blockers on the hexes they cove
 - **Recent**, the last tab of the pictures below the map, holds the last 24 things you placed or painted. Each game folder has its own.
 - Hold the mouse over a picture and click the **star** in its corner. Pictures with a star stay in front under **Recent**. Click the star again to take it away. Houses have no star.
 - **Right click** an object with the **Select** tool for its menu.
-- Every tool has a key: **S** Select, **A** Select area, **P** Place object, **X** Delete, **F** Floor, **B** Building, **W** Wall, **D** Door, **N** Window, **V** Basement, **Y** Upper floor, **C** Cave, **E** Entrance, **G** Exit grids, **O** Roof, **L** Fill, **K** Fill selection, **Z** Erase, **H** Road, **J** Street, **U** Ruin, **M** Blocker. The tooltip of a tool says its key too.
+- Every tool has a key: **S** Select, **A** Select area, **P** Place object, **X** Delete, **F** Floor, **B** Building, **W** Wall, **D** Door, **N** Window, **V** Basement, **Y** Upper floor, **C** Cave, **E** Entrance, **G** Exit grids, **O** Roof, **L** Fill, **K** Fill selection, **Z** Erase, **H** Road, **J** Street, **U** Ruin, **I** Spray, **M** Blocker. The tooltip of a tool says its key too.
 - **T** tests the map from the mouse, **R** turns, **Home** shows the whole map.
 
 Keys work while you do not type in a field. Click the map first if a key does nothing.
@@ -508,11 +508,38 @@ M.U.C.K. and Gecko are two other map editors. They come with ready-made building
 4. Click a picture. The stamp hangs on the mouse, and a click on the map puts it down. **Esc** or a right click stops.
 
 - The pictures show the rooms without their roof. The roof comes along when you put the stamp down.
-- **Grey games**: a stamp holds only the numbers of its pieces, and each game has other pieces under the same numbers. The editor compares the stamps with the maps they were cut from, and lets you use those that fit the open game. For the others, open that game first. In a large mod of the same game a few pieces can be others: the picture shows what you get.
+- **Stamps of other games**: a stamp holds only the numbers of its pieces, and each game has other pieces under the same numbers. The editor compares the stamps with the maps they were cut from. Click a set that was made for another game, and it asks where that game is. Click a stamp then, and it says what your game needs for it: **Add its tiles** brings along all new pieces and tiles, **Use the closest tiles of my game** only the pieces. Close the game first.
 - Containers are empty, and there are no people. Stairs and ladders lead nowhere until you link them.
 - Junkyards, graveyards and ruins have no floor of their own, so your ground stays.
 - To keep one with your changes, select it with **Select area** and click **Save as stamp**.
 - The files are only read. They name the people who made the maps: keep that credit when you share a map with them.
+
+## Pieces from other games {pieces}
+Copy walls, scenery, containers and floor tiles of another Fallout game or total conversion into your own.
+1. Close the game. Click **Editors...** at the top, then **Pieces from other games...**.
+2. Click **Choose other game...** and choose the folder of the other game. It is only read.
+3. Choose a kind on the left. **Find a piece** looks for a part of the name.
+4. Click the pictures you want, of as many kinds as you like. **Choose none** starts again.
+5. Click **Add to my game...**, then **OK**. The first piece hangs on the mouse; all of them are in front under **Recent** below the map.
+
+- **Only what my game does not have** hides the pictures that your game has already. The editor compares the pictures themselves, not their names.
+- The pieces go to the end of the lists of your game or open mod, so none of your numbers changes.
+- A script stays behind, because its number means another one in your game. Critters, weapons and other items cannot come along.
+- A game has room for 4,096 floor and roof tiles. The editor says how many more fit.
+- The pictures belong to the people who made the other game. Ask them, or at least name them, when you share your mod.
+
+## New scenery {newscenery}
+Make a piece of scenery from a picture of your own, or from an object of the game.
+1. For a copy, first click the object in the strip below the map. Then click **Editors...** and **New scenery...**.
+2. Click **Open picture...** for a PNG or JPG, or **Copy chosen object**.
+3. Type its name and description. Set **Size, %**, and tick **Mirror** to turn it round. The person beside it shows how large it is.
+4. **Take away the background** makes one colour see-through, the one at the corner. **How near the colour** takes more or less of it.
+5. **Move right** and **Move down** set where it stands: the yellow hex is its place.
+6. Choose if it **Blocks the way**, if **Shots pass over it**, and if it **Lies flat on the ground**, like a carpet.
+7. Click **Add to the game and place...**, then **OK**, and click the map.
+
+- The picture gets the 256 colours of the game. It has one side and does not move.
+- To change its values later, use **Items and scenery...**.
 
 ## The main menu of your mod {menuart}
 Puts your own picture behind the main menu of the game or mod.
@@ -545,6 +572,7 @@ A tileset is your own choice of sprites for a drawing tool. Click **Editors...**
 
 ## New characters {characters}
 Adds your own critter to the game, with your own pictures. In the **Objects** tab, or in the sprite strip under **Critters**, click **New character...**. Then choose how to start:
+- **From a 3D model...**: the editor makes every move by itself. See **Characters from a 3D model**.
 - **From sprite sheets...**: a PNG with the standing pose. This is the only move you must have.
 - **From FRM files...**: a folder with ready files. Choose the one that ends with **AA.FRM**; the others beside it come along, with weapons too.
 
@@ -558,7 +586,7 @@ Adds your own critter to the game, with your own pictures. In the **Objects** ta
 
 **3. Look at it.** The preview shows the move as in the game, beside a critter of the game. For walking, turn on **Walk on hexes** and change **Step length** until the feet stop sliding.
 
-**4. Say who it is.** Give it a name and choose the critter it **fights and behaves like**. It gets the same strength, skills and team. It has no script, unless you tick **Keep its script too**. **Man** and **Woman** get the fighting sounds of the game; a **Creature** is silent.
+**4. Say who it is.** Give it a name and choose the critter it **fights and behaves like**. It gets the same strength, skills and team. It has no script, unless you tick **Keep its script too**. **Man** and **Woman** get the fighting sounds of the game, and a **Creature** those of the critter it copies. Under **Sounds** you can choose any other critter. The picture for aimed shots is drawn from the standing pose, unless you give one of 170 x 225 pixels.
 
 **5. Put it in the game.** Close the game, then click **Add to the game...**. It says what it writes and asks first. Then the character is picked: click the map to place it.
 
@@ -568,6 +596,29 @@ Adds your own critter to the game, with your own pictures. In the **Objects** ta
 - It cannot be taken out of the game here. Its old lists are kept as `.bak`, `.bak.2` and so on (up to 5 copies).
 - Players of your map need its files too. The message at the end lists them.
 - **Save a copy...** makes a `.character` file with the pictures, for other people.
+
+## Characters from a 3D model {models3d}
+Give the editor a 3D model of a person, and it draws all moves of a Fallout critter from it: standing, walking, running, fighting, falling, getting up, and a whole set for each weapon. You need no Blender and no animations.
+
+It works for people and for anything with a head, two arms and two legs. Animals and other creatures cannot be made this way yet.
+
+1. In the **Objects** tab click **New character...**. On the left click **From a 3D model...** and choose a **.glb** file. No model yet? Click **From the example body**.
+2. **How it stands.** In the left picture the model has to look at you, with its feet down. Click **Turn it**, or tick **It lies down**, until it does. Upside down? Tick **It stands on its head**.
+3. **Its joints.** When the model has a skeleton the editor knows, there is nothing to do. If not, the editor looks for the joints. Drag each dot that is wrong to the middle of its joint, in both pictures. **Find the joints again** forgets what you dragged.
+4. **How it looks.** Compare it with the person of the game at the right. Change **Height, pixels**, **Brightness, %**, **Contrast, %** and **Colour, %**.
+5. **How it moves.** Choose **Like a man**, **Like a woman** or **Other**.
+6. **Weapons it can use.** Tick the weapons. Each one needs a set of moves of its own.
+7. Look at some moves at the right: click **Walk**, **Punch** or **Next move**, and turn it with **< Turn** and **Turn >**.
+8. Click **Make the moves**. This takes a few seconds, or longer for a large model. Then you are back on the character: say who it is and click **Add to the game...**.
+
+**Good to know:**
+- **.glb** is the usual file of 3D programs and of sites with free models. Look at the license of a model before you share your mod.
+- The best models stand with their arms held away from the body.
+- Arms or legs bend in a wrong way? Tick **Attach the body anew**, then look at the joints.
+- Click **Change the 3D model...** later to change something and make the moves again. Moves you added yourself as PNG stay.
+- The weapons are drawn by the editor. They look the same for all characters.
+- The bloody deaths are not made. The game shows a plain fall instead.
+- The moves of the man and the woman come from FOnline 3D, used with permission, through M.U.C.K. by HogLord. The others come from Mesh2Motion (CC0).
 
 ## Wall blockers {blockers}
 Every wall blocks its own hex, so a row of walls side by side needs no blockers. Pale orange hexes show this while you use the blocker tool or **Show: Wall blockers**. Wide walls also cover other hexes: the editor adds blockers there, and in a gap of one hex to the next wall.
@@ -583,6 +634,18 @@ In the game, a wall, a table or a car blocks only one hex, however wide its pict
 **By hand:** in the **Build** tab open **More tools** and pick **Blocker** (Wall blocker). **Add** blocks hexes, **Remove** frees them. Click, or drag to do every hex on the way. The status line says how many changed, or that they were blocked already. The hex of a wall cannot be freed: delete the wall.
 
 **A whole map:** with the **Wall blocker** tool, click **Block all scenery here**. It adds the missing blockers on the open elevation and asks first. Objects whose blockers would cut off a part of the map stay open; the question says how many. The game leaves some furniture open on purpose, so walk through the map after this.
+
+## Spray brush {spray}
+Scatters plants, stones or trash by chance, so that the ground looks natural.
+1. In the **Build** tab open **More tools** and pick **Spray**. Key: **I**.
+2. Click the button with the name of the mix to choose one: desert plants, small stones, rocks, weeds, dirt, trash, bones or toxic goo.
+3. Set **Brush size (hexes)** and **Amount, %**.
+4. Hold the left mouse button and drag over the map.
+
+- **My own mix**: click pictures of scenery in the strip below the map to put them into it. Click one in the panel to take it out.
+- **Not under roofs** keeps it out of houses.
+- **Take away** removes the scenery of the mix under the brush, and nothing else.
+- One stroke is one **Undo** step. A hex with something on it stays as it is.
 
 ## Print ruin {ruin}
 Places a piece of a ruined building copied from the city encounter maps: broken walls, rubble, weeds and sidewalk. Its floor gets broken edges where it meets your ground.
@@ -903,6 +966,8 @@ Edit the places on the Fallout 2 world map.
 3. Change its name, size, whether it is known at the start, and its **Entrances** (which map, hex and elevation each one starts on). **Open map** opens an entrance's map.
 4. **New location** adds one. **Save to game folder**, then start a new game.
 5. **Undo world map** and **Redo world map** (or **Ctrl+Z** and **Ctrl+Y**) take back and redo changes, until you save or reload.
+
+- **Text on the label**: type the name of the place and click **Make label**. The editor draws the strip for the list of towns beside the world map. Click **Save to game folder** after it.
 
 The game's own places cannot be removed (scripts find them by number); untick **Known at the start of the game** to hide one.
 

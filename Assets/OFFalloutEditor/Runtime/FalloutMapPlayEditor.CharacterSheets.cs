@@ -66,7 +66,8 @@ namespace OFFalloutEditor
             if (chrSet == null) return;
             CharacterSet.Move m = chrSet.Moves[chrCode];
             if (m.Problem.Length > 0) GUILayout.Label(m.Problem, accentStyle);
-            Wrap(m.Source == MoveSource.Yours ? "This move comes from your FRM files. They go into the game as they are."
+            Wrap(m.Source == MoveSource.Yours && chr.Model.Made.Contains(chrCode) ? "Made from your 3D model. Click Change the 3D model... to make it anew, or add a sheet to use your own pictures."
+                : m.Source == MoveSource.Yours ? "This move comes from your FRM files. They go into the game as they are."
                 : m.Source == MoveSource.Made ? "Made by the editor: " + CharacterFill.HowMade(chrCode) + ". Add a sheet to use your own pictures."
                 : m.Source == MoveSource.Borrowed ? "Borrowed from " + chr.BorrowFrom + ": the character looks like that critter during this move."
                 : m.Source == MoveSource.Missing ? "This move is missing." : "The game does not need this move. Add a sheet if you have pictures for it.");

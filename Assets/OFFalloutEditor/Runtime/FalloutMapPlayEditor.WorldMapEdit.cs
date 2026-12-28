@@ -103,6 +103,7 @@ namespace OFFalloutEditor
                 worldDirty = true;
             }
             Mini("Town map art -1: the location has no town map; travel goes straight to entrance 0.");
+            DrawTownLabel(l);
             if (selLocation < worldLocations.OriginalCount) Mini("Scripts find locations by number, so game locations cannot be removed. Untick \"Known\" to hide one.");
             else if (GUILayout.Button(Tip("Remove this location"))) { worldLocations.Locations.RemoveAt(selLocation); selLocation = -1; worldDirty = true; fieldLabelWidth = oldLabel; GUIUtility.ExitGUI(); }
 

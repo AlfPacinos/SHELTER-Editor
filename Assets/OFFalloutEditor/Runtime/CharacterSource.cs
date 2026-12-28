@@ -75,8 +75,10 @@ namespace OFFalloutEditor
         /// <summary>Takes the pictures of the user away from a move.</summary>
         public static void Remove(CharacterProject p, string code)
         {
-            p.Sheets.RemoveAll(s => s.Code == code);
+            // Under a sheet the move of the 3D model is still there.
+            if (p.Sheets.RemoveAll(s => s.Code == code) > 0 && p.Model.Made.Contains(code)) return;
             p.Files.RemoveAll(f => f.Name.StartsWith(code));
+            p.Model.Made.Remove(code);
         }
     }
 }

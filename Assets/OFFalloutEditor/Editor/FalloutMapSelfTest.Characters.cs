@@ -16,6 +16,7 @@ namespace OFFalloutEditor
             TestCharacterCells(art);
             TestCharacterFill(vfs, art);
             TestCharacterImport(vfs, db, art);
+            TestModels(vfs, art);
         }
 
         /// <summary>What the editor believes about moves, measured on every critter of the game.</summary>

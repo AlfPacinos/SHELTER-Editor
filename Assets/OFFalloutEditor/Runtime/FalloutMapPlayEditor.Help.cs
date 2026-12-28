@@ -75,13 +75,15 @@ namespace OFFalloutEditor
             if (whatsNewOpen) return "whatsnew";
             if (cacheOpen) return "cache";
             if (stampFilesOpen) return "stampfiles";
+            if (piecesOpen) return "pieces";
+            if (sceneryOpen) return "newscenery";
             if (menuArtOpen) return "menuart";
             if (f1WorldOpen) return "fallout1world";
             if (chrCheckOpen) return "crittermoves";
             if (worldMapOpen) return encountersOpen ? "encounters" : "worldmap";
             if (tilesetsOpen) return "tilesets";
             if (protoEditorOpen) return "protos";
-            if (charactersOpen) return "characters";
+            if (charactersOpen) return modelOpen ? "models3d" : "characters";
             if (moduleEdit != null || (cavePlannerOpen && caveModulesOpen)) return "cavemodules";
             if (cavePlannerOpen) return "caveplanner";
             if (encounterOpen) return "encounterplanner";
@@ -103,6 +105,7 @@ namespace OFFalloutEditor
                 case ToolMode.Basement: case ToolMode.Upstairs: return "floors";
                 case ToolMode.Fill: case ToolMode.FillRect: case ToolMode.Erase: return "fill";
                 case ToolMode.Road: return "road";
+                case ToolMode.Spray: return "spray";
                 case ToolMode.Blocker: return "blockers";
                 case ToolMode.ExitGrid: return "exits";
                 case ToolMode.Street: return "street";
@@ -150,7 +153,7 @@ namespace OFFalloutEditor
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen
                 && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !linkPickOpen;
             if (modExportOpen || modCheckOpen || modsOpen || projectsOpen || editorsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
-                || whatsNewOpen || stampFilesOpen || menuArtOpen) GUI.enabled = false;
+                || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();
             GUI.enabled = true;
