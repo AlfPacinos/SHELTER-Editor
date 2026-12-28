@@ -75,7 +75,7 @@ namespace OFFalloutEditor
                 new TutorialLesson("totalconversion", "Total conversion project", "Use more than one source folder for assets.", "totalconversion", Folder(),
                     new TutorialStep("Open the projects screen", "A project is a folder of its own for a big mod. Its quests and dialogues are its own.", "projects", "projects", StepRule.On).Do(
                         "Click *Show me*. On the start screen you find it at *Start a new project...*.",
-                        "It has three parts: the open project, a new one, and your older ones."),
+                        "Here you make a new project. The ones you have are at *Open project...*, also on the start screen."),
                     new TutorialStep("Name it and choose a place", "The editor makes a new folder with that name there.", "projects").Do(
                         "Click *Show me* if you see another screen. At *Project name*, type a name.",
                         "Click *Choose where...*, go to the folder that shall hold the project and click *Use this folder*."),
@@ -86,9 +86,10 @@ namespace OFFalloutEditor
                     new TutorialStep("Make the project", "If you only practise, read this and click Next.", "projects").Do(
                         "Click *Show me* if needed, then *Create project*. The editor makes the folder and opens it.",
                         "From now on everything you save for the game goes into the project, and the next start opens it again."),
-                    new TutorialStep("Bring in a quest or a dialogue", "A project starts without them, so take over the ones you want to keep.", "projects").Do(
-                        "Click *Show me*. With a project open, the first part of the screen is about it.",
-                        "At *Relative path*, type for example data/quests.txt and click *Import into project*.",
+                    new TutorialStep("Bring in quests and dialogues", "A project starts without them, so take over the ones you want to keep.", "projectopen").Do(
+                        "Click *Show me*. With a project open, its settings stand below the list of your projects.",
+                        "Click *Import all dialogues and quests* beside a source, then *OK*. What the project has already stays as it is.",
+                        "For one file only, type for example data/quests.txt at *Relative path* and click *Import into project*.",
                         "*Show source conflicts* lists files that more than one folder has, and *Health check* finds missing folders."),
                     new TutorialStep("Look into a mod without its game", "A mod that has no master.dat opens too, with its game read below it.", "options").Do(
                         "Click *Show me*, then *Change folder...*, go to the folder of the mod and click *Use this folder*.",

@@ -117,7 +117,7 @@ namespace OFFalloutEditor
                 case "world": return OneIf(worldMapOpen);
                 case "paintworld": return OneIf(worldMapOpen && worldPaintOpen);
                 case "landsteps": return worldPainting == null ? 0 : worldPainting.Paint.Made;
-                case "projects": return OneIf(projectsOpen);
+                case "projects": return OneIf(projectsOpen && projectNew);
                 case "worldopened": return worldOpened;
                 case "place": return OneIf(worldMapOpen && selLocation >= 0);
                 case "places": return worldLocations == null ? TutorialRun.Unknown : worldLocations.Locations.Count;
@@ -221,7 +221,8 @@ namespace OFFalloutEditor
                 case "startscreen": OpenIntro(); break;
                 case "options": OpenOptions(); break;
                 case "mods": OpenMods(); break;
-                case "projects": OpenProjects(); break;
+                case "projects": OpenProjects(true); break;
+                case "projectopen": OpenProjects(false); break;
                 case "modcheck": OpenModCheck(); break;
                 case "modexport": OpenModExport(); break;
                 default: throw new ArgumentException("The tutorial cannot show " + what);

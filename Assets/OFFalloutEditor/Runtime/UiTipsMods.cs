@@ -8,7 +8,7 @@ namespace OFFalloutEditor
         public static readonly Dictionary<string, string> Text = new Dictionary<string, string>
         {
             ["Start new project..."] = "Start a total-conversion project in a folder of its own. It can read files from more than one source game folder.",
-            ["Open project..."] = "Open a project folder you made before. Your work is saved into that folder.",
+            ["Open project..."] = "Your projects: open one, or change the sources of the open one. Your work is saved into the folder of the project.",
             ["Mods..."] = "Your mods: open or close one, and switch them on or off in the game. Not for projects: their work is saved in the project.",
             ["Start the mod"] = "Make the folder in the game's mods folder, add its line to mods_order.txt, and open the mod.",
             ["Open mod"] = "Save your work into this mod from now on. It is switched on in the game too.",

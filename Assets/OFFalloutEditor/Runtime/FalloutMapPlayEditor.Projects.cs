@@ -9,6 +9,8 @@ namespace OFFalloutEditor
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
         private bool projectsOpen;
+        /// <summary>The screen shows the form for a new project; else the projects one has.</summary>
+        private bool projectNew;
         private string newProjectName = "";
         private string newProjectParent = "";
         private List<string> newProjectSources = new List<string>();
@@ -32,11 +34,13 @@ namespace OFFalloutEditor
         private Vector2 projectScroll;
         private const string PrefLastProjectFolder = "OFFalloutEditor.Play.LastProjectFolder";
 
-        private void OpenProjects()
+        private void OpenProjects(bool make)
         {
             if (moduleEdit != null) { ShowMessage("Close the cave module first", "Close the cave module first."); return; }
             introOpen = false;
             projectsOpen = true;
+            projectNew = make;
+            projectScroll = Vector2.zero;
             newProjectName = "";
             newProjectParent = "";
             newProjectSources = new List<string>();

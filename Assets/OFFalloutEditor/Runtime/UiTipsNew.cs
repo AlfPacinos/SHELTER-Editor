@@ -47,6 +47,7 @@ namespace OFFalloutEditor
             ["Show map sources"] = "List every map and the source it is read from.",
             ["Health check"] = "Check the project's sources for missing folders, disabled sources and conflicts.",
             ["Export report"] = "Write the report below into report.txt in the project folder.",
+            ["Import all dialogues and quests"] = "Copy every dialogue and the quests of this source into the project. Files the project has already are never replaced.",
             ["Import into project"] = "Copy this quest or dialogue file from a source into the project folder.",
             ["Save source list as template"] = "Save the source folders, their ticks and what each one gives under this name, for new projects.",
             ["Enable all"] = "Turn every source on.",

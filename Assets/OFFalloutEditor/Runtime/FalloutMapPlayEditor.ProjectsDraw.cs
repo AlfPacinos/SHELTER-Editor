@@ -14,7 +14,7 @@ namespace OFFalloutEditor
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Tip("< Back"))) { projectsOpen = false; OpenIntro(); GUIUtility.ExitGUI(); }
             GUILayout.FlexibleSpace();
-            OneLine("Total conversion projects", accentStyle);
+            OneLine(projectNew ? "Start a new project" : "Open project", accentStyle);
             GUILayout.EndHorizontal();
             KeepTip(); GUILayout.EndArea();
 
@@ -22,10 +22,16 @@ namespace OFFalloutEditor
             GUILayout.BeginArea(new Rect(0, top, UiWidth, UiHeight - top));
             projectScroll = GUILayout.BeginScrollView(projectScroll, false, true, GUIStyle.none, theme.verticalScrollbar, panelStyle, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(UiWidth - 34f));
-            GUILayout.Label("A project is a folder of its own for a big mod. Its quests and dialogues are its own; art, maps, scripts and the rest come from the source folders you list, and the first source that has a file wins.", wrapStyle);
-            DrawCurrentProjectSection();
-            DrawNewProjectSection();
-            DrawOpenProjectSection();
+            if (projectNew)
+            {
+                GUILayout.Label("A project is a folder of its own for a big mod. Its quests and dialogues are its own; art, maps, scripts and the rest come from the source folders you list, and the first source that has a file wins.", wrapStyle);
+                DrawNewProjectSection();
+            }
+            else
+            {
+                DrawOpenProjectSection();
+                DrawCurrentProjectSection();
+            }
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
             KeepTip(); GUILayout.EndArea();
@@ -76,7 +82,7 @@ namespace OFFalloutEditor
         private void DrawOpenProjectSection()
         {
             GUILayout.BeginVertical(boxStyle);
-            Bold("Open project");
+            Bold("Your projects");
             if (GUILayout.Button(Tip("Choose project folder..."), GUILayout.Width(190)))
                 StartPicker(PickerMode.GameFolder, "Choose a project folder", PlayerPrefs.GetString(PrefLastProjectFolder, ""), "", OpenProject);
             bool any = false;
@@ -88,7 +94,7 @@ namespace OFFalloutEditor
                 GUILayout.Label(Path.GetFileName(recent) + "   " + recent, wrapStyle);
                 GUILayout.EndHorizontal();
             }
-            if (!any) Mini("No recent projects.");
+            if (!any) Mini("No projects yet. To make one, click Back, then Start a new project...");
             GUILayout.EndVertical();
         }
 
@@ -117,7 +123,8 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             if (projectReport.Length > 0) GUILayout.Label(projectReport, wrapStyle);
 
-            GUILayout.Label("Take a quest or dialogue file from a source into the project, for example text/english/dialog/acmynoc.msg or data/quests.txt.", wrapStyle);
+            DrawProjectImport();
+            GUILayout.Label("Or take one file, for example text/english/dialog/acmynoc.msg or data/quests.txt.", wrapStyle);
             projectImportPath = TextField("Relative path", projectImportPath);
             if (GUILayout.Button(Tip("Import into project"), GUILayout.Width(200))) { ImportIntoProject(); GUIUtility.ExitGUI(); }
             GUILayout.EndVertical();

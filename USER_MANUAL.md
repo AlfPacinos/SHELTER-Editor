@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.8.5.1**, **The Creator Update**.
+This is the manual of version **0.8.5.2**, **The Creator Update**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -22,7 +22,7 @@ The editor opens with the **Start screen**: the program's name and version, and 
 - **Continue <map>** — open the map file you last opened or saved. It shows only when that file still exists.
 - **Tutorial** — lessons about maps, caves, exits, dialogues, quests, critters, the world map, own art, mods, total conversion projects, working faster on the map, tools for stories and handy tools. A yellow light shows where to click next and goes on as you click. A strip at the bottom of every screen says what the step is for and lists every click in order. **Show me** opens the tool or screen, **Step back** and **Skip** (or **Next**) go through the steps, **More about it** opens the help page, **Lessons** the list, **Stop** closes it. A checklist at the top right ticks off the steps; click a step to go to it, drag the title to move the list, and click **▼** to fold it or **▶** to open it again. The tutorial looks at the editor itself, so a step counts however you did it. Finished lessons are remembered on this computer. **Help (F1)** has a **Tutorial** button too.
 - **New map**, **Open Map...** and **Open from Game...** — the same as in the **File** menu.
-- **Start a new project...** and **Open project...** — start a new project, or open one of your projects. A project has its own folder and can read assets from more than one source game folder. Recent projects open from the project screen. The game's maps need a game folder. World map and the other editors open from the **Create** menu.
+- **Start a new project...** — a form for a new project. **Open project...** — the list of your projects, with the settings of the open one below. There, **Import all dialogues and quests** copies those of a source into the project. A project has its own folder and can read assets from more than one source game folder. The game's maps need a game folder. World map and the other editors open from the **Create** menu.
 - **Recent files** — the last map files you opened, also after a restart. Click one to open it.
 - **Report a problem...** saves a small text file with the version and last errors. **Options...** changes the UI size, whether the start screen shows at start, the game folder (**Choose the folder...** / **Change folder...**), and opens the cache (**Open cache...**). It also lists the **Keybindings**. **What's new...** shows the update history from GitHub.
 - **Go to the editor**, or **Esc** — close the screen.

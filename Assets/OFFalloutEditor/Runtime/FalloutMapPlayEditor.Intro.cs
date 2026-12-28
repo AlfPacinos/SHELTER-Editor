@@ -8,7 +8,7 @@ namespace OFFalloutEditor
     /// <summary>The start screen: name, version, the usual first steps and the game folder in use.</summary>
     public sealed partial class FalloutMapPlayEditor : MonoBehaviour
     {
-        public const string Version = "0.8.5.1";
+        public const string Version = "0.8.5.2";
         public const string VersionName = "The Creator Update";
         public const string IconResource = "ShelterIcon";
         private const string PrefShowIntro = "OFFalloutEditor.Play.ShowIntro", PrefLastMap = "OFFalloutEditor.Play.LastMap";
@@ -105,8 +105,8 @@ namespace OFFalloutEditor
             GUILayout.EndHorizontal();
             if (IntroButton("Tutorial", "Tutorial", false)) { PlayerPrefs.SetInt(PrefOnboarded, 1); OpenTutorial(); }
             GUILayout.BeginHorizontal();
-            if (IntroButton("Start a new project...", "Start new project...", false)) OpenProjects();
-            if (IntroButton("Open project...", "Open project...", false)) OpenProjects();
+            if (IntroButton("Start a new project...", "Start new project...", false)) OpenProjects(true);
+            if (IntroButton("Open project...", "Open project...", false)) OpenProjects(false);
             GUILayout.EndHorizontal();
             if (IntroButton("Options...", "Options...", false)) { introOpen = false; OpenOptions(true); }
             if (IntroButton("Report a problem...", "Report a problem...", false)) AskErrorReport();

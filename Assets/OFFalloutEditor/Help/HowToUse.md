@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.8.5.1**, **The Creator Update**.
+This is version **0.8.5.2**, **The Creator Update**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -24,7 +24,7 @@ The editor opens with a start screen. It shows the version and the usual first s
 - **Continue**: open the map file you worked on last. It shows only when there is one.
 - **New map**, **Open Map...** and **Open from Game...**: start an empty map, open a file, or open one of the game's maps.
 - **Tutorial**: learn the editor in short lessons.
-- **Start a new project...** and **Open project...**: start a new project, or open one of your projects. A project has its own folder and can read assets from more than one source game folder.
+- **Start a new project...**: a form for a new project. **Open project...**: the list of your projects, with the settings of the open one below. A project has its own folder and can read assets from more than one source game folder.
 - **World map**: change the places on the world map.
 - **Choose the Fallout folder...**: shows while there is no game folder yet.
 - **Options...** and **What's new...**: settings, and what each version brought.
@@ -1120,7 +1120,9 @@ A total conversion uses more than one source folder. The editor reads assets fro
 3. Add one or more source folders. A source can be a game with its `master.dat`, a mod that is started from its own folder and uses the `master.dat` of the game (such as Mutants Rising), or a folder with the loose files of a mod. A mod without a `master.dat` needs the folder of its game below it in the list. When no game is in the list yet, the editor asks which one it is and adds it.
 4. Put the sources in priority order. Use **Up** and **Down**. The first source wins when two sources have the same sprite.
 5. Click **Create project**. The editor makes the project folder and opens it.
-6. Click **Open project...** to open an existing project. Recent projects are listed on the project screen.
+6. Later, click **Open project...** on the start screen to open one of your projects. Below the list you change the sources of the open project, read its reports and take over quests and dialogues.
+
+A new project has no quests and dialogues. **Import all dialogues and quests** beside a source copies all of them into the project. Files the project has already are never replaced. **Import into project** takes over one file.
 
 Quests, dialogues and the files you write go into the project folder. Source folders are never changed.
 

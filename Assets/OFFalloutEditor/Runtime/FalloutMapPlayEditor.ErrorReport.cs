@@ -45,7 +45,7 @@ namespace OFFalloutEditor
             if (helpOpen) return "Help";
             if (introOpen) return "Start screen";
             if (tutorialOpen) return "Tutorial";
-            if (projectsOpen) return "Total conversion projects";
+            if (projectsOpen) return projectNew ? "Start a new project" : "Open project";
             if (modsOpen) return "Mods";
             if (modExportOpen) return "Export as a mod";
             if (modCheckOpen) return "Check my mod";
