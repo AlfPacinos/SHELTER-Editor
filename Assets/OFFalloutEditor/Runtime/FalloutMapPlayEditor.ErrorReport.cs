@@ -56,6 +56,7 @@ namespace OFFalloutEditor
             if (tilesetsOpen) return "Tilesets";
             if (protoEditorOpen) return "Items and scenery";
             if (fixboyOpen) return "Fix-Boy recipes";
+            if (perksOpen) return "Perks";
             if (encounterOpen) return "Encounter planner";
             if (UsesMapToolsScreen()) return "Map tools";
             return "Map editor";

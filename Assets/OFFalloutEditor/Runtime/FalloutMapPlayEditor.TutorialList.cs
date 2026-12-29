@@ -18,7 +18,7 @@ namespace OFFalloutEditor
             corner = Vector2.zero;
             if (helpOpen || modsOpen || projectsOpen || modExportOpen || modCheckOpen || questEditorOpen || tilesetsOpen || protoEditorOpen
                 || charactersOpen || headScreenOpen || fixboyOpen || usesOpen || linkPickOpen || caveModulesOpen || cacheOpen || f1WorldOpen || optionsOpen
-                    || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen) return false;
+                    || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen || perksOpen) return false;
             if (designerOpen) corner = new Vector2(graphArea.xMax, graphArea.y);
             else if (worldMapOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.34f, 320f, 480f), TopBarHeight - 24f);
             else if (cavePlannerOpen || encounterOpen) corner = new Vector2(UiWidth - Mathf.Clamp(UiWidth * 0.28f, 280f, 420f), TopBarHeight - 24f);

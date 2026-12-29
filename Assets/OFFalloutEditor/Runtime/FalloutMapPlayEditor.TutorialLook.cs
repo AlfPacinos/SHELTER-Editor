@@ -136,6 +136,8 @@ namespace OFFalloutEditor
                 case "cache": return OneIf(cacheOpen);
                 case "stampfiles": return OneIf(stampFilesOpen);
                 case "pieces": return OneIf(piecesOpen);
+                case "perks": return OneIf(perksOpen);
+                case "newperks": return perkBook == null ? 0 : perkBook.Ids().Count - PerkTable.Count;
                 case "newscenery": return OneIf(sceneryOpen);
                 case "sceneries": return sceneriesMade;
                 case "labels": return labelsMade;
@@ -165,7 +167,8 @@ namespace OFFalloutEditor
             if (modExportOpen) LeaveModExport();
             if (linkPickOpen) CloseLinkPick();
             findOpen = contentsOpen = false;
-            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = optionsOpen = whatsNewOpen = stampFilesOpen = menuArtOpen = piecesOpen = sceneryOpen = false;
+            cacheOpen = f1WorldOpen = chrCheckOpen = historyOpen = optionsOpen = whatsNewOpen = stampFilesOpen = menuArtOpen = piecesOpen = false;
+            sceneryOpen = perksOpen = false;
         }
 
         private void ShowLessonStep(string what)
@@ -216,6 +219,7 @@ namespace OFFalloutEditor
                 case "heads": OpenHeadScreen(); break;
                 case "stampfiles": OpenStampFiles(); break;
                 case "pieces": OpenPieces(); break;
+                case "perks": OpenPerks(); break;
                 case "newscenery": OpenSceneryMaker(); break;
                 case "menuart": OpenMenuArt(); break;
                 case "startscreen": OpenIntro(); break;

@@ -11,7 +11,7 @@ namespace OFFalloutEditor
                     new TutorialStep("Open a face", "You begin with a person that comes with the editor, so you need no file. Fallout 2 only: with Fallout 1, click Skip.", "heads", "headopen", StepRule.On).Do(
                         "Click *Show me*. You also find this screen in the *Create* menu at the top: *Talking heads...*.",
                         "Click *From the example person*. It takes a few seconds.",
-                        "For a model of your own, click *From a 3D model...* and choose a .glb, .fbx or .obj file. *From a ready person...* has nine realistic people."),
+                        "For a model of your own, click *From a 3D model...* and choose a .glb, .fbx or .obj file. *From a ready person...* has nine people to practise with."),
                     new TutorialStep("See it as the game shows it", "At the top right is the picture of the dialogue window, beside a head of the game.", "").Do(
                         "Click *Speaking*. The nine mouths are those the game uses.",
                         "Click *Good*, then *Bad*. The face changes as it does in the game.",

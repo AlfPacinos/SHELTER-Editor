@@ -19,6 +19,8 @@ namespace OFFalloutEditor
 
         public readonly SortedDictionary<int, string> Perks = new SortedDictionary<int, string>();
         public readonly SortedDictionary<int, string> Traits = new SortedDictionary<int, string>();
+        /// <summary>All stats a perk can change, from Strength to Poison Resistance.</summary>
+        public readonly SortedDictionary<int, string> Stats = new SortedDictionary<int, string>();
         /// <summary>Global variable names from vault13.gam, by number, with their start values.</summary>
         public readonly List<string> Globals = new List<string>();
         public readonly List<int> GlobalStarts = new List<int>();
@@ -30,14 +32,17 @@ namespace OFFalloutEditor
             var names = new GameNames();
             if (vfs == null) return names;
             ReadMsg(vfs, "text/english/game/perk.msg", 101, 200, names.Perks);
+            try { PerkBook.AddNames(vfs, names.Perks); }
+            catch (Exception ex) { Debug.LogWarning("S.H.E.L.T.E.R.: could not read the names of Perks.ini: " + ex.Message); }
             ReadMsg(vfs, "text/english/game/trait.msg", 100, 120, names.Traits);
+            ReadMsg(vfs, "text/english/game/stat.msg", 100, 133, names.Stats);
             ReadMsg(vfs, "text/english/game/map.msg", 1500, 1600, names.Areas);
             byte[] gam = vfs.ReadFile("data/vault13.gam");
             if (gam != null) names.ReadGlobals(Encoding.GetEncoding(28591).GetString(gam));
             return names;
         }
 
-        private static void ReadMsg(GameFileSystem vfs, string path, int first, int last, SortedDictionary<int, string> into)
+        internal static void ReadMsg(GameFileSystem vfs, string path, int first, int last, SortedDictionary<int, string> into)
         {
             byte[] data = vfs.ReadFile(path);
             if (data == null) return;

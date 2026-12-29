@@ -23,6 +23,7 @@ namespace OFFalloutEditor
             if (tilesetDirty) list.Add("the tileset");
             if (ProtoDirty) list.Add("the item or scenery");
             if (fixDirty) list.Add("the Fix-Boy recipes");
+            if (perksDirty) list.Add("the perks");
             if (usesDirty) list.Add(uses.Day.On ? "the day of " + uses.Title : "what items do on " + uses.Title);
             if (TextLinesUnsaved()) list.Add("the text lines");
             if (cavePlan.Entrances.Count + cavePlan.Count(CavePlan.Floor) > 0 && !cavePlan.SameAs(generatedPlan)) list.Add("the cave plan (not generated yet)");

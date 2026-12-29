@@ -160,6 +160,7 @@ namespace OFFalloutEditor
             questsDirty = false;
             fixBook = null;
             fixDirty = false;
+            ForgetPerks();
             ForgetQuestPaths();
             uses = null;
             usesOpen = usesDirty = dayOpen = dayPicking = false;

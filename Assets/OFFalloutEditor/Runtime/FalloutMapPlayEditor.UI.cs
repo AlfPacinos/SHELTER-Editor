@@ -62,6 +62,7 @@ namespace OFFalloutEditor
             if (chrCheckOpen) { DrawCharacterCheck(); return; }
             if (charactersOpen) { DrawCharacters(); return; }
             if (fixboyOpen) { DrawFixboy(); return; }
+            if (perksOpen) { DrawPerks(); return; }
             if (encounterOpen) { DrawEncounterPlanner(); return; }
             if (usesOpen && map != null) { DrawUses(); return; }
             if (cavePlannerOpen && caveModulesOpen && map != null) { DrawCaveModules(); return; }

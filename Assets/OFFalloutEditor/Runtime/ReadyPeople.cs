@@ -36,6 +36,23 @@ namespace OFFalloutEditor
             }
         }
 
+        /// <summary>Writes all people as .glb files into a folder of their own, with their licence. A file that is there stays as it is.</summary>
+        public static string SaveAll(string folder, out int written)
+        {
+            string at = Path.Combine(folder, "SHELTER practice models");
+            Directory.CreateDirectory(at);
+            written = 0;
+            for (int i = 0; i < Names.Length; i++)
+            {
+                string file = Path.Combine(at, Names[i] + ".glb");
+                if (File.Exists(file)) continue;
+                File.WriteAllBytes(file, Model(i));
+                written++;
+            }
+            File.WriteAllText(Path.Combine(at, "Licence.txt"), Resources.Load<TextAsset>("ReadyPeopleLicence").text);
+            return at;
+        }
+
         /// <summary>The faces of all, one beside the other.</summary>
         public static Texture2D Faces()
         {

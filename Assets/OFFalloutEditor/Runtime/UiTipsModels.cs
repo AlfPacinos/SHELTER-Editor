@@ -10,6 +10,7 @@ namespace OFFalloutEditor
             ["From a 3D model..."] = "Make all moves of a new person from a 3D model (.glb, .fbx or .obj). No Blender and no animations are needed.",
             ["From a ready person..."] = "Choose one of nine realistic people that come with the editor. They have a skeleton already.",
             ["From the example body"] = "Try it with a plain body that comes with the editor.",
+            ["Save these models as files..."] = "Write the nine people as .glb files into a folder, to practise opening a model or to change one in Blender.",
             ["Change the 3D model..."] = "Open the 3D model of this character again, to change its joints, look or weapons and make the moves anew.",
             ["Leave model"] = "Back to the character. What you set here stays.",
             ["Make the moves"] = "Draw every move from all six sides. This takes a moment. Your own PNG moves stay.",

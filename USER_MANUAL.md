@@ -2,7 +2,7 @@
 
 This manual is for **S.H.E.L.T.E.R.**, a Unity plugin that runs in Play mode. It makes and edits original Fallout 1 and Fallout 2 `.MAP` files, makes dialogues and quests, edits the world map and starts the game on a test map.
 
-This is the manual of version **0.8.5.6**, **The Creator Update**.
+This is the manual of version **0.8.5.7**, **The Creator Update**.
 
 The Windows program (`SHELTER.exe`, from the releases page on GitHub) is the same editor without Unity: where this manual says to press **Play**, just run it. To build it from the source, run `OFFalloutEditor.BuildScript.BuildWindowsStandalone` in Unity batch mode; it goes to `Build\SHELTER`.
 
@@ -579,6 +579,18 @@ It needs sfall 4.4 (or 3.8.40) or newer, or Fallout 2 CE. Fallout 1 has no `mods
 - **Needs a schematic** and **Can be taken apart again** — the `schema` and `undo` lines.
 - **Save recipes** writes the file into the open mod, or into the `data` folder. Lines that you did not change keep every byte, also their notes. New problems must be fixed before saving; problems the mod already had do not stop it.
 
+### Perks
+
+**Perks...** in the **Create** menu changes the perks of Fallout 2 and makes new ones. The rules of the 119 perks of the game are in its program; the editor reads them there and never writes to it. Your changes go into the perk file of sfall, the one that `PerksFile` in `ddraw.ini` names.
+
+- **New perk**, **Copy as new perk** - a perk with a number from 119 to 255. New perks need sfall; Fallout 2 CE reads only the changes to the perks of the game.
+- **Back to the original** - takes your changes to a perk of the game away. **Delete perk** takes a new perk away.
+- **Choose a perk picture...** - the pictures of `skilldex.lst`. **Add my own picture...** adds a PNG or JPG at the end of that list, 140 x 117, in the colours of the game.
+- **Perk level**, **Perk ranks** and SPECIAL - who can pick it. With 0 ranks nobody can.
+- **First rule**, **Second rule**, **What counts** - a skill or a global variable, and whether one of the two is enough.
+- **What it does** - a stat that changes with each rank. A new perk has three stats and three skills. The effect of a perk of the game is in its program and stays.
+- **Save perks** - writes the file and keeps the old one as `.bak`. Lines you did not change keep every byte, also comments and traits. If `ddraw.ini` names no perk file, the editor asks first and then adds the line.
+
 ### Export as a mod
 
 **Export as a mod...** is in the **Map** tab, the **Story** tab and the story editor. It gathers what you changed into a folder, a `.zip` or both. It only reads the game folder.
@@ -775,7 +787,7 @@ Rules the editor follows:
 
 #### From a 3D model
 
-**From a 3D model...** makes all moves of a new person from a `.glb`, `.fbx` or `.obj` file: 103 moves with every weapon ticked, each from six sides. **From the example body** starts with a plain body that comes with the editor.
+**From a 3D model...** makes all moves of a new person from a `.glb`, `.fbx` or `.obj` file: 103 moves with every weapon ticked, each from six sides. **From the example body** starts with a plain body that comes with the editor. Nine people stand under **3D models to practise with**, and **Save these models as files...** writes them as `.glb` files into a folder you choose.
 
 - **How it stands** — **Turn it**, **It lies down** and **It stands on its head** until the model looks at you in the left picture. A model with a known skeleton is put right by itself, and the editor says so when the model does not stand.
 - **Its joints** — the skeleton of the model is used when the editor knows its bones (Mixamo, Unreal, Blender and VRM names among others). Otherwise the joints are found from the outline. Drag a dot to correct it; **Move left and right together** moves its twin too. **Attach the body anew** leaves the skeleton of the model aside.

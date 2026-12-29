@@ -14,7 +14,7 @@ You can:
 
 Run **SHELTER.exe**, or open any scene of the project in Unity and press **Play**: the editor fills the window by itself. Hold the mouse over any button to see a tooltip, and press **F1** at any time for the help page about what you are doing.
 
-This is version **0.8.5.6**, **The Creator Update**.
+This is version **0.8.5.7**, **The Creator Update**.
 
 New here? Click **Tutorial** on the start screen. Or read **Load the game folder**, then **The screen at a glance**.
 
@@ -441,6 +441,34 @@ Click **Create** at the top, then **Fix-Boy recipes...**.
 - Start the game again, or load a saved game, to see the new recipes.
 - **Export as a mod...** takes the recipes along. Players need the EcCo mod too.
 
+## Perks {perks}
+Change the perks of the game, and make new ones. Fallout 2 only.
+
+Click **Create** at the top, then **Perks...**. The list on the left has your new perks, the perks the player can pick at a new level, and those only the game gives, such as addictions. A dot means that you or a mod changed it.
+
+**Change a perk of the game**
+1. Click it in the list. **Find perk** looks for a name or a number.
+2. Change its texts, picture, level, ranks and what it needs. **At least 5** asks for 5 or more; **less than 5** asks for 4 or less.
+3. What the perk does is part of the game's program and stays. You can add a change of one stat.
+4. **Back to the original** throws your changes to this perk away.
+
+To take a perk out of the game, set **Perk ranks** to 0.
+
+**Make a new perk**
+1. Click **New perk**, or open one that is like it and click **Copy as new perk**.
+2. Give it a name, a text and a picture. **Add my own picture...** turns a PNG or JPG into one.
+3. Under **Skills and variables it needs**, choose a skill or a **Global variable** of your story.
+4. Under **What it does**, choose up to three stats and three skills, and how much each rank adds.
+5. Click **Save perks**.
+
+**Good to know**
+- New perks need **sfall**, and only the player can have them. Fallout 2 CE shows only the changes to the perks of the game.
+- The game does not read a perk file until `PerksFile` in `ddraw.ini` names one. The editor asks before it sets that, and keeps the old files as `.bak`.
+- A new perk can do more with a script or a dialogue: a condition can ask whether the player has it, and a result can give it.
+- In a project the file is saved in the project. Copy it into the game to play it.
+- When a perk file changes a perk already, those changes are kept.
+- **Export as a mod** does not take the perk file along. Give it to your players beside the mod.
+
 ## Give a critter its day {critterday}
 Say where a critter is at which hour, let it walk rounds, and let it guard a place. You write no script.
 1. Select the critter on the map. In the **Objects** tab click **Its day...**.
@@ -607,7 +635,7 @@ Fallout 2 only. Give the editor a 3D model of a person, and it draws all moves o
 
 It works for people and for anything with a head, two arms and two legs. Animals and other creatures cannot be made this way yet.
 
-1. Click **Characters...** in the **Create** menu. On the left click **From a 3D model...** and choose a **.glb**, **.fbx** or **.obj** file. No model yet? Click **From a ready person...** or **From the example body**.
+1. Click **Characters...** in the **Create** menu. On the left click **From a 3D model...** and choose a **.glb**, **.fbx** or **.obj** file. No model yet? Click one of the nine people under **3D models to practise with**, **From a ready person...**, or **From the example body**. **Save these models as files...** writes the nine people as `.glb` files, so you can also change them in another program.
 2. **How it stands.** In the left picture the model has to look at you, with its feet down. The editor puts most models right by itself. If it did not, click **Turn it**, or tick **It lies down**, until it does. Upside down? Tick **It stands on its head**. If the editor says that a model does not stand though it does, click **It does stand**.
 3. **Its joints.** When the model has a skeleton the editor knows, there is nothing to do. If not, the editor looks for the joints. Drag each dot that is wrong to the middle of its joint, in both pictures. **Find the joints again** forgets what you dragged.
 4. **Its build.** Click **Strong**, **Heavy** or **Thin**, or **Change each part...** for sliders from head to legs. **As the model is** goes back.
@@ -688,7 +716,7 @@ Plan a cave from above, then let the editor build it in the style of a cave from
 
 With **Cliff line**, every painted cell can be reached on foot. **Cave modules** follows the shape of its pieces, so the edge of a room can be a little inside or outside of what you painted. The player cannot walk into the rock. An entrance that does not touch the floor gets a passage to it. With **Cliff line**, the cliffs of an entrance are drawn with the rest of the cave, so it can look different from its picture; its exit grids stay in place. Caves have no sky.
 
-Behind a cave mouth the map ends in a straight black edge, as in the game's own caves: the passage leads off the map there, and the exit grids lie across its whole width. When there is floor behind a mouth and no room to move it, **Check** says so. Erase that floor, or pick an entrance that opens to another side.
+Behind a cave mouth the map ends in a straight black edge, as in the game's own caves (some mods, such as Mutants Rising, do not have the black pieces; there the map just ends): the passage leads off the map there, and the exit grids lie across its whole width. When there is floor behind a mouth and no room to move it, **Check** says so. Erase that floor, or pick an entrance that opens to another side.
 
 Entrances with **desert sand** bring their own passage: the green part of the preview. They stand beside your floor, so nothing you painted is lost. The sand ends inside the passage, at a clean edge of tiles from the game.
 
@@ -908,7 +936,7 @@ The script needs one local variable for this. The settings show its number, and 
 ## Make a talking head {newheads}
 Fallout 2 only. A talking head is the large moving face in the dialogue window. The editor makes one from a 3D model: it draws the three moods, the changes between them, blinking and looking aside, and nine mouths for speaking. With a recording of a voice the lips follow the words. You need no Blender and no animations.
 
-1. Click **Create** at the top, then **Talking heads...**. Click **From a 3D model...** and choose a **.glb**, **.fbx** or **.obj** file: a head alone, or a whole person. No model yet? Click **From a ready person...** and choose one of nine people, or **From the example person**.
+1. Click **Create** at the top, then **Talking heads...**. Click **From a 3D model...** and choose a **.glb**, **.fbx** or **.obj** file: a head alone, or a whole person. No model yet? Click **From a ready person...** and choose one of nine people, or **From the example person**. **Save these models as files...** gives you their `.glb` files.
 2. **The face.** At the lower right you see the model with dots on the eyes, the nose, the mouth and the chin. The editor puts them there by itself, and reads the corners and lids of the eyes from the model when it has eyeballs. Drag each dot that is wrong. If the editor did not find the face, click **Show it where the face is**, then click both eyes and the chin. The mouse wheel comes nearer.
 3. **How it looks.** Compare it with the head of the game at the top right (**Compare**, **Next**). Change **Head size**, **Brightness, %** and the others. **Look like the heads of the game** sets them back.
 4. **How it acts.** Choose a **Personality**: **Plain**, **Commanding**, **Friendly**, **Nervous**, **Tired**, **Rough**, **Sly** or **Cold**. It changes the face, the three moods, and what the head does while it waits. **Change this personality...** opens its numbers: choose **Usual**, **When good** or **When bad** and drag the sliders. Type a **Name of my own** and click **Save as my own** to keep it for other heads. **Moods, %**, **Mouth, %** and **Head moves, %** say how strongly it moves.

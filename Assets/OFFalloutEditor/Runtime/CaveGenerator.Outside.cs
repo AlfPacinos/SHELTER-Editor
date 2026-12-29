@@ -11,7 +11,8 @@ namespace OFFalloutEditor
     public static partial class CaveGenerator
     {
         /// <summary>The game's black pieces: 160 x 168 for an edge at the side, 320 x 148 for one above or below.</summary>
-        private const int BlackSide = 0x020008F8, BlackFlat = 0x020008F9;
+        /// <summary>Pictures of the black pieces. Their numbers differ from game to game, and many games have none.</summary>
+        private const string BlackSide = "black002", BlackFlat = "black003";
         /// <summary>Depth of the exit grids before the line, and of the ground behind it, in pixels.</summary>
         private const float GridDepth = 95f, GroundBehind = 40f, CliffRoom = 140f;
 
@@ -133,6 +134,9 @@ namespace OFFalloutEditor
         /// <summary>Black pieces along the line, and along both ends of the cut when the cave goes on beside it.</summary>
         private static void Frame(FalloutMap map, int elevation, ProtoDatabase db, GameArt art, WayOut way, float end)
         {
+            ProtoInfo tall = BlackPiece(db, art, BlackSide), wide = BlackPiece(db, art, BlackFlat);
+            // Without them the map just ends there, as in the caves of the games that have none.
+            if (tall == null || wide == null) return;
             float x0 = 0f, x1 = 48f * 99 + 32f * 99 + 80f, y0 = -12f * 99, y1 = 24f * 99 + 36f;
             bool side = way.Entrance.Mouth.Dir <= 1;
             float from = Math.Max(way.From, side ? y0 : x0), to = Math.Min(way.To, side ? y1 : x1);
@@ -147,7 +151,10 @@ namespace OFFalloutEditor
                 {
                     // The last piece ends where the row ends.
                     float at = Math.Max(a + half, Math.Min(p, b - half));
-                    Black(map, elevation, db, art, upright, upright ? across : at, upright ? at : across);
+                    // Near a corner of the map there may be no hex to stand on: then the piece goes a little higher.
+                    for (int up = 0; up < 3; up++)
+                        if (Black(map, elevation, upright ? tall : wide, art, upright,
+                            upright ? across : at, upright ? at - 48f * up : across) || !upright) break;
                     if (p + half >= b) return;
                 }
             }
@@ -156,12 +163,18 @@ namespace OFFalloutEditor
             foreach (float cut in ends) Row(!side, cut, Math.Min(sign * way.Line, sign * end), Math.Max(sign * way.Line, sign * end));
         }
 
-        /// <summary>One black piece with its middle at a place on the screen.</summary>
-        private static void Black(FalloutMap map, int elevation, ProtoDatabase db, GameArt art, bool upright, float x, float y)
+        /// <summary>The scenery with this picture, or null when the game has none.</summary>
+        public static ProtoInfo BlackPiece(ProtoDatabase db, GameArt art, string picture)
         {
-            if (!db.TryGet(upright ? BlackSide : BlackFlat, out ProtoInfo proto)) return;
+            return art == null ? null : db.Catalog.FirstOrDefault(p => PidUtil.TypeOf(p.Pid) == (int)ObjectType.Scenery
+                && string.Equals(art.NameOf(p.Fid), picture, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>One black piece with its middle at a place on the screen.</summary>
+        private static bool Black(FalloutMap map, int elevation, ProtoInfo proto, GameArt art, bool upright, float x, float y)
+        {
             // A picture stands on its hex, moved by the offsets of its file.
-            FrmFrame frame = art == null ? null : art.GetObjectFrame(proto.Fid, 0, 0);
+            FrmFrame frame = art.GetObjectFrame(proto.Fid, 0, 0);
             float foot = y + (upright ? 84f : 74f) - 1f;
             if (frame != null) { x -= frame.ArtOffsetX + frame.OffsetX; foot -= frame.ArtOffsetY + frame.OffsetY; }
             int best = -1;
@@ -172,7 +185,9 @@ namespace OFFalloutEditor
                 float d = (hx - x) * (hx - x) + (hy - foot) * (hy - foot);
                 if (d < near) { near = d; best = h; }
             }
-            if (best >= 0) map.Objects[elevation].Add(MapObjectFactory.CreateFromProto(map, proto, best, elevation, 0, true));
+            if (best < 0) return false;
+            map.Objects[elevation].Add(MapObjectFactory.CreateFromProto(map, proto, best, elevation, 0, true));
+            return true;
         }
     }
 }

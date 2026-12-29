@@ -77,6 +77,7 @@ namespace OFFalloutEditor
                 Title("Things"),
                 Line(Tip("Items and scenery..."), () => OpenProtoEditor(null)),
                 Line(Tip("New scenery..."), () => OpenSceneryMaker()),
+                Line(Tip("Perks..."), () => OpenPerks()),
                 Line(Tip("Tilesets..."), () => OpenTilesets()),
                 Line(Tip("Stamp files..."), () => OpenStampFiles()),
                 Line(Tip("Pieces from other games..."), () => OpenPieces()),

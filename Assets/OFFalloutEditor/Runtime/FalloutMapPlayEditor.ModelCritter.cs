@@ -28,11 +28,16 @@ namespace OFFalloutEditor
 
         private void NewCharacterFromPerson()
         {
-            ConfirmLose(chrDirty, "character has", () => ChooseReadyPerson(i => ReadyModel(i, (glb, file, name) =>
+            ConfirmLose(chrDirty, "character has", () => ChooseReadyPerson(TakeReadyPerson));
+        }
+
+        private void TakeReadyPerson(int i)
+        {
+            ReadyModel(i, (glb, file, name) =>
             {
                 TakeModel(glb, file, name, true);
                 if (ReadyPeople.IsWoman(i)) TakeModelMoves(1);
-            })));
+            });
         }
 
         private void NewCharacterFromExample()

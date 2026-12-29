@@ -15,7 +15,6 @@ namespace OFFalloutEditor
         private void ChooseReadyPerson(Action<int> take)
         {
             readyTake = take;
-            if (readyFaces == null) readyFaces = ReadyPeople.Faces();
         }
 
         private void CloseReadyPeople()
@@ -34,8 +33,41 @@ namespace OFFalloutEditor
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(Tip("Cancel", "Cancel person"))) { CloseReadyPeople(); GUIUtility.ExitGUI(); }
             GUILayout.EndHorizontal();
+            DrawReadyFaces(area.width - 24f, area.height - 74f, i => { Action<int> take = readyTake; CloseReadyPeople(); take(i); });
+            KeepTip(); GUILayout.EndArea();
+        }
+
+        /// <summary>The practice models on a start page: click one, or save them all as files.</summary>
+        private void DrawPracticeModels(float across, float tall, Action<int> take)
+        {
+            Section("3D models to practise with");
+            Wrap("Click a person to begin with it. No file is needed.");
+            DrawReadyFaces(across, tall, take);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(Tip("Save these models as files..."), GUILayout.ExpandWidth(false))) { SavePracticeModels(); GUIUtility.ExitGUI(); }
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+        }
+
+        private void SavePracticeModels()
+        {
+            StartPicker(PickerMode.GameFolder, "Choose where to put the practice models", DefaultMapDir(), "", folder =>
+            {
+                try
+                {
+                    string at = ReadyPeople.SaveAll(folder, out int written);
+                    PlayerPrefs.SetString(PrefLastDir, at);
+                    ShowMessage("Practice models saved", (written == 0 ? "All of them were there already: " : "Wrote " + written + " models (.glb) to ") + at
+                        + ".\n\nOpen one with From a 3D model..., or change it in Blender first.");
+                }
+                catch (Exception ex) { ShowMessage("Could not save the models", ex.Message); }
+            });
+        }
+
+        private void DrawReadyFaces(float across, float tall, Action<int> take)
+        {
+            if (readyFaces == null) readyFaces = ReadyPeople.Faces();
             int n = ReadyPeople.Names.Length;
-            float across = area.width - 24f, tall = area.height - 74f;
             // The number of columns that gives the largest faces.
             int columns = Enumerable.Range(1, n).OrderByDescending(c => Mathf.Min(across / c, tall / Mathf.Ceil(n / (float)c) - 28f)).First();
             float size = Mathf.Clamp(Mathf.Min(across / columns, tall / Mathf.Ceil(n / (float)columns) - 28f) - 6f, 60f, 200f);
@@ -43,14 +75,13 @@ namespace OFFalloutEditor
             {
                 if (i % columns == 0) GUILayout.BeginHorizontal();
                 Rect r = GUILayoutUtility.GetRect(size, size + 24f, GUILayout.Width(size), GUILayout.Height(size + 24f));
-                if (GUI.Button(r, Tip("", "Ready person"))) { Action<int> take = readyTake; CloseReadyPeople(); take(i); GUIUtility.ExitGUI(); }
+                if (GUI.Button(r, Tip("", "Ready person"))) { take(i); GUIUtility.ExitGUI(); }
                 if (Event.current.type == EventType.Repaint)
                     GUI.DrawTextureWithTexCoords(new Rect(r.x + 4f, r.y + 4f, size - 8f, size - 8f), readyFaces, new Rect(i / (float)n, 0f, 1f / n, 1f));
                 GUI.Label(new Rect(r.x + 2f, r.y + size - 3f, size - 4f, 22f), ReadyPeople.Names[i], readyNameStyle ?? (readyNameStyle =
                     new GUIStyle(miniStyle) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip }));
                 if (i % columns == columns - 1 || i == n - 1) { GUILayout.FlexibleSpace(); GUILayout.EndHorizontal(); GUILayout.Space(4f); }
             }
-            KeepTip(); GUILayout.EndArea();
         }
 
         private void ReadyModel(int i, Action<byte[], ModelFile, string> take)

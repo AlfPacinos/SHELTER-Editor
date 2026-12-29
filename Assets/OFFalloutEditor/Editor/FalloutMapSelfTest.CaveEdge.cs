@@ -39,7 +39,7 @@ namespace OFFalloutEditor
             CaveBrush.Style style = caves.Styles.First(s => s.Maps.Contains("CAVE6"));
             CaveGenerator.Kit kit = CaveGenerator.PrepareModules(caves, style, db);
             string bad = "";
-            int made = 0, walked = 0, bare = 0;
+            int made = 0, walked = 0, bare = 0, framed = 0, strange = 0;
             foreach (CaveMouth mouth in caves.Mouths.Where(m => m.Way == null))
                 foreach (bool modules in mouth.Dir > 1 || mouth.Label == "Cave 6" ? new[] { false, true } : new[] { false })
                 {
@@ -57,15 +57,24 @@ namespace OFFalloutEditor
                     HashSet<int> walk = CaveCheck.Walk(start, CaveCheck.Blocked(map, 0, db));
                     int cut = map.Objects[0].Count(o => PidUtil.IsExitGrid(o.Pid) && !walk.Contains(o.Tile));
                     // Nobody gets past the exit grids to the end of the map.
-                    int loose = walk.Count(h => (map.Tiles[0][CaveBrush.SquareOf(h)] & 0x0FFF) <= 1 && !map.Objects[0].Any(o => o.Tile == h && PidUtil.IsExitGrid(o.Pid)));
+                    int loose = walk.Count(h => (map.Tiles[0][CaveBrush.SquareOf(h)] & 0x0FFF) <= 1
+                        && !map.Objects[0].Any(o => o.Tile == h && PidUtil.IsExitGrid(o.Pid)));
                     CaveCheck c = CaveCheck.Run(map, 0, db, art, plan, style.DarkPids);
                     if (!edge || !kept || behind != 0 || grids < 10 || cut > 0 || loose > 0 || start < 0 || c.UnreachedCells > 0)
                         bad += mouth.Label + (modules ? " (modules)" : "") + ": edge " + edge + ", floor kept " + kept + ", " + behind + " squares behind, " + grids + " exit grids, "
                             + cut + " cut off, " + loose + " hexes past the end, " + c + "; ";
+                    foreach (MapObject o in map.Objects[0].Where(o => o.Tile >= 0 && (map.Tiles[0][CaveBrush.SquareOf(o.Tile)] & 0x0FFF) <= 1 && o.ObjectType == ObjectType.Scenery))
+                        if ((art.NameOf(o.Fid) ?? "").ToLowerInvariant().StartsWith("black00")) framed++;
+                        else if (!CaveBrush.Removable(db, o)) strange++;
                     if (!modules) { walked += walk.Count; bare += c.BareEdges; }
                     made++;
                 }
             Check(made > 20 && bad == "", "Cave edge: all " + made + " caves lead off the map behind their way out " + bad);
+            // The numbers of the pieces differ from game to game: 0x020008F8 is a cave wall in Mutants Rising and a coat rack in Sonora.
+            ProtoInfo tall = CaveGenerator.BlackPiece(db, art, "BLACK002");
+            Check(tall != null && string.Equals(art.NameOf(tall.Fid), "black002", StringComparison.OrdinalIgnoreCase)
+                && CaveGenerator.BlackPiece(db, art, "nosuchpicture") == null && CaveGenerator.BlackPiece(db, null, "black002") == null && framed > 0,
+                "Cave edge: the black frame is found by its picture, and left out where a game has none (" + framed + " pieces, " + strange + " others)");
             Check(bare * 1000 <= 7 * walked, "Cave edge: no more bare edges than the original caves (" + bare + " in " + walked + " hexes)");
 
             // Floor painted behind an entrance later on: the entrance moves out, and its old opening is floor.

@@ -65,6 +65,7 @@ namespace OFFalloutEditor
             if (projectsOpen) return "totalconversion";
             if (modsOpen) return "mods";
             if (fixboyOpen) return "fixboy";
+            if (perksOpen) return "perks";
             if (usesOpen && map != null) return "useitem";
             if (dayOpen) return "critterday";
             if (modExportOpen) return modMoveTo != null ? "modmove" : "modexport";
@@ -153,7 +154,7 @@ namespace OFFalloutEditor
             GUI.enabled = !introOpen && moduleEdit == null && !cavePlannerOpen && !encounterOpen && !designerOpen && !questEditorOpen
                 && !worldMapOpen && !tilesetsOpen && !protoEditorOpen && !charactersOpen && !headScreenOpen && !linkPickOpen;
             if (modExportOpen || modCheckOpen || modsOpen || projectsOpen || fixboyOpen || findOpen || cacheOpen || f1WorldOpen || chrCheckOpen || optionsOpen
-                || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen) GUI.enabled = false;
+                || whatsNewOpen || stampFilesOpen || menuArtOpen || piecesOpen || sceneryOpen || perksOpen) GUI.enabled = false;
             if (GUILayout.Button(Tip("Start screen"))) OpenIntro();
             if (GUILayout.Button(Tip("Tutorial"))) OpenTutorial();
             GUI.enabled = true;

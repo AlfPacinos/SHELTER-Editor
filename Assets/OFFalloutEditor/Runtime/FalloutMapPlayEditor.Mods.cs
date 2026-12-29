@@ -65,7 +65,8 @@ namespace OFFalloutEditor
         }
 
         /// <summary>Quests and the world map are read again from the other mod, so unsaved changes in them would be lost.</summary>
-        private void WhenGameEditsMayGo(Action action) { ConfirmLose(questsDirty || worldDirty || encounterDirty || fixDirty || usesDirty, "quests, the world map, the recipes or the uses of an object have", action); }
+        private void WhenGameEditsMayGo(Action action) { ConfirmLose(questsDirty || worldDirty || encounterDirty || fixDirty || perksDirty
+            || usesDirty, "quests, the world map, the recipes, the perks or the uses of an object have", action); }
 
         private void AskSwitchMod(string name) { WhenGameEditsMayGo(() => SwitchMod(name)); }
 

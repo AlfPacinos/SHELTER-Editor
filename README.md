@@ -1,6 +1,6 @@
 # S.H.E.L.T.E.R.
 
-**Version 0.8.5.6** - The Creator Update
+**Version 0.8.5.7** - The Creator Update
 
 ## About
 
@@ -19,7 +19,7 @@ New to modding? A **tutorial** lights up where to click, every button has a **to
 ## Index
 
 - [Download](#download)
-- [What's new](#whats-new-in-0856-the-creator-update)
+- [What's new](#whats-new-in-0857-the-creator-update)
 - [Features](#features)
   - [What it does](#what-it-does)
   - [Game data and mods](#game-data-and-mods)
@@ -32,6 +32,7 @@ New to modding? A **tutorial** lights up where to click, every button has a **to
   - [Random encounter maps](#random-encounter-maps)
   - [Your own art](#your-own-art)
   - [Objects, items and people](#objects-items-and-people)
+  - [Perks](#perks)
   - [Make a map playable](#make-a-map-playable)
   - [Dialogue designer](#dialogue-designer)
   - [Quest editor](#quest-editor)
@@ -44,33 +45,35 @@ New to modding? A **tutorial** lights up where to click, every button has a **to
 
 ## Download
 
-Windows: get **SHELTER-0.8.5.6-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
+Windows: get **SHELTER-0.8.5.7-windows.zip** from the [releases page](https://github.com/AlfPacinos/SHELTER-Editor/releases), unzip it anywhere and run `SHELTER.exe`. Unity is not needed. The program is not signed, so Windows may show a warning the first time. To work on the source, see **Start** below.
 
-## What's new in 0.8.5.6: The Creator Update
+## What's new in 0.8.5.7: The Creator Update
+
+### New
+
+- **Perk editor**: **Create > Perks...** changes the 119 perks of Fallout 2 and makes new ones (numbers 119 to 255). For each perk: name, description, picture, level, ranks, SPECIAL limits, two rules with a skill or a global variable, and the stats and skills that change with each rank. The rules of the game's own perks are read from its program, which is never written to. Everything is saved in the `PerksFile` of sfall; lines you do not change, also comments and traits, keep every byte. If `ddraw.ini` names no perk file, the editor asks before it adds one. New perks need sfall: Fallout 2 CE reads only the changes to the game's own perks.
+- **Own perk pictures**: a PNG or JPG becomes a picture of 140 x 117 in the colours of the game, at the end of `skilldex.lst`.
 
 ### Improvements
 
-- **All dialogues and quests at once**: a project begins without dialogues and quests, and until now you took them over one file at a time. Now one click on **Import all dialogues and quests** copies all of a source, such as the 1,699 dialogues of Mutants Rising. What your project has already is never replaced. The empty lists of **From game...** and of the quest editor say why they are empty and have the same button.
-
-- **A mod in Open project...**: when you choose a game or a mod there, such as Mutants Rising, the editor now offers to start a new project with it, or to open it without one. Before, it only said that the folder is not a project.
-
-- **Story editor with menus**: the two rows of 22 buttons above the dialogues are one row now, with the menus **File**, **Edit** and **View** and seven buttons for what is used all the time. **Find node** stands over the boxes. The panel on the right has the tabs **Node**, **Dialogue**, **NPC** and **In the game**; before, the settings of the dialogue showed only after a click on empty space. The quest editor has the same menus.
-
-- **Continue project and Continue map**: the start screen opens your last project where its last session ended: the saved maps with zoom, place and elevation, the map in front, the screen and the dialogue. Every project keeps its own place. **Continue map** now also knows maps opened from the game data; before, it knew only map files.
+- **3D models to practise with**: the nine people that come with the editor now stand on the first page of **Characters...** and **Talking heads...**. **Save these models as files...** writes them as `.glb` files.
+- **Perk names in dialogues**: conditions and results show the names of `Perks.ini`, and new perks are in their lists.
 
 ### Fixes
 
-- **Maps of a mod in a project**: when the plain game stood above the mod in the list of sources, its prototype lists hid those of the mod, so the objects of the mod were missing and its maps stopped with "Prototype PID ... was not found" (67 of the 267 maps of Mutants Rising). The editor now puts a mod above its game in `project.sources`, and offers to repair projects that have them the other way round.
-- **Cave entrances in the middle of the rock**: the cave planner put an entrance wherever you clicked and closed it with rock behind the exit grids. In 16 of the 17 entrances of the original caves the map ends a few squares behind the exit grids, in a straight black edge. Now every cave mouth goes to the outer edge of the cave on the side it opens to, its passage runs off the map behind a frame of the game's own black pieces (`black002` and `black003`), and the exit grids lie across the whole passage. It moves further out when you paint floor behind it. Works with **Cliff line** and **Cave modules**.
-- **Start a new project...** and **Open project...** on the start screen opened the same long screen. Now the first shows only the form for a new project, and the second shows your projects, with the settings of the open one below.
+- **Plants and walls along the edge of a cave**: the black frame behind a cave entrance was looked up by its number, and in Mutants Rising, Sonora and other games that number is another thing. The pieces are now found by their picture. A game without them gets no frame, like its own caves. Generate such a cave again to repair it.
 
 Everything the editor does is in the full list under **Features** below.
 
 ## Features
 
-A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6, and 8.5 is version 0.8.5. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
+A number at the end of a line, such as (5.2), is the update that added the feature: 5.2 is version 0.5.2, 6.0 is version 0.6, 6.1 is version 0.6.1, 6.2 is version 0.6.2, 6.3 is version 0.6.3, 6.4 is version 0.6.4, 6.6 is version 0.6.6, 6.7 is version 0.6.7, 7.0 is version 0.7, 7.5 is version 0.7.5, 7.5.6 is version 0.7.5.6, 8.5 is version 0.8.5, and 8.5.7 is version 0.8.5.7. What was fixed or improved in each update is in the notes of its [release](https://github.com/AlfPacinos/SHELTER-Editor/releases).
 
 ### What it does
+
+![The Create menu: everything you can make, in one list](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/create-menu.jpg)
+
+*The Create menu: everything you can make, in one list*
 
 - **Opens every map** of Fallout 1, Fallout 2 and their mods, drawn with the real art of the game.
 - **Paints the ground**: floors, roofs, roads and whole deserts, with edges that blend like in the game.
@@ -80,7 +83,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Makes caves**: paint the floor, and rock, cliffs and boulders form around it. A planner makes a whole cave for you.
 - **Plans random encounters**: a finished encounter map with ground, buildings, forest and enemies.
 - **Places people, items and scenery** from pictures under the map, and fills chests, lockers and pockets.
-- **Makes new characters, items and scenery**, with their own looks, values and texts.
+- **Makes new characters, items, scenery and perks**, with their own looks, values and texts.
 - **Gives people a daily plan**, a fight style, a shop, or a place at the side of the player as a companion.
 - **Writes dialogues** as boxes and lines, with moods, memory, skill checks and trade, and lets you play them before they go into the game.
 - **Plans quests** and connects them with the dialogues, so the Pip-Boy shows them.
@@ -94,6 +97,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Teaches you**: a tutorial that lights up where to click, a tooltip on everything, and help under **F1**.
 
 ### Game data and mods
+
+![A project that takes its files from Mutants Rising and from Fallout 2](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/project-sources.jpg)
+
+*A project that takes its files from Mutants Rising and from Fallout 2*
+
 - **Reads the game directly**: open your Fallout 1 or Fallout 2 folder and the editor reads the game's own archives. Nothing needs to be unpacked. Maps are drawn with the original art and colours. After the first read the prototypes and what the editor learns from the maps (streets, road edges, ruins, caves, house styles, ground and encounter pieces) are kept in a cache file, so the next start has them ready. (6.7)
 - **Loads your mods as the game does**: mods from `mods_order.txt`, patch files, sfall files and loose files in the data folder are loaded in the game's own order, so you see the same walls, items, texts and maps as in your modded game.
 - **Opens mods without a `master.dat`**: a mod that is started from its own folder finds its game by itself. For any other mod you say once which game it is for, and the editor reads it over that game without installing anything. The game that fits its files best is marked. (7.5.6)
@@ -102,6 +110,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Total conversion projects**: make a folder of its own for a big mod that takes files from more than one game folder. A source is a game, a mod that is started from its own folder, such as Mutants Rising (7.5.6), or the loose files of a mod (7.5.6). Put the folders in order, and the first one that has a file wins. Tick for each what it gives: maps, art, scripts, sounds or the rest. Quests and dialogues are the project's own, and you take over single files or all of them from a source. Everything you save goes into the project, never into the source folders. Reports show where each map comes from, which files several folders have, and what is missing. (7.5)
 
 ### Open, save and share
+
+![All maps of the game and its mods, ready to open](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/open-from-game.jpg)
+
+*All maps of the game and its mods, ready to open*
+
 - **Open any map**: search the list of all maps in the game, or open a `.MAP` or `.SAV` file from disk. A picture shows you each map before you open it.
 - **New maps for both games**: start an empty map in the Fallout 1 or the Fallout 2 format, or change a map from one format to the other.
 - **Clean saving**: the editor gives objects their own numbers, tidies the script data and checks the map before it writes the file. The map edges of the Hi-Res Patch are saved next to it.
@@ -114,6 +127,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Export as a mod...**: turns your work into a mod you can share. The editor compares your files with the game, lists every map, dialogue, script, quest, item, picture and music file you added or changed, and says why each one is there. Tick what belongs to the mod, and it writes a folder, a `.zip` or both, for sfall's `mods` folder or as loose files, with a readme that tells players how to install and remove it. Then it reads the mod back to check it. (6.2)
 
 ### Map view
+
+![The Den without its roofs, with the hex grid and the mini map](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/map-view.jpg)
+
+*The Den without its roofs, with the hex grid and the mini map*
+
 - **Move around the map**: zoom with the mouse wheel, drag to pan, **Fit** to see all of it, and switch between the three elevations.
 - **Hex grid and tile grid**: see the hexes that people walk on and the squares that hold the floor, each with its own opacity.
 - **Map tabs**: several maps open at once, as tabs over the map. Click a tab to switch; drag a tab left or right to move it. With many tabs, use < and >, or All for the full list. Each tab keeps its view, elevation and undo steps. The x on the tab or the middle mouse button closes it. The editor always asks first, also when the map is saved. Reopen opens the last closed tab again (Ctrl+Shift+T); Save all saves every changed map after one question (Ctrl+Shift+S); Close all closes every map after one question. (6.7)
@@ -126,6 +144,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Ruler**: click two hexes to see how many steps lie between them. (7.5)
 
 ### Paint the ground
+
+![Desert ground, a road with worn edges, and plants from the spray brush](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/paint-ground.jpg)
+
+*Desert ground, a road with worn edges, and plants from the spray brush*
+
 - **Paint floor and roof**: pick a tile from a palette with names and pictures, and paint it square by square, or use a ready-made pattern.
 - **Fill and erase**: fill a whole elevation, fill a box you drag, or erase floor and roof.
 - **Seamless desert**: the game's sand is one big picture cut into tiles. The editor puts every tile in its right place, so the desert shows no seams. (5.1)
@@ -196,6 +219,7 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **New scenery**: make scenery from your own PNG or JPG, or a mirrored, larger or smaller copy of an object of the game. You see it beside a person before it goes into the game, and choose if it blocks the way, lets shots pass or lies flat. (8.5)
 - **Pieces from other games**: copy walls, scenery, containers and floor tiles of another Fallout game or total conversion into yours, with their pictures, names and values. They get new numbers at the end of your lists, and pictures you have already are not added twice. (8.5)
 - **Characters from a 3D model**: choose a `.glb`, `.fbx` or `.obj` model of a person, and the editor draws all its moves in the style of the game, from six sides and with ten kinds of weapons, moving like a man or a woman (moves by FOnline 3D). The weapons look like those of the game. It uses the skeleton of the model or finds the joints itself. Set the height, brightness, contrast and colour beside a person of the game, make the body stronger, heavier or thinner, match its colours to the people of the game with one click, and try every move from all six sides before you make them. An example body and nine ready people come along. (8.5)
+- **3D models to practise with**: nine people, men and women, come with the editor. Click a face to make a critter or a talking head from it, or save the models as `.glb` files. (8.5.7)
 - **Characters**: add your own critters from sprite sheets or FRM files, and change them later. The editor finds the rows and frames of a sheet by itself. One picture of the standing pose is enough: the editor makes the other moves the game needs, or borrows them from a critter you choose. Watch it walk beside a critter of the game before you use it, and save it as a file for other people. (6.0)
 - **Sounds and aimed shots of a new character**: it can take over the sounds of any critter of the game, and gets a green picture of its own for the window of aimed shots. (8.5)
 - **Check moves...**: every move of your character from all six sides, frame by frame, with a list of what to fix: missing moves, uneven frames, colours that flicker, figures cut off by their cell, moves that do not start like the standing pose, get-ups and bleeding that do not fit the fall. (7.0)
@@ -226,7 +250,23 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Blockers for walls and scenery**: walls, tables, beds, cars and other wide things get the invisible blockers that keep the player from walking through them. Coloured hexes show what will be blocked before you click, and the blockers move and go with their object.
 - **A critter's day**: select a critter and say what it does at which hour: stand somewhere, walk a round, wander about or be away. Click the hexes of its way on the map. It can also guard a place: it warns the player who comes too near and attacks after the last warning, unless your conditions let the player pass. The editor writes the script, and the critter keeps the dialogue it had. (6.6)
 
+### Perks
+
+![A new perk: its card, who can pick it, and all perks of the game at the left](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/perks.jpg)
+
+*A new perk: its card, who can pick it, and all perks of the game at the left*
+
+- **Perk editor**: all perks of Fallout 2 in one list, each with its card as the player sees it. Change the name, text, picture, level and ranks, and what the player needs for it: SPECIAL, skills, or something that happened in your story. (8.5.7)
+- **New perks**: up to 137 perks of your own, from nothing or as a copy of another one. Each can raise or lower three stats and three skills with every rank. They need sfall. (8.5.7)
+- **Perk pictures**: choose from all pictures of the game, or turn a PNG or JPG into one. (8.5.7)
+- **Perks in your story**: a dialogue can ask for a new perk or give it, by its name. (8.5.7)
+
 ### Make a map playable
+
+![Choose where an exit leads: click the hex where the player arrives](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/connect-exits.jpg)
+
+*Choose where an exit leads: click the hex where the player arrives*
+
 - **Player start and exits**: choose where the player arrives, and draw exit grids that lead to another map or to the world map.
 - **Use items on scenery**: select an object on the map and click **Use an item on it...**. Pick the item, or bare hands, and say what happens: the player reads a message, the item is used up, the object shows another picture, opens, is unlocked or is gone, the player climbs to another place or map, and any reward or quest step you like. Add conditions or a skill roll, let it work only once, or only after something else was done, such as climbing down a well once a rope is tied to it. The editor writes the script, compiles it and gives it to the object, and you can open it again to change it. (6.6)
 - **Skills on scenery**: the player can also use a skill on an object, such as Repair on a generator or Lockpick on a gate, with the same choice of what happens. An object that has a script already can keep it, with your uses added in front. (6.6)
@@ -306,6 +346,11 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Random encounters**: see on the world map whom the player can meet on each square and how often. Change the encounters: which groups, how many, how far away, whether they fight each other, and from which level or quest stage on. Build groups of your own from any critters, with what they hold and carry, and paint a table onto other squares by dragging. (6.6)
 
 ### Text files
+
+![Every dialogue line of the game that has the words "water chip"](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/find-text.jpg)
+
+*Every dialogue line of the game that has the words "water chip"*
+
 - **Find text...**: search every dialogue `.MSG` and script `.INT` of the open game folder and its mods, and the maps, for a word or a name. Dialogue matches show the line number and text; click the file name to open its text. Script matches show the words around them. Map matches find the map script and the names of the objects on the map; click one to open the map at that object. (6.7)
 - **Replace words in all texts**: type the old and the new word, look at the list of files and places, and write them all after one question. It works in dialogues and the texts of the game, never in scripts or maps, and keeps the old files as `.bak`, `.bak.2` and so on (up to 5 copies). (7.0)
 - **Message editor**: edit the game's `.MSG` text files line by line, for any text in the game. Lines you do not change stay exactly as they were.
@@ -324,9 +369,19 @@ A number at the end of a line, such as (5.2), is the update that added the featu
 - **Backups**: when the editor replaces a file of the game, it keeps the old one. The very first stays as `.bak` for ever, and the four newest after it as `.bak.2` to `.bak.5`. (7.0)
 
 ### Not ready yet
+
+![What is ready: a camp from the encounter planner. Towns and villages come later](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/encounter-land.jpg)
+
+*What is ready: a camp from the encounter planner. Towns and villages come later*
+
 - A map generator for towns and villages. For random encounters there is the **Encounter planner**.
 
 ### The program
+
+![The start screen, with your last project and your last map](https://raw.githubusercontent.com/AlfPacinos/SHELTER-Editor/main/docs/screenshots/start-screen.jpg)
+
+*The start screen, with your last project and your last map*
+
 - **Windows program or Unity project**: run `SHELTER.exe`, or open the project in Unity 6 and press **Play** in any scene. Both give the same full-screen editor.
 - **Start screen**: go on with a recent map, each with a small picture, make or open a map, start or open a project, choose the game folder, or take the tutorial. You can turn it off. (5.2)
 - **Tutorial**: learn the editor in short lessons: your first map, changing what is on it, streets and ruins, caves, exits and ladders, three lessons about dialogue (writing one, moods and memory, and putting it in the game), quests and trade, daily plans and companions, the world map, your own items and looks, your own mod, total conversion projects, working faster on the map, tools for stories, and handy tools such as undo history, move checks and text replace. You work with the real editor. A strip at the bottom of every screen says what a step is for and lists every click of it in order, with the names of the buttons in colour. **Show me** opens the right tool or screen, and the next step comes by itself when the last one is done. A checklist at the top right shows all steps of the lesson and ticks them off; click a step to go to it. Finished lessons are remembered. (6.7)

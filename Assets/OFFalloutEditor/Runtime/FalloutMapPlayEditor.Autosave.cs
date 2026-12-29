@@ -66,6 +66,7 @@ namespace OFFalloutEditor
             if (quests) questBook.SyncTexts();
             KeepBytes("quests.msg", quests ? questBook.QuestTexts.WriteBytes() : null);
             KeepBytes("fixboy.txt", fixDirty && fixBook != null ? fixBook.Write() : null);
+            KeepBytes("perks.ini", perksDirty && perkBook != null ? perkBook.Write() : null);
         }
 
         private static void KeepText(string name, string text) { KeepBytes(name, text == null ? null : new UTF8Encoding(false).GetBytes(text)); }

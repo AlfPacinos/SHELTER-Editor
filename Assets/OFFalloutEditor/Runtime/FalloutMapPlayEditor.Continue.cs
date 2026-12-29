@@ -33,6 +33,7 @@ namespace OFFalloutEditor
                 ("characters", "the characters", charactersOpen, OpenCharacters),
                 ("heads", "the talking heads", headScreenOpen, OpenHeadScreen),
                 ("tilesets", "the tilesets", tilesetsOpen, OpenTilesets),
+                ("perks", "the perks", perksOpen, OpenPerks),
             };
         }
 

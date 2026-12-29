@@ -34,7 +34,10 @@ namespace OFFalloutEditor
                     new TutorialStep("Open a model", "You start with the example body, so you need no file of your own. Fallout 2 only: with Fallout 1, click Skip.", "characters", "modelopen", StepRule.On).Do(
                         "Click *Show me*. You also find this screen in the *Create* menu at the top: *Characters...*.",
                         "On the left click *From the example body*.",
-                        "For a model of your own, click *From a 3D model...* and choose a .glb, .fbx or .obj file. It must be a person. *From a ready person...* has nine of them."),
+                        "For a model of your own, click *From a 3D model...* and choose a .glb, .fbx or .obj file. It must be a person."),
+                    new TutorialStep("More models to practise with", "Nine people come with the editor, so you can try everything without a model of your own.", "").Do(
+                        "Click *From a ready person...* on the left and click a face. It takes the place of the example.",
+                        "Do you want the files, for example to change them in Blender? Click *Save these models as files...* below the faces and choose a folder."),
                     new TutorialStep("Look at the joints", "The moves bend the body at the dots. A dot in a wrong place gives a crooked arm or leg.", "").Do(
                         "Look at the picture *From the front*. The model has to look at you. If it does not, click *Turn it*.",
                         "Does a model of yours lie, or stand on its head? Tick or untick *It lies down* and *It stands on its head*.",

@@ -111,9 +111,9 @@ namespace OFFalloutEditor
             Wrap("The large face in the dialogue window. Give the editor a 3D model with a head, and it makes the three moods, the blinking and the moving lips.");
             GUILayout.Space(6);
             Wrap("From a 3D model: a .glb, .fbx or .obj file with a head or a whole person. The editor finds the face by itself. No Blender and no animations are needed.");
-            Wrap("From a ready person: nine people come with the editor. Click one, and it speaks a moment later.");
             Wrap("From the example person: a plain face to try things with.");
             Wrap("Later you can add recordings (.wav), and the lips follow the words.");
+            DrawPracticeModels(UiWidth - 220f, UiHeight * 0.5f, i => ReadyModel(i, NewHeadFrom));
         }
 
         private void DrawHeadSettings()

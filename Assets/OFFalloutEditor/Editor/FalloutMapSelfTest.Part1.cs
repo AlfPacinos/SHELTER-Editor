@@ -55,6 +55,8 @@ namespace OFFalloutEditor
                 TestDay();
                 TestProjectImport();
                 TestStoryScreen();
+                TestPerks();
+                TestPracticeModels();
                 TestContinue(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestProjects(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");
                 TestEncounters(Environment.GetEnvironmentVariable("OF_FALLOUT_GAME") ?? "D:/Games/Fallout 2");

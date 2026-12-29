@@ -49,9 +49,9 @@ namespace OFFalloutEditor
                 : "Make your own critter for the game. How do you want to begin?");
             GUILayout.Space(6);
             Wrap("From a 3D model: the editor makes all moves from a model of a person (.glb, .fbx or .obj).");
-            Wrap("From a ready person: nine people come with the editor. The example body is a plain one.");
             Wrap("From sprite sheets: a PNG with the standing pose. Even a single picture is enough; the editor makes the other moves the game needs.");
             Wrap("From FRM files: a folder with ready pictures of a critter.");
+            DrawPracticeModels(UiWidth - 220f, UiHeight * 0.5f, TakeReadyPerson);
         }
 
         private bool chrMarkPart;
